@@ -27,9 +27,6 @@ jobs:
       - name: Generate Android and Web platform scaffolding
         run: flutter create . --platforms=android,web
 
-      - name: Generate Android and Web platform scaffolding
-        run: flutter create . --platforms=android,web
-
       - name: Resolve dependencies
         run: flutter pub get
 
