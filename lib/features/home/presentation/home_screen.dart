@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -175,8 +175,11 @@ class _HourlyCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(label, style: const TextStyle(color: _textMuted)),
-                const Icon(Icons.cloud_outlined,
-                    color: Color(0xFFFFE7A8), size: 23),
+                const Icon(
+                  Icons.cloud_outlined,
+                  color: Color(0xFFFFE7A8),
+                  size: 23,
+                ),
                 Text(
                   '${item.temperature.round()}°',
                   style: const TextStyle(
