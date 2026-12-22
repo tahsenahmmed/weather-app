@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/weather_models.dart';
+import '../data/weather_location.dart';
 import '../data/weather_service.dart';
 
 final weatherServiceProvider = Provider<WeatherService>((ref) {

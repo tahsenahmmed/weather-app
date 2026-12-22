@@ -15,6 +15,9 @@ A cross-platform weather application built with Flutter and Dart for Android and
 - Riverpod state management.
 - Open-Meteo current conditions, hourly forecast, and seven-day forecast.
 - Dhaka coordinates as the initial fallback location.
+- City search using the Open-Meteo Geocoding API.
+- Device GPS location with runtime permission handling on Android.
+- Weather refreshes automatically when the selected city or location changes.
 - Loading, error, retry, and pull-to-refresh states.
 - Responsive dashboard layout.
 
@@ -44,14 +47,13 @@ flutter build web --release
 
 ## Roadmap
 
-1. Automatic location detection and city search.
+1. Saved locations, settings, and local persistence.
 2. Improved WMO weather condition icons and dynamic backgrounds.
 3. Forecast charts, UV index, visibility, pressure, and air quality.
 4. Weather maps and precipitation layers.
 5. Sunrise, sunset, moon phases, and astronomy.
-6. Saved locations, settings, and local persistence.
-7. Notifications, accessibility, offline handling, and tests.
-8. CI builds and production deployment.
+6. Notifications, accessibility, offline handling, and expanded tests.
+7. CI builds and production deployment.
 
 ## Data
 
