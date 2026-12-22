@@ -7,10 +7,19 @@ final weatherServiceProvider = Provider<WeatherService>((ref) {
   return WeatherService();
 });
 
+final selectedLocationProvider = StateProvider<WeatherLocation>((ref) {
+  return const WeatherLocation(
+    name: 'Dhaka',
+    country: 'Bangladesh',
+    latitude: 23.8103,
+    longitude: 90.4125,
+  );
+});
+
 final weatherProvider = FutureProvider<WeatherSnapshot>((ref) {
-  // Dhaka is the initial fallback location. Location detection is added next.
+  final location = ref.watch(selectedLocationProvider);
   return ref.watch(weatherServiceProvider).fetchWeather(
-        latitude: 23.8103,
-        longitude: 90.4125,
+        latitude: location.latitude,
+        longitude: location.longitude,
       );
 });

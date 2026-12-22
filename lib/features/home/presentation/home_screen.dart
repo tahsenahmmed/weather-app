@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:geolocator/geolocator.dart';
+
+import '../../weather/data/geocoding_service.dart';
+import '../../weather/data/weather_location.dart';
 
 import '../../weather/application/weather_providers.dart';
 import '../../weather/data/weather_models.dart';
@@ -48,7 +52,7 @@ class HomeScreen extends ConsumerWidget {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(22, 24, 22, 40),
                     children: [
-                      const _LocationHeader(),
+                      _LocationHeader(location: ref.watch(selectedLocationProvider)),
                       const SizedBox(height: 28),
                       _CurrentConditions(current: snapshot.current),
                       const SizedBox(height: 30),
@@ -87,24 +91,204 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _LocationHeader extends StatelessWidget {
-  const _LocationHeader();
+class _LocationHeader extends ConsumerWidget {
+  const _LocationHeader({required this.location});
+
+  final WeatherLocation location;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        IconButton(
+          tooltip: 'Search city',
+          onPressed: () => showModalBottomSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: const Color(0xFF173D65),
+            builder: (_) => const _CitySearchSheet(),
+          ),
+          icon: const Icon(Icons.search, color: _textPrimary),
+        ),
+        Expanded(
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.location_on_outlined, size: 17, color: _textMuted),
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Text(
+                      location.name,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: _textPrimary, fontSize: 20),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                location.subtitle.isEmpty ? 'Selected location' : location.subtitle,
+                style: const TextStyle(color: _textMuted),
+              ),
+            ],
+          ),
+        ),
+        IconButton(
+          tooltip: 'Use my current location',
+          onPressed: () => _useCurrentLocation(context, ref),
+          icon: const Icon(Icons.my_location, color: _textPrimary),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _useCurrentLocation(BuildContext context, WidgetRef ref) async {
+    try {
+      final enabled = await Geolocator.isLocationServiceEnabled();
+      if (!enabled) {
+        throw Exception('Turn on location services and try again.');
+      }
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        throw Exception('Location permission was not granted.');
+      }
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: Duration(seconds: 15),
+        ),
+      );
+      ref.read(selectedLocationProvider.notifier).state = WeatherLocation(
+        name: 'My location',
+        country: 'Current position',
+        latitude: position.latitude,
+        longitude: position.longitude,
+      );
+      ref.invalidate(weatherProvider);
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+      );
+    }
+  }
+}
+
+class _CitySearchSheet extends ConsumerStatefulWidget {
+  const _CitySearchSheet();
+
+  @override
+  ConsumerState<_CitySearchSheet> createState() => _CitySearchSheetState();
+}
+
+class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
+  final _controller = TextEditingController();
+  final _service = GeocodingService();
+  List<WeatherLocation> _results = [];
+  bool _loading = false;
+  String? _error;
+
+  Future<void> _search(String query) async {
+    if (query.trim().length < 2) {
+      setState(() {
+        _results = [];
+        _error = null;
+        _loading = false;
+      });
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final results = await _service.searchCities(query);
+      if (!mounted) return;
+      setState(() {
+        _results = results;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'Could not search cities. Check your connection and try again.';
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+    final bottom = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 22, 20, bottom + 20),
+      child: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.location_on_outlined, size: 17, color: _textMuted),
-            SizedBox(width: 5),
-            Text('Dhaka', style: TextStyle(color: _textPrimary, fontSize: 20)),
+            const Text('Find a city', style: TextStyle(color: _textPrimary, fontSize: 21, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              style: const TextStyle(color: _textPrimary),
+              decoration: InputDecoration(
+                hintText: 'Search city or town',
+                hintStyle: const TextStyle(color: _textMuted),
+                prefixIcon: const Icon(Icons.search, color: _textMuted),
+                filled: true,
+                fillColor: Colors.white.withValues(alpha: 0.09),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+              ),
+              onChanged: _search,
+            ),
+            const SizedBox(height: 12),
+            if (_loading) const Center(child: CircularProgressIndicator(color: _textPrimary)),
+            if (_error != null) Text(_error!, style: const TextStyle(color: Color(0xFFFFC4C4))),
+            if (!_loading && _error == null && _controller.text.trim().length >= 2 && _results.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(12),
+                child: Text('No matching cities found.', style: TextStyle(color: _textMuted)),
+              ),
+            if (_results.isNotEmpty)
+              SizedBox(
+                height: 280,
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: _results.length,
+                  itemBuilder: (context, index) {
+                    final city = _results[index];
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.location_city, color: _textMuted),
+                      title: Text(city.name, style: const TextStyle(color: _textPrimary)),
+                      subtitle: Text(city.subtitle, style: const TextStyle(color: _textMuted)),
+                      onTap: () {
+                        ref.read(selectedLocationProvider.notifier).state = city;
+                        ref.invalidate(weatherProvider);
+                        Navigator.pop(context);
+                      },
+                    );
+                  },
+                ),
+              ),
           ],
         ),
-        SizedBox(height: 4),
-        Text('Current location', style: TextStyle(color: _textMuted)),
-      ],
+      ),
     );
   }
 }
