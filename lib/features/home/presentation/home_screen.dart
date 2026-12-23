@@ -461,18 +461,28 @@ class _DailyCard extends StatelessWidget {
                   spacing: 14,
                   runSpacing: 4,
                   children: [
-                    Text('UV ${items[i].value('uv_index_max').toStringAsFixed(1)}',
-                        style: const TextStyle(color: _textMuted, fontSize: 10)),
-                    Text('Rain ${items[i].value('precipitation_probability_max').round()}%',
-                        style: const TextStyle(color: _textMuted, fontSize: 10)),
-                    Text('Wind ${items[i].value('wind_speed_10m_max').round()} km/h',
-                        style: const TextStyle(color: _textMuted, fontSize: 10)),
+                    Text(
+                      'UV ${items[i].value('uv_index_max').toStringAsFixed(1)}',
+                      style: const TextStyle(color: _textMuted, fontSize: 10),
+                    ),
+                    Text(
+                      'Rain ${items[i].value('precipitation_probability_max').round()}%',
+                      style: const TextStyle(color: _textMuted, fontSize: 10),
+                    ),
+                    Text(
+                      'Wind ${items[i].value('wind_speed_10m_max').round()} km/h',
+                      style: const TextStyle(color: _textMuted, fontSize: 10),
+                    ),
                     if (items[i].sunrise != null)
-                      Text('Sunrise ${DateFormat('h:mm a').format(DateTime.parse(items[i].sunrise!))}',
-                          style: const TextStyle(color: _textMuted, fontSize: 10)),
+                      Text(
+                        'Sunrise ${DateFormat('h:mm a').format(DateTime.parse(items[i].sunrise!))}',
+                        style: const TextStyle(color: _textMuted, fontSize: 10),
+                      ),
                     if (items[i].sunset != null)
-                      Text('Sunset ${DateFormat('h:mm a').format(DateTime.parse(items[i].sunset!))}',
-                          style: const TextStyle(color: _textMuted, fontSize: 10)),
+                      Text(
+                        'Sunset ${DateFormat('h:mm a').format(DateTime.parse(items[i].sunset!))}',
+                        style: const TextStyle(color: _textMuted, fontSize: 10),
+                      ),
                   ],
                 ),
               ],
