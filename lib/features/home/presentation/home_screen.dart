@@ -71,7 +71,7 @@ class HomeScreen extends ConsumerWidget {
                         _DailyCard(items: snapshot.daily),
                       ],
                       const SizedBox(height: 16),
-                      _DetailsGrid(current: snapshot.current, airQuality: snapshot.airQuality),
+                      _DetailsEntryCard(current: snapshot.current, airQuality: snapshot.airQuality),
                       const SizedBox(height: 20),
                       const Center(
                         child: Text(
@@ -346,22 +346,13 @@ class _HourlyCard extends StatelessWidget {
     return _WeatherCard(
       title: 'HOURLY FORECAST',
       child: SizedBox(
-        height: 132,
+        height: 104,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           itemCount: items.length,
           separatorBuilder: (_, __) => const SizedBox(width: 22),
           itemBuilder: (context, index) {
             final item = items[index];
-            AirQualityHour? airHour;
-            if (airQuality != null) {
-              for (final forecast in airQuality!.hourly) {
-                if (forecast.time.isAtSameMomentAs(item.time)) {
-                  airHour = forecast;
-                  break;
-                }
-              }
-            }
             final label = index == 0
                 ? 'Now'
                 : DateFormat('ha').format(item.time);
@@ -489,6 +480,85 @@ class _DailyCard extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _DetailsEntryCard extends StatelessWidget {
+  const _DetailsEntryCard({required this.current, required this.airQuality});
+
+  final CurrentWeather current;
+  final AirQuality? airQuality;
+
+  @override
+  Widget build(BuildContext context) {
+    final aqi = airQuality?.values['us_aqi'];
+    return InkWell(
+      borderRadius: BorderRadius.circular(22),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => _WeatherDetailsPage(
+            current: current,
+            airQuality: airQuality,
+          ),
+        ),
+      ),
+      child: _WeatherCard(
+        title: 'WEATHER DETAILS',
+        child: Row(
+          children: [
+            const Icon(Icons.tune_rounded, color: _textMuted, size: 25),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Explore all conditions', style: TextStyle(color: _textPrimary, fontSize: 15, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  Text(
+                    aqi == null ? 'Humidity, wind, UV and more' : 'Air quality index \${aqi.round()} · Humidity, wind and more',
+                    style: const TextStyle(color: _textMuted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.arrow_forward_ios_rounded, color: _textMuted, size: 16),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WeatherDetailsPage extends StatelessWidget {
+  const _WeatherDetailsPage({required this.current, required this.airQuality});
+
+  final CurrentWeather current;
+  final AirQuality? airQuality;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF102C4B),
+      appBar: AppBar(
+        title: const Text('Weather details'),
+        backgroundColor: Colors.transparent,
+        foregroundColor: _textPrimary,
+        elevation: 0,
+      ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF285F91), Color(0xFF0B213D)],
+          ),
+        ),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          children: [_DetailsGrid(current: current, airQuality: airQuality)],
+        ),
       ),
     );
   }
