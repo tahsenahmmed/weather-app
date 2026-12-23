@@ -8,11 +8,33 @@ class WeatherApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF9BC7FF);
-    final scheme = ColorScheme.fromSeed(
-      seedColor: seed,
+    final generatedScheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFFB8A5FF),
       brightness: Brightness.dark,
       dynamicSchemeVariant: DynamicSchemeVariant.expressive,
+    );
+    final scheme = generatedScheme.copyWith(
+      primary: const Color(0xFFD0BCFF),
+      onPrimary: const Color(0xFF24104F),
+      primaryContainer: const Color(0xFF51408C),
+      onPrimaryContainer: const Color(0xFFF1E9FF),
+      secondary: const Color(0xFF8BDCCB),
+      onSecondary: const Color(0xFF00382F),
+      secondaryContainer: const Color(0xFF24564D),
+      onSecondaryContainer: const Color(0xFFC3F5E9),
+      tertiary: const Color(0xFFFFB4C8),
+      onTertiary: const Color(0xFF4A112B),
+      tertiaryContainer: const Color(0xFF74334B),
+      onTertiaryContainer: const Color(0xFFFFD9E2),
+      surface: const Color(0xFF12111F),
+      surfaceContainerLow: const Color(0xFF1C1A2B),
+      surfaceContainer: const Color(0xFF211F32),
+      surfaceContainerHigh: const Color(0xFF2B2840),
+      surfaceContainerHighest: const Color(0xFF353149),
+      onSurface: const Color(0xFFF4F0FF),
+      onSurfaceVariant: const Color(0xFFCEC6DF),
+      outline: const Color(0xFF948BAA),
+      outlineVariant: const Color(0xFF49445B),
     );
 
     return MaterialApp(
