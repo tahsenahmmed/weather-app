@@ -330,8 +330,10 @@ class _WeatherAlertCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final storm = items.where((item) => item.weatherCode >= 95).firstOrNull;
-    final rain = items.where((item) => item.precipitationProbability >= 80).firstOrNull;
+    final storms = items.where((item) => item.weatherCode >= 95).toList();
+    final heavyRain = items.where((item) => item.precipitationProbability >= 80).toList();
+    final storm = storms.isEmpty ? null : storms.first;
+    final rain = heavyRain.isEmpty ? null : heavyRain.first;
     final hot = current.temperature >= 38;
     final title = storm != null ? 'Thunderstorm possible'
         : rain != null ? 'Heavy rain possible'
@@ -375,7 +377,8 @@ class _RainTimelineCard extends StatelessWidget {
     if (next.isEmpty) return const SizedBox.shrink();
     final peak = next.fold<int>(0, (value, item) =>
         item.precipitationProbability > value ? item.precipitationProbability : value);
-    final firstRain = next.where((item) => item.precipitationProbability >= 30).firstOrNull;
+    final rainHours = next.where((item) => item.precipitationProbability >= 30).toList();
+    final firstRain = rainHours.isEmpty ? null : rainHours.first;
     return _WeatherCard(
       title: 'RAIN OUTLOOK · NEXT 12 HOURS',
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
