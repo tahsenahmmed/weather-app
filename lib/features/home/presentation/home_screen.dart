@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -11,7 +13,15 @@ import '../../weather/data/weather_models.dart';
 
 const _textPrimary = Color(0xFFF4F8FF);
 const _textMuted = Color(0xFFC5D6E8);
-const _surface = Color(0x22FFFFFF);
+const _surface = Color(0x1FFFFFFF);
+
+List<Color> _weatherPalette(int code, bool isDay) {
+  if (code >= 95) return isDay ? [const Color(0xFF53627D), const Color(0xFF26364F), const Color(0xFF101C30)] : [const Color(0xFF252D43), const Color(0xFF141D32), const Color(0xFF090F1D)];
+  if (code >= 51) return isDay ? [const Color(0xFF557F9B), const Color(0xFF31536F), const Color(0xFF172D45)] : [const Color(0xFF253F59), const Color(0xFF172B42), const Color(0xFF0A1728)];
+  if (code == 45 || code == 48 || code == 3) return isDay ? [const Color(0xFF71899A), const Color(0xFF465D70), const Color(0xFF26394B)] : [const Color(0xFF354858), const Color(0xFF202F40), const Color(0xFF101C2B)];
+  if (code == 1 || code == 2) return isDay ? [const Color(0xFF477EAD), const Color(0xFF28577F), const Color(0xFF142F4D)] : [const Color(0xFF263F68), const Color(0xFF172B4D), const Color(0xFF0B1831)];
+  return isDay ? [const Color(0xFF347EB5), const Color(0xFF1E5687), const Color(0xFF103454)] : [const Color(0xFF202F60), const Color(0xFF151F43), const Color(0xFF090F25)];
+}
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -21,20 +31,23 @@ class HomeScreen extends ConsumerWidget {
     final weather = ref.watch(weatherProvider);
     final wide = MediaQuery.sizeOf(context).width >= 760;
 
+    final current = weather.valueOrNull?.current;
+    final palette = _weatherPalette(current?.weatherCode ?? 0, current?.isDay ?? true);
+
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
+      backgroundColor: Colors.transparent,
+      extendBody: true,
+      body: AnimatedContainer(
+        duration: const Duration(milliseconds: 900),
+        curve: Curves.easeInOut,
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF285F91),
-              Color(0xFF173D65),
-              Color(0xFF0B213D),
-            ],
+            colors: palette,
           ),
         ),
-        child: SafeArea(
+        child: SafeArea(top: false,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1050),
@@ -50,12 +63,14 @@ class HomeScreen extends ConsumerWidget {
                   onRefresh: () => ref.refresh(weatherProvider.future),
                   color: const Color(0xFF173D65),
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(22, 24, 22, 40),
+                    padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 16, 20, 32),
                     children: [
                       _LocationHeader(location: ref.watch(selectedLocationProvider)),
                       const SizedBox(height: 28),
                       _CurrentConditions(current: snapshot.current),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 20),
+                      _DayNightCycleCard(current: snapshot.current, day: snapshot.daily.isEmpty ? null : snapshot.daily.first),
+                      const SizedBox(height: 16),
                       _WeatherAlertCard(items: snapshot.hourly, current: snapshot.current),
                       _RainTimelineCard(items: snapshot.hourly),
                       const SizedBox(height: 18),
@@ -75,13 +90,7 @@ class HomeScreen extends ConsumerWidget {
                       ],
                       const SizedBox(height: 16),
                       _DetailsEntryCard(current: snapshot.current, airQuality: snapshot.airQuality),
-                      const SizedBox(height: 20),
-                      const Center(
-                        child: Text(
-                          'Weather: Open-Meteo  •  Air quality: CAMS / Copernicus',
-                          style: TextStyle(color: _textMuted, fontSize: 11),
-                        ),
-                      ),
+
                     ],
                   ),
                 ),
@@ -318,6 +327,75 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+
+class _DayNightCycleCard extends StatelessWidget {
+  const _DayNightCycleCard({required this.current, required this.day});
+
+  final CurrentWeather current;
+  final DayForecast? day;
+
+  @override
+  Widget build(BuildContext context) {
+    DateTime? parse(String? value) => value == null ? null : DateTime.tryParse(value);
+    final sunrise = parse(day?.sunrise);
+    final sunset = parse(day?.sunset);
+    final now = current.time;
+    final isDay = current.isDay;
+    double progress = 0.5;
+    if (sunrise != null && sunset != null && sunset.isAfter(sunrise)) {
+      progress = (now.difference(sunrise).inSeconds /
+              sunset.difference(sunrise).inSeconds).clamp(0.0, 1.0);
+    }
+    return _WeatherCard(
+      title: 'DAY & NIGHT',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Icon(isDay ? Icons.wb_sunny_rounded : Icons.nightlight_round,
+                color: const Color(0xFFFFD98A), size: 21),
+            const SizedBox(width: 9),
+            Text(isDay ? 'Daylight' : 'Nighttime',
+                style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.w600)),
+            const Spacer(),
+            if (sunset != null && sunrise != null)
+              Text('${DateFormat('h:mm a').format(sunrise)} – ${DateFormat('h:mm a').format(sunset)}',
+                  style: const TextStyle(color: _textMuted, fontSize: 11)),
+          ]),
+          const SizedBox(height: 15),
+          LayoutBuilder(builder: (context, constraints) {
+            final x = 10 + (constraints.maxWidth - 20) * progress;
+            return SizedBox(height: 30, child: Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                Container(height: 5, decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  gradient: const LinearGradient(colors: [
+                    Color(0xFF344C86), Color(0xFFFFC56E), Color(0xFF344C86),
+                  ]),
+                )),
+                Positioned(left: x - 12, child: Container(
+                  width: 24, height: 24,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFFFFD98A),
+                    border: Border.all(color: Colors.white, width: 2),
+                    boxShadow: [BoxShadow(color: const Color(0xFFFFD98A).withValues(alpha: 0.45), blurRadius: 12)],
+                  ),
+                )),
+              ],
+            ));
+          }),
+          const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Text('Sunrise', style: TextStyle(color: _textMuted, fontSize: 10)),
+            Text('Sunset', style: TextStyle(color: _textMuted, fontSize: 10)),
+          ]),
+        ],
       ),
     );
   }
@@ -782,14 +860,18 @@ class _WeatherCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: _surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-      ),
-      child: Column(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          padding: const EdgeInsets.all(17),
+          decoration: BoxDecoration(
+            color: _surface,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+          ),
+          child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
@@ -802,8 +884,10 @@ class _WeatherCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 17),
-          child,
-        ],
+            child,
+          ],
+          ),
+        ),
       ),
     );
   }
