@@ -137,6 +137,33 @@ class _LocationHeader extends ConsumerWidget {
           ),
         ),
         IconButton(
+          tooltip: ref.watch(savedLocationsProvider.notifier).contains(location) ? 'Remove saved location' : 'Save location',
+          onPressed: () async {
+            await ref.read(savedLocationsProvider.notifier).toggle(location);
+          },
+          icon: Icon(
+            ref.watch(savedLocationsProvider.notifier).contains(location)
+                ? Icons.bookmark
+                : Icons.bookmark_border,
+            color: _textPrimary,
+          ),
+        ),
+        PopupMenuButton<WeatherLocation>(
+          tooltip: 'Saved locations',
+          icon: const Icon(Icons.location_city, color: _textPrimary),
+          color: const Color(0xFF173D65),
+          onSelected: (city) {
+            ref.read(selectedLocationProvider.notifier).state = city;
+            ref.invalidate(weatherProvider);
+          },
+          itemBuilder: (context) => ref.watch(savedLocationsProvider).map((city) {
+            return PopupMenuItem<WeatherLocation>(
+              value: city,
+              child: Text(city.name, style: const TextStyle(color: _textPrimary)),
+            );
+          }).toList(),
+        ),
+        IconButton(
           tooltip: 'Use my current location',
           onPressed: () => _useCurrentLocation(context, ref),
           icon: const Icon(Icons.my_location, color: _textPrimary),
