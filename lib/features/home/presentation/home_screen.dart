@@ -960,11 +960,11 @@ class _HourlyCard extends StatelessWidget {
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(Icons.thermostat_outlined, size: 13, color: _textMuted),
+                                    const Icon(Icons.thermostat_outlined, size: 13, color: _textMuted),
                                     const SizedBox(width: 3),
-                                    Text('${feelsLike}°', style: theme.textTheme.labelSmall?.copyWith(color: _textMuted)),
+                                    Text('$feelsLike°', style: theme.textTheme.labelSmall?.copyWith(color: _textMuted)),
                                     const SizedBox(width: 7),
-                                    Icon(Icons.air_rounded, size: 13, color: _textMuted),
+                                    const Icon(Icons.air_rounded, size: 13, color: _textMuted),
                                     const SizedBox(width: 2),
                                     Text('$wind', style: theme.textTheme.labelSmall?.copyWith(color: _textMuted)),
                                   ],
@@ -973,11 +973,11 @@ class _HourlyCard extends StatelessWidget {
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(Icons.water_drop_outlined, size: 12, color: const Color(0xFF9EDBFF)),
+                                    const Icon(Icons.water_drop_outlined, size: 12, color: Color(0xFF9EDBFF)),
                                     const SizedBox(width: 3),
                                     Text('${item.precipitationProbability}%', style: theme.textTheme.labelSmall?.copyWith(color: const Color(0xFF9EDBFF))),
                                     const SizedBox(width: 7),
-                                    Icon(Icons.opacity_rounded, size: 12, color: _textMuted),
+                                    const Icon(Icons.opacity_rounded, size: 12, color: _textMuted),
                                     const SizedBox(width: 2),
                                     Text('$humidity%', style: theme.textTheme.labelSmall?.copyWith(color: _textMuted)),
                                   ],
