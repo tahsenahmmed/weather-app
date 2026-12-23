@@ -32,7 +32,8 @@ void main() {
       final result = buildHourlyForecast({
         'time': times,
         'temperature_2m': List<num>.generate(30, (i) => i),
-      }, DateTime(2026, 12, 23, 3));
+      }, DateTime(2026, 12, 23, 3),
+      );
       expect(result, hasLength(24));
       expect(result.first.temperature, 3);
     });
