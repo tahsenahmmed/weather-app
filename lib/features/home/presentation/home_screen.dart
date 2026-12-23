@@ -1,4 +1,6 @@
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -642,9 +644,17 @@ class _CurrentConditions extends StatelessWidget {
                         : [colors.primaryContainer, colors.surfaceContainerHigh],
           ),
         ),
-        child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
-        child: Column(
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: _WeatherScene(
+                weatherCode: current.weatherCode,
+                isDay: current.isDay,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
+              child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -709,11 +719,169 @@ class _CurrentConditions extends StatelessWidget {
               ),
             ),
           ],
+              ),
+            ),
+          ],
         ),
       ),
       ),
     );
   }
+}
+
+class _WeatherScene extends StatefulWidget {
+  const _WeatherScene({required this.weatherCode, required this.isDay});
+
+  final int weatherCode;
+  final bool isDay;
+
+  @override
+  State<_WeatherScene> createState() => _WeatherSceneState();
+}
+
+class _WeatherSceneState extends State<_WeatherScene>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 9),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _controller.stop();
+      _controller.value = 0.35;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _WeatherScene oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.weatherCode != widget.weatherCode ||
+        oldWidget.isDay != widget.isDay) {
+      // Keep the scene continuous while its weather elements transition.
+      _controller.forward(from: _controller.value);
+      if (!_controller.isAnimating &&
+          !MediaQuery.of(context).disableAnimations) {
+        _controller.repeat();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) => CustomPaint(
+          painter: _WeatherScenePainter(
+            progress: _controller.value,
+            weatherCode: widget.weatherCode,
+            isDay: widget.isDay,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WeatherScenePainter extends CustomPainter {
+  const _WeatherScenePainter({
+    required this.progress,
+    required this.weatherCode,
+    required this.isDay,
+  });
+
+  final double progress;
+  final int weatherCode;
+  final bool isDay;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final isSnow = weatherCode >= 71 && weatherCode <= 86;
+    final isRain = (weatherCode >= 51 && weatherCode <= 67) ||
+        (weatherCode >= 80 && weatherCode <= 82);
+    final isStorm = weatherCode >= 95;
+    final isClear = weatherCode <= 1;
+    final opacity = isDay ? 0.16 : 0.11;
+    final paint = Paint()..style = PaintingStyle.fill;
+
+    if (isClear) {
+      final center = Offset(size.width * 0.83, size.height * 0.22);
+      paint.color = const Color(0xFFFFE3A3).withValues(alpha: opacity);
+      canvas.drawCircle(center, 48 + 5 * math.sin(progress * math.pi * 2), paint);
+      paint
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..color = const Color(0xFFFFE3A3).withValues(alpha: opacity * 1.6);
+      for (var i = 0; i < 8; i++) {
+        final angle = i * math.pi / 4 + progress * 0.25;
+        final start = center + Offset(math.cos(angle) * 58, math.sin(angle) * 58);
+        final end = center + Offset(math.cos(angle) * 72, math.sin(angle) * 72);
+        canvas.drawLine(start, end, paint);
+      }
+    } else if (isRain || isSnow || isStorm) {
+      for (var i = 0; i < 34; i++) {
+        final x = ((i * 37.0 + progress * (isSnow ? 34 : 95)) %
+                (size.width + 24)) -
+            12;
+        final y = ((i * 53.0 + progress * (isSnow ? 110 : 250)) %
+                (size.height + 30)) -
+            15;
+        paint.color = Colors.white.withValues(
+          alpha: isSnow ? 0.34 : opacity * (isStorm ? 1.5 : 1.2),
+        );
+        if (isSnow) {
+          canvas.drawCircle(Offset(x, y), 1.5 + (i % 3) * 0.7, paint);
+        } else {
+          paint
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.2;
+          canvas.drawLine(Offset(x, y), Offset(x - 5, y + 13), paint);
+          paint.style = PaintingStyle.fill;
+        }
+      }
+      if (isStorm && progress > 0.48 && progress < 0.54) {
+        final bolt = Path()
+          ..moveTo(size.width * 0.76, 12)
+          ..lineTo(size.width * 0.69, 38)
+          ..lineTo(size.width * 0.75, 38)
+          ..lineTo(size.width * 0.70, 58);
+        paint
+          ..color = const Color(0xFFFFE6A6).withValues(alpha: 0.75)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3;
+        canvas.drawPath(bolt, paint);
+      }
+    } else {
+      paint.color = Colors.white.withValues(alpha: opacity);
+      for (var i = 0; i < 3; i++) {
+        final x = ((size.width * (0.62 + i * 0.16)) +
+                math.sin(progress * math.pi * 2 + i) * 9) %
+            (size.width + 70);
+        final y = size.height * (0.17 + i * 0.12);
+        canvas.drawOval(
+          Rect.fromCenter(center: Offset(x, y), width: 58, height: 18),
+          paint,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _WeatherScenePainter oldDelegate) =>
+      oldDelegate.progress != progress ||
+      oldDelegate.weatherCode != weatherCode ||
+      oldDelegate.isDay != isDay;
 }
 
 class _AnimatedWeatherIcon extends StatefulWidget {
