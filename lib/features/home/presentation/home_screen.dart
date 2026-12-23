@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1162,11 +1161,9 @@ class _WeatherDetailsPage extends StatelessWidget {
         foregroundColor: _textPrimary,
         elevation: 0,
       ),
-      body: Container(
-        child: ListView(
+      body: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [_DetailsGrid(current: current, airQuality: airQuality)],
-        ),
       ),
     );
   }
