@@ -143,7 +143,8 @@ List<HourForecast> buildHourlyForecast(
       values: values,
       weatherCode: (values['weather_code'] ?? 0).round(),
       isDay: (values['is_day'] ?? 0) == 1,
-    ));
+    ),
+    );
     if (forecasts.length >= limit) break;
   }
   return forecasts;
