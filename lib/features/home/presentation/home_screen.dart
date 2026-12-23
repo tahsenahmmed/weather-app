@@ -351,8 +351,8 @@ class _WeatherAlertCard extends StatelessWidget {
               Text(title, style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.w600)),
               const SizedBox(height: 3),
               Text(
-                eventTime == null ? 'Current temperature is \${current.temperature.round()}°C'
-                    : 'Forecast around \${DateFormat('h a').format(eventTime)}',
+                eventTime == null ? 'Current temperature is ${current.temperature.round()}°C'
+                    : 'Forecast around ${DateFormat('h a').format(eventTime)}',
                 style: const TextStyle(color: _textMuted, fontSize: 12),
               ),
               const SizedBox(height: 3),
@@ -384,10 +384,10 @@ class _RainTimelineCard extends StatelessWidget {
           const SizedBox(width: 9),
           Expanded(child: Text(
             firstRain == null ? 'No significant rain expected'
-                : 'Rain possible from \${DateFormat('h a').format(firstRain.time)}',
+                : 'Rain possible from ${DateFormat('h a').format(firstRain.time)}',
             style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.w600),
           )),
-          Text('\$peak% peak', style: const TextStyle(color: Color(0xFF9EDBFF), fontSize: 12)),
+          Text('$peak% peak', style: const TextStyle(color: Color(0xFF9EDBFF), fontSize: 12)),
         ]),
         const SizedBox(height: 14),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
