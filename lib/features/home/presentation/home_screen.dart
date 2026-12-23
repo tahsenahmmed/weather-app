@@ -13,18 +13,9 @@ import '../../weather/application/weather_providers.dart';
 import '../../weather/data/weather_models.dart';
 
 const _textPrimary = Color(0xFFF4F8FF);
-const _textMuted = Color(0xFFC5D6E8);
+const _textMuted = Color(0xFFB9C5D6);
 
-List<Color> _weatherPalette(int code, bool isDay) {
-  if ([71, 73, 75, 77, 85, 86].contains(code)) return isDay ? [const Color(0xFF7896AD), const Color(0xFF45647F), const Color(0xFF263D55)] : [const Color(0xFF344B64), const Color(0xFF1F334A), const Color(0xFF101D30)];
-  if (code >= 95) return isDay ? [const Color(0xFF53627D), const Color(0xFF26364F), const Color(0xFF101C30)] : [const Color(0xFF252D43), const Color(0xFF141D32), const Color(0xFF090F1D)];
-  if (code >= 51) return isDay ? [const Color(0xFF557F9B), const Color(0xFF31536F), const Color(0xFF172D45)] : [const Color(0xFF253F59), const Color(0xFF172B42), const Color(0xFF0A1728)];
-  if (code == 45 || code == 48 || code == 3) return isDay ? [const Color(0xFF71899A), const Color(0xFF465D70), const Color(0xFF26394B)] : [const Color(0xFF354858), const Color(0xFF202F40), const Color(0xFF101C2B)];
-  if (code == 1 || code == 2) return isDay ? [const Color(0xFF477EAD), const Color(0xFF28577F), const Color(0xFF142F4D)] : [const Color(0xFF263F68), const Color(0xFF172B4D), const Color(0xFF0B1831)];
-  return isDay ? [const Color(0xFF347EB5), const Color(0xFF1E5687), const Color(0xFF103454)] : [const Color(0xFF202F60), const Color(0xFF151F43), const Color(0xFF090F25)];
-}
-
-class _WeatherBackdrop extends StatefulWidget {
+class _WeatherBackdrop extends StatelessWidget {
   const _WeatherBackdrop({
     required this.weatherCode,
     required this.isDay,
@@ -38,216 +29,12 @@ class _WeatherBackdrop extends StatefulWidget {
   final Widget child;
 
   @override
-  State<_WeatherBackdrop> createState() => _WeatherBackdropState();
-}
-
-class _WeatherBackdropState extends State<_WeatherBackdrop>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 16),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 1100),
-          curve: Curves.easeInOut,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: widget.palette,
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: IgnorePointer(
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (context, child) => CustomPaint(
-                painter: _WeatherMotionPainter(
-                  weatherCode: widget.weatherCode,
-                  isDay: widget.isDay,
-                  progress: _controller.value,
-                ),
-              ),
-            ),
-          ),
-        ),
-        // Blur the moving weather scene progressively beneath the transparent
-        // status bar, fading smoothly before the location header begins.
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 154,
-          child: IgnorePointer(
-            child: ClipRect(
-              child: ShaderMask(
-                blendMode: BlendMode.dstIn,
-                shaderCallback: (bounds) => const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0xFFFFFFFF),
-                    Color(0xD9FFFFFF),
-                    Color(0x66FFFFFF),
-                    Color(0x00FFFFFF),
-                  ],
-                  stops: [0.0, 0.38, 0.72, 1.0],
-                ).createShader(bounds),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
-                  child: Container(
-                    color: Colors.white.withValues(alpha: 0.10),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        widget.child,
-      ],
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surface,
+      child: child,
     );
   }
-}
-
-class _WeatherMotionPainter extends CustomPainter {
-  const _WeatherMotionPainter({
-    required this.weatherCode,
-    required this.isDay,
-    required this.progress,
-  });
-
-  final int weatherCode;
-  final bool isDay;
-  final double progress;
-
-  bool get _isSnow => [71, 73, 75, 77, 85, 86].contains(weatherCode);
-  bool get _isStorm => weatherCode >= 95;
-  bool get _isRain => (weatherCode >= 51 && weatherCode <= 67) ||
-      (weatherCode >= 80 && weatherCode <= 82);
-  bool get _isCloudy => [1, 2, 3, 45, 48].contains(weatherCode);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (isDay && !_isRain && !_isSnow && !_isStorm && !_isCloudy) {
-      _paintSun(canvas, size);
-    } else if (!isDay && !_isRain && !_isSnow && !_isStorm) {
-      _paintStars(canvas, size);
-    }
-
-    if (_isCloudy || _isRain || _isSnow || _isStorm) {
-      _paintClouds(canvas, size);
-    }
-    if (_isRain || _isStorm) _paintRain(canvas, size);
-    if (_isSnow) _paintSnow(canvas, size);
-    if (_isStorm) _paintLightning(canvas, size);
-  }
-
-  void _paintSun(Canvas canvas, Size size) {
-    final center = Offset(size.width * 0.82, size.height * 0.16);
-    final pulse = 0.94 + 0.06 * math.sin(progress * math.pi * 2);
-    final glow = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          const Color(0xFFFFE6A3).withValues(alpha: 0.24 * pulse),
-          const Color(0xFFFFD27A).withValues(alpha: 0.08),
-          Colors.transparent,
-        ],
-      ).createShader(Rect.fromCircle(center: center, radius: 150));
-    canvas.drawCircle(center, 150, glow);
-    final sun = Paint()..color = const Color(0xFFFFE8B0).withValues(alpha: 0.72);
-    canvas.drawCircle(center, 27 * pulse, sun);
-  }
-
-  void _paintStars(Canvas canvas, Size size) {
-    final paint = Paint()..color = const Color(0xFFE3F0FF);
-    for (var i = 0; i < 34; i++) {
-      final x = ((i * 73.7) % size.width);
-      final y = ((i * 47.3) % (size.height * 0.62));
-      final twinkle = 0.35 + 0.55 *
-          (0.5 + 0.5 * math.sin(progress * math.pi * 2 + i));
-      paint.color = const Color(0xFFE3F0FF).withValues(alpha: twinkle);
-      canvas.drawCircle(Offset(x, y), i % 5 == 0 ? 1.7 : 1.0, paint);
-    }
-  }
-
-  void _paintClouds(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFFDCEBFA).withValues(alpha: _isRain || _isStorm ? 0.10 : 0.13);
-    for (var i = 0; i < 3; i++) {
-      final travel = (progress * size.width * 0.18 + i * size.width * 0.43) %
-          (size.width + 240);
-      final center = Offset(travel - 100, size.height * (0.19 + i * 0.12));
-      canvas.drawOval(
-        Rect.fromCenter(center: center, width: 180, height: 42),
-        paint,
-      );
-      canvas.drawCircle(center.translate(-35, -12), 28, paint);
-      canvas.drawCircle(center.translate(5, -20), 38, paint);
-      canvas.drawCircle(center.translate(43, -8), 26, paint);
-    }
-  }
-
-  void _paintRain(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFFB9DFFF).withValues(alpha: 0.36)
-      ..strokeWidth = 1.5
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 78; i++) {
-      final x = (i * 61.3) % size.width;
-      final baseY = (i * 83.9) % size.height;
-      final y = (baseY + progress * size.height * 1.7) % size.height;
-      canvas.drawLine(Offset(x, y), Offset(x - 5, y + 17), paint);
-    }
-  }
-
-  void _paintSnow(Canvas canvas, Size size) {
-    final paint = Paint()..color = Colors.white.withValues(alpha: 0.72);
-    for (var i = 0; i < 42; i++) {
-      final x = ((i * 67.1 + math.sin(progress * math.pi * 2 + i) * 18) %
-              size.width)
-          .abs();
-      final baseY = (i * 91.7) % size.height;
-      final y = (baseY + progress * size.height * 0.65) % size.height;
-      canvas.drawCircle(Offset(x, y), i % 4 == 0 ? 2.6 : 1.6, paint);
-    }
-  }
-
-  void _paintLightning(Canvas canvas, Size size) {
-    final flash = math.pow(
-      math.max(0.0, math.sin(progress * math.pi * 8)),
-      18,
-    ).toDouble();
-    if (flash < 0.35) return;
-    final paint = Paint()
-      ..color = const Color(0xFFD9E9FF).withValues(alpha: flash * 0.65)
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    final path = Path()
-      ..moveTo(size.width * 0.72, size.height * 0.17)
-      ..lineTo(size.width * 0.67, size.height * 0.25)
-      ..lineTo(size.width * 0.71, size.height * 0.25)
-      ..lineTo(size.width * 0.64, size.height * 0.34);
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _WeatherMotionPainter oldDelegate) =>
-      oldDelegate.progress != progress ||
-      oldDelegate.weatherCode != weatherCode ||
-      oldDelegate.isDay != isDay;
 }
 
 class HomeScreen extends ConsumerWidget {
@@ -283,7 +70,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 data: (snapshot) => RefreshIndicator(
                   onRefresh: () => ref.refresh(weatherProvider.future),
-                  color: const Color(0xFF173D65),
+                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
                   child: ListView(
                     padding: EdgeInsets.fromLTRB(
                       20,
@@ -384,7 +171,7 @@ class _LocationHeader extends ConsumerWidget {
           onPressed: () => showModalBottomSheet<void>(
             context: context,
             isScrollControlled: true,
-            backgroundColor: const Color(0xFF173D65),
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
             builder: (_) => const _CitySearchSheet(),
           ),
           icon: const Icon(Icons.search_rounded, color: _textPrimary),
@@ -1383,7 +1170,7 @@ class _WeatherDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF102C4B),
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: const Text('Weather details'),
         backgroundColor: Colors.transparent,
@@ -1391,13 +1178,6 @@ class _WeatherDetailsPage extends StatelessWidget {
         elevation: 0,
       ),
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF285F91), Color(0xFF0B213D)],
-          ),
-        ),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [_DetailsGrid(current: current, airQuality: airQuality)],
@@ -1522,54 +1302,30 @@ class _WeatherCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        // A single shared glass treatment keeps every information card
-        // equally frosted while the animated weather scene moves behind it.
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Colors.white.withValues(alpha: 0.17),
-                Colors.white.withValues(alpha: 0.075),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.10),
-                blurRadius: 24,
-                offset: const Offset(0, 10),
-              ),
-              BoxShadow(
-                color: Colors.white.withValues(alpha: 0.035),
-                blurRadius: 1,
-                spreadRadius: 1,
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  color: _textMuted,
-                  fontSize: 10,
-                  letterSpacing: 1.1,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 14),
-              child,
-            ],
-          ),
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: colors.surfaceContainerHigh,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.55)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: TextStyle(
+              color: colors.onSurfaceVariant,
+              fontSize: 11,
+              letterSpacing: 0.7,
+              fontWeight: FontWeight.w700,
+            )),
+            const SizedBox(height: 14),
+            child,
+          ],
         ),
       ),
     );
