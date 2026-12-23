@@ -33,19 +33,23 @@ class WeatherService {
   Future<Response<Map<String, dynamic>>> _requestForecast(
     Map<String, dynamic> queryParameters,
   ) async {
-    for (var attempt = 0; attempt < 2; attempt++) {
+    for (var attempt = 0; attempt < 3; attempt++) {
       try {
         return await _dio.get<Map<String, dynamic>>(
           '/forecast',
           queryParameters: queryParameters,
         );
       } on DioException catch (error) {
+        final status = error.response?.statusCode;
         final retryable = error.type == DioExceptionType.connectionTimeout ||
             error.type == DioExceptionType.sendTimeout ||
             error.type == DioExceptionType.receiveTimeout ||
-            error.type == DioExceptionType.connectionError;
-        if (!retryable || attempt == 1) rethrow;
-        await Future<void>.delayed(const Duration(seconds: 2));
+            error.type == DioExceptionType.connectionError ||
+            status == 429 ||
+            (status != null && status >= 500 && status <= 599);
+        if (!retryable || attempt == 2) rethrow;
+        // Back off between attempts to avoid hammering a slow or rate-limited API.
+        await Future<void>.delayed(Duration(seconds: attempt == 0 ? 2 : 4));
       }
     }
     throw StateError('Weather request failed without a response.');
