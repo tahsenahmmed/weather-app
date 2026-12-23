@@ -7,6 +7,18 @@ const _hourlyVariables = 'temperature_2m,relative_humidity_2m,dew_point_2m,appar
 const _dailyVariables = 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,uv_index_clear_sky_max,precipitation_sum,rain_sum,showers_sum,snowfall_sum,precipitation_hours,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,shortwave_radiation_sum,et0_fao_evapotranspiration';
 const _airVariables = 'pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,aerosol_optical_depth,dust,uv_index,uv_index_clear_sky,ammonia,european_aqi,us_aqi';
 
+Map<String, double?> _numericValues(Map<String, dynamic> data, int index) {
+  final values = <String, double?>{};
+  for (final entry in data.entries) {
+    if (entry.key == 'time' || entry.value is! List) continue;
+    final list = entry.value as List;
+    if (index < list.length && list[index] is num) {
+      values[entry.key] = (list[index] as num).toDouble();
+    }
+  }
+  return values;
+}
+
 class WeatherService {
   WeatherService([Dio? dio])
       : _dio = dio ?? Dio(BaseOptions(
