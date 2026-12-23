@@ -75,7 +75,7 @@ class HomeScreen extends ConsumerWidget {
                       const SizedBox(height: 20),
                       const Center(
                         child: Text(
-                          'Weather data provided by Open-Meteo',
+                          'Weather: Open-Meteo  •  Air quality: CAMS / Copernicus',
                           style: TextStyle(color: _textMuted, fontSize: 11),
                         ),
                       ),
