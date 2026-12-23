@@ -12,6 +12,6 @@ void main() {
     statusBarBrightness: Brightness.dark,
     systemNavigationBarColor: Color(0xFF0B213D),
     systemNavigationBarIconBrightness: Brightness.light,
-  ));
+  ),);
   runApp(const ProviderScope(child: WeatherApp()));
 }
