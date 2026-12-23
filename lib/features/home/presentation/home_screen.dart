@@ -171,7 +171,7 @@ class _LocationHeader extends ConsumerWidget {
           tooltip: 'Saved locations',
           padding: EdgeInsets.zero,
           icon: const Icon(Icons.bookmark_outline_rounded, color: _textPrimary),
-          color: const Color(0xFF173D65),
+          color: Theme.of(context).colorScheme.surfaceContainerHigh,
           onSelected: (city) {
             ref.read(selectedLocationProvider.notifier).state = city;
             ref.invalidate(weatherProvider);
@@ -263,8 +263,10 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
   List<WeatherLocation> _results = [];
   bool _loading = false;
   String? _error;
+  int _searchGeneration = 0;
 
   Future<void> _search(String query) async {
+    final generation = ++_searchGeneration;
     if (query.trim().length < 2) {
       setState(() {
         _results = [];
@@ -278,14 +280,17 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
       _error = null;
     });
     try {
+      // Debounce city lookup and ignore stale responses from earlier queries.
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      if (!mounted || generation != _searchGeneration) return;
       final results = await _service.searchCities(query);
-      if (!mounted) return;
+      if (!mounted || generation != _searchGeneration) return;
       setState(() {
         _results = results;
         _loading = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || generation != _searchGeneration) return;
       setState(() {
         _loading = false;
         _error = 'Could not search cities. Check your connection and try again.';
@@ -320,7 +325,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                 hintStyle: const TextStyle(color: _textMuted),
                 prefixIcon: const Icon(Icons.search, color: _textMuted),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.09),
+                fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
               ),
               onChanged: _search,
