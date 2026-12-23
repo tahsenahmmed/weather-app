@@ -85,6 +85,38 @@ class _WeatherBackdropState extends State<_WeatherBackdrop>
             ),
           ),
         ),
+        // Blur the moving weather scene progressively beneath the transparent
+        // status bar, fading smoothly before the location header begins.
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 154,
+          child: IgnorePointer(
+            child: ClipRect(
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (bounds) => const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFFFFFFFF),
+                    Color(0xD9FFFFFF),
+                    Color(0x66FFFFFF),
+                    Color(0x00FFFFFF),
+                  ],
+                  stops: [0.0, 0.38, 0.72, 1.0],
+                ).createShader(bounds),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
+                  child: Container(
+                    color: Colors.white.withValues(alpha: 0.10),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
         widget.child,
       ],
     );
@@ -783,21 +815,47 @@ class _CurrentConditions extends StatelessWidget {
             ? Icons.water_drop_rounded
             : Icons.cloud_rounded;
 
+    final glowColor = current.weatherCode >= 95
+        ? const Color(0xFF9CB8FF)
+        : ([71, 73, 75, 77, 85, 86].contains(current.weatherCode)
+            ? const Color(0xFFC9E9FF)
+            : (current.weatherCode >= 51
+                ? const Color(0xFF83D5FF)
+                : (current.weatherCode == 0
+                    ? const Color(0xFFFFD58A)
+                    : const Color(0xFFB8D8FF))));
+
     return Column(
       children: [
-        Icon(icon, size: 82, color: const Color(0xFFFFE7A8)),
-        const SizedBox(height: 4),
+        Icon(icon, size: 76, color: const Color(0xFFFFE7A8)),
+        const SizedBox(height: 0),
         Text(
           '${current.temperature.round()}°',
-          style: const TextStyle(
+          textAlign: TextAlign.center,
+          style: TextStyle(
             color: _textPrimary,
-            fontSize: 92,
-            height: 1.05,
+            fontSize: 116,
+            height: 1.0,
             fontWeight: FontWeight.w200,
-            letterSpacing: -5,
+            letterSpacing: -7,
+            shadows: [
+              Shadow(
+                color: glowColor.withValues(alpha: 0.58),
+                blurRadius: 42,
+              ),
+              Shadow(
+                color: glowColor.withValues(alpha: 0.28),
+                blurRadius: 72,
+              ),
+              Shadow(
+                color: Colors.black.withValues(alpha: 0.24),
+                offset: const Offset(0, 9),
+                blurRadius: 18,
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 8),
         Text(
           weatherDescription(current.weatherCode),
           style: const TextStyle(color: _textPrimary, fontSize: 21),
@@ -1120,15 +1178,36 @@ class _WeatherCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        // A single shared glass treatment keeps every information card
+        // equally frosted while the animated weather scene moves behind it.
+        filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
         child: Container(
-          padding: const EdgeInsets.all(17),
+          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: _surface,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.white.withValues(alpha: 0.17),
+                Colors.white.withValues(alpha: 0.075),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.10),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
+              ),
+              BoxShadow(
+                color: Colors.white.withValues(alpha: 0.035),
+                blurRadius: 1,
+                spreadRadius: 1,
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
