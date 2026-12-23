@@ -293,34 +293,25 @@ class HomeScreen extends ConsumerWidget {
                     ),
                     children: [
                       _LocationHeader(location: ref.watch(selectedLocationProvider)),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 22),
                       _CurrentConditions(current: snapshot.current),
-                      const SizedBox(height: 20),
-                      _DayNightCycleCard(
-                        current: snapshot.current,
-                        day: snapshot.daily.isEmpty ? null : snapshot.daily.first,
-                      ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 22),
                       _WeatherAlertCard(
                         items: snapshot.hourly,
                         current: snapshot.current,
                       ),
-                      _RainTimelineCard(items: snapshot.hourly),
-                      const SizedBox(height: 18),
-                      if (wide)
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: _HourlyCard(items: snapshot.hourly)),
-                            const SizedBox(width: 16),
-                            Expanded(child: _DailyCard(items: snapshot.daily)),
-                          ],
-                        )
-                      else ...[
-                        _HourlyCard(items: snapshot.hourly),
+                      if (snapshot.daily.isNotEmpty) ...[
+                        _DayNightCycleCard(
+                          current: snapshot.current,
+                          day: snapshot.daily.first,
+                        ),
                         const SizedBox(height: 16),
-                        _DailyCard(items: snapshot.daily),
                       ],
+                      _HourlyCard(items: snapshot.hourly),
+                      const SizedBox(height: 16),
+                      _RainTimelineCard(items: snapshot.hourly),
+                      const SizedBox(height: 16),
+                      _DailyCard(items: snapshot.daily),
                       const SizedBox(height: 16),
                       _DetailsEntryCard(
                         current: snapshot.current,
@@ -346,83 +337,89 @@ class _LocationHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isSaved = ref.watch(savedLocationsProvider.notifier).contains(location);
-    return Column(
+    final savedLocations = ref.watch(savedLocationsProvider);
+
+    return Row(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.location_on_outlined, size: 17, color: _textMuted),
-                      const SizedBox(width: 5),
-                      Flexible(
-                        child: Text(
-                          location.name,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: _textPrimary,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    location.subtitle.isEmpty ? 'Selected location' : location.subtitle,
-                    style: const TextStyle(color: _textMuted, fontSize: 12),
-                  ),
-                ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                location.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: _textPrimary,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-            IconButton(
-              tooltip: 'Search city',
-              onPressed: () => showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: const Color(0xFF173D65),
-                builder: (_) => const _CitySearchSheet(),
+              const SizedBox(height: 3),
+              Text(
+                location.subtitle.isEmpty ? 'Selected location' : location.subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: _textMuted, fontSize: 12),
               ),
-              icon: const Icon(Icons.search, color: _textPrimary),
-            ),
-          ],
+            ],
+          ),
         ),
-        const SizedBox(height: 4),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            IconButton(
-              visualDensity: VisualDensity.compact,
-              tooltip: isSaved ? 'Remove saved location' : 'Save location',
-              onPressed: () => ref.read(savedLocationsProvider.notifier).toggle(location),
-              icon: Icon(isSaved ? Icons.bookmark : Icons.bookmark_border, color: _textPrimary),
-            ),
-            PopupMenuButton<WeatherLocation>(
-              tooltip: 'Saved locations',
-              icon: const Icon(Icons.location_city, color: _textPrimary),
-              color: const Color(0xFF173D65),
-              onSelected: (city) {
-                ref.read(selectedLocationProvider.notifier).state = city;
-                ref.invalidate(weatherProvider);
-              },
-              itemBuilder: (context) => ref.watch(savedLocationsProvider).map((city) {
-                return PopupMenuItem<WeatherLocation>(
-                  value: city,
-                  child: Text(city.name, style: const TextStyle(color: _textPrimary)),
-                );
-              }).toList(),
-            ),
-            IconButton(
-              visualDensity: VisualDensity.compact,
-              tooltip: 'Use my current location',
-              onPressed: () => _useCurrentLocation(context, ref),
-              icon: const Icon(Icons.my_location, color: _textPrimary),
-            ),
-          ],
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+          tooltip: 'Search city',
+          onPressed: () => showModalBottomSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: const Color(0xFF173D65),
+            builder: (_) => const _CitySearchSheet(),
+          ),
+          icon: const Icon(Icons.search_rounded, color: _textPrimary),
+        ),
+        PopupMenuButton<WeatherLocation>(
+          tooltip: 'Saved locations',
+          padding: EdgeInsets.zero,
+          icon: const Icon(Icons.bookmark_outline_rounded, color: _textPrimary),
+          color: const Color(0xFF173D65),
+          onSelected: (city) {
+            ref.read(selectedLocationProvider.notifier).state = city;
+            ref.invalidate(weatherProvider);
+          },
+          itemBuilder: (context) => savedLocations.isEmpty
+              ? [
+                  const PopupMenuItem<WeatherLocation>(
+                    enabled: false,
+                    child: Text(
+                      'No saved places yet',
+                      style: TextStyle(color: _textMuted),
+                    ),
+                  ),
+                ]
+              : savedLocations.map((city) {
+                  return PopupMenuItem<WeatherLocation>(
+                    value: city,
+                    child: Text(city.name, style: const TextStyle(color: _textPrimary)),
+                  );
+                }).toList(),
+        ),
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+          tooltip: 'Use my current location',
+          onPressed: () => _useCurrentLocation(context, ref),
+          icon: const Icon(Icons.my_location_rounded, color: _textPrimary),
+        ),
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+          tooltip: isSaved ? 'Remove saved location' : 'Save location',
+          onPressed: () => ref.read(savedLocationsProvider.notifier).toggle(location),
+          icon: Icon(
+            isSaved ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
+            color: _textPrimary,
+          ),
         ),
       ],
     );
@@ -753,6 +750,7 @@ class _RainTimelineCard extends StatelessWidget {
           ? item.precipitationProbability
           : value,
     );
+    if (peak < 20) return const SizedBox.shrink();
     final rainHours = next.where((item) => item.precipitationProbability >= 30).toList();
     final firstRain = rainHours.isEmpty ? null : rainHours.first;
     return _WeatherCard(
@@ -1181,7 +1179,7 @@ class _WeatherCard extends StatelessWidget {
       child: BackdropFilter(
         // A single shared glass treatment keeps every information card
         // equally frosted while the animated weather scene moves behind it.
-        filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
