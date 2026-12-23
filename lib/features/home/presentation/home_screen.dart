@@ -1299,12 +1299,15 @@ class _WeatherCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: TextStyle(
-              color: colors.onSurfaceVariant,
-              fontSize: 11,
-              letterSpacing: 0.7,
-              fontWeight: FontWeight.w700,
-            )),
+            Text(
+              title,
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                fontSize: 11,
+                letterSpacing: 0.7,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 14),
             child,
           ],
@@ -1333,10 +1336,14 @@ class _ErrorView extends StatelessWidget {
             const SizedBox(height: 16),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 8),
-            Text(detail, textAlign: TextAlign.center, style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontSize: 12,
-            )),
+            Text(
+              detail,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 12,
+              ),
+            ),
             const SizedBox(height: 18),
             FilledButton(onPressed: onRetry, child: const Text('Try again')),
           ],
