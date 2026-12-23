@@ -72,7 +72,7 @@ class HomeScreen extends ConsumerWidget {
                     children: [
                       _LocationHeader(location: ref.watch(selectedLocationProvider)),
                       const SizedBox(height: 22),
-                      _CurrentConditions(current: snapshot.current),
+                      _CurrentConditions(current: snapshot.current, airQuality: snapshot.airQuality),
                       const SizedBox(height: 22),
                       _WeatherAlertCard(
                         items: snapshot.hourly,
@@ -83,6 +83,8 @@ class HomeScreen extends ConsumerWidget {
                           current: snapshot.current,
                           day: snapshot.daily.first,
                         ),
+                        const SizedBox(height: 16),
+                        _MoonPhaseCard(time: snapshot.current.time),
                         const SizedBox(height: 16),
                       ],
                       _RainTimelineCard(items: snapshot.hourly),
@@ -604,10 +606,92 @@ class _RainTimelineCard extends StatelessWidget {
   }
 }
 
+
+class _PrimaryWeatherMetric extends StatelessWidget {
+  const _PrimaryWeatherMetric({required this.icon, required this.label, required this.value});
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = Theme.of(context).colorScheme.onPrimaryContainer;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.13),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: foreground.withValues(alpha: 0.12)),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 17, color: foreground.withValues(alpha: 0.85)),
+        const SizedBox(width: 7),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(label, style: TextStyle(color: foreground.withValues(alpha: 0.72), fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.45)),
+          Text(value, style: TextStyle(color: foreground, fontSize: 15, fontWeight: FontWeight.w700)),
+        ]),
+      ]),
+    );
+  }
+}
+
+class _MoonPhaseCard extends StatelessWidget {
+  const _MoonPhaseCard({required this.time});
+  final DateTime time;
+
+  @override
+  Widget build(BuildContext context) {
+    final referenceNewMoon = DateTime.utc(2000, 1, 6, 18, 14);
+    const synodicMonthDays = 29.530588853;
+    final utc = time.toUtc();
+    final rawAge = (utc.difference(referenceNewMoon).inMilliseconds / Duration.millisecondsPerDay) % synodicMonthDays;
+    final age = rawAge < 0 ? rawAge + synodicMonthDays : rawAge;
+    final illumination = (1 - math.cos(2 * math.pi * age / synodicMonthDays)) / 2;
+    final phase = age < 1.85 ? 'New moon' : age < 5.54 ? 'Waxing crescent' : age < 9.23 ? 'First quarter' : age < 12.92 ? 'Waxing gibbous' : age < 16.61 ? 'Full moon' : age < 20.30 ? 'Waning gibbous' : age < 23.99 ? 'Last quarter' : age < 27.68 ? 'Waning crescent' : 'New moon';
+    final colors = Theme.of(context).colorScheme;
+
+    return _WeatherCard(
+      title: 'MOON PHASE',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.nightlight_round, color: Color(0xFFE6D9FF), size: 25),
+          const SizedBox(width: 11),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(phase, style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 3),
+            Text('\${(illumination * 100).round()}% illuminated', style: const TextStyle(color: _textMuted, fontSize: 12)),
+          ])),
+          Text('\${age.toStringAsFixed(1)} days', style: const TextStyle(color: _textMuted, fontSize: 11)),
+        ]),
+        const SizedBox(height: 15),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0, end: illumination),
+            duration: const Duration(milliseconds: 1100),
+            curve: Curves.easeOutCubic,
+            builder: (context, value, _) => LinearProgressIndicator(
+              value: value, minHeight: 9,
+              backgroundColor: colors.surfaceContainerHighest,
+              color: const Color(0xFFC9B7FF),
+            ),
+          ),
+        ),
+        const SizedBox(height: 7),
+        const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text('New moon', style: TextStyle(color: _textMuted, fontSize: 10)),
+          Text('Full moon', style: TextStyle(color: _textMuted, fontSize: 10)),
+        ]),
+      ]),
+    );
+  }
+}
+
 class _CurrentConditions extends StatelessWidget {
-  const _CurrentConditions({required this.current});
+  const _CurrentConditions({required this.current, required this.airQuality});
 
   final CurrentWeather current;
+  final AirQuality? airQuality;
 
   @override
   Widget build(BuildContext context) {
@@ -713,13 +797,15 @@ class _CurrentConditions extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: 5),
-            Text(
-              'Feels like ${current.apparentTemperature.round()}°',
-              style: TextStyle(
-                color: colors.onPrimaryContainer.withValues(alpha: 0.78),
-                fontSize: 14,
-              ),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 9,
+              runSpacing: 9,
+              children: [
+                _PrimaryWeatherMetric(icon: Icons.thermostat_rounded, label: 'FEELS LIKE', value: '${current.apparentTemperature.round()}°'),
+                _PrimaryWeatherMetric(icon: Icons.water_drop_outlined, label: 'DEW POINT', value: '${current.value('dew_point_2m').round()}°'),
+                _PrimaryWeatherMetric(icon: Icons.air_rounded, label: 'US AQI', value: airQuality?.values['us_aqi']?.round().toString() ?? '—'),
+              ],
             ),
           ],
               ),
