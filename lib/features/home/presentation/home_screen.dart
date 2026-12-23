@@ -882,63 +882,129 @@ class _HourlyCard extends StatelessWidget {
   const _HourlyCard({required this.items});
 
   final List<HourForecast> items;
+
+  IconData _iconFor(int code) {
+    if (code == 0) return Icons.wb_sunny_rounded;
+    if (code >= 95) return Icons.thunderstorm_rounded;
+    if (code >= 71 && code <= 86) return Icons.ac_unit_rounded;
+    if (code >= 51 || (code >= 80 && code <= 82)) return Icons.water_drop_rounded;
+    if (code == 45 || code == 48) return Icons.foggy;
+    return Icons.cloud_rounded;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final visibleItems = items.take(24).toList();
+
     return _WeatherCard(
-      title: 'NEXT 24 HOURS',
-      child: SizedBox(
-        height: 104,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          itemCount: items.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 22),
-          itemBuilder: (context, index) {
-            final item = items[index];
-            final label = index == 0
-                ? 'Now'
-                : DateFormat('ha').format(item.time);
-            return InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () => showModalBottomSheet<void>(
-                context: context,
-                backgroundColor: const Color(0xFF173D65),
-                isScrollControlled: true,
-                builder: (_) => _HourlyDetailsSheet(item: item, label: label),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(label, style: const TextStyle(color: _textMuted)),
-                    Icon(
-                      item.weatherCode == 0
-                          ? Icons.wb_sunny_rounded
-                          : item.weatherCode >= 51
-                              ? Icons.water_drop_rounded
-                              : Icons.cloud_outlined,
-                      color: const Color(0xFFFFE7A8),
-                      size: 23,
-                    ),
-                    Text(
-                      '${item.temperature.round()}°',
-                      style: const TextStyle(
-                        color: _textPrimary,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
+      title: 'HOURLY FORECAST',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'The next hours at a glance',
+            style: theme.textTheme.bodyMedium?.copyWith(color: _textMuted),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 166,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: visibleItems.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (context, index) {
+                final item = visibleItems[index];
+                final label = index == 0 ? 'Now' : DateFormat('ha').format(item.time);
+                final feelsLike = item.value('apparent_temperature').round();
+                final wind = item.value('wind_speed_10m').round();
+                final humidity = item.value('relative_humidity_2m').round();
+                return SizedBox(
+                  width: 112,
+                  child: Material(
+                    color: index == 0
+                        ? theme.colorScheme.primaryContainer.withValues(alpha: 0.30)
+                        : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.42),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                      side: BorderSide(
+                        color: Colors.white.withValues(alpha: index == 0 ? 0.25 : 0.10),
                       ),
                     ),
-                    if (item.precipitationProbability >= 30)
-                      Text(
-                        '${item.precipitationProbability}% rain',
-                        style: const TextStyle(color: Color(0xFF9EDBFF), fontSize: 9),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(24),
+                      onTap: () => showModalBottomSheet<void>(
+                        context: context,
+                        backgroundColor: theme.colorScheme.surfaceContainerHigh,
+                        showDragHandle: true,
+                        isScrollControlled: true,
+                        builder: (_) => _HourlyDetailsSheet(item: item, label: label),
                       ),
-                  ],
-                ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(label, style: theme.textTheme.labelLarge?.copyWith(color: _textPrimary)),
+                            Icon(_iconFor(item.weatherCode), color: theme.colorScheme.tertiary, size: 26),
+                            Text(
+                              '${item.temperature.round()}°',
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                color: _textPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Column(
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.thermostat_outlined, size: 13, color: _textMuted),
+                                    const SizedBox(width: 3),
+                                    Text('${feelsLike}°', style: theme.textTheme.labelSmall?.copyWith(color: _textMuted)),
+                                    const SizedBox(width: 7),
+                                    Icon(Icons.air_rounded, size: 13, color: _textMuted),
+                                    const SizedBox(width: 2),
+                                    Text('$wind', style: theme.textTheme.labelSmall?.copyWith(color: _textMuted)),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.water_drop_outlined, size: 12, color: const Color(0xFF9EDBFF)),
+                                    const SizedBox(width: 3),
+                                    Text('${item.precipitationProbability}%', style: theme.textTheme.labelSmall?.copyWith(color: const Color(0xFF9EDBFF))),
+                                    const SizedBox(width: 7),
+                                    Icon(Icons.opacity_rounded, size: 12, color: _textMuted),
+                                    const SizedBox(width: 2),
+                                    Text('$humidity%', style: theme.textTheme.labelSmall?.copyWith(color: _textMuted)),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Icon(Icons.touch_app_rounded, size: 15, color: theme.colorScheme.tertiary),
+              const SizedBox(width: 6),
+              Text(
+                'Tap an hour for the full forecast',
+                style: theme.textTheme.labelMedium?.copyWith(color: _textMuted),
               ),
-            );
-          },
-        ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -1067,7 +1133,8 @@ class _DailyCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               onTap: () => showModalBottomSheet<void>(
                 context: context,
-                backgroundColor: const Color(0xFF173D65),
+                backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+                showDragHandle: true,
                 isScrollControlled: true,
                 builder: (_) => _DailyDetailsSheet(
                   item: items[i],
