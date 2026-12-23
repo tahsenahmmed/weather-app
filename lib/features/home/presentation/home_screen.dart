@@ -151,6 +151,13 @@ class _LocationHeader extends ConsumerWidget {
         IconButton(
           visualDensity: VisualDensity.compact,
           constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+          tooltip: 'Refresh weather',
+          onPressed: () => ref.invalidate(weatherProvider),
+          icon: const Icon(Icons.refresh_rounded, color: _textPrimary),
+        ),
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
           tooltip: 'Search city',
           onPressed: () => showModalBottomSheet<void>(
             context: context,
