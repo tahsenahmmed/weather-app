@@ -100,10 +100,12 @@ class WeatherService {
         final airTimes = (airHourlyData['time'] as List).cast<String>();
         final airHourly = <AirQualityHour>[];
         for (var i = 0; i < airTimes.length; i++) {
-          airHourly.add(AirQualityHour(
-            time: DateTime.parse(airTimes[i]),
-            values: _numericValues(airHourlyData, i),
-          ));
+          airHourly.add(
+            AirQualityHour(
+              time: DateTime.parse(airTimes[i]),
+              values: _numericValues(airHourlyData, i),
+            ),
+          );
         }
         airQuality = AirQuality.fromJson(
           Map<String, dynamic>.from(airData['current'] as Map),
