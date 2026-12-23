@@ -56,11 +56,15 @@ class DayForecast {
     required this.date,
     required this.values,
     required this.weatherCode,
+    this.sunrise,
+    this.sunset,
   });
 
   final DateTime date;
   final Map<String, double?> values;
   final int weatherCode;
+  final String? sunrise;
+  final String? sunset;
 
   double value(String key) => values[key] ?? 0;
   double get maxTemperature => value('temperature_2m_max');
