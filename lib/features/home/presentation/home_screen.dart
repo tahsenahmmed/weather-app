@@ -36,6 +36,9 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final weather = ref.watch(weatherProvider);
     final wide = MediaQuery.sizeOf(context).width >= 760;
+    ref.listen(selectedLocationProvider, (_, next) {
+      saveSelectedLocation(next);
+    });
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
