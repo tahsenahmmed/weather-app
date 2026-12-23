@@ -60,7 +60,7 @@ class HomeScreen extends ConsumerWidget {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(child: _HourlyCard(items: snapshot.hourly, airQuality: snapshot.airQuality)),
+                            Expanded(child: _HourlyCard(items: snapshot.hourly)),
                             const SizedBox(width: 16),
                             Expanded(child: _DailyCard(items: snapshot.daily)),
                           ],
@@ -336,15 +336,13 @@ class _CurrentConditions extends StatelessWidget {
 }
 
 class _HourlyCard extends StatelessWidget {
-  const _HourlyCard({required this.items, required this.airQuality});
+  const _HourlyCard({required this.items});
 
   final List<HourForecast> items;
-  final AirQuality? airQuality;
-
   @override
   Widget build(BuildContext context) {
     return _WeatherCard(
-      title: 'HOURLY FORECAST',
+      title: 'NEXT 24 HOURS',
       child: SizedBox(
         height: 104,
         child: ListView.separated(
@@ -377,19 +375,12 @@ class _HourlyCard extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                Text(
-                  '${item.precipitationProbability}% rain',
-                  style: const TextStyle(color: Color(0xFF9EDBFF), fontSize: 10),
-                ),
-                Text(
-                  '${item.value('wind_speed_10m').round()} km/h wind',
-                  style: const TextStyle(color: _textMuted, fontSize: 9),
-                ),
-                if (airHour?.values['us_aqi'] != null)
+                if (item.precipitationProbability >= 30)
                   Text(
-                    'AQI ${airHour!.value('us_aqi').round()}',
-                    style: const TextStyle(color: Color(0xFFB7E6C5), fontSize: 9),
+                    '${item.precipitationProbability}% rain',
+                    style: const TextStyle(color: Color(0xFF9EDBFF), fontSize: 9),
                   ),
+
               ],
             );
           },
@@ -447,35 +438,7 @@ class _DailyCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 7),
-                Wrap(
-                  spacing: 14,
-                  runSpacing: 4,
-                  children: [
-                    Text(
-                      'UV ${items[i].value('uv_index_max').toStringAsFixed(1)}',
-                      style: const TextStyle(color: _textMuted, fontSize: 10),
-                    ),
-                    Text(
-                      'Rain ${items[i].value('precipitation_probability_max').round()}%',
-                      style: const TextStyle(color: _textMuted, fontSize: 10),
-                    ),
-                    Text(
-                      'Wind ${items[i].value('wind_speed_10m_max').round()} km/h',
-                      style: const TextStyle(color: _textMuted, fontSize: 10),
-                    ),
-                    if (items[i].sunrise != null)
-                      Text(
-                        'Sunrise ${DateFormat('h:mm a').format(DateTime.parse(items[i].sunrise!))}',
-                        style: const TextStyle(color: _textMuted, fontSize: 10),
-                      ),
-                    if (items[i].sunset != null)
-                      Text(
-                        'Sunset ${DateFormat('h:mm a').format(DateTime.parse(items[i].sunset!))}',
-                        style: const TextStyle(color: _textMuted, fontSize: 10),
-                      ),
-                  ],
-                ),
+
               ],
             ),
           ],
@@ -517,7 +480,7 @@ class _DetailsEntryCard extends StatelessWidget {
                   const Text('Explore all conditions', style: TextStyle(color: _textPrimary, fontSize: 15, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
                   Text(
-                    aqi == null ? 'Humidity, wind, UV and more' : 'Air quality index \${aqi.round()} · Humidity, wind and more',
+                    aqi == null ? 'Humidity, wind, UV and more' : 'Air quality index ${aqi.round()} · Humidity, wind and more',
                     style: const TextStyle(color: _textMuted, fontSize: 12),
                   ),
                 ],
