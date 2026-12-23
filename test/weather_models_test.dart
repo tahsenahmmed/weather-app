@@ -2,6 +2,42 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:weather_app/features/weather/data/weather_models.dart';
 
 void main() {
+  group('hourly forecast time alignment', () {
+    test('starts at the current local hour, not midnight', () {
+      final hourly = <String, dynamic>{
+        'time': ['2026-12-23T00:00', '2026-12-23T09:00', '2026-12-23T10:00', '2026-12-23T11:00'],
+        'temperature_2m': [20, 25, 26, 27],
+        'precipitation_probability': [0, 10, 20, 30],
+        'weather_code': [0, 1, 2, 3],
+        'is_day': [0, 1, 1, 1],
+      };
+
+      final result = buildHourlyForecast(
+        hourly,
+        DateTime(2026, 12, 23, 10, 42),
+      );
+
+      expect(result, hasLength(2));
+      expect(result.first.time, DateTime(2026, 12, 23, 10));
+      expect(result.first.temperature, 26);
+      expect(result.first.precipitationProbability, 20);
+      expect(result.last.time, DateTime(2026, 12, 23, 11));
+    });
+
+    test('limits the visible forecast to 24 future/current hours', () {
+      final times = List.generate(
+        30,
+        (i) => '2026-12-23T${i.toString().padLeft(2, '0')}:00',
+      );
+      final result = buildHourlyForecast({
+        'time': times,
+        'temperature_2m': List<num>.generate(30, (i) => i),
+      }, DateTime(2026, 12, 23, 3));
+      expect(result, hasLength(24));
+      expect(result.first.temperature, 3);
+    });
+  });
+
   group('weatherDescription', () {
     test('maps clear sky correctly', () {
       expect(weatherDescription(0), 'Clear sky');
