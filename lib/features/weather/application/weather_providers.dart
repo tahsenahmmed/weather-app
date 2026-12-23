@@ -38,26 +38,37 @@ class SavedLocationsNotifier extends StateNotifier<List<WeatherLocation>> {
     }).toList();
   }
 
-  bool contains(WeatherLocation location) => state.any((item) =>
-      item.latitude == location.latitude && item.longitude == location.longitude);
+  bool contains(WeatherLocation location) => state.any(
+        (item) => item.latitude == location.latitude &&
+            item.longitude == location.longitude,
+      );
 
   Future<void> toggle(WeatherLocation location) async {
     final updated = [...state];
     if (contains(location)) {
-      updated.removeWhere((item) =>
-          item.latitude == location.latitude && item.longitude == location.longitude);
+      updated.removeWhere(
+        (item) => item.latitude == location.latitude &&
+            item.longitude == location.longitude,
+      );
     } else {
       updated.add(location);
     }
     state = updated;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_key, updated.map((item) => jsonEncode({
-      'name': item.name,
-      'country': item.country,
-      'admin1': item.admin1,
-      'latitude': item.latitude,
-      'longitude': item.longitude,
-    })).toList());
+    await prefs.setStringList(
+      _key,
+      updated
+          .map(
+            (item) => jsonEncode({
+              'name': item.name,
+              'country': item.country,
+              'admin1': item.admin1,
+              'latitude': item.latitude,
+              'longitude': item.longitude,
+            }),
+          )
+          .toList(),
+    );
   }
 }
 
