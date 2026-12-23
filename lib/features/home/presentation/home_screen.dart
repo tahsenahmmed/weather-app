@@ -724,7 +724,6 @@ class _CurrentConditions extends StatelessWidget {
           ],
         ),
       ),
-      ),
     );
   }
 }
