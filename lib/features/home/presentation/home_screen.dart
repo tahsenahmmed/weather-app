@@ -14,7 +14,6 @@ import '../../weather/data/weather_models.dart';
 
 const _textPrimary = Color(0xFFF4F8FF);
 const _textMuted = Color(0xFFC5D6E8);
-const _surface = Color(0x24FFFFFF);
 
 List<Color> _weatherPalette(int code, bool isDay) {
   if ([71, 73, 75, 77, 85, 86].contains(code)) return isDay ? [const Color(0xFF7896AD), const Color(0xFF45647F), const Color(0xFF263D55)] : [const Color(0xFF344B64), const Color(0xFF1F334A), const Color(0xFF101D30)];
