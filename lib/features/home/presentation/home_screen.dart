@@ -407,34 +407,58 @@ class _DailyCard extends StatelessWidget {
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0)
               Divider(color: Colors.white.withValues(alpha: 0.10), height: 16),
-            Row(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    i == 0 ? 'Today' : DateFormat('EEE').format(items[i].date),
-                    style: const TextStyle(color: _textPrimary),
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        i == 0 ? 'Today' : DateFormat('EEE').format(items[i].date),
+                        style: const TextStyle(color: _textPrimary),
+                      ),
+                    ),
+                    Icon(
+                      items[i].weatherCode == 0
+                          ? Icons.wb_sunny_outlined
+                          : Icons.cloud_outlined,
+                      color: const Color(0xFFFFE7A8),
+                      size: 20,
+                    ),
+                    const SizedBox(width: 14),
+                    Text(
+                      '${items[i].minTemperature.round()}°',
+                      style: const TextStyle(color: _textMuted),
+                    ),
+                    const SizedBox(width: 12),
+                    SizedBox(
+                      width: 38,
+                      child: Text(
+                        '${items[i].maxTemperature.round()}°',
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(color: _textPrimary),
+                      ),
+                    ),
+                  ],
                 ),
-                Icon(
-                  items[i].weatherCode == 0
-                      ? Icons.wb_sunny_outlined
-                      : Icons.cloud_outlined,
-                  color: const Color(0xFFFFE7A8),
-                  size: 20,
-                ),
-                const SizedBox(width: 14),
-                Text(
-                  '${items[i].minTemperature.round()}°',
-                  style: const TextStyle(color: _textMuted),
-                ),
-                const SizedBox(width: 12),
-                SizedBox(
-                  width: 38,
-                  child: Text(
-                    '${items[i].maxTemperature.round()}°',
-                    textAlign: TextAlign.end,
-                    style: const TextStyle(color: _textPrimary),
-                  ),
+                const SizedBox(height: 7),
+                Wrap(
+                  spacing: 14,
+                  runSpacing: 4,
+                  children: [
+                    Text('UV ${items[i].value('uv_index_max').toStringAsFixed(1)}',
+                        style: const TextStyle(color: _textMuted, fontSize: 10)),
+                    Text('Rain ${items[i].value('precipitation_probability_max').round()}%',
+                        style: const TextStyle(color: _textMuted, fontSize: 10)),
+                    Text('Wind ${items[i].value('wind_speed_10m_max').round()} km/h',
+                        style: const TextStyle(color: _textMuted, fontSize: 10)),
+                    if (items[i].sunrise != null)
+                      Text('Sunrise ${DateFormat('h:mm a').format(DateTime.parse(items[i].sunrise!))}',
+                          style: const TextStyle(color: _textMuted, fontSize: 10)),
+                    if (items[i].sunset != null)
+                      Text('Sunset ${DateFormat('h:mm a').format(DateTime.parse(items[i].sunset!))}',
+                          style: const TextStyle(color: _textMuted, fontSize: 10)),
+                  ],
                 ),
               ],
             ),
