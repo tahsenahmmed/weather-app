@@ -71,7 +71,7 @@ class HomeScreen extends ConsumerWidget {
                         _DailyCard(items: snapshot.daily),
                       ],
                       const SizedBox(height: 16),
-                      _DetailsGrid(current: snapshot.current),
+                      _DetailsGrid(current: snapshot.current, airQuality: snapshot.airQuality),
                       const SizedBox(height: 20),
                       const Center(
                         child: Text(
@@ -359,9 +359,13 @@ class _HourlyCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(label, style: const TextStyle(color: _textMuted)),
-                const Icon(
-                  Icons.cloud_outlined,
-                  color: Color(0xFFFFE7A8),
+                Icon(
+                  item.weatherCode == 0
+                      ? Icons.wb_sunny_rounded
+                      : item.weatherCode >= 51
+                          ? Icons.water_drop_rounded
+                          : Icons.cloud_outlined,
+                  color: const Color(0xFFFFE7A8),
                   size: 23,
                 ),
                 Text(
@@ -438,18 +442,38 @@ class _DailyCard extends StatelessWidget {
 }
 
 class _DetailsGrid extends StatelessWidget {
-  const _DetailsGrid({required this.current});
+  const _DetailsGrid({required this.current, required this.airQuality});
 
   final CurrentWeather current;
+  final AirQuality? airQuality;
 
   @override
   Widget build(BuildContext context) {
-    final details = [
+    final metrics = <(String, String, IconData)>[
       ('FEELS LIKE', '${current.apparentTemperature.round()}°', Icons.thermostat),
       ('HUMIDITY', '${current.humidity}%', Icons.water_drop_outlined),
       ('WIND', '${current.windSpeed.round()} km/h', Icons.air),
+      ('WIND GUSTS', '${current.value('wind_gusts_10m').round()} km/h', Icons.air),
+      ('WIND DIRECTION', '${current.value('wind_direction_10m').round()}°', Icons.explore_outlined),
       ('PRECIPITATION', '${current.precipitation} mm', Icons.umbrella_outlined),
+      ('RAIN', '${current.value('rain')} mm', Icons.grain),
+      ('SHOWERS', '${current.value('showers')} mm', Icons.water),
+      ('SNOWFALL', '${current.value('snowfall')} cm', Icons.ac_unit),
+      ('CLOUD COVER', '${current.value('cloud_cover').round()}%', Icons.cloud_outlined),
+      ('SEA LEVEL PRESSURE', '${current.value('pressure_msl').round()} hPa', Icons.speed),
+      ('SURFACE PRESSURE', '${current.value('surface_pressure').round()} hPa', Icons.compress),
     ];
+
+    if (airQuality != null) {
+      metrics.addAll([
+        ('AIR QUALITY (US AQI)', airQuality!.value('us_aqi').round().toString(), Icons.air),
+        ('AIR QUALITY (EU AQI)', airQuality!.value('european_aqi').round().toString(), Icons.eco_outlined),
+        ('PM2.5', '${airQuality!.value('pm2_5').toStringAsFixed(1)} µg/m³', Icons.blur_on),
+        ('PM10', '${airQuality!.value('pm10').toStringAsFixed(1)} µg/m³', Icons.blur_on),
+        ('OZONE', '${airQuality!.value('ozone').toStringAsFixed(1)} µg/m³', Icons.wb_sunny_outlined),
+        ('NITROGEN DIOXIDE', '${airQuality!.value('nitrogen_dioxide').toStringAsFixed(1)} µg/m³', Icons.science_outlined),
+      ]);
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -462,7 +486,7 @@ class _DetailsGrid extends StatelessWidget {
           mainAxisSpacing: 12,
           childAspectRatio: 1.55,
           children: [
-            for (final item in details)
+            for (final item in metrics)
               _WeatherCard(
                 title: item.$1,
                 child: Column(
@@ -472,9 +496,11 @@ class _DetailsGrid extends StatelessWidget {
                     const Spacer(),
                     Text(
                       item.$2,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: _textPrimary,
-                        fontSize: 21,
+                        fontSize: 19,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
