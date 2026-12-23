@@ -71,20 +71,41 @@ class DayForecast {
   double get minTemperature => value('temperature_2m_min');
 }
 
-class AirQuality {
-  const AirQuality({required this.time, required this.values});
+class AirQualityHour {
+  const AirQualityHour({required this.time, required this.values});
 
   final DateTime time;
   final Map<String, double?> values;
 
   double value(String key) => values[key] ?? 0;
+}
 
-  factory AirQuality.fromJson(Map<String, dynamic> json) {
+class AirQuality {
+  const AirQuality({
+    required this.time,
+    required this.values,
+    this.hourly = const [],
+  });
+
+  final DateTime time;
+  final Map<String, double?> values;
+  final List<AirQualityHour> hourly;
+
+  double value(String key) => values[key] ?? 0;
+
+  factory AirQuality.fromJson(
+    Map<String, dynamic> json, {
+    List<AirQualityHour> hourly = const [],
+  }) {
     final values = <String, double?>{};
     for (final entry in json.entries) {
       if (entry.value is num) values[entry.key] = (entry.value as num).toDouble();
     }
-    return AirQuality(time: DateTime.parse(json['time'] as String), values: values);
+    return AirQuality(
+      time: DateTime.parse(json['time'] as String),
+      values: values,
+      hourly: hourly,
+    );
   }
 }
 
