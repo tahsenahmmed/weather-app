@@ -1063,10 +1063,20 @@ class _DailyCard extends StatelessWidget {
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0)
               Divider(color: Colors.white.withValues(alpha: 0.10), height: 16),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => showModalBottomSheet<void>(
+                context: context,
+                backgroundColor: const Color(0xFF173D65),
+                isScrollControlled: true,
+                builder: (_) => _DailyDetailsSheet(
+                  item: items[i],
+                  isToday: i == 0,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Row(
                   children: [
                     Expanded(
                       child: Text(
@@ -1095,14 +1105,158 @@ class _DailyCard extends StatelessWidget {
                         style: const TextStyle(color: _textPrimary),
                       ),
                     ),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.chevron_right_rounded, color: _textMuted, size: 18),
                   ],
                 ),
-
-              ],
+              ),
             ),
           ],
         ],
       ),
+    );
+  }
+}
+
+class _DailyDetailsSheet extends StatelessWidget {
+  const _DailyDetailsSheet({required this.item, required this.isToday});
+
+  final DayForecast item;
+  final bool isToday;
+
+  @override
+  Widget build(BuildContext context) {
+    DateTime? parse(String? value) =>
+        value == null ? null : DateTime.tryParse(value);
+    final sunrise = parse(item.sunrise);
+    final sunset = parse(item.sunset);
+    final metrics = <(String, String, IconData)>[
+      ('Rain chance', '${item.value('precipitation_probability_max').round()}%', Icons.umbrella_outlined),
+      ('Rain amount', '${item.value('precipitation_sum').toStringAsFixed(1)} mm', Icons.water_drop_outlined),
+      ('Max wind', '${item.value('wind_speed_10m_max').round()} km/h', Icons.air_rounded),
+      ('UV index', item.value('uv_index_max').toStringAsFixed(1), Icons.wb_sunny_outlined),
+    ];
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    isToday ? 'Today' : DateFormat('EEEE, MMM d').format(item.date),
+                    style: const TextStyle(
+                      color: _textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Close',
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded, color: _textMuted),
+                ),
+              ],
+            ),
+            Text(
+              weatherDescription(item.weatherCode),
+              style: const TextStyle(color: _textMuted, fontSize: 14),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                const Icon(Icons.thermostat_rounded, color: Color(0xFFFFD98A), size: 28),
+                const SizedBox(width: 9),
+                Text(
+                  '${item.minTemperature.round()}°',
+                  style: const TextStyle(color: _textMuted, fontSize: 27, fontWeight: FontWeight.w300),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  '${item.maxTemperature.round()}°',
+                  style: const TextStyle(color: _textPrimary, fontSize: 38, fontWeight: FontWeight.w300),
+                ),
+              ],
+            ),
+            if (sunrise != null || sunset != null) ...[
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  if (sunrise != null)
+                    Expanded(child: _SunTimeTile(label: 'Sunrise', time: sunrise, icon: Icons.wb_twilight_rounded)),
+                  if (sunset != null)
+                    Expanded(child: _SunTimeTile(label: 'Sunset', time: sunset, icon: Icons.nights_stay_outlined)),
+                ],
+              ),
+            ],
+            const SizedBox(height: 16),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: 2.4,
+              children: [
+                for (final metric in metrics)
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(metric.$3, color: _textMuted, size: 18),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(metric.$2, style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.w600)),
+                              Text(metric.$1, style: const TextStyle(color: _textMuted, fontSize: 10)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SunTimeTile extends StatelessWidget {
+  const _SunTimeTile({required this.label, required this.time, required this.icon});
+
+  final String label;
+  final DateTime time;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, color: const Color(0xFFFFD98A), size: 20),
+        const SizedBox(width: 8),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: const TextStyle(color: _textMuted, fontSize: 11)),
+            Text(DateFormat('h:mm a').format(time), style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.w600)),
+          ],
+        ),
+      ],
     );
   }
 }
