@@ -442,7 +442,9 @@ class _DayNightCycleCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Positioned(
+                    AnimatedPositioned(
+                      duration: const Duration(milliseconds: 900),
+                      curve: Curves.easeInOutCubic,
                       left: x - 12,
                       child: Container(
                         width: 24,
@@ -571,7 +573,9 @@ class _RainTimelineCard extends StatelessWidget {
             Expanded(child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: Column(children: [
-                Container(
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 700),
+                  curve: Curves.easeOutCubic,
                   height: 34 * item.precipitationProbability / 100 + 3,
                   decoration: BoxDecoration(
                     color: const Color(0xFF8FD5FF).withValues(
@@ -622,7 +626,23 @@ class _CurrentConditions extends StatelessWidget {
       color: colors.primaryContainer,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
       clipBehavior: Clip.antiAlias,
-      child: Padding(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 900),
+        curve: Curves.easeInOut,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: current.weatherCode >= 95
+                ? [colors.tertiaryContainer, const Color(0xFF30264F)]
+                : current.weatherCode >= 51
+                    ? [colors.secondaryContainer, const Color(0xFF202E4A)]
+                    : current.weatherCode == 0
+                        ? [colors.primaryContainer, const Color(0xFF72558D)]
+                        : [colors.primaryContainer, colors.surfaceContainerHigh],
+          ),
+        ),
+        child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -641,8 +661,23 @@ class _CurrentConditions extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
-                  child: Text(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 550),
+                    switchInCurve: Curves.easeOutBack,
+                    switchOutCurve: Curves.easeIn,
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.18),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                    child: Text(
                     '${current.temperature.round()}°',
+                    key: ValueKey(current.temperature.round()),
                     maxLines: 1,
                     style: TextStyle(
                       color: colors.onPrimaryContainer,
@@ -651,9 +686,10 @@ class _CurrentConditions extends StatelessWidget {
                       fontWeight: FontWeight.w300,
                       letterSpacing: -6,
                     ),
+                    ),
                   ),
                 ),
-                Icon(icon, size: 76, color: accent),
+                _AnimatedWeatherIcon(icon: icon, color: accent),
               ],
             ),
             Text(
@@ -673,6 +709,54 @@ class _CurrentConditions extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+      ),
+    );
+  }
+}
+
+class _AnimatedWeatherIcon extends StatefulWidget {
+  const _AnimatedWeatherIcon({required this.icon, required this.color});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  State<_AnimatedWeatherIcon> createState() => _AnimatedWeatherIconState();
+}
+
+class _AnimatedWeatherIconState extends State<_AnimatedWeatherIcon>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(0, -5 * _controller.value),
+        child: Transform.scale(
+          scale: 0.96 + (_controller.value * 0.08),
+          child: child,
+        ),
+      ),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 450),
+        child: Icon(
+          widget.icon,
+          key: ValueKey(widget.icon),
+          size: 76,
+          color: widget.color,
         ),
       ),
     );
