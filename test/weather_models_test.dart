@@ -27,7 +27,7 @@ void main() {
     test('limits the visible forecast to 24 future/current hours', () {
       final times = List.generate(
         30,
-        (i) => '2026-12-23T${i.toString().padLeft(2, '0')}:00',
+        (i) => DateTime(2026, 12, 23).add(Duration(hours: i)).toIso8601String(),
       );
       final result = buildHourlyForecast({
         'time': times,
