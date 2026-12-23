@@ -73,7 +73,7 @@ class WeatherService {
         weatherCode: (values['weather_code'] ?? 0).round(),
         sunrise: (dailyData['sunrise'] as List?)?[i] as String?,
         sunset: (dailyData['sunset'] as List?)?[i] as String?,
-      ));
+      ),);
     }
 
     // Air quality is supplementary and must never break the main forecast.
@@ -101,7 +101,7 @@ class WeatherService {
             airHourly.add(AirQualityHour(
               time: DateTime.parse(times[i]),
               values: _numericValues(hourlyMap, i),
-            ));
+            ),);
           }
         }
         airQuality = AirQuality.fromJson(
