@@ -76,7 +76,8 @@ class WeatherService {
         weatherCode: (values['weather_code'] ?? 0).round(),
         sunrise: (dailyData['sunrise'] as List?)?[i] as String?,
         sunset: (dailyData['sunset'] as List?)?[i] as String?,
-      ));
+      ),
+      );
     }
 
     AirQuality? airQuality;
