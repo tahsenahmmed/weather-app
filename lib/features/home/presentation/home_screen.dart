@@ -110,75 +110,84 @@ class _LocationHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    final isSaved = ref.watch(savedLocationsProvider.notifier).contains(location);
+    return Column(
       children: [
-        IconButton(
-          tooltip: 'Search city',
-          onPressed: () => showModalBottomSheet<void>(
-            context: context,
-            isScrollControlled: true,
-            backgroundColor: const Color(0xFF173D65),
-            builder: (_) => const _CitySearchSheet(),
-          ),
-          icon: const Icon(Icons.search, color: _textPrimary),
-        ),
-        Expanded(
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.location_on_outlined, size: 17, color: _textMuted),
-                  const SizedBox(width: 5),
-                  Flexible(
-                    child: Text(
-                      location.name,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: _textPrimary, fontSize: 20),
-                    ),
+                  Row(
+                    children: [
+                      const Icon(Icons.location_on_outlined, size: 17, color: _textMuted),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          location.name,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: _textPrimary,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    location.subtitle.isEmpty ? 'Selected location' : location.subtitle,
+                    style: const TextStyle(color: _textMuted, fontSize: 12),
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                location.subtitle.isEmpty ? 'Selected location' : location.subtitle,
-                style: const TextStyle(color: _textMuted),
+            ),
+            IconButton(
+              tooltip: 'Search city',
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: const Color(0xFF173D65),
+                builder: (_) => const _CitySearchSheet(),
               ),
-            ],
-          ),
+              icon: const Icon(Icons.search, color: _textPrimary),
+            ),
+          ],
         ),
-        IconButton(
-          tooltip: ref.watch(savedLocationsProvider.notifier).contains(location) ? 'Remove saved location' : 'Save location',
-          onPressed: () async {
-            await ref.read(savedLocationsProvider.notifier).toggle(location);
-          },
-          icon: Icon(
-            ref.watch(savedLocationsProvider.notifier).contains(location)
-                ? Icons.bookmark
-                : Icons.bookmark_border,
-            color: _textPrimary,
-          ),
-        ),
-        PopupMenuButton<WeatherLocation>(
-          tooltip: 'Saved locations',
-          icon: const Icon(Icons.location_city, color: _textPrimary),
-          color: const Color(0xFF173D65),
-          onSelected: (city) {
-            ref.read(selectedLocationProvider.notifier).state = city;
-            ref.invalidate(weatherProvider);
-          },
-          itemBuilder: (context) => ref.watch(savedLocationsProvider).map((city) {
-            return PopupMenuItem<WeatherLocation>(
-              value: city,
-              child: Text(city.name, style: const TextStyle(color: _textPrimary)),
-            );
-          }).toList(),
-        ),
-        IconButton(
-          tooltip: 'Use my current location',
-          onPressed: () => _useCurrentLocation(context, ref),
-          icon: const Icon(Icons.my_location, color: _textPrimary),
+        const SizedBox(height: 4),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              tooltip: isSaved ? 'Remove saved location' : 'Save location',
+              onPressed: () => ref.read(savedLocationsProvider.notifier).toggle(location),
+              icon: Icon(isSaved ? Icons.bookmark : Icons.bookmark_border, color: _textPrimary),
+            ),
+            PopupMenuButton<WeatherLocation>(
+              tooltip: 'Saved locations',
+              icon: const Icon(Icons.location_city, color: _textPrimary),
+              color: const Color(0xFF173D65),
+              onSelected: (city) {
+                ref.read(selectedLocationProvider.notifier).state = city;
+                ref.invalidate(weatherProvider);
+              },
+              itemBuilder: (context) => ref.watch(savedLocationsProvider).map((city) {
+                return PopupMenuItem<WeatherLocation>(
+                  value: city,
+                  child: Text(city.name, style: const TextStyle(color: _textPrimary)),
+                );
+              }).toList(),
+            ),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              tooltip: 'Use my current location',
+              onPressed: () => _useCurrentLocation(context, ref),
+              icon: const Icon(Icons.my_location, color: _textPrimary),
+            ),
+          ],
         ),
       ],
     );
