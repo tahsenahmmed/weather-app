@@ -23,20 +23,39 @@ class WeatherService {
       : _dio = dio ?? Dio(
           BaseOptions(
             baseUrl: 'https://api.open-meteo.com/v1',
-            connectTimeout: const Duration(seconds: 15),
-            receiveTimeout: const Duration(seconds: 20),
+            connectTimeout: const Duration(seconds: 30),
+            receiveTimeout: const Duration(seconds: 45),
           ),
         );
 
   final Dio _dio;
 
+  Future<Response<Map<String, dynamic>>> _requestForecast(
+    Map<String, dynamic> queryParameters,
+  ) async {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        return await _dio.get<Map<String, dynamic>>(
+          '/forecast',
+          queryParameters: queryParameters,
+        );
+      } on DioException catch (error) {
+        final retryable = error.type == DioExceptionType.connectionTimeout ||
+            error.type == DioExceptionType.sendTimeout ||
+            error.type == DioExceptionType.receiveTimeout ||
+            error.type == DioExceptionType.connectionError;
+        if (!retryable || attempt == 1) rethrow;
+        await Future<void>.delayed(const Duration(seconds: 2));
+      }
+    }
+    throw StateError('Weather request failed without a response.');
+  }
+
   Future<WeatherSnapshot> fetchWeather({
     required double latitude,
     required double longitude,
   }) async {
-    final response = await _dio.get<Map<String, dynamic>>(
-      '/forecast',
-      queryParameters: {
+    final response = await _requestForecast({
         'latitude': latitude,
         'longitude': longitude,
         'current': _currentVariables,
@@ -47,8 +66,7 @@ class WeatherService {
         'temperature_unit': 'celsius',
         'wind_speed_unit': 'kmh',
         'precipitation_unit': 'mm',
-      },
-    );
+      });
 
     final data = response.data;
     if (data == null || data['current'] is! Map ||
@@ -83,6 +101,10 @@ class WeatherService {
     try {
       final airResponse = await _dio.get<Map<String, dynamic>>(
         'https://air-quality-api.open-meteo.com/v1/air-quality',
+        options: Options(
+          connectTimeout: const Duration(seconds: 8),
+          receiveTimeout: const Duration(seconds: 8),
+        ),
         queryParameters: {
           'latitude': latitude,
           'longitude': longitude,
