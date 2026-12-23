@@ -469,6 +469,30 @@ class _DailyCard extends StatelessWidget {
   }
 }
 
+const Map<String, String> _airQualityLabels = {
+  'us_aqi': 'US AIR QUALITY INDEX',
+  'european_aqi': 'EU AIR QUALITY INDEX',
+  'pm2_5': 'PM2.5',
+  'pm10': 'PM10',
+  'carbon_monoxide': 'CARBON MONOXIDE',
+  'carbon_dioxide': 'CARBON DIOXIDE',
+  'nitrogen_dioxide': 'NITROGEN DIOXIDE',
+  'sulphur_dioxide': 'SULFUR DIOXIDE',
+  'ozone': 'OZONE',
+  'aerosol_optical_depth': 'AEROSOL OPTICAL DEPTH',
+  'dust': 'DUST',
+  'ammonia': 'AMMONIA',
+  'methane': 'METHANE',
+  'uv_index': 'AIR UV INDEX',
+  'uv_index_clear_sky': 'CLEAR-SKY UV INDEX',
+  'alder_pollen': 'ALDER POLLEN',
+  'birch_pollen': 'BIRCH POLLEN',
+  'grass_pollen': 'GRASS POLLEN',
+  'mugwort_pollen': 'MUGWORT POLLEN',
+  'olive_pollen': 'OLIVE POLLEN',
+  'ragweed_pollen': 'RAGWEED POLLEN',
+};
+
 class _DetailsGrid extends StatelessWidget {
   const _DetailsGrid({required this.current, required this.airQuality});
 
@@ -495,16 +519,23 @@ class _DetailsGrid extends StatelessWidget {
     ];
 
     if (airQuality != null) {
-      metrics.addAll([
-        ('AIR QUALITY (US AQI)', airQuality!.value('us_aqi').round().toString(), Icons.air),
-        ('AIR QUALITY (EU AQI)', airQuality!.value('european_aqi').round().toString(), Icons.eco_outlined),
-        ('PM2.5', '${airQuality!.value('pm2_5').toStringAsFixed(1)} µg/m³', Icons.blur_on),
-        ('PM10', '${airQuality!.value('pm10').toStringAsFixed(1)} µg/m³', Icons.blur_on),
-        ('OZONE', '${airQuality!.value('ozone').toStringAsFixed(1)} µg/m³', Icons.wb_sunny_outlined),
-        ('NITROGEN DIOXIDE', '${airQuality!.value('nitrogen_dioxide').toStringAsFixed(1)} µg/m³', Icons.science_outlined),
-        ('SULFUR DIOXIDE', '${airQuality!.value('sulphur_dioxide').toStringAsFixed(1)} µg/m³', Icons.science_outlined),
-        ('CARBON MONOXIDE', '${airQuality!.value('carbon_monoxide').toStringAsFixed(1)} µg/m³', Icons.science_outlined),
-      ]);
+      for (final entry in airQuality!.values.entries) {
+        final value = entry.value;
+        if (value == null) continue;
+        final label = _airQualityLabels[entry.key] ?? entry.key.replaceAll('_', ' ').toUpperCase();
+        final unit = entry.key.contains('aqi')
+            ? ''
+            : entry.key.contains('pollen')
+                ? ' grains/m³'
+                : entry.key == 'carbon_dioxide'
+                    ? ' ppm'
+                    : entry.key.contains('uv_index')
+                        ? ''
+                        : entry.key == 'aerosol_optical_depth'
+                            ? ''
+                            : ' µg/m³';
+        metrics.add((label, '${value.toStringAsFixed(1)}$unit', Icons.science_outlined));
+      }
     }
 
     return LayoutBuilder(
