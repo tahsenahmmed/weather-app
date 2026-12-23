@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,16 +15,8 @@ const _textPrimary = Color(0xFFF4F8FF);
 const _textMuted = Color(0xFFB9C5D6);
 
 class _WeatherBackdrop extends StatelessWidget {
-  const _WeatherBackdrop({
-    required this.weatherCode,
-    required this.isDay,
-    required this.palette,
-    required this.child,
-  });
+  const _WeatherBackdrop({required this.child});
 
-  final int weatherCode;
-  final bool isDay;
-  final List<Color> palette;
   final Widget child;
 
   @override
@@ -45,16 +36,9 @@ class HomeScreen extends ConsumerWidget {
     final weather = ref.watch(weatherProvider);
     final wide = MediaQuery.sizeOf(context).width >= 760;
 
-    final current = weather.valueOrNull?.current;
-    final palette = _weatherPalette(current?.weatherCode ?? 0, current?.isDay ?? true);
-
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      extendBody: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: _WeatherBackdrop(
-        weatherCode: current?.weatherCode ?? 0,
-        isDay: current?.isDay ?? true,
-        palette: palette,
         child: SafeArea(
           top: false,
           child: Center(
@@ -66,11 +50,12 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 error: (error, stack) => _ErrorView(
                   message: 'Weather data could not be loaded.',
+                  detail: error.toString(),
                   onRetry: () => ref.invalidate(weatherProvider),
                 ),
                 data: (snapshot) => RefreshIndicator(
                   onRefresh: () => ref.refresh(weatherProvider.future),
-                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                  color: Theme.of(context).colorScheme.primary,
                   child: ListView(
                     padding: EdgeInsets.fromLTRB(
                       20,
@@ -1333,9 +1318,10 @@ class _WeatherCard extends StatelessWidget {
 }
 
 class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.message, required this.onRetry});
+  const _ErrorView({required this.message, required this.detail, required this.onRetry});
 
   final String message;
+  final String detail;
   final VoidCallback onRetry;
 
   @override
@@ -1349,6 +1335,11 @@ class _ErrorView extends StatelessWidget {
             const Icon(Icons.cloud_off, size: 52, color: _textMuted),
             const SizedBox(height: 16),
             Text(message, textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            Text(detail, textAlign: TextAlign.center, style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              fontSize: 12,
+            )),
             const SizedBox(height: 18),
             FilledButton(onPressed: onRetry, child: const Text('Try again')),
           ],
