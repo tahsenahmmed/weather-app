@@ -8,7 +8,6 @@ class WeatherApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const navy = Color(0xFF102B49);
     return MaterialApp(
       title: 'Atmos Weather',
       debugShowCheckedModeBanner: false,
