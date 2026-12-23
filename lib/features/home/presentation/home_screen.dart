@@ -358,10 +358,13 @@ class _WeatherAlertCard extends StatelessWidget {
                 style: const TextStyle(color: _textMuted, fontSize: 12),
               ),
               const SizedBox(height: 3),
-              const Text('Forecast-based notice, not an official warning.', style: TextStyle(color: _textMuted, fontSize: 10)),
+              const Text(
+                'Forecast-based notice, not an official warning.',
+                style: TextStyle(color: _textMuted, fontSize: 10),
+              ),
             ],
-          )),
-        ]),
+          ),),
+        ],),
       ),
     );
   }
@@ -375,8 +378,12 @@ class _RainTimelineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final next = items.take(12).toList();
     if (next.isEmpty) return const SizedBox.shrink();
-    final peak = next.fold<int>(0, (value, item) =>
-        item.precipitationProbability > value ? item.precipitationProbability : value);
+    final peak = next.fold<int>(
+      0,
+      (value, item) => item.precipitationProbability > value
+          ? item.precipitationProbability
+          : value,
+    );
     final rainHours = next.where((item) => item.precipitationProbability >= 30).toList();
     final firstRain = rainHours.isEmpty ? null : rainHours.first;
     return _WeatherCard(
@@ -389,9 +396,12 @@ class _RainTimelineCard extends StatelessWidget {
             firstRain == null ? 'No significant rain expected'
                 : 'Rain possible from ${DateFormat('h a').format(firstRain.time)}',
             style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.w600),
-          )),
-          Text('$peak% peak', style: const TextStyle(color: Color(0xFF9EDBFF), fontSize: 12)),
-        ]),
+          ),),
+          Text(
+            '$peak% peak',
+            style: const TextStyle(color: Color(0xFF9EDBFF), fontSize: 12),
+          ),
+        ],),
         const SizedBox(height: 14),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           for (final item in next)
@@ -408,13 +418,16 @@ class _RainTimelineCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 5),
-                Text(DateFormat('ha').format(item.time).toLowerCase(),
-                  maxLines: 1, overflow: TextOverflow.clip,
-                  style: const TextStyle(color: _textMuted, fontSize: 8)),
-              ]),
-            )),
-        ]),
-      ]),
+                Text(
+                  DateFormat('ha').format(item.time).toLowerCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.clip,
+                  style: const TextStyle(color: _textMuted, fontSize: 8),
+                ),
+              ],),
+            ),),
+        ],),
+      ],),
     );
   }
 }
