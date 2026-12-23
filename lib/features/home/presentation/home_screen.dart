@@ -66,7 +66,7 @@ class HomeScreen extends ConsumerWidget {
                           ],
                         )
                       else ...[
-                        _HourlyCard(items: snapshot.hourly, airQuality: snapshot.airQuality),
+                        _HourlyCard(items: snapshot.hourly),
                         const SizedBox(height: 16),
                         _DailyCard(items: snapshot.daily),
                       ],
