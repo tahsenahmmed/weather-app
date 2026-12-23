@@ -94,7 +94,19 @@ class WeatherService {
       );
       final airData = airResponse.data;
       if (airData != null && airData['current'] is Map) {
-        airQuality = AirQuality.fromJson(Map<String, dynamic>.from(airData['current'] as Map));
+        final airHourlyData = Map<String, dynamic>.from(airData['hourly'] as Map);
+        final airTimes = (airHourlyData['time'] as List).cast<String>();
+        final airHourly = <AirQualityHour>[];
+        for (var i = 0; i < airTimes.length; i++) {
+          airHourly.add(AirQualityHour(
+            time: DateTime.parse(airTimes[i]),
+            values: _numericValues(airHourlyData, i),
+          ));
+        }
+        airQuality = AirQuality.fromJson(
+          Map<String, dynamic>.from(airData['current'] as Map),
+          hourly: airHourly,
+        );
       }
     } on DioException {
       // Weather remains usable if the separate air-quality service is unavailable.
