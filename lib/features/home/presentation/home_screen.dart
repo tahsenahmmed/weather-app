@@ -55,7 +55,10 @@ class HomeScreen extends ConsumerWidget {
                       _LocationHeader(location: ref.watch(selectedLocationProvider)),
                       const SizedBox(height: 28),
                       _CurrentConditions(current: snapshot.current),
-                      const SizedBox(height: 30),
+                      const SizedBox(height: 18),
+                      _WeatherAlertCard(items: snapshot.hourly, current: snapshot.current),
+                      _RainTimelineCard(items: snapshot.hourly),
+                      const SizedBox(height: 18),
                       if (wide)
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -316,6 +319,99 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _WeatherAlertCard extends StatelessWidget {
+  const _WeatherAlertCard({required this.items, required this.current});
+  final List<HourForecast> items;
+  final CurrentWeather current;
+
+  @override
+  Widget build(BuildContext context) {
+    final storm = items.where((item) => item.weatherCode >= 95).firstOrNull;
+    final rain = items.where((item) => item.precipitationProbability >= 80).firstOrNull;
+    final hot = current.temperature >= 38;
+    final title = storm != null ? 'Thunderstorm possible'
+        : rain != null ? 'Heavy rain possible'
+        : hot ? 'Extreme heat conditions' : null;
+    if (title == null) return const SizedBox.shrink();
+    final eventTime = storm?.time ?? rain?.time;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: _WeatherCard(
+        title: 'FORECAST ALERT',
+        child: Row(children: [
+          const Icon(Icons.warning_amber_rounded, color: Color(0xFFFFD18A), size: 26),
+          const SizedBox(width: 12),
+          Expanded(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 3),
+              Text(
+                eventTime == null ? 'Current temperature is \${current.temperature.round()}°C'
+                    : 'Forecast around \${DateFormat('h a').format(eventTime)}',
+                style: const TextStyle(color: _textMuted, fontSize: 12),
+              ),
+              const SizedBox(height: 3),
+              const Text('Forecast-based notice, not an official warning.', style: TextStyle(color: _textMuted, fontSize: 10)),
+            ],
+          )),
+        ]),
+      ),
+    );
+  }
+}
+
+class _RainTimelineCard extends StatelessWidget {
+  const _RainTimelineCard({required this.items});
+  final List<HourForecast> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final next = items.take(12).toList();
+    if (next.isEmpty) return const SizedBox.shrink();
+    final peak = next.fold<int>(0, (value, item) =>
+        item.precipitationProbability > value ? item.precipitationProbability : value);
+    final firstRain = next.where((item) => item.precipitationProbability >= 30).firstOrNull;
+    return _WeatherCard(
+      title: 'RAIN OUTLOOK · NEXT 12 HOURS',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.water_drop_outlined, color: Color(0xFF9EDBFF), size: 22),
+          const SizedBox(width: 9),
+          Expanded(child: Text(
+            firstRain == null ? 'No significant rain expected'
+                : 'Rain possible from \${DateFormat('h a').format(firstRain.time)}',
+            style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.w600),
+          )),
+          Text('\$peak% peak', style: const TextStyle(color: Color(0xFF9EDBFF), fontSize: 12)),
+        ]),
+        const SizedBox(height: 14),
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          for (final item in next)
+            Expanded(child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Column(children: [
+                Container(
+                  height: 34 * item.precipitationProbability / 100 + 3,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF8FD5FF).withValues(
+                      alpha: 0.18 + 0.72 * item.precipitationProbability / 100,
+                    ),
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(DateFormat('ha').format(item.time).toLowerCase(),
+                  maxLines: 1, overflow: TextOverflow.clip,
+                  style: const TextStyle(color: _textMuted, fontSize: 8)),
+              ]),
+            )),
+        ]),
+      ]),
     );
   }
 }
