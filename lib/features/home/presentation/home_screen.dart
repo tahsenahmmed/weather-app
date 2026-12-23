@@ -783,18 +783,17 @@ class _DetailsGrid extends StatelessWidget {
       ('HUMIDITY', '${current.humidity}%', Icons.water_drop_outlined),
       ('WIND', '${current.windSpeed.round()} km/h', Icons.air),
       ('WIND GUSTS', '${current.value('wind_gusts_10m').round()} km/h', Icons.air),
-      ('WIND DIRECTION', '${current.value('wind_direction_10m').round()}°', Icons.explore_outlined),
-      ('PRECIPITATION', '${current.precipitation} mm', Icons.umbrella_outlined),
-      ('RAIN', '${current.value('rain')} mm', Icons.grain),
-      ('SHOWERS', '${current.value('showers')} mm', Icons.water),
-      ('SNOWFALL', '${current.value('snowfall')} cm', Icons.ac_unit),
       ('CLOUD COVER', '${current.value('cloud_cover').round()}%', Icons.cloud_outlined),
-      ('SEA LEVEL PRESSURE', '${current.value('pressure_msl').round()} hPa', Icons.speed),
-      ('SURFACE PRESSURE', '${current.value('surface_pressure').round()} hPa', Icons.compress),
+      ('PRESSURE', '${current.value('pressure_msl').round()} hPa', Icons.speed),
     ];
 
+    const usefulAirMetrics = {
+      'us_aqi', 'pm2_5', 'pm10', 'ozone', 'nitrogen_dioxide',
+      'sulphur_dioxide', 'carbon_monoxide',
+    };
     if (airQuality != null) {
       for (final entry in airQuality!.values.entries) {
+        if (!usefulAirMetrics.contains(entry.key)) continue;
         final value = entry.value;
         if (value == null) continue;
         final label = _airQualityLabels[entry.key] ?? entry.key.replaceAll('_', ' ').toUpperCase();
@@ -872,20 +871,20 @@ class _WeatherCard extends StatelessWidget {
             border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
           ),
           child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              color: _textMuted,
-              fontSize: 10,
-              letterSpacing: 1.1,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 17),
-            child,
-          ],
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  color: _textMuted,
+                  fontSize: 10,
+                  letterSpacing: 1.1,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 14),
+              child,
+            ],
           ),
         ),
       ),
