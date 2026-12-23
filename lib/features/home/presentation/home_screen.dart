@@ -351,60 +351,107 @@ class _DayNightCycleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    DateTime? parse(String? value) => value == null ? null : DateTime.tryParse(value);
+    DateTime? parse(String? value) =>
+        value == null ? null : DateTime.tryParse(value);
     final sunrise = parse(day?.sunrise);
     final sunset = parse(day?.sunset);
-    final now = current.time;
     final isDay = current.isDay;
     double progress = 0.5;
     if (sunrise != null && sunset != null && sunset.isAfter(sunrise)) {
-      progress = (now.difference(sunrise).inSeconds /
-              sunset.difference(sunrise).inSeconds).clamp(0.0, 1.0).toDouble();
+      progress = (current.time.difference(sunrise).inSeconds /
+              sunset.difference(sunrise).inSeconds)
+          .clamp(0.0, 1.0)
+          .toDouble();
     }
+
     return _WeatherCard(
       title: 'DAY & NIGHT',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Icon(isDay ? Icons.wb_sunny_rounded : Icons.nightlight_round,
-                color: const Color(0xFFFFD98A), size: 21),
-            const SizedBox(width: 9),
-            Text(isDay ? 'Daylight' : 'Nighttime',
-                style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.w600)),
-            const Spacer(),
-            if (sunset != null && sunrise != null)
-              Text('${DateFormat('h:mm a').format(sunrise)} – ${DateFormat('h:mm a').format(sunset)}',
-                  style: const TextStyle(color: _textMuted, fontSize: 11)),
-          ]),
+          Row(
+            children: [
+              Icon(
+                isDay ? Icons.wb_sunny_rounded : Icons.nightlight_round,
+                color: const Color(0xFFFFD98A),
+                size: 21,
+              ),
+              const SizedBox(width: 9),
+              Text(
+                isDay ? 'Daylight' : 'Nighttime',
+                style: const TextStyle(
+                  color: _textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Spacer(),
+              if (sunset != null && sunrise != null)
+                Text(
+                  '${DateFormat('h:mm a').format(sunrise)} – '
+                  '${DateFormat('h:mm a').format(sunset)}',
+                  style: const TextStyle(color: _textMuted, fontSize: 11),
+                ),
+            ],
+          ),
           const SizedBox(height: 15),
-          LayoutBuilder(builder: (context, constraints) {
-            final x = 10 + (constraints.maxWidth - 20) * progress;
-            return SizedBox(height: 30, child: Stack(
-              alignment: Alignment.centerLeft,
-              children: [
-                Container(height: 5, decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  gradient: const LinearGradient(colors: [
-                    Color(0xFF344C86), Color(0xFFFFC56E), Color(0xFF344C86),
-                  ]),
-                )),
-                Positioned(left: x - 12, child: Container(
-                  width: 24, height: 24,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFFFFD98A),
-                    border: Border.all(color: Colors.white, width: 2),
-                    boxShadow: [BoxShadow(color: const Color(0xFFFFD98A).withValues(alpha: 0.45), blurRadius: 12)],
-                  ),
-                )),
-              ],
-            ));
-          }),
-          const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Text('Sunrise', style: TextStyle(color: _textMuted, fontSize: 10)),
-            Text('Sunset', style: TextStyle(color: _textMuted, fontSize: 10)),
-          ]),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final x = 10 + (constraints.maxWidth - 20) * progress;
+              return SizedBox(
+                height: 30,
+                child: Stack(
+                  alignment: Alignment.centerLeft,
+                  children: [
+                    Container(
+                      height: 5,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        gradient: const LinearGradient(
+                          colors: [
+                            Color(0xFF344C86),
+                            Color(0xFFFFC56E),
+                            Color(0xFF344C86),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: x - 12,
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xFFFFD98A),
+                          border: Border.all(color: Colors.white, width: 2),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFFFFD98A)
+                                  .withValues(alpha: 0.45),
+                              blurRadius: 12,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Sunrise',
+                style: TextStyle(color: _textMuted, fontSize: 10),
+              ),
+              Text(
+                'Sunset',
+                style: TextStyle(color: _textMuted, fontSize: 10),
+              ),
+            ],
+          ),
         ],
       ),
     );
