@@ -21,11 +21,13 @@ Map<String, double?> _numericValues(Map<String, dynamic> data, int index) {
 
 class WeatherService {
   WeatherService([Dio? dio])
-      : _dio = dio ?? Dio(BaseOptions(
-          baseUrl: 'https://api.open-meteo.com/v1',
-          connectTimeout: const Duration(seconds: 15),
-          receiveTimeout: const Duration(seconds: 20),
-        ));
+      : _dio = dio ?? Dio(
+          BaseOptions(
+            baseUrl: 'https://api.open-meteo.com/v1',
+            connectTimeout: const Duration(seconds: 15),
+            receiveTimeout: const Duration(seconds: 20),
+          ),
+        );
 
   final Dio _dio;
 
@@ -50,10 +52,16 @@ class WeatherService {
     );
 
     final data = response.data;
-    if (data == null) throw const FormatException('The weather provider returned no data.');
+    if (data == null) {
+      throw const FormatException('The weather provider returned no data.');
+    }
 
-    final current = CurrentWeather.fromJson(Map<String, dynamic>.from(data['current'] as Map));
-    final hourlyData = Map<String, dynamic>.from(data['hourly'] as Map);
+    final current = CurrentWeather.fromJson(
+      Map<String, dynamic>.from(data['current'] as Map),
+    );
+    final hourlyData = Map<String, dynamic>.from(
+      data['hourly'] as Map,
+    );
     // Use the API's location-local current timestamp, not device midnight.
     final hourly = buildHourlyForecast(hourlyData, current.time);
 
