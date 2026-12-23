@@ -13,7 +13,8 @@ A cross-platform weather application built with Flutter and Dart for Android and
 
 - Flutter application shell and Material 3 dark theme.
 - Riverpod state management.
-- Open-Meteo current conditions, hourly forecast, and seven-day forecast.
+- Expanded Open-Meteo current, hourly, and daily weather variables, aligned to the selected location's current local hour.
+- Air-quality forecast integration with pollutant concentrations, AQI, and region-dependent pollen data from CAMS.
 - Dhaka coordinates as the initial fallback location.
 - City search using the Open-Meteo Geocoding API.
 - Device GPS location with runtime permission handling on Android.
