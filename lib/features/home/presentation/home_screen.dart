@@ -256,7 +256,6 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final weather = ref.watch(weatherProvider);
-    final wide = MediaQuery.sizeOf(context).width >= 760;
 
     final current = weather.valueOrNull?.current;
     final palette = _weatherPalette(current?.weatherCode ?? 0, current?.isDay ?? true);
