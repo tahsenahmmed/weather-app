@@ -16,6 +16,7 @@ const _textMuted = Color(0xFFC5D6E8);
 const _surface = Color(0x1FFFFFFF);
 
 List<Color> _weatherPalette(int code, bool isDay) {
+  if ([71, 73, 75, 77, 85, 86].contains(code)) return isDay ? [const Color(0xFF7896AD), const Color(0xFF45647F), const Color(0xFF263D55)] : [const Color(0xFF344B64), const Color(0xFF1F334A), const Color(0xFF101D30)];
   if (code >= 95) return isDay ? [const Color(0xFF53627D), const Color(0xFF26364F), const Color(0xFF101C30)] : [const Color(0xFF252D43), const Color(0xFF141D32), const Color(0xFF090F1D)];
   if (code >= 51) return isDay ? [const Color(0xFF557F9B), const Color(0xFF31536F), const Color(0xFF172D45)] : [const Color(0xFF253F59), const Color(0xFF172B42), const Color(0xFF0A1728)];
   if (code == 45 || code == 48 || code == 3) return isDay ? [const Color(0xFF71899A), const Color(0xFF465D70), const Color(0xFF26394B)] : [const Color(0xFF354858), const Color(0xFF202F40), const Color(0xFF101C2B)];
