@@ -256,6 +256,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final weather = ref.watch(weatherProvider);
+    final wide = MediaQuery.sizeOf(context).width >= 760;
 
     final current = weather.valueOrNull?.current;
     final palette = _weatherPalette(current?.weatherCode ?? 0, current?.isDay ?? true);
@@ -306,11 +307,22 @@ class HomeScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 16),
                       ],
-                      _HourlyCard(items: snapshot.hourly),
-                      const SizedBox(height: 16),
                       _RainTimelineCard(items: snapshot.hourly),
                       const SizedBox(height: 16),
-                      _DailyCard(items: snapshot.daily),
+                      if (wide)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: _HourlyCard(items: snapshot.hourly)),
+                            const SizedBox(width: 16),
+                            Expanded(child: _DailyCard(items: snapshot.daily)),
+                          ],
+                        )
+                      else ...[
+                        _HourlyCard(items: snapshot.hourly),
+                        const SizedBox(height: 16),
+                        _DailyCard(items: snapshot.daily),
+                      ],
                       const SizedBox(height: 16),
                       _DetailsEntryCard(
                         current: snapshot.current,
