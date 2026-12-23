@@ -44,6 +44,8 @@ class HomeScreen extends ConsumerWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1050),
               child: weather.when(
+                skipLoadingOnRefresh: true,
+                skipLoadingOnReload: true,
                 loading: () => const Center(
                   child: CircularProgressIndicator(color: _textPrimary),
                 ),
