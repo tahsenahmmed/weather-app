@@ -1,34 +1,34 @@
 class CurrentWeather {
   const CurrentWeather({
     required this.time,
-    required this.temperature,
-    required this.apparentTemperature,
-    required this.humidity,
-    required this.isDay,
-    required this.precipitation,
+    required this.values,
     required this.weatherCode,
-    required this.windSpeed,
+    required this.isDay,
   });
 
   final DateTime time;
-  final double temperature;
-  final double apparentTemperature;
-  final int humidity;
-  final bool isDay;
-  final double precipitation;
+  final Map<String, double?> values;
   final int weatherCode;
-  final double windSpeed;
+  final bool isDay;
+
+  double get temperature => value('temperature_2m');
+  double get apparentTemperature => value('apparent_temperature');
+  int get humidity => value('relative_humidity_2m').round();
+  double get precipitation => value('precipitation');
+  double get windSpeed => value('wind_speed_10m');
+
+  double value(String key) => values[key] ?? 0;
 
   factory CurrentWeather.fromJson(Map<String, dynamic> json) {
+    final values = <String, double?>{};
+    for (final entry in json.entries) {
+      if (entry.value is num) values[entry.key] = (entry.value as num).toDouble();
+    }
     return CurrentWeather(
       time: DateTime.parse(json['time'] as String),
-      temperature: (json['temperature_2m'] as num).toDouble(),
-      apparentTemperature: (json['apparent_temperature'] as num).toDouble(),
-      humidity: (json['relative_humidity_2m'] as num).round(),
-      isDay: (json['is_day'] as num) == 1,
-      precipitation: (json['precipitation'] as num).toDouble(),
+      values: values,
       weatherCode: (json['weather_code'] as num).round(),
-      windSpeed: (json['wind_speed_10m'] as num).toDouble(),
+      isDay: (json['is_day'] as num) == 1,
     );
   }
 }
@@ -36,39 +36,52 @@ class CurrentWeather {
 class HourForecast {
   const HourForecast({
     required this.time,
-    required this.temperature,
-    required this.precipitationProbability,
+    required this.values,
+    required this.weatherCode,
+    required this.isDay,
   });
 
   final DateTime time;
-  final double temperature;
-  final int precipitationProbability;
+  final Map<String, double?> values;
+  final int weatherCode;
+  final bool isDay;
 
-  factory HourForecast.fromJson(
-    DateTime time,
-    double temperature,
-    int precipitationProbability,
-  ) {
-    return HourForecast(
-      time: time,
-      temperature: temperature,
-      precipitationProbability: precipitationProbability,
-    );
-  }
+  double value(String key) => values[key] ?? 0;
+  double get temperature => value('temperature_2m');
+  int get precipitationProbability => value('precipitation_probability').round();
 }
 
 class DayForecast {
   const DayForecast({
     required this.date,
+    required this.values,
     required this.weatherCode,
-    required this.maxTemperature,
-    required this.minTemperature,
   });
 
   final DateTime date;
+  final Map<String, double?> values;
   final int weatherCode;
-  final double maxTemperature;
-  final double minTemperature;
+
+  double value(String key) => values[key] ?? 0;
+  double get maxTemperature => value('temperature_2m_max');
+  double get minTemperature => value('temperature_2m_min');
+}
+
+class AirQuality {
+  const AirQuality({required this.time, required this.values});
+
+  final DateTime time;
+  final Map<String, double?> values;
+
+  double value(String key) => values[key] ?? 0;
+
+  factory AirQuality.fromJson(Map<String, dynamic> json) {
+    final values = <String, double?>{};
+    for (final entry in json.entries) {
+      if (entry.value is num) values[entry.key] = (entry.value as num).toDouble();
+    }
+    return AirQuality(time: DateTime.parse(json['time'] as String), values: values);
+  }
 }
 
 class WeatherSnapshot {
@@ -76,11 +89,15 @@ class WeatherSnapshot {
     required this.current,
     required this.hourly,
     required this.daily,
+    required this.airQuality,
+    required this.timezone,
   });
 
   final CurrentWeather current;
   final List<HourForecast> hourly;
   final List<DayForecast> daily;
+  final AirQuality? airQuality;
+  final String timezone;
 }
 
 String weatherDescription(int code) {
