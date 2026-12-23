@@ -60,13 +60,13 @@ class HomeScreen extends ConsumerWidget {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(child: _HourlyCard(items: snapshot.hourly)),
+                            Expanded(child: _HourlyCard(items: snapshot.hourly, airQuality: snapshot.airQuality)),
                             const SizedBox(width: 16),
                             Expanded(child: _DailyCard(items: snapshot.daily)),
                           ],
                         )
                       else ...[
-                        _HourlyCard(items: snapshot.hourly),
+                        _HourlyCard(items: snapshot.hourly, airQuality: snapshot.airQuality),
                         const SizedBox(height: 16),
                         _DailyCard(items: snapshot.daily),
                       ],
@@ -336,9 +336,10 @@ class _CurrentConditions extends StatelessWidget {
 }
 
 class _HourlyCard extends StatelessWidget {
-  const _HourlyCard({required this.items});
+  const _HourlyCard({required this.items, required this.airQuality});
 
   final List<HourForecast> items;
+  final AirQuality? airQuality;
 
   @override
   Widget build(BuildContext context) {
@@ -352,6 +353,15 @@ class _HourlyCard extends StatelessWidget {
           separatorBuilder: (_, __) => const SizedBox(width: 22),
           itemBuilder: (context, index) {
             final item = items[index];
+            AirQualityHour? airHour;
+            if (airQuality != null) {
+              for (final forecast in airQuality!.hourly) {
+                if (forecast.time.isAtSameMomentAs(item.time)) {
+                  airHour = forecast;
+                  break;
+                }
+              }
+            }
             final label = index == 0
                 ? 'Now'
                 : DateFormat('ha').format(item.time);
@@ -384,6 +394,11 @@ class _HourlyCard extends StatelessWidget {
                   '${item.value('wind_speed_10m').round()} km/h wind',
                   style: const TextStyle(color: _textMuted, fontSize: 9),
                 ),
+                if (airHour?.values['us_aqi'] != null)
+                  Text(
+                    'AQI ${airHour!.value('us_aqi').round()}',
+                    style: const TextStyle(color: Color(0xFFB7E6C5), fontSize: 9),
+                  ),
               ],
             );
           },
