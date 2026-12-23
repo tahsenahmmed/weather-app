@@ -18,7 +18,10 @@ void main() {
       ),
     );
 
-    await tester.pumpAndSettle();
+    // The animated weather background repeats forever, so pump a bounded
+    // frame instead of waiting for all animations to settle.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Weather data could not be loaded.'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
