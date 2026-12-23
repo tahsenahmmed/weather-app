@@ -9,8 +9,52 @@ import '../data/weather_service.dart';
 
 final weatherServiceProvider = Provider<WeatherService>((ref) => WeatherService());
 
+const _selectedKey = 'selected_weather_location';
+
+Map<String, Object?> _toJson(WeatherLocation item) => {
+      'name': item.name,
+      'country': item.country,
+      'admin1': item.admin1,
+      'latitude': item.latitude,
+      'longitude': item.longitude,
+    };
+
+WeatherLocation _fromJson(String value) {
+  final data = jsonDecode(value) as Map<String, dynamic>;
+  return WeatherLocation(
+    name: data['name'] as String,
+    country: data['country'] as String? ?? '',
+    admin1: data['admin1'] as String?,
+    latitude: (data['latitude'] as num).toDouble(),
+    longitude: (data['longitude'] as num).toDouble(),
+  );
+}
+
+/// Restores the last selected city, falling back to the default location.
+Future<WeatherLocation?> loadSelectedLocation() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final value = prefs.getString(_selectedKey);
+    return value == null ? null : _fromJson(value);
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Persists the currently selected city between app launches.
+Future<void> saveSelectedLocation(WeatherLocation location) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_selectedKey, jsonEncode(_toJson(location)));
+  } catch (_) {
+    // Weather functionality should remain available if local storage fails.
+  }
+}
+
+final initialLocationProvider = Provider<WeatherLocation?>((ref) => null);
+
 final selectedLocationProvider = StateProvider<WeatherLocation>((ref) {
-  return const WeatherLocation(
+  return ref.watch(initialLocationProvider) ?? const WeatherLocation(
     name: 'Dhaka',
     country: 'Bangladesh',
     latitude: 23.8103,
@@ -24,18 +68,13 @@ class SavedLocationsNotifier extends StateNotifier<List<WeatherLocation>> {
   static const _key = 'saved_weather_locations';
 
   Future<void> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final values = prefs.getStringList(_key) ?? const [];
-    state = values.map((value) {
-      final data = jsonDecode(value) as Map<String, dynamic>;
-      return WeatherLocation(
-        name: data['name'] as String,
-        country: data['country'] as String? ?? '',
-        admin1: data['admin1'] as String?,
-        latitude: (data['latitude'] as num).toDouble(),
-        longitude: (data['longitude'] as num).toDouble(),
-      );
-    }).toList();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final values = prefs.getStringList(_key) ?? const [];
+      state = values.map(_fromJson).toList();
+    } catch (_) {
+      state = const [];
+    }
   }
 
   bool contains(WeatherLocation location) => state.any(
@@ -54,21 +93,15 @@ class SavedLocationsNotifier extends StateNotifier<List<WeatherLocation>> {
       updated.add(location);
     }
     state = updated;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(
-      _key,
-      updated
-          .map(
-            (item) => jsonEncode({
-              'name': item.name,
-              'country': item.country,
-              'admin1': item.admin1,
-              'latitude': item.latitude,
-              'longitude': item.longitude,
-            }),
-          )
-          .toList(),
-    );
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(
+        _key,
+        updated.map((item) => jsonEncode(_toJson(item))).toList(),
+      );
+    } catch (_) {
+      // Keep the in-memory list usable if persistence is unavailable.
+    }
   }
 }
 
