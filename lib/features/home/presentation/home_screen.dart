@@ -588,63 +588,79 @@ class _CurrentConditions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final icon = current.weatherCode == 0
         ? Icons.wb_sunny_rounded
+        : current.weatherCode >= 95
+            ? Icons.thunderstorm_rounded
+            : current.weatherCode >= 51
+                ? Icons.water_drop_rounded
+                : Icons.cloud_rounded;
+    final accent = current.weatherCode >= 95
+        ? colors.tertiary
         : current.weatherCode >= 51
-            ? Icons.water_drop_rounded
-            : Icons.cloud_rounded;
+            ? colors.secondary
+            : colors.primary;
 
-    final glowColor = current.weatherCode >= 95
-        ? const Color(0xFF9CB8FF)
-        : ([71, 73, 75, 77, 85, 86].contains(current.weatherCode)
-            ? const Color(0xFFC9E9FF)
-            : (current.weatherCode >= 51
-                ? const Color(0xFF83D5FF)
-                : (current.weatherCode == 0
-                    ? const Color(0xFFFFD58A)
-                    : const Color(0xFFB8D8FF))));
-
-    return Column(
-      children: [
-        Icon(icon, size: 76, color: const Color(0xFFFFE7A8)),
-        const SizedBox(height: 0),
-        Text(
-          '${current.temperature.round()}°',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: _textPrimary,
-            fontSize: 116,
-            height: 1.0,
-            fontWeight: FontWeight.w200,
-            letterSpacing: -7,
-            shadows: [
-              Shadow(
-                color: glowColor.withValues(alpha: 0.58),
-                blurRadius: 42,
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: colors.primaryContainer,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'CURRENT WEATHER',
+              style: TextStyle(
+                color: colors.onPrimaryContainer.withValues(alpha: 0.78),
+                fontSize: 11,
+                letterSpacing: 1.1,
+                fontWeight: FontWeight.w700,
               ),
-              Shadow(
-                color: glowColor.withValues(alpha: 0.28),
-                blurRadius: 72,
+            ),
+            const SizedBox(height: 4),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Text(
+                    '${current.temperature.round()}°',
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: colors.onPrimaryContainer,
+                      fontSize: 104,
+                      height: 1.05,
+                      fontWeight: FontWeight.w300,
+                      letterSpacing: -6,
+                    ),
+                  ),
+                ),
+                Icon(icon, size: 76, color: accent),
+              ],
+            ),
+            Text(
+              weatherDescription(current.weatherCode),
+              style: TextStyle(
+                color: colors.onPrimaryContainer,
+                fontSize: 21,
+                fontWeight: FontWeight.w600,
               ),
-              Shadow(
-                color: Colors.black.withValues(alpha: 0.24),
-                offset: const Offset(0, 9),
-                blurRadius: 18,
+            ),
+            const SizedBox(height: 5),
+            Text(
+              'Feels like ${current.apparentTemperature.round()}°',
+              style: TextStyle(
+                color: colors.onPrimaryContainer.withValues(alpha: 0.78),
+                fontSize: 14,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
-        Text(
-          weatherDescription(current.weatherCode),
-          style: const TextStyle(color: _textPrimary, fontSize: 21),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          'Feels like ${current.apparentTemperature.round()}°',
-          style: const TextStyle(color: _textMuted, fontSize: 14),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -1288,10 +1304,14 @@ class _WeatherCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: colors.surfaceContainerHigh,
+      color: title.contains('ALERT')
+          ? colors.tertiaryContainer
+          : title.contains('RAIN')
+              ? colors.secondaryContainer
+              : colors.surfaceContainerHigh,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.55)),
+        borderRadius: BorderRadius.circular(26),
+        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.38)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
