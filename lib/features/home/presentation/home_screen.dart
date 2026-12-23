@@ -359,7 +359,7 @@ class _DayNightCycleCard extends StatelessWidget {
     double progress = 0.5;
     if (sunrise != null && sunset != null && sunset.isAfter(sunrise)) {
       progress = (now.difference(sunrise).inSeconds /
-              sunset.difference(sunrise).inSeconds).clamp(0.0, 1.0);
+              sunset.difference(sunrise).inSeconds).clamp(0.0, 1.0).toDouble();
     }
     return _WeatherCard(
       title: 'DAY & NIGHT',
