@@ -112,3 +112,35 @@ String weatherDescription(int code) {
   if ([95, 96, 99].contains(code)) return 'Thunderstorm';
   return 'Current conditions';
 }
+
+List<HourForecast> buildHourlyForecast(
+  Map<String, dynamic> hourlyData,
+  DateTime currentTime, {
+  int limit = 24,
+}) {
+  final times = (hourlyData['time'] as List).cast<String>();
+  final currentHour = DateTime(
+    currentTime.year, currentTime.month, currentTime.day, currentTime.hour,
+  );
+  final forecasts = <HourForecast>[];
+  for (var i = 0; i < times.length; i++) {
+    final time = DateTime.parse(times[i]);
+    if (time.isBefore(currentHour)) continue;
+    final values = <String, double?>{};
+    for (final entry in hourlyData.entries) {
+      if (entry.key == 'time' || entry.value is! List) continue;
+      final list = entry.value as List;
+      if (i < list.length && list[i] is num) {
+        values[entry.key] = (list[i] as num).toDouble();
+      }
+    }
+    forecasts.add(HourForecast(
+      time: time,
+      values: values,
+      weatherCode: (values['weather_code'] ?? 0).round(),
+      isDay: (values['is_day'] ?? 0) == 1,
+    ));
+    if (forecasts.length >= limit) break;
+  }
+  return forecasts;
+}
