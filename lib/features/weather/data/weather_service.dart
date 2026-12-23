@@ -70,13 +70,14 @@ class WeatherService {
     final daily = <DayForecast>[];
     for (var i = 0; i < dailyTimes.length; i++) {
       final values = _numericValues(dailyData, i);
-      daily.add(DayForecast(
-        date: DateTime.parse(dailyTimes[i]),
-        values: values,
-        weatherCode: (values['weather_code'] ?? 0).round(),
-        sunrise: (dailyData['sunrise'] as List?)?[i] as String?,
-        sunset: (dailyData['sunset'] as List?)?[i] as String?,
-      ),
+      daily.add(
+        DayForecast(
+          date: DateTime.parse(dailyTimes[i]),
+          values: values,
+          weatherCode: (values['weather_code'] ?? 0).round(),
+          sunrise: (dailyData['sunrise'] as List?)?[i] as String?,
+          sunset: (dailyData['sunset'] as List?)?[i] as String?,
+        ),
       );
     }
 
