@@ -345,7 +345,7 @@ class _HourlyCard extends StatelessWidget {
     return _WeatherCard(
       title: 'HOURLY FORECAST',
       child: SizedBox(
-        height: 112,
+        height: 132,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           itemCount: items.length,
@@ -377,8 +377,12 @@ class _HourlyCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${item.precipitationProbability}%',
-                  style: const TextStyle(color: Color(0xFF9EDBFF), fontSize: 11),
+                  '${item.precipitationProbability}% rain',
+                  style: const TextStyle(color: Color(0xFF9EDBFF), fontSize: 10),
+                ),
+                Text(
+                  '${item.value('wind_speed_10m').round()} km/h wind',
+                  style: const TextStyle(color: _textMuted, fontSize: 9),
                 ),
               ],
             );
@@ -451,6 +455,8 @@ class _DetailsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final metrics = <(String, String, IconData)>[
       ('FEELS LIKE', '${current.apparentTemperature.round()}°', Icons.thermostat),
+      ('DEW POINT', '${current.value('dew_point_2m').round()}°', Icons.thermostat_auto),
+      ('UV INDEX', current.value('uv_index').toStringAsFixed(1), Icons.wb_sunny_outlined),
       ('HUMIDITY', '${current.humidity}%', Icons.water_drop_outlined),
       ('WIND', '${current.windSpeed.round()} km/h', Icons.air),
       ('WIND GUSTS', '${current.value('wind_gusts_10m').round()} km/h', Icons.air),
@@ -472,6 +478,8 @@ class _DetailsGrid extends StatelessWidget {
         ('PM10', '${airQuality!.value('pm10').toStringAsFixed(1)} µg/m³', Icons.blur_on),
         ('OZONE', '${airQuality!.value('ozone').toStringAsFixed(1)} µg/m³', Icons.wb_sunny_outlined),
         ('NITROGEN DIOXIDE', '${airQuality!.value('nitrogen_dioxide').toStringAsFixed(1)} µg/m³', Icons.science_outlined),
+        ('SULFUR DIOXIDE', '${airQuality!.value('sulphur_dioxide').toStringAsFixed(1)} µg/m³', Icons.science_outlined),
+        ('CARBON MONOXIDE', '${airQuality!.value('carbon_monoxide').toStringAsFixed(1)} µg/m³', Icons.science_outlined),
       ]);
     }
 
