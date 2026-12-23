@@ -897,36 +897,152 @@ class _HourlyCard extends StatelessWidget {
             final label = index == 0
                 ? 'Now'
                 : DateFormat('ha').format(item.time);
-            return Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(label, style: const TextStyle(color: _textMuted)),
-                Icon(
-                  item.weatherCode == 0
-                      ? Icons.wb_sunny_rounded
-                      : item.weatherCode >= 51
-                          ? Icons.water_drop_rounded
-                          : Icons.cloud_outlined,
-                  color: const Color(0xFFFFE7A8),
-                  size: 23,
+            return InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: () => showModalBottomSheet<void>(
+                context: context,
+                backgroundColor: const Color(0xFF173D65),
+                isScrollControlled: true,
+                builder: (_) => _HourlyDetailsSheet(item: item, label: label),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(label, style: const TextStyle(color: _textMuted)),
+                    Icon(
+                      item.weatherCode == 0
+                          ? Icons.wb_sunny_rounded
+                          : item.weatherCode >= 51
+                              ? Icons.water_drop_rounded
+                              : Icons.cloud_outlined,
+                      color: const Color(0xFFFFE7A8),
+                      size: 23,
+                    ),
+                    Text(
+                      '${item.temperature.round()}°',
+                      style: const TextStyle(
+                        color: _textPrimary,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (item.precipitationProbability >= 30)
+                      Text(
+                        '${item.precipitationProbability}% rain',
+                        style: const TextStyle(color: Color(0xFF9EDBFF), fontSize: 9),
+                      ),
+                  ],
                 ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _HourlyDetailsSheet extends StatelessWidget {
+  const _HourlyDetailsSheet({required this.item, required this.label});
+
+  final HourForecast item;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = <(String, String, IconData)>[
+      ('Feels like', '${item.value('apparent_temperature').round()}°', Icons.thermostat_outlined),
+      ('Humidity', '${item.value('relative_humidity_2m').round()}%', Icons.water_drop_outlined),
+      ('Rain chance', '${item.precipitationProbability}%', Icons.umbrella_outlined),
+      ('Wind', '${item.value('wind_speed_10m').round()} km/h', Icons.air_rounded),
+      ('Wind gusts', '${item.value('wind_gusts_10m').round()} km/h', Icons.air),
+      ('UV index', item.value('uv_index').toStringAsFixed(1), Icons.wb_sunny_outlined),
+    ];
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label == 'Now' ? 'Current hour' : DateFormat('EEEE, h a').format(item.time),
+                    style: const TextStyle(
+                      color: _textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Close',
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded, color: _textMuted),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              weatherDescription(item.weatherCode),
+              style: const TextStyle(color: _textMuted, fontSize: 14),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                const Icon(Icons.thermostat_rounded, color: Color(0xFFFFD98A), size: 30),
+                const SizedBox(width: 10),
                 Text(
                   '${item.temperature.round()}°',
                   style: const TextStyle(
                     color: _textPrimary,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 42,
+                    fontWeight: FontWeight.w300,
                   ),
                 ),
-                if (item.precipitationProbability >= 30)
-                  Text(
-                    '${item.precipitationProbability}% rain',
-                    style: const TextStyle(color: Color(0xFF9EDBFF), fontSize: 9),
-                  ),
-
               ],
-            );
-          },
+            ),
+            const SizedBox(height: 18),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: 2.4,
+              children: [
+                for (final metric in metrics)
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(metric.$3, color: _textMuted, size: 18),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(metric.$2, style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.w600)),
+                              Text(metric.$1, style: const TextStyle(color: _textMuted, fontSize: 10)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ),
       ),
     );
