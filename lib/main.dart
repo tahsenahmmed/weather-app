@@ -3,8 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
+import 'features/weather/application/weather_providers.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   const overlayStyle = SystemUiOverlayStyle(
@@ -16,5 +17,14 @@ void main() {
     systemNavigationBarIconBrightness: Brightness.light,
   );
   SystemChrome.setSystemUIOverlayStyle(overlayStyle);
-  runApp(const ProviderScope(child: WeatherApp()));
+
+  final initialLocation = await loadSelectedLocation();
+  runApp(
+    ProviderScope(
+      overrides: [
+        initialLocationProvider.overrideWithValue(initialLocation),
+      ],
+      child: const WeatherApp(),
+    ),
+  );
 }
