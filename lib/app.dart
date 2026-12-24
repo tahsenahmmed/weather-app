@@ -137,7 +137,52 @@ class WeatherApp extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
       textTheme: (dark ? Typography.material2021().white : Typography.material2021().black)
-          .apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface),
+          .apply(
+            bodyColor: scheme.onSurface,
+            displayColor: scheme.onSurface,
+            fontFamily: 'sans-serif',
+            fontSizeFactor: 1.02,
+          )
+          .copyWith(
+            displayLarge: (dark
+                    ? Typography.material2021().white.displayLarge
+                    : Typography.material2021().black.displayLarge)
+                ?.copyWith(
+              fontWeight: FontWeight.w300,
+              letterSpacing: -1.1,
+              height: 1.04,
+            ),
+            displayMedium: (dark
+                    ? Typography.material2021().white.displayMedium
+                    : Typography.material2021().black.displayMedium)
+                ?.copyWith(
+              fontWeight: FontWeight.w300,
+              letterSpacing: -0.7,
+              height: 1.08,
+            ),
+            headlineLarge: (dark
+                    ? Typography.material2021().white.headlineLarge
+                    : Typography.material2021().black.headlineLarge)
+                ?.copyWith(
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.45,
+            ),
+            titleLarge: (dark
+                    ? Typography.material2021().white.titleLarge
+                    : Typography.material2021().black.titleLarge)
+                ?.copyWith(
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.25,
+            ),
+            bodyLarge: (dark
+                    ? Typography.material2021().white.bodyLarge
+                    : Typography.material2021().black.bodyLarge)
+                ?.copyWith(height: 1.38),
+            bodyMedium: (dark
+                    ? Typography.material2021().white.bodyMedium
+                    : Typography.material2021().black.bodyMedium)
+                ?.copyWith(height: 1.34),
+          ),
     );
   }
 
