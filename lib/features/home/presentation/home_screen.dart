@@ -315,12 +315,6 @@ class _LocationHeader extends ConsumerWidget {
           ),
         ),
         IconButton.filledTonal(
-          tooltip: 'Refresh weather',
-          onPressed: () => ref.invalidate(weatherProvider),
-          icon: const Icon(Icons.refresh_rounded),
-        ),
-        const SizedBox(width: 4),
-        IconButton.filledTonal(
           tooltip: 'Search city',
           onPressed: () => showModalBottomSheet<void>(
             context: context,
@@ -331,10 +325,14 @@ class _LocationHeader extends ConsumerWidget {
           ),
           icon: const Icon(Icons.search_rounded),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: 8),
         PopupMenuButton<Object>(
           tooltip: 'More location options',
-          icon: const Icon(Icons.more_vert_rounded),
+          icon: const Icon(Icons.more_horiz_rounded),
+          style: IconButton.styleFrom(
+            backgroundColor: colors.surfaceContainerHighest,
+            foregroundColor: colors.onSurfaceVariant,
+          ),
           color: colors.surfaceContainerHigh,
           onSelected: (selection) {
             if (selection is WeatherLocation) {
