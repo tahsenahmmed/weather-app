@@ -2125,7 +2125,7 @@ class _TemperatureCurvePainter extends CustomPainter {
     );
     canvas.drawCircle(selectedPoint, 4.5, Paint()..color = highlightColor);
 
-    final labelStyle = TextStyle(
+    final labelStyle = const TextStyle(
       color: textColor,
       fontSize: 10,
       fontWeight: FontWeight.w500,
@@ -2137,7 +2137,7 @@ class _TemperatureCurvePainter extends CustomPainter {
           : DateFormat('ha').format(items[i].time).toLowerCase();
       final painter = TextPainter(
         text: TextSpan(text: label, style: labelStyle),
-        textDirection: TextDirection.ltr,
+        textDirection: ui.TextDirection.ltr,
       )..layout();
       painter.paint(
         canvas,
