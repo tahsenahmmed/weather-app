@@ -1,5 +1,6 @@
 
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -187,8 +188,9 @@ class _LocationHeader extends ConsumerWidget {
           onPressed: () => showModalBottomSheet<void>(
             context: context,
             isScrollControlled: true,
-            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-            builder: (_) => const _CitySearchSheet(),
+            backgroundColor: Colors.transparent,
+            barrierColor: Colors.black.withValues(alpha: 0.32),
+            builder: (_) => const _BlurredSheet(child: _CitySearchSheet()),
           ),
           icon: Icon(Icons.search_rounded, color: Theme.of(context).colorScheme.onSurface),
         ),
@@ -421,14 +423,12 @@ class _DayNightCycleCard extends StatelessWidget {
       onTap: () => showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        builder: (_) => _SunInformationSheet(
-          sunrise: sunrise,
-          sunset: sunset,
-          current: now,
-          isDay: current.isDay,
-          progress: position,
-          daylight: daylight,
-        ),
+        backgroundColor: Colors.transparent,
+        barrierColor: Colors.black.withValues(alpha: 0.32),
+        builder: (_) => _BlurredSheet(child: _SunInformationSheet(
+          sunrise: sunrise, sunset: sunset, current: now, isDay: current.isDay,
+          progress: position, daylight: daylight,
+        )),
       ),
       child: _WeatherCard(
         title: 'SUN POSITION',
@@ -870,15 +870,12 @@ class _MoonPhaseCard extends StatelessWidget {
       onTap: () => showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        builder: (_) => _MoonInformationSheet(
-          phase: phase,
-          age: age,
-          illumination: illumination,
-          waxing: waxing,
-          nextFull: nextFull,
-          nextNew: nextNew,
-          time: time,
-        ),
+        backgroundColor: Colors.transparent,
+        barrierColor: Colors.black.withValues(alpha: 0.32),
+        builder: (_) => _BlurredSheet(child: _MoonInformationSheet(
+          phase: phase, age: age, illumination: illumination, waxing: waxing,
+          nextFull: nextFull, nextNew: nextNew, time: time,
+        )),
       ),
       child: _WeatherCard(
         title: 'MOON PHASE',
@@ -1117,7 +1114,11 @@ class _CurrentConditions extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
-                  child: AnimatedSwitcher(
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.centerLeft,
+                    children: [
+                      AnimatedSwitcher(
                     duration: const Duration(milliseconds: 550),
                     switchInCurve: Curves.easeOutBack,
                     switchOutCurve: Curves.easeIn,
@@ -1143,6 +1144,12 @@ class _CurrentConditions extends StatelessWidget {
                       letterSpacing: -6,
                     ),
                     ),
+                      Positioned(
+                        right: 2,
+                        top: 2,
+                        child: _TemperatureAtmosphere(weatherCode: current.weatherCode, isDay: current.isDay),
+                      ),
+                    ],
                   ),
                 ),
                 _AnimatedWeatherIcon(icon: icon, color: accent),
@@ -1174,6 +1181,115 @@ class _CurrentConditions extends StatelessWidget {
       ),
     );
   }
+}
+
+class _TemperatureAtmosphere extends StatefulWidget {
+  const _TemperatureAtmosphere({required this.weatherCode, required this.isDay});
+  final int weatherCode;
+  final bool isDay;
+  @override
+  State<_TemperatureAtmosphere> createState() => _TemperatureAtmosphereState();
+}
+
+class _TemperatureAtmosphereState extends State<_TemperatureAtmosphere>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _motion = AnimationController(
+    vsync: this, duration: const Duration(seconds: 7),
+  );
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _motion.value = 0.45;
+      _motion.stop();
+    } else if (!_motion.isAnimating) {
+      _motion.repeat();
+    }
+  }
+  @override
+  void didUpdateWidget(covariant _TemperatureAtmosphere oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if ((oldWidget.weatherCode != widget.weatherCode || oldWidget.isDay != widget.isDay) &&
+        !MediaQuery.of(context).disableAnimations) _motion.repeat();
+  }
+  @override
+  void dispose() { _motion.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: SizedBox(
+      width: 112, height: 66,
+      child: AnimatedBuilder(
+        animation: _motion,
+        builder: (context, _) => CustomPaint(
+          painter: _TemperatureAtmospherePainter(
+            progress: _motion.value, weatherCode: widget.weatherCode, isDay: widget.isDay,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _TemperatureAtmospherePainter extends CustomPainter {
+  const _TemperatureAtmospherePainter({
+    required this.progress, required this.weatherCode, required this.isDay,
+  });
+  final double progress;
+  final int weatherCode;
+  final bool isDay;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final fog = weatherCode == 45 || weatherCode == 48;
+    final rain = (weatherCode >= 51 && weatherCode <= 67) ||
+        (weatherCode >= 80 && weatherCode <= 82) || weatherCode >= 95;
+    final clear = weatherCode <= 1;
+    final p = Paint()..style = PaintingStyle.fill;
+    if (clear && isDay) {
+      final center = Offset(size.width * 0.72, size.height * 0.40);
+      final pulse = 0.5 + 0.5 * math.sin(progress * math.pi * 2);
+      p.shader = ui.Gradient.radial(center, 42, [
+        const Color(0xFFFFE6A0).withValues(alpha: 0.42 + pulse * 0.10),
+        const Color(0xFFFFE6A0).withValues(alpha: 0),
+      ]);
+      canvas.drawCircle(center, 42, p);
+      p..shader = null..color = const Color(0xFFFFE8B0).withValues(alpha: 0.75)
+        ..style = PaintingStyle.stroke..strokeWidth = 1.6;
+      for (var i = 0; i < 8; i++) {
+        final a = i * math.pi / 4 + progress * 0.35;
+        final c = center + Offset(math.cos(a) * 25, math.sin(a) * 25);
+        canvas.drawLine(c, center + Offset(math.cos(a) * 31, math.sin(a) * 31), p);
+      }
+      p..style = PaintingStyle.fill..color = const Color(0xFFFFD77A).withValues(alpha: 0.50);
+      canvas.drawCircle(center, 17, p);
+    } else if (fog) {
+      for (var i = 0; i < 3; i++) {
+        final y = 15.0 + i * 17 + math.sin(progress * math.pi * 2 + i) * 3;
+        p.color = Colors.white.withValues(alpha: 0.20 - i * 0.025);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(Rect.fromLTWH(5 + i * 9, y, 82, 7), const Radius.circular(8)), p,
+        );
+      }
+    } else {
+      final drift = math.sin(progress * math.pi * 2) * 7;
+      p.color = Colors.white.withValues(alpha: rain ? 0.24 : 0.32);
+      canvas.drawOval(Rect.fromLTWH(18 + drift, 22, 48, 19), p);
+      canvas.drawOval(Rect.fromLTWH(36 - drift * 0.4, 13, 34, 27), p);
+      canvas.drawOval(Rect.fromLTWH(52 + drift * 0.3, 24, 39, 17), p);
+      if (rain) {
+        p..color = const Color(0xFFBCE8FF).withValues(alpha: 0.55)
+          ..strokeWidth = 1.5..style = PaintingStyle.stroke;
+        for (var i = 0; i < 4; i++) {
+          final x = 35.0 + i * 13 + drift * 0.2;
+          final y = 48.0 + ((progress * 18 + i * 7) % 12);
+          canvas.drawLine(Offset(x, y), Offset(x - 3, y + 7), p);
+        }
+      }
+    }
+  }
+  @override
+  bool shouldRepaint(covariant _TemperatureAtmospherePainter old) =>
+      old.progress != progress || old.weatherCode != weatherCode || old.isDay != isDay;
 }
 
 class _WeatherScene extends StatefulWidget {
@@ -1436,10 +1552,11 @@ class _HourlyCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(24),
                       onTap: () => showModalBottomSheet<void>(
                         context: context,
-                        backgroundColor: theme.colorScheme.surfaceContainerHigh,
+                        backgroundColor: Colors.transparent,
+                        barrierColor: Colors.black.withValues(alpha: 0.32),
                         showDragHandle: true,
                         isScrollControlled: true,
-                        builder: (_) => _HourlyDetailsSheet(item: item, label: label),
+                        builder: (_) => _BlurredSheet(child: _HourlyDetailsSheet(item: item, label: label)),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
@@ -1633,13 +1750,13 @@ class _DailyCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               onTap: () => showModalBottomSheet<void>(
                 context: context,
-                backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+                backgroundColor: Colors.transparent,
+                barrierColor: Colors.black.withValues(alpha: 0.32),
                 showDragHandle: true,
                 isScrollControlled: true,
-                builder: (_) => _DailyDetailsSheet(
-                  item: items[i],
-                  isToday: i == 0,
-                ),
+                builder: (_) => _BlurredSheet(child: _DailyDetailsSheet(
+                  item: items[i], isToday: i == 0,
+                )),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 5),
@@ -2001,6 +2118,34 @@ class _DetailsGrid extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _BlurredSheet extends StatelessWidget {
+  const _BlurredSheet({required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0.94, end: 1),
+          duration: const Duration(milliseconds: 360),
+          curve: Curves.easeOutCubic,
+          builder: (context, value, content) => Transform.translate(
+            offset: Offset(0, (1 - value) * 26),
+            child: Transform.scale(scale: value, alignment: Alignment.bottomCenter, child: content),
+          ),
+          child: ColoredBox(
+            color: colors.surfaceContainerHigh.withValues(alpha: 0.88),
+            child: child,
+          ),
+        ),
+      ),
     );
   }
 }
