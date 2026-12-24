@@ -669,7 +669,7 @@ class _WeatherAlertCard extends StatelessWidget {
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
               ),
               const SizedBox(height: 3),
-              const Text(
+              Text(
                 'Forecast-based notice, not an official warning.',
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10),
               ),
@@ -944,7 +944,7 @@ class _MoonPhasePainter extends CustomPainter {
         center.dx + (litOnRight ? radius - terminatorWidth : -radius + terminatorWidth),
         center.dy,
       ),
-      width: math.max(1, terminatorWidth * 2),
+      width: math.max(1, terminatorWidth * 2).toDouble(),
       height: radius * 2,
     );
     canvas.save();
