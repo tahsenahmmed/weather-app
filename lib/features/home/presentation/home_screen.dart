@@ -169,9 +169,6 @@ class HomeScreen extends ConsumerWidget {
                         child: _CurrentConditions(
                           current: snapshot.current,
                           airQuality: snapshot.airQuality,
-                          nextHour: snapshot.hourly.isEmpty
-                              ? null
-                              : snapshot.hourly.first,
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -182,9 +179,17 @@ class HomeScreen extends ConsumerWidget {
                           airQuality: snapshot.airQuality,
                         ),
                       ),
+                      const SizedBox(height: 14),
+                      _EntranceMotion(
+                        delay: const Duration(milliseconds: 125),
+                        child: _WindHumidityRainCard(
+                          current: snapshot.current,
+                          nextHour: snapshot.hourly.isEmpty ? null : snapshot.hourly.first,
+                        ),
+                      ),
                       const SizedBox(height: 18),
                       _EntranceMotion(
-                        delay: const Duration(milliseconds: 135),
+                        delay: const Duration(milliseconds: 155),
                         child: _TemperatureTrendCard(
                           items: snapshot.hourly,
                           current: snapshot.current,
@@ -1107,6 +1112,80 @@ class _ComfortAirCard extends StatelessWidget {
   }
 }
 
+class _WindHumidityRainCard extends StatelessWidget {
+  const _WindHumidityRainCard({
+    required this.current,
+    required this.nextHour,
+  });
+
+  final CurrentWeather current;
+  final HourForecast? nextHour;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final rainChance = nextHour?.precipitationProbability;
+
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: colors.surfaceContainerHigh,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'WIND, HUMIDITY & RAIN',
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.15,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: _ComfortMetric(
+                    icon: Icons.air_rounded,
+                    label: 'WIND',
+                    value: '${current.windSpeed.round()} km/h',
+                    tint: colors.primary,
+                    footnote: 'Wind speed',
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _ComfortMetric(
+                    icon: Icons.water_drop_outlined,
+                    label: 'HUMIDITY',
+                    value: '${current.humidity}%',
+                    tint: colors.secondary,
+                    footnote: 'Relative humidity',
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _ComfortMetric(
+                    icon: Icons.umbrella_outlined,
+                    label: 'RAIN',
+                    value: rainChance == null ? '—' : '${rainChance}%',
+                    tint: colors.tertiary,
+                    footnote: 'Next-hour chance',
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _ComfortMetric extends StatelessWidget {
   const _ComfortMetric({
     required this.icon,
@@ -1126,8 +1205,8 @@ class _ComfortMetric extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      constraints: const BoxConstraints(minHeight: 104),
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 11),
+      constraints: const BoxConstraints(minHeight: 116),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
         color: colors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(18),
@@ -1135,17 +1214,17 @@ class _ComfortMetric extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: tint, size: 20),
-          const SizedBox(height: 10),
+          Icon(icon, color: tint, size: 22),
+          const SizedBox(height: 11),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colors.onSurfaceVariant,
-              fontSize: 8.5,
+              fontSize: 9.5,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.35,
+              letterSpacing: 0.45,
             ),
           ),
           const SizedBox(height: 3),
@@ -1156,7 +1235,7 @@ class _ComfortMetric extends StatelessWidget {
               value,
               style: TextStyle(
                 color: colors.onSurface,
-                fontSize: 22,
+                fontSize: 24,
                 height: 1.05,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.7,
@@ -1465,12 +1544,10 @@ class _CurrentConditions extends StatelessWidget {
   const _CurrentConditions({
     required this.current,
     required this.airQuality,
-    required this.nextHour,
   });
 
   final CurrentWeather current;
   final AirQuality? airQuality;
-  final HourForecast? nextHour;
 
   @override
   Widget build(BuildContext context) {
@@ -1583,42 +1660,6 @@ class _CurrentConditions extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Container(
-              margin: const EdgeInsets.only(top: 4),
-              padding: const EdgeInsets.fromLTRB(8, 16, 8, 4),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(
-                  alpha: Theme.of(context).brightness == Brightness.dark ? 0.16 : 0.045,
-                ),
-                borderRadius: BorderRadius.circular(22),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _PrimaryWeatherMetric(
-                      icon: Icons.air_rounded,
-                      label: 'WIND',
-                      value: '${current.windSpeed.round()} km/h',
-                    ),
-                  ),
-                  Expanded(
-                    child: _PrimaryWeatherMetric(
-                      icon: Icons.water_drop_outlined,
-                      label: 'HUMIDITY',
-                      value: '${current.humidity}%',
-                    ),
-                  ),
-                  Expanded(
-                    child: _PrimaryWeatherMetric(
-                      icon: Icons.umbrella_outlined,
-                      label: 'RAIN',
-                      value: nextHour == null ? '—' : '${nextHour!.precipitationProbability}%',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
           ],
               ),
             ),
