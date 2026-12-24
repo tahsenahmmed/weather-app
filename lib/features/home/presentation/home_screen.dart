@@ -70,6 +70,42 @@ class _WeatherBackdrop extends StatelessWidget {
           ),
         ),
         child,
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 190,
+          child: IgnorePointer(
+            child: ClipRect(
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (bounds) => const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.white, Colors.white, Colors.transparent],
+                  stops: [0, 0.42, 1],
+                ).createShader(bounds),
+                child: BackdropFilter(
+                  filter: ui.ImageFilter.blur(sigmaX: 13, sigmaY: 13),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          colors.surface.withValues(alpha: 0.28),
+                          colors.surface.withValues(alpha: 0.10),
+                          Colors.transparent,
+                        ],
+                        stops: const [0, 0.58, 1],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -1348,10 +1384,10 @@ class _CurrentConditions extends StatelessWidget {
                     maxLines: 1,
                     style: TextStyle(
                       color: colors.onPrimaryContainer,
-                      fontSize: 104,
-                      height: 1.05,
+                      fontSize: 96,
+                      height: 0.98,
                       fontWeight: FontWeight.w300,
-                      letterSpacing: -6,
+                      letterSpacing: -5.2,
                     ),
                     ),
                       ),
@@ -1373,7 +1409,9 @@ class _CurrentConditions extends StatelessWidget {
               weatherDescription(current.weatherCode),
               style: TextStyle(
                 color: colors.onPrimaryContainer,
-                fontSize: 21,
+                fontSize: 23,
+                height: 1.15,
+                letterSpacing: -0.35,
                 fontWeight: FontWeight.w600,
               ),
             ),
