@@ -2137,7 +2137,7 @@ class _BlurredSheet extends StatelessWidget {
           duration: const Duration(milliseconds: 360),
           curve: Curves.easeOutCubic,
           builder: (context, value, content) => Transform.translate(
-            offset: Offset(0, (1 - value) * 26),
+            offset: Offset((1 - value) * 18, (1 - value) * 26),
             child: Transform.scale(scale: value, alignment: Alignment.bottomCenter, child: content),
           ),
           child: ColoredBox(
