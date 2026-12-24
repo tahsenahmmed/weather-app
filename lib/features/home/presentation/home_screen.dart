@@ -12,8 +12,6 @@ import '../../weather/data/weather_location.dart';
 import '../../weather/application/weather_providers.dart';
 import '../../weather/data/weather_models.dart';
 
-const Theme.of(context).colorScheme.onSurface = Color(0xFFF4F8FF);
-const Theme.of(context).colorScheme.onSurfaceVariant = Color(0xFFB9C5D6);
 
 class _WeatherBackdrop extends StatelessWidget {
   const _WeatherBackdrop({required this.child});
