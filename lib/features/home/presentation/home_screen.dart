@@ -2125,7 +2125,7 @@ class _TemperatureCurvePainter extends CustomPainter {
     );
     canvas.drawCircle(selectedPoint, 4.5, Paint()..color = highlightColor);
 
-    final labelStyle = const TextStyle(
+    final labelStyle = TextStyle(
       color: textColor,
       fontSize: 10,
       fontWeight: FontWeight.w500,
