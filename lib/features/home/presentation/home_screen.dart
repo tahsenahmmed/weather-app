@@ -427,8 +427,9 @@ class _DayNightCycleCard extends StatelessWidget {
         barrierColor: Colors.black.withValues(alpha: 0.32),
         builder: (_) => _BlurredSheet(child: _SunInformationSheet(
           sunrise: sunrise, sunset: sunset, current: now, isDay: current.isDay,
-          progress: position, daylight: daylight,
-        )),
+          progress: position,
+          daylight: daylight,
+        ),),
       ),
       child: _WeatherCard(
         title: 'SUN POSITION',
@@ -874,8 +875,10 @@ class _MoonPhaseCard extends StatelessWidget {
         barrierColor: Colors.black.withValues(alpha: 0.32),
         builder: (_) => _BlurredSheet(child: _MoonInformationSheet(
           phase: phase, age: age, illumination: illumination, waxing: waxing,
-          nextFull: nextFull, nextNew: nextNew, time: time,
-        )),
+          nextFull: nextFull,
+          nextNew: nextNew,
+          time: time,
+        ),),
       ),
       child: _WeatherCard(
         title: 'MOON PHASE',
@@ -1144,10 +1147,14 @@ class _CurrentConditions extends StatelessWidget {
                       letterSpacing: -6,
                     ),
                     ),
+                      ),
                       Positioned(
                         right: 2,
                         top: 2,
-                        child: _TemperatureAtmosphere(weatherCode: current.weatherCode, isDay: current.isDay),
+                        child: _TemperatureAtmosphere(
+                          weatherCode: current.weatherCode,
+                          isDay: current.isDay,
+                        ),
                       ),
                     ],
                   ),
@@ -1209,8 +1216,11 @@ class _TemperatureAtmosphereState extends State<_TemperatureAtmosphere>
   @override
   void didUpdateWidget(covariant _TemperatureAtmosphere oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if ((oldWidget.weatherCode != widget.weatherCode || oldWidget.isDay != widget.isDay) &&
-        !MediaQuery.of(context).disableAnimations) _motion.repeat();
+    if ((oldWidget.weatherCode != widget.weatherCode ||
+            oldWidget.isDay != widget.isDay) &&
+        !MediaQuery.of(context).disableAnimations) {
+      _motion.repeat();
+    }
   }
   @override
   void dispose() { _motion.dispose(); super.dispose(); }
@@ -1755,8 +1765,9 @@ class _DailyCard extends StatelessWidget {
                 showDragHandle: true,
                 isScrollControlled: true,
                 builder: (_) => _BlurredSheet(child: _DailyDetailsSheet(
-                  item: items[i], isToday: i == 0,
-                )),
+                  item: items[i],
+                  isToday: i == 0,
+                ),),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 5),
