@@ -947,44 +947,29 @@ class _MoonPhasePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final radius = math.min(size.width, size.height) / 2 - 5;
     final center = Offset(size.width / 2, size.height / 2);
-    final rect = Rect.fromCircle(center: center, radius: radius);
     canvas.drawCircle(
       center,
       radius + 4,
       Paint()..color = lightColor.withValues(alpha: 0.12),
     );
-    canvas.drawCircle(center, radius, Paint()..color = shadowColor);
-    final angle = illumination * math.pi;
-    final terminatorWidth = math.cos(angle).abs() * radius;
-    final litOnRight = waxing;
-    final litRect = Rect.fromCenter(
-      center: Offset(
-        center.dx + (litOnRight ? radius - terminatorWidth : -radius + terminatorWidth),
-        center.dy,
-      ),
-      width: math.max(1, terminatorWidth * 2).toDouble(),
-      height: radius * 2,
-    );
+    canvas.drawCircle(center, radius, Paint()..color = lightColor);
+    final shadowOffset = (illumination * 2 * radius) *
+        (waxing ? -1.0 : 1.0);
     canvas.save();
-    canvas.clipPath(Path()..addOval(rect));
-    canvas.drawOval(litRect, Paint()..color = lightColor);
-    if (illumination > 0.5) {
-      final darkRect = Rect.fromCenter(
-        center: Offset(
-          center.dx + (litOnRight ? -radius + terminatorWidth : radius - terminatorWidth),
-          center.dy,
-        ),
-        width: math.max(1, terminatorWidth * 2),
-        height: radius * 2,
-      );
-      canvas.drawOval(darkRect, Paint()..color = shadowColor);
-    }
+    canvas.clipPath(
+      Path()..addOval(Rect.fromCircle(center: center, radius: radius)),
+    );
+    canvas.drawCircle(
+      Offset(center.dx + shadowOffset, center.dy),
+      radius,
+      Paint()..color = shadowColor,
+    );
     canvas.restore();
     canvas.drawCircle(
       center,
       radius,
       Paint()
-        ..color = lightColor.withValues(alpha: 0.35)
+        ..color = lightColor.withValues(alpha: 0.38)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1,
     );
