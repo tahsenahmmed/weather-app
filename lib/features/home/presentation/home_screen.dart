@@ -51,7 +51,9 @@ class HomeScreen extends ConsumerWidget {
                 skipLoadingOnRefresh: true,
                 skipLoadingOnReload: true,
                 loading: () => Center(
-                  child: CircularProgressIndicator(color: Theme.of(context).colorScheme.onSurface),
+                  child: CircularProgressIndicator(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ),
                 error: (error, stack) => _ErrorView(
                   message: 'Weather data could not be loaded.',
@@ -62,68 +64,133 @@ class HomeScreen extends ConsumerWidget {
                   onRefresh: () => ref.refresh(weatherProvider.future),
                   color: Theme.of(context).colorScheme.primary,
                   child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
                     padding: EdgeInsets.fromLTRB(
-                      20,
-                      MediaQuery.paddingOf(context).top + 16,
-                      20,
-                      32,
+                      wide ? 28 : 20,
+                      MediaQuery.paddingOf(context).top + 18,
+                      wide ? 28 : 20,
+                      36,
                     ),
                     children: [
-                      _LocationHeader(location: ref.watch(selectedLocationProvider)),
-                      const SizedBox(height: 22),
-                      _CurrentConditions(current: snapshot.current, airQuality: snapshot.airQuality),
-                      const SizedBox(height: 22),
-                      _WeatherAlertCard(
-                        items: snapshot.hourly,
-                        current: snapshot.current,
+                      _EntranceMotion(
+                        delay: Duration.zero,
+                        child: _LocationHeader(
+                          location: ref.watch(selectedLocationProvider),
+                        ),
                       ),
-                      if (snapshot.daily.isNotEmpty) ...[
-                        if (wide)
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: _DayNightCycleCard(
-                                  current: snapshot.current,
-                                  day: snapshot.daily.first,
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: _MoonPhaseCard(time: snapshot.current.time),
-                              ),
-                            ],
-                          )
-                        else ...[
-                          _DayNightCycleCard(
-                            current: snapshot.current,
-                            day: snapshot.daily.first,
-                          ),
-                          const SizedBox(height: 16),
-                          _MoonPhaseCard(time: snapshot.current.time),
-                        ],
-                        const SizedBox(height: 16),
-                      ],
-                      _RainTimelineCard(items: snapshot.hourly),
-                      const SizedBox(height: 16),
-                      if (wide)
+                      const SizedBox(height: 22),
+                      _EntranceMotion(
+                        delay: const Duration(milliseconds: 55),
+                        child: _CurrentConditions(
+                          current: snapshot.current,
+                          airQuality: snapshot.airQuality,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      _EntranceMotion(
+                        delay: const Duration(milliseconds: 105),
+                        child: _WeatherQuickStats(
+                          current: snapshot.current,
+                          nextHour: snapshot.hourly.isEmpty
+                              ? null
+                              : snapshot.hourly.first,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      _EntranceMotion(
+                        delay: const Duration(milliseconds: 145),
+                        child: _WeatherAlertCard(
+                          items: snapshot.hourly,
+                          current: snapshot.current,
+                        ),
+                      ),
+                      if (wide) ...[
+                        const SizedBox(height: 18),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(child: _HourlyCard(items: snapshot.hourly)),
-                            const SizedBox(width: 16),
-                            Expanded(child: _DailyCard(items: snapshot.daily)),
+                            Expanded(
+                              child: _EntranceMotion(
+                                delay: const Duration(milliseconds: 190),
+                                child: _HourlyCard(items: snapshot.hourly),
+                              ),
+                            ),
+                            const SizedBox(width: 18),
+                            Expanded(
+                              child: _EntranceMotion(
+                                delay: const Duration(milliseconds: 235),
+                                child: _DailyCard(items: snapshot.daily),
+                              ),
+                            ),
                           ],
-                        )
-                      else ...[
-                        _HourlyCard(items: snapshot.hourly),
-                        const SizedBox(height: 16),
-                        _DailyCard(items: snapshot.daily),
+                        ),
+                        const SizedBox(height: 18),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: _EntranceMotion(
+                                delay: const Duration(milliseconds: 280),
+                                child: _DayNightCycleCard(
+                                  current: snapshot.current,
+                                  day: snapshot.daily.isEmpty
+                                      ? null
+                                      : snapshot.daily.first,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 18),
+                            Expanded(
+                              child: _EntranceMotion(
+                                delay: const Duration(milliseconds: 320),
+                                child: _MoonPhaseCard(
+                                  time: snapshot.current.time,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ] else ...[
+                        const SizedBox(height: 18),
+                        _EntranceMotion(
+                          delay: const Duration(milliseconds: 190),
+                          child: _HourlyCard(items: snapshot.hourly),
+                        ),
+                        const SizedBox(height: 18),
+                        _EntranceMotion(
+                          delay: const Duration(milliseconds: 235),
+                          child: _DailyCard(items: snapshot.daily),
+                        ),
+                        if (snapshot.daily.isNotEmpty) ...[
+                          const SizedBox(height: 18),
+                          _EntranceMotion(
+                            delay: const Duration(milliseconds: 280),
+                            child: _DayNightCycleCard(
+                              current: snapshot.current,
+                              day: snapshot.daily.first,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _EntranceMotion(
+                            delay: const Duration(milliseconds: 320),
+                            child: _MoonPhaseCard(
+                              time: snapshot.current.time,
+                            ),
+                          ),
+                        ],
                       ],
-                      const SizedBox(height: 16),
-                      _DetailsEntryCard(
-                        current: snapshot.current,
-                        airQuality: snapshot.airQuality,
+                      const SizedBox(height: 18),
+                      _EntranceMotion(
+                        delay: const Duration(milliseconds: 360),
+                        child: _RainTimelineCard(items: snapshot.hourly),
+                      ),
+                      const SizedBox(height: 18),
+                      _EntranceMotion(
+                        delay: const Duration(milliseconds: 400),
+                        child: _DetailsEntryCard(
+                          current: snapshot.current,
+                          airQuality: snapshot.airQuality,
+                        ),
                       ),
                     ],
                   ),
@@ -137,6 +204,230 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+class _EntranceMotion extends StatefulWidget {
+  const _EntranceMotion({
+    required this.child,
+    required this.delay,
+  });
+
+  final Widget child;
+  final Duration delay;
+
+  @override
+  State<_EntranceMotion> createState() => _EntranceMotionState();
+}
+
+class _EntranceMotionState extends State<_EntranceMotion>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 680),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (MediaQuery.of(context).disableAnimations) {
+        _controller.value = 1;
+        return;
+      }
+      Future<void>.delayed(widget.delay, () {
+        if (mounted) _controller.forward();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final motion = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutCubic,
+    );
+    return FadeTransition(
+      opacity: motion,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.055),
+          end: Offset.zero,
+        ).animate(motion),
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.985, end: 1).animate(motion),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+class _WeatherQuickStats extends StatelessWidget {
+  const _WeatherQuickStats({
+    required this.current,
+    required this.nextHour,
+  });
+
+  final CurrentWeather current;
+  final HourForecast? nextHour;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final stats = <(String, String, String, IconData, Color)>[
+      (
+        'Humidity',
+        '${current.humidity}%',
+        'Moisture in the air',
+        Icons.water_drop_rounded,
+        colors.secondary,
+      ),
+      (
+        'Wind',
+        '${current.windSpeed.round()} km/h',
+        'Current wind speed',
+        Icons.air_rounded,
+        colors.primary,
+      ),
+      (
+        'UV index',
+        current.value('uv_index').toStringAsFixed(1),
+        'Sun exposure',
+        Icons.wb_sunny_rounded,
+        colors.tertiary,
+      ),
+      (
+        'Rain chance',
+        nextHour == null ? '—' : '${nextHour!.precipitationProbability}%',
+        'Next forecast hour',
+        Icons.umbrella_rounded,
+        const Color(0xFF5B9DCE),
+      ),
+    ];
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 680 ? 4 : 2;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 3, bottom: 11),
+              child: Text(
+                'At a glance',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: colors.onSurface,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            GridView.count(
+              crossAxisCount: columns,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisSpacing: 11,
+              mainAxisSpacing: 11,
+              childAspectRatio: constraints.maxWidth >= 680 ? 1.9 : 1.72,
+              children: [
+                for (final stat in stats)
+                  _QuickStatTile(
+                    label: stat.$1,
+                    value: stat.$2,
+                    detail: stat.$3,
+                    icon: stat.$4,
+                    accent: stat.$5,
+                  ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _QuickStatTile extends StatelessWidget {
+  const _QuickStatTile({
+    required this.label,
+    required this.value,
+    required this.detail,
+    required this.icon,
+    required this.accent,
+  });
+
+  final String label;
+  final String value;
+  final String detail;
+  final IconData icon;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      color: accent.withValues(
+        alpha: Theme.of(context).brightness == Brightness.dark ? 0.15 : 0.10,
+      ),
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(25),
+        side: BorderSide(color: accent.withValues(alpha: 0.18)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: accent, size: 19),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: colors.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: colors.onSurface,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            Text(
+              detail,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+enum _HeaderAction { useCurrentLocation, toggleSaved }
+
 class _LocationHeader extends ConsumerWidget {
   const _LocationHeader({required this.location});
 
@@ -144,6 +435,7 @@ class _LocationHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = Theme.of(context).colorScheme;
     final isSaved = ref.watch(savedLocationsProvider.notifier).contains(location);
     final savedLocations = ref.watch(savedLocationsProvider);
 
@@ -158,32 +450,33 @@ class _LocationHeader extends ConsumerWidget {
                 location.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: colors.onSurface,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.5,
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 4),
               Text(
-                location.subtitle.isEmpty ? 'Selected location' : location.subtitle,
+                location.subtitle.isEmpty
+                    ? 'Your local weather'
+                    : location.subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
               ),
             ],
           ),
         ),
-        IconButton(
-          visualDensity: VisualDensity.compact,
-          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+        IconButton.filledTonal(
           tooltip: 'Refresh weather',
           onPressed: () => ref.invalidate(weatherProvider),
-          icon: Icon(Icons.refresh_rounded, color: Theme.of(context).colorScheme.onSurface),
+          icon: const Icon(Icons.refresh_rounded),
         ),
-        IconButton(
-          visualDensity: VisualDensity.compact,
-          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+        const SizedBox(width: 4),
+        IconButton.filledTonal(
           tooltip: 'Search city',
           onPressed: () => showModalBottomSheet<void>(
             context: context,
@@ -192,50 +485,70 @@ class _LocationHeader extends ConsumerWidget {
             barrierColor: Colors.black.withValues(alpha: 0.32),
             builder: (_) => const _BlurredSheet(child: _CitySearchSheet()),
           ),
-          icon: Icon(Icons.search_rounded, color: Theme.of(context).colorScheme.onSurface),
+          icon: const Icon(Icons.search_rounded),
         ),
-        PopupMenuButton<WeatherLocation>(
-          tooltip: 'Saved locations',
-          padding: EdgeInsets.zero,
-          icon: Icon(Icons.bookmark_outline_rounded, color: Theme.of(context).colorScheme.onSurface),
-          color: Theme.of(context).colorScheme.surfaceContainerHigh,
-          onSelected: (city) {
-            ref.read(selectedLocationProvider.notifier).state = city;
-            ref.invalidate(weatherProvider);
+        const SizedBox(width: 4),
+        PopupMenuButton<Object>(
+          tooltip: 'More location options',
+          icon: const Icon(Icons.more_vert_rounded),
+          color: colors.surfaceContainerHigh,
+          onSelected: (selection) {
+            if (selection is WeatherLocation) {
+              ref.read(selectedLocationProvider.notifier).state = selection;
+              ref.invalidate(weatherProvider);
+            } else if (selection == _HeaderAction.useCurrentLocation) {
+              _useCurrentLocation(context, ref);
+            } else if (selection == _HeaderAction.toggleSaved) {
+              ref.read(savedLocationsProvider.notifier).toggle(location);
+            }
           },
-          itemBuilder: (context) => savedLocations.isEmpty
-              ? [
-                  PopupMenuItem<WeatherLocation>(
-                    enabled: false,
-                    child: Text(
-                      'No saved places yet',
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                    ),
+          itemBuilder: (context) => <PopupMenuEntry<Object>>[
+            if (savedLocations.isEmpty)
+              PopupMenuItem<Object>(
+                enabled: false,
+                child: Text(
+                  'No saved places yet',
+                  style: TextStyle(color: colors.onSurfaceVariant),
+                ),
+              )
+            else ...[
+              for (final city in savedLocations)
+                PopupMenuItem<Object>(
+                  value: city,
+                  child: Row(
+                    children: [
+                      const Icon(Icons.place_outlined, size: 18),
+                      const SizedBox(width: 10),
+                      Text(city.name),
+                    ],
                   ),
-                ]
-              : savedLocations.map((city) {
-                  return PopupMenuItem<WeatherLocation>(
-                    value: city,
-                    child: Text(city.name, style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
-                  );
-                }).toList(),
-        ),
-        IconButton(
-          visualDensity: VisualDensity.compact,
-          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-          tooltip: 'Use my current location',
-          onPressed: () => _useCurrentLocation(context, ref),
-          icon: Icon(Icons.my_location_rounded, color: Theme.of(context).colorScheme.onSurface),
-        ),
-        IconButton(
-          visualDensity: VisualDensity.compact,
-          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-          tooltip: isSaved ? 'Remove saved location' : 'Save location',
-          onPressed: () => ref.read(savedLocationsProvider.notifier).toggle(location),
-          icon: Icon(
-            isSaved ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
-            color: Theme.of(context).colorScheme.onSurface,
-          ),
+                ),
+            ],
+            const PopupMenuDivider(),
+            PopupMenuItem<Object>(
+              value: _HeaderAction.useCurrentLocation,
+              child: const Row(
+                children: [
+                  Icon(Icons.my_location_rounded, size: 18),
+                  SizedBox(width: 10),
+                  Text('Use current location'),
+                ],
+              ),
+            ),
+            PopupMenuItem<Object>(
+              value: _HeaderAction.toggleSaved,
+              child: Row(
+                children: [
+                  Icon(
+                    isSaved ? Icons.bookmark_remove_rounded : Icons.bookmark_add_outlined,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 10),
+                  Text(isSaved ? 'Remove saved place' : 'Save this place'),
+                ],
+              ),
+            ),
+          ],
         ),
       ],
     );
