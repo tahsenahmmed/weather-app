@@ -525,9 +525,9 @@ class _LocationHeader extends ConsumerWidget {
                 ),
             ],
             const PopupMenuDivider(),
-            PopupMenuItem<Object>(
+            const PopupMenuItem<Object>(
               value: _HeaderAction.useCurrentLocation,
-              child: const Row(
+              child: Row(
                 children: [
                   Icon(Icons.my_location_rounded, size: 18),
                   SizedBox(width: 10),
