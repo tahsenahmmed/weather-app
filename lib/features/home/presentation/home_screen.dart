@@ -1882,9 +1882,6 @@ class _HourlyCard extends StatelessWidget {
               itemBuilder: (context, index) {
                 final item = visibleItems[index];
                 final label = index == 0 ? 'Now' : DateFormat('ha').format(item.time);
-                final feelsLike = item.value('apparent_temperature').round();
-                final wind = item.value('wind_speed_10m').round();
-                final humidity = item.value('relative_humidity_2m').round();
                 return SizedBox(
                   width: 78,
                   child: Material(
@@ -1909,47 +1906,31 @@ class _HourlyCard extends StatelessWidget {
                         builder: (_) => _BlurredSheet(child: _HourlyDetailsSheet(item: item, label: label)),
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(label, style: theme.textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.onSurface)),
-                            Icon(_iconFor(item.weatherCode), color: theme.colorScheme.tertiary, size: 26),
+                            Text(
+                              label,
+                              maxLines: 1,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                            ),
+                            Icon(_iconFor(item.weatherCode), color: theme.colorScheme.tertiary, size: 24),
                             Text(
                               '${item.temperature.round()}°',
-                              style: theme.textTheme.headlineSmall?.copyWith(
+                              style: theme.textTheme.titleLarge?.copyWith(
                                 color: Theme.of(context).colorScheme.onSurface,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(Icons.thermostat_outlined, size: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                                    const SizedBox(width: 3),
-                                    Text('$feelsLike°', style: theme.textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                                    const SizedBox(width: 7),
-                                    Icon(Icons.air_rounded, size: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                                    const SizedBox(width: 2),
-                                    Text('$wind', style: theme.textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                                  ],
-                                ),
-                                const SizedBox(height: 4),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    const Icon(Icons.water_drop_outlined, size: 12, color: Color(0xFF9EDBFF)),
-                                    const SizedBox(width: 3),
-                                    Text('${item.precipitationProbability}%', style: theme.textTheme.labelSmall?.copyWith(color: const Color(0xFF9EDBFF))),
-                                    const SizedBox(width: 7),
-                                    Icon(Icons.opacity_rounded, size: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                                    const SizedBox(width: 2),
-                                    Text('$humidity%', style: theme.textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                                  ],
-                                ),
-                              ],
+                            Text(
+                              '${item.precipitationProbability}%',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: const Color(0xFF8FC9E4),
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ],
                         ),
