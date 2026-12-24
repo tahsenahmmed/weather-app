@@ -84,13 +84,6 @@ class HomeScreen extends ConsumerWidget {
                         child: _CurrentConditions(
                           current: snapshot.current,
                           airQuality: snapshot.airQuality,
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      _EntranceMotion(
-                        delay: const Duration(milliseconds: 105),
-                        child: _WeatherQuickStats(
-                          current: snapshot.current,
                           nextHour: snapshot.hourly.isEmpty
                               ? null
                               : snapshot.hourly.first,
@@ -447,16 +440,25 @@ class _LocationHeader extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
+                'WELCOME HOME,',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.1,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
                 location.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: colors.onSurface,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.5,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.35,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               Text(
                 location.subtitle.isEmpty
                     ? 'Your local weather'
@@ -1360,10 +1362,15 @@ class _MoonInformationSheet extends StatelessWidget {
 }
 
 class _CurrentConditions extends StatelessWidget {
-  const _CurrentConditions({required this.current, required this.airQuality});
+  const _CurrentConditions({
+    required this.current,
+    required this.airQuality,
+    required this.nextHour,
+  });
 
   final CurrentWeather current;
   final AirQuality? airQuality;
+  final HourForecast? nextHour;
 
   @override
   Widget build(BuildContext context) {
@@ -1384,24 +1391,14 @@ class _CurrentConditions extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: colors.primaryContainer,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
+      color: colors.surfaceContainerHigh,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       clipBehavior: Clip.antiAlias,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 900),
         curve: Curves.easeInOut,
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: current.weatherCode >= 95
-                ? [colors.tertiaryContainer, const Color(0xFF30264F)]
-                : current.weatherCode >= 51
-                    ? [colors.secondaryContainer, const Color(0xFF202E4A)]
-                    : current.weatherCode == 0
-                        ? [colors.primaryContainer, const Color(0xFF72558D)]
-                        : [colors.primaryContainer, colors.surfaceContainerHigh],
-          ),
+          color: colors.surfaceContainerHigh,
         ),
         child: Stack(
           children: [
@@ -1484,14 +1481,44 @@ class _CurrentConditions extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Wrap(
-              spacing: 9,
-              runSpacing: 9,
-              children: [
-                _PrimaryWeatherMetric(icon: Icons.thermostat_rounded, label: 'FEELS LIKE', value: '${current.apparentTemperature.round()}°'),
-                _PrimaryWeatherMetric(icon: Icons.water_drop_outlined, label: 'DEW POINT', value: '${current.value('dew_point_2m').round()}°'),
-                _PrimaryWeatherMetric(icon: Icons.air_rounded, label: 'US AQI', value: airQuality?.values['us_aqi']?.round().toString() ?? '—'),
-              ],
+            Container(
+              margin: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.fromLTRB(8, 16, 8, 4),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(
+                  alpha: Theme.of(context).brightness == Brightness.dark ? 0.16 : 0.045,
+                ),
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Row(
+                children: [
+                  Expanded(child: _PrimaryWeatherMetric(
+                    icon: Icons.air_rounded,
+                    label: 'WIND',
+                    value: '${current.windSpeed.round()} km/h',
+                  )),
+                  Expanded(child: _PrimaryWeatherMetric(
+                    icon: Icons.water_drop_outlined,
+                    label: 'HUMIDITY',
+                    value: '${current.humidity}%',
+                  )),
+                  Expanded(child: _PrimaryWeatherMetric(
+                    icon: Icons.umbrella_outlined,
+                    label: 'RAIN',
+                    value: nextHour == null ? '—' : '${nextHour!.precipitationProbability}%',
+                  )),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'Feels like ${current.apparentTemperature.round()}°  ·  Dew point ${current.value('dew_point_2m').round()}°  ·  AQI ${airQuality?.values['us_aqi']?.round() ?? '—'}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: colors.onPrimaryContainer.withValues(alpha: 0.76),
+                fontSize: 11,
+              ),
             ),
           ],
               ),
@@ -1859,7 +1886,7 @@ class _HourlyCard extends StatelessWidget {
                 final wind = item.value('wind_speed_10m').round();
                 final humidity = item.value('relative_humidity_2m').round();
                 return SizedBox(
-                  width: 112,
+                  width: 78,
                   child: Material(
                     color: index == 0
                         ? theme.colorScheme.primaryContainer.withValues(alpha: 0.30)
