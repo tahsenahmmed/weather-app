@@ -2092,8 +2092,8 @@ class _TemperatureCurvePainter extends CustomPainter {
       area,
       Paint()
         ..shader = ui.Gradient.linear(
-          Offset(0, top),
-          Offset(0, baseline),
+          const Offset(0, top),
+          const Offset(0, baseline),
           [
             fillColor.withValues(alpha: 0.48),
             fillColor.withValues(alpha: 0.015),
