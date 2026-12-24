@@ -1894,7 +1894,7 @@ class _TemperatureTrendCardState extends State<_TemperatureTrendCard> {
     final items = widget.items.take(24).toList();
     if (items.length < 2) return const SizedBox.shrink();
 
-    final selected = items[_selectedIndex.clamp(0, items.length - 1)];
+    final selected = items[_selectedIndex.clamp(0, items.length - 1).toInt()];
     final minTemp = items.map((item) => item.temperature).reduce(math.min);
     final maxTemp = items.map((item) => item.temperature).reduce(math.max);
     final colors = Theme.of(context).colorScheme;
@@ -1966,7 +1966,8 @@ class _TemperatureTrendCardState extends State<_TemperatureTrendCard> {
                                 usableWidth *
                                 (items.length - 1))
                             .round()
-                            .clamp(0, items.length - 1);
+                            .clamp(0, items.length - 1)
+                            .toInt();
                         setState(() => _selectedIndex = index);
                       },
                       child: CustomPaint(
@@ -2050,11 +2051,11 @@ class _TemperatureCurvePainter extends CustomPainter {
     final chartHeight = size.height - top - bottom;
     final chartWidth = size.width - left - right;
     final step = chartWidth / (items.length - 1);
-    final span = (maxTemperature - minTemperature).abs().clamp(0.1, 1000);
+    final span = (maxTemperature - minTemperature).abs().clamp(0.1, 1000).toDouble();
 
     Offset pointAt(int index) {
       final value = items[index].temperature;
-      final normalized = ((value - minTemperature) / span).clamp(0.0, 1.0);
+      final normalized = ((value - minTemperature) / span).clamp(0.0, 1.0).toDouble();
       return Offset(
         left + step * index,
         top + chartHeight * (1 - normalized),
@@ -2109,7 +2110,7 @@ class _TemperatureCurvePainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
-    final selectedPoint = points[selectedIndex.clamp(0, points.length - 1)];
+    final selectedPoint = points[selectedIndex.clamp(0, points.length - 1).toInt()];
     canvas.drawLine(
       Offset(selectedPoint.dx, top),
       Offset(selectedPoint.dx, baseline),
