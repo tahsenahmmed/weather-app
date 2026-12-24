@@ -174,9 +174,17 @@ class HomeScreen extends ConsumerWidget {
                               : snapshot.hourly.first,
                         ),
                       ),
+                      const SizedBox(height: 14),
+                      _EntranceMotion(
+                        delay: const Duration(milliseconds: 95),
+                        child: _ComfortAirCard(
+                          current: snapshot.current,
+                          airQuality: snapshot.airQuality,
+                        ),
+                      ),
                       const SizedBox(height: 18),
                       _EntranceMotion(
-                        delay: const Duration(milliseconds: 105),
+                        delay: const Duration(milliseconds: 135),
                         child: _TemperatureTrendCard(
                           items: snapshot.hourly,
                           current: snapshot.current,
@@ -1014,6 +1022,166 @@ class _RainTimelineCard extends StatelessWidget {
 }
 
 
+class _ComfortAirCard extends StatelessWidget {
+  const _ComfortAirCard({
+    required this.current,
+    required this.airQuality,
+  });
+
+  final CurrentWeather current;
+  final AirQuality? airQuality;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final aqi = airQuality?.values['us_aqi'];
+    final aqiColor = aqi == null
+        ? colors.onSurfaceVariant
+        : aqi <= 50
+            ? const Color(0xFF26845B)
+            : aqi <= 100
+                ? const Color(0xFFB17A22)
+                : const Color(0xFFB84E46);
+
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: colors.surfaceContainerHigh,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'COMFORT & AIR',
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.15,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: _ComfortMetric(
+                    icon: Icons.device_thermostat_rounded,
+                    label: 'FEELS LIKE',
+                    value: '${current.apparentTemperature.round()}°',
+                    tint: colors.primary,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _ComfortMetric(
+                    icon: Icons.water_drop_outlined,
+                    label: 'DEW POINT',
+                    value: '${current.value('dew_point_2m').round()}°',
+                    tint: colors.secondary,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _ComfortMetric(
+                    icon: Icons.air_rounded,
+                    label: 'AIR QUALITY',
+                    value: aqi?.round().toString() ?? '—',
+                    tint: aqiColor,
+                    footnote: aqi == null
+                        ? 'AQI'
+                        : aqi <= 50
+                            ? 'Good'
+                            : aqi <= 100
+                                ? 'Moderate'
+                                : 'Unhealthy',
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ComfortMetric extends StatelessWidget {
+  const _ComfortMetric({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.tint,
+    this.footnote,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color tint;
+  final String? footnote;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 104),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 11),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: tint, size: 20),
+          const SizedBox(height: 10),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: colors.onSurfaceVariant,
+              fontSize: 8.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.35,
+            ),
+          ),
+          const SizedBox(height: 3),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: TextStyle(
+                color: colors.onSurface,
+                fontSize: 22,
+                height: 1.05,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.7,
+              ),
+            ),
+          ),
+          if (footnote != null) ...[
+            const SizedBox(height: 3),
+            Text(
+              footnote!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: tint,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _PrimaryWeatherMetric extends StatelessWidget {
   const _PrimaryWeatherMetric({
     required this.icon,
@@ -1029,45 +1197,44 @@ class _PrimaryWeatherMetric extends StatelessWidget {
   Widget build(BuildContext context) {
     final foreground = Theme.of(context).colorScheme.onPrimaryContainer;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      constraints: const BoxConstraints(minHeight: 78),
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.13),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(17),
         border: Border.all(
           color: foreground.withValues(alpha: 0.12),
         ),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            icon,
-            size: 17,
-            color: foreground.withValues(alpha: 0.85),
+          Icon(icon, size: 19, color: foreground.withValues(alpha: 0.9)),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: foreground.withValues(alpha: 0.72),
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.55,
+            ),
           ),
-          const SizedBox(width: 7),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  color: foreground.withValues(alpha: 0.72),
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.45,
-                ),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: TextStyle(
+                color: foreground,
+                fontSize: 17,
+                height: 1.1,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.35,
               ),
-              Text(
-                value,
-                style: TextStyle(
-                  color: foreground,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
+            ),
           ),
         ],
       ),
@@ -1451,16 +1618,7 @@ class _CurrentConditions extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
-            Text(
-              'Feels like ${current.apparentTemperature.round()}°  ·  Dew point ${current.value('dew_point_2m').round()}°  ·  AQI ${airQuality?.values['us_aqi']?.round() ?? '—'}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: colors.onPrimaryContainer.withValues(alpha: 0.76),
-                fontSize: 11,
-              ),
-            ),
+
           ],
               ),
             ),
