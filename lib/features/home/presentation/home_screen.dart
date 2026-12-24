@@ -160,7 +160,7 @@ class _LocationHeader extends ConsumerWidget {
           constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
           tooltip: 'Refresh weather',
           onPressed: () => ref.invalidate(weatherProvider),
-          icon: const Icon(Icons.refresh_rounded, color: Theme.of(context).colorScheme.onSurface),
+          icon: Icon(Icons.refresh_rounded, color: Theme.of(context).colorScheme.onSurface),
         ),
         IconButton(
           visualDensity: VisualDensity.compact,
@@ -172,12 +172,12 @@ class _LocationHeader extends ConsumerWidget {
             backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
             builder: (_) => const _CitySearchSheet(),
           ),
-          icon: const Icon(Icons.search_rounded, color: Theme.of(context).colorScheme.onSurface),
+          icon: Icon(Icons.search_rounded, color: Theme.of(context).colorScheme.onSurface),
         ),
         PopupMenuButton<WeatherLocation>(
           tooltip: 'Saved locations',
           padding: EdgeInsets.zero,
-          icon: const Icon(Icons.bookmark_outline_rounded, color: Theme.of(context).colorScheme.onSurface),
+          icon: Icon(Icons.bookmark_outline_rounded, color: Theme.of(context).colorScheme.onSurface),
           color: Theme.of(context).colorScheme.surfaceContainerHigh,
           onSelected: (city) {
             ref.read(selectedLocationProvider.notifier).state = city;
@@ -205,7 +205,7 @@ class _LocationHeader extends ConsumerWidget {
           constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
           tooltip: 'Use my current location',
           onPressed: () => _useCurrentLocation(context, ref),
-          icon: const Icon(Icons.my_location_rounded, color: Theme.of(context).colorScheme.onSurface),
+          icon: Icon(Icons.my_location_rounded, color: Theme.of(context).colorScheme.onSurface),
         ),
         IconButton(
           visualDensity: VisualDensity.compact,
@@ -321,7 +321,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Find a city', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 21, fontWeight: FontWeight.w600)),
+            Text('Find a city', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 21, fontWeight: FontWeight.w600)),
             const SizedBox(height: 14),
             TextField(
               controller: _controller,
@@ -330,7 +330,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
               decoration: InputDecoration(
                 hintText: 'Search city or town',
                 hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                prefixIcon: const Icon(Icons.search, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                prefixIcon: Icon(Icons.search, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 filled: true,
                 fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
@@ -338,7 +338,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
               onChanged: _search,
             ),
             const SizedBox(height: 12),
-            if (_loading) const Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.onSurface)),
+            if (_loading) Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.onSurface)),
             if (_error != null) Text(_error!, style: TextStyle(color: Color(0xFFFFC4C4))),
             if (!_loading && _error == null && _controller.text.trim().length >= 2 && _results.isEmpty)
               const Padding(
@@ -355,7 +355,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                     final city = _results[index];
                     return ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.location_city, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      leading: Icon(Icons.location_city, color: Theme.of(context).colorScheme.onSurfaceVariant),
                       title: Text(city.name, style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
                       subtitle: Text(city.subtitle, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                       onTap: () {
@@ -1457,11 +1457,11 @@ class _HourlyCard extends StatelessWidget {
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Icon(Icons.thermostat_outlined, size: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                    Icon(Icons.thermostat_outlined, size: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
                                     const SizedBox(width: 3),
                                     Text('$feelsLike°', style: theme.textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                                     const SizedBox(width: 7),
-                                    const Icon(Icons.air_rounded, size: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                    Icon(Icons.air_rounded, size: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
                                     const SizedBox(width: 2),
                                     Text('$wind', style: theme.textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                                   ],
@@ -1474,7 +1474,7 @@ class _HourlyCard extends StatelessWidget {
                                     const SizedBox(width: 3),
                                     Text('${item.precipitationProbability}%', style: theme.textTheme.labelSmall?.copyWith(color: const Color(0xFF9EDBFF))),
                                     const SizedBox(width: 7),
-                                    const Icon(Icons.opacity_rounded, size: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                    Icon(Icons.opacity_rounded, size: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                                     const SizedBox(width: 2),
                                     Text('$humidity%', style: theme.textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                                   ],
@@ -1546,7 +1546,7 @@ class _HourlyDetailsSheet extends StatelessWidget {
                 IconButton(
                   tooltip: 'Close',
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  icon: Icon(Icons.close_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               ],
             ),
@@ -1670,7 +1670,7 @@ class _DailyCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 18),
+                    Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 18),
                   ],
                 ),
               ),
@@ -1723,7 +1723,7 @@ class _DailyDetailsSheet extends StatelessWidget {
                 IconButton(
                   tooltip: 'Close',
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  icon: Icon(Icons.close_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               ],
             ),
@@ -1848,13 +1848,13 @@ class _DetailsEntryCard extends StatelessWidget {
         title: 'WEATHER DETAILS',
         child: Row(
           children: [
-            const Icon(Icons.tune_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 25),
+            Icon(Icons.tune_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 25),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Explore all conditions', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 15, fontWeight: FontWeight.w600)),
+                  Text('Explore all conditions', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 15, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
                   Text(
                     aqi == null ? 'Humidity, wind, UV and more' : 'Air quality index ${aqi.round()} · Humidity, wind and more',
@@ -1863,7 +1863,7 @@ class _DetailsEntryCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 16),
+            Icon(Icons.arrow_forward_ios_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 16),
           ],
         ),
       ),
@@ -2062,7 +2062,7 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.cloud_off, size: 52, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            Icon(Icons.cloud_off, size: 52, color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(height: 16),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 8),
