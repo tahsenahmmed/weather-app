@@ -141,7 +141,6 @@ class WeatherApp extends StatelessWidget {
             bodyColor: scheme.onSurface,
             displayColor: scheme.onSurface,
             fontFamily: 'sans-serif',
-            fontSizeFactor: 1.02,
           )
           .copyWith(
             displayLarge: (dark
