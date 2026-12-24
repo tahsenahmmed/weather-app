@@ -1172,7 +1172,7 @@ class _WindHumidityRainCard extends StatelessWidget {
                   child: _ComfortMetric(
                     icon: Icons.umbrella_outlined,
                     label: 'RAIN',
-                    value: rainChance == null ? '—' : '${rainChance}%',
+                    value: rainChance == null ? '—' : '$rainChance%',
                     tint: colors.tertiary,
                     footnote: 'Next-hour chance',
                   ),
@@ -1255,66 +1255,6 @@ class _ComfortMetric extends StatelessWidget {
               ),
             ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _PrimaryWeatherMetric extends StatelessWidget {
-  const _PrimaryWeatherMetric({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final foreground = Theme.of(context).colorScheme.onPrimaryContainer;
-    return Container(
-      constraints: const BoxConstraints(minHeight: 78),
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.13),
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(
-          color: foreground.withValues(alpha: 0.12),
-        ),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 19, color: foreground.withValues(alpha: 0.9)),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: foreground.withValues(alpha: 0.72),
-              fontSize: 9,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.55,
-            ),
-          ),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              style: TextStyle(
-                color: foreground,
-                fontSize: 17,
-                height: 1.1,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.35,
-              ),
-            ),
-          ),
         ],
       ),
     );
