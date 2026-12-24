@@ -12,8 +12,8 @@ import '../../weather/data/weather_location.dart';
 import '../../weather/application/weather_providers.dart';
 import '../../weather/data/weather_models.dart';
 
-const _textPrimary = Color(0xFFF4F8FF);
-const _textMuted = Color(0xFFB9C5D6);
+const Theme.of(context).colorScheme.onSurface = Color(0xFFF4F8FF);
+const Theme.of(context).colorScheme.onSurfaceVariant = Color(0xFFB9C5D6);
 
 class _WeatherBackdrop extends StatelessWidget {
   const _WeatherBackdrop({required this.child});
@@ -52,7 +52,7 @@ class HomeScreen extends ConsumerWidget {
                 skipLoadingOnRefresh: true,
                 skipLoadingOnReload: true,
                 loading: () => const Center(
-                  child: CircularProgressIndicator(color: _textPrimary),
+                  child: CircularProgressIndicator(color: Theme.of(context).colorScheme.onSurface),
                 ),
                 error: (error, stack) => _ErrorView(
                   message: 'Weather data could not be loaded.',
@@ -141,8 +141,8 @@ class _LocationHeader extends ConsumerWidget {
                 location.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: _textPrimary,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
                 ),
@@ -152,7 +152,7 @@ class _LocationHeader extends ConsumerWidget {
                 location.subtitle.isEmpty ? 'Selected location' : location.subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: _textMuted, fontSize: 12),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
               ),
             ],
           ),
@@ -162,7 +162,7 @@ class _LocationHeader extends ConsumerWidget {
           constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
           tooltip: 'Refresh weather',
           onPressed: () => ref.invalidate(weatherProvider),
-          icon: const Icon(Icons.refresh_rounded, color: _textPrimary),
+          icon: const Icon(Icons.refresh_rounded, color: Theme.of(context).colorScheme.onSurface),
         ),
         IconButton(
           visualDensity: VisualDensity.compact,
@@ -174,12 +174,12 @@ class _LocationHeader extends ConsumerWidget {
             backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
             builder: (_) => const _CitySearchSheet(),
           ),
-          icon: const Icon(Icons.search_rounded, color: _textPrimary),
+          icon: const Icon(Icons.search_rounded, color: Theme.of(context).colorScheme.onSurface),
         ),
         PopupMenuButton<WeatherLocation>(
           tooltip: 'Saved locations',
           padding: EdgeInsets.zero,
-          icon: const Icon(Icons.bookmark_outline_rounded, color: _textPrimary),
+          icon: const Icon(Icons.bookmark_outline_rounded, color: Theme.of(context).colorScheme.onSurface),
           color: Theme.of(context).colorScheme.surfaceContainerHigh,
           onSelected: (city) {
             ref.read(selectedLocationProvider.notifier).state = city;
@@ -191,14 +191,14 @@ class _LocationHeader extends ConsumerWidget {
                     enabled: false,
                     child: Text(
                       'No saved places yet',
-                      style: TextStyle(color: _textMuted),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                   ),
                 ]
               : savedLocations.map((city) {
                   return PopupMenuItem<WeatherLocation>(
                     value: city,
-                    child: Text(city.name, style: const TextStyle(color: _textPrimary)),
+                    child: Text(city.name, style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
                   );
                 }).toList(),
         ),
@@ -207,7 +207,7 @@ class _LocationHeader extends ConsumerWidget {
           constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
           tooltip: 'Use my current location',
           onPressed: () => _useCurrentLocation(context, ref),
-          icon: const Icon(Icons.my_location_rounded, color: _textPrimary),
+          icon: const Icon(Icons.my_location_rounded, color: Theme.of(context).colorScheme.onSurface),
         ),
         IconButton(
           visualDensity: VisualDensity.compact,
@@ -216,7 +216,7 @@ class _LocationHeader extends ConsumerWidget {
           onPressed: () => ref.read(savedLocationsProvider.notifier).toggle(location),
           icon: Icon(
             isSaved ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
-            color: _textPrimary,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ],
@@ -323,16 +323,16 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Find a city', style: TextStyle(color: _textPrimary, fontSize: 21, fontWeight: FontWeight.w600)),
+            const Text('Find a city', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 21, fontWeight: FontWeight.w600)),
             const SizedBox(height: 14),
             TextField(
               controller: _controller,
               autofocus: true,
-              style: const TextStyle(color: _textPrimary),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
               decoration: InputDecoration(
                 hintText: 'Search city or town',
-                hintStyle: const TextStyle(color: _textMuted),
-                prefixIcon: const Icon(Icons.search, color: _textMuted),
+                hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                prefixIcon: const Icon(Icons.search, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 filled: true,
                 fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
@@ -340,12 +340,12 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
               onChanged: _search,
             ),
             const SizedBox(height: 12),
-            if (_loading) const Center(child: CircularProgressIndicator(color: _textPrimary)),
-            if (_error != null) Text(_error!, style: const TextStyle(color: Color(0xFFFFC4C4))),
+            if (_loading) const Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.onSurface)),
+            if (_error != null) Text(_error!, style: TextStyle(color: Color(0xFFFFC4C4))),
             if (!_loading && _error == null && _controller.text.trim().length >= 2 && _results.isEmpty)
               const Padding(
                 padding: EdgeInsets.all(12),
-                child: Text('No matching cities found.', style: TextStyle(color: _textMuted)),
+                child: Text('No matching cities found.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ),
             if (_results.isNotEmpty)
               SizedBox(
@@ -357,9 +357,9 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                     final city = _results[index];
                     return ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.location_city, color: _textMuted),
-                      title: Text(city.name, style: const TextStyle(color: _textPrimary)),
-                      subtitle: Text(city.subtitle, style: const TextStyle(color: _textMuted)),
+                      leading: const Icon(Icons.location_city, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      title: Text(city.name, style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+                      subtitle: Text(city.subtitle, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                       onTap: () {
                         ref.read(selectedLocationProvider.notifier).state = city;
                         ref.invalidate(weatherProvider);
@@ -385,109 +385,251 @@ class _DayNightCycleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    DateTime? parse(String? value) =>
-        value == null ? null : DateTime.tryParse(value);
-    final sunrise = parse(day?.sunrise);
-    final sunset = parse(day?.sunset);
-    final isDay = current.isDay;
-    double progress = 0.5;
-    if (sunrise != null && sunset != null && sunset.isAfter(sunrise)) {
-      progress = (current.time.difference(sunrise).inSeconds /
-              sunset.difference(sunrise).inSeconds)
-          .clamp(0.0, 1.0)
-          .toDouble();
-    }
+    final sunrise = day?.sunrise == null ? null : DateTime.tryParse(day!.sunrise!);
+    final sunset = day?.sunset == null ? null : DateTime.tryParse(day!.sunset!);
+    final now = current.time;
+    final valid = sunrise != null && sunset != null && sunset.isAfter(sunrise);
+    final progress = valid
+        ? now.difference(sunrise).inSeconds /
+            sunset.difference(sunrise).inSeconds
+        : 0.5;
+    final position = progress.clamp(0.0, 1.0).toDouble();
+    final daylight = valid ? sunset.difference(sunrise) : Duration.zero;
+    final remaining = valid && now.isBefore(sunset)
+        ? sunset.difference(now)
+        : Duration.zero;
+    final colors = Theme.of(context).colorScheme;
 
-    return _WeatherCard(
-      title: 'DAY & NIGHT',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                isDay ? Icons.wb_sunny_rounded : Icons.nightlight_round,
-                color: const Color(0xFFFFD98A),
-                size: 21,
-              ),
-              const SizedBox(width: 9),
-              Text(
-                isDay ? 'Daylight' : 'Nighttime',
-                style: const TextStyle(
-                  color: _textPrimary,
-                  fontWeight: FontWeight.w600,
+    return InkWell(
+      borderRadius: BorderRadius.circular(28),
+      onTap: () => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => _SunInformationSheet(
+          sunrise: sunrise,
+          sunset: sunset,
+          current: now,
+          isDay: current.isDay,
+          progress: position,
+          daylight: daylight,
+        ),
+      ),
+      child: _WeatherCard(
+        title: 'SUN POSITION',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.wb_sunny_rounded, color: colors.tertiary, size: 22),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    current.isDay ? 'The sun is above the horizon' : 'The sun is below the horizon',
+                    style: TextStyle(
+                      color: colors.onSurface,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Icon(Icons.open_in_full_rounded, color: colors.onSurfaceVariant, size: 17),
+              ],
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 116,
+              width: double.infinity,
+              child: CustomPaint(
+                painter: _SunArcPainter(
+                  progress: position,
+                  trackColor: colors.outlineVariant,
+                  sunColor: const Color(0xFFFFC45C),
+                  glowColor: const Color(0xFFFFC45C).withValues(alpha: 0.18),
                 ),
               ),
-              const Spacer(),
-              if (sunset != null && sunrise != null)
-                Text(
-                  '${DateFormat('h:mm a').format(sunrise)} – '
-                  '${DateFormat('h:mm a').format(sunset)}',
-                  style: const TextStyle(color: _textMuted, fontSize: 11),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _SunTimeTile(
+                  label: 'SUNRISE',
+                  time: sunrise ?? now,
+                  icon: Icons.wb_twilight_rounded,
                 ),
-            ],
-          ),
-          const SizedBox(height: 15),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final x = 10 + (constraints.maxWidth - 20) * progress;
-              return SizedBox(
-                height: 30,
-                child: Stack(
-                  alignment: Alignment.centerLeft,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Container(
-                      height: 5,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        gradient: const LinearGradient(
-                          colors: [
-                            Color(0xFF344C86),
-                            Color(0xFFFFC56E),
-                            Color(0xFF344C86),
-                          ],
-                        ),
+                    Text(
+                      valid && current.isDay
+                          ? '${remaining.inHours}h ${remaining.inMinutes.remainder(60)}m left'
+                          : valid
+                              ? '${daylight.inHours}h daylight'
+                              : 'Solar times unavailable',
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
+                        fontSize: 11,
                       ),
                     ),
-                    AnimatedPositioned(
-                      duration: const Duration(milliseconds: 900),
-                      curve: Curves.easeInOutCubic,
-                      left: x - 12,
-                      child: Container(
-                        width: 24,
-                        height: 24,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: const Color(0xFFFFD98A),
-                          border: Border.all(color: Colors.white, width: 2),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFFFFD98A)
-                                  .withValues(alpha: 0.45),
-                              blurRadius: 12,
-                            ),
-                          ],
-                        ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'SUNSET  ${sunset == null ? '—' : DateFormat('h:mm a').format(sunset)}',
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
                 ),
-              );
-            },
-          ),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Sunrise',
-                style: TextStyle(color: _textMuted, fontSize: 10),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SunArcPainter extends CustomPainter {
+  const _SunArcPainter({
+    required this.progress,
+    required this.trackColor,
+    required this.sunColor,
+    required this.glowColor,
+  });
+
+  final double progress;
+  final Color trackColor;
+  final Color sunColor;
+  final Color glowColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final left = Offset(18, size.height - 12);
+    final right = Offset(size.width - 18, size.height - 12);
+    final control = Offset(size.width / 2, -size.height * 0.72);
+    final path = Path()
+      ..moveTo(left.dx, left.dy)
+      ..quadraticBezierTo(control.dx, control.dy, right.dx, right.dy);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = trackColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..strokeCap = StrokeCap.round,
+    );
+    final t = progress.clamp(0.0, 1.0);
+    final x = math.pow(1 - t, 2) * left.dx +
+        2 * (1 - t) * t * control.dx +
+        math.pow(t, 2) * right.dx;
+    final y = math.pow(1 - t, 2) * left.dy +
+        2 * (1 - t) * t * control.dy +
+        math.pow(t, 2) * right.dy;
+    final center = Offset(x.toDouble(), y.toDouble());
+    canvas.drawCircle(center, 21, Paint()..color = glowColor);
+    canvas.drawCircle(center, 12, Paint()..color = sunColor);
+    canvas.drawCircle(
+      center,
+      15,
+      Paint()
+        ..color = sunColor.withValues(alpha: 0.35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _SunArcPainter oldDelegate) =>
+      oldDelegate.progress != progress ||
+      oldDelegate.trackColor != trackColor ||
+      oldDelegate.sunColor != sunColor;
+}
+
+class _SunInformationSheet extends StatelessWidget {
+  const _SunInformationSheet({
+    required this.sunrise,
+    required this.sunset,
+    required this.current,
+    required this.isDay,
+    required this.progress,
+    required this.daylight,
+  });
+
+  final DateTime? sunrise;
+  final DateTime? sunset;
+  final DateTime current;
+  final bool isDay;
+  final double progress;
+  final Duration daylight;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    String time(DateTime? value) =>
+        value == null ? 'Unavailable' : DateFormat('h:mm a').format(value);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 30),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Sun details', style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 8),
+            Text(
+              isDay ? 'Daylight is in progress.' : 'The sun is currently below the horizon.',
+              style: TextStyle(color: colors.onSurfaceVariant),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              height: 145,
+              child: CustomPaint(
+                size: const Size(double.infinity, 145),
+                painter: _SunArcPainter(
+                  progress: progress,
+                  trackColor: colors.outlineVariant,
+                  sunColor: const Color(0xFFFFC45C),
+                  glowColor: const Color(0xFFFFC45C).withValues(alpha: 0.18),
+                ),
               ),
-              Text(
-                'Sunset',
-                style: TextStyle(color: _textMuted, fontSize: 10),
-              ),
-            ],
-          ),
+            ),
+            _InfoLine(label: 'Sunrise', value: time(sunrise)),
+            _InfoLine(label: 'Sunset', value: time(sunset)),
+            _InfoLine(
+              label: 'Daylight duration',
+              value: daylight == Duration.zero
+                  ? 'Unavailable'
+                  : '${daylight.inHours}h ${daylight.inMinutes.remainder(60)}m',
+            ),
+            _InfoLine(label: 'Sun position', value: isDay ? 'Above horizon' : 'Below horizon'),
+            _InfoLine(label: 'Local time', value: DateFormat('h:mm a').format(current)),
+            const SizedBox(height: 10),
+            Text(
+              'Sunrise and sunset are calculated for the selected location.',
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InfoLine extends StatelessWidget {
+  const _InfoLine({required this.label, required this.value});
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: TextStyle(color: colors.onSurfaceVariant))),
+          Text(value, style: TextStyle(color: colors.onSurface, fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -521,17 +663,17 @@ class _WeatherAlertCard extends StatelessWidget {
           Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.w600)),
+              Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600)),
               const SizedBox(height: 3),
               Text(
                 eventTime == null ? 'Current temperature is ${current.temperature.round()}°C'
                     : 'Forecast around ${DateFormat('h a').format(eventTime)}',
-                style: const TextStyle(color: _textMuted, fontSize: 12),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
               ),
               const SizedBox(height: 3),
               const Text(
                 'Forecast-based notice, not an official warning.',
-                style: TextStyle(color: _textMuted, fontSize: 10),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10),
               ),
             ],
           ),),
@@ -567,7 +709,7 @@ class _RainTimelineCard extends StatelessWidget {
           Expanded(child: Text(
             firstRain == null ? 'No significant rain expected'
                 : 'Rain possible from ${DateFormat('h a').format(firstRain.time)}',
-            style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.w600),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600),
           ),),
           Text(
             '$peak% peak',
@@ -596,7 +738,7 @@ class _RainTimelineCard extends StatelessWidget {
                   DateFormat('ha').format(item.time).toLowerCase(),
                   maxLines: 1,
                   overflow: TextOverflow.clip,
-                  style: const TextStyle(color: _textMuted, fontSize: 8),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 8),
                 ),
               ],),
             ),),
@@ -683,8 +825,9 @@ class _MoonPhaseCard extends StatelessWidget {
                 Duration.millisecondsPerDay) %
             synodicMonthDays;
     final age = rawAge < 0 ? rawAge + synodicMonthDays : rawAge;
-    final illumination =
-        (1 - math.cos(2 * math.pi * age / synodicMonthDays)) / 2;
+    final cycle = age / synodicMonthDays;
+    final illumination = (1 - math.cos(2 * math.pi * cycle)) / 2;
+    final waxing = age < synodicMonthDays / 2;
     final phase = age < 1.85
         ? 'New moon'
         : age < 5.54
@@ -702,82 +845,201 @@ class _MoonPhaseCard extends StatelessWidget {
                                 : age < 27.68
                                     ? 'Waning crescent'
                                     : 'New moon';
+    final nextFull = (14.765294 - age + synodicMonthDays) % synodicMonthDays;
+    final nextNew = (synodicMonthDays - age) % synodicMonthDays;
     final colors = Theme.of(context).colorScheme;
 
-    return _WeatherCard(
-      title: 'MOON PHASE',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.nightlight_round,
-                color: Color(0xFFE6D9FF),
-                size: 25,
-              ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      phase,
-                      style: const TextStyle(
-                        color: _textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '${(illumination * 100).round()}% illuminated',
-                      style: const TextStyle(
-                        color: _textMuted,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
+    return InkWell(
+      borderRadius: BorderRadius.circular(28),
+      onTap: () => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => _MoonInformationSheet(
+          phase: phase,
+          age: age,
+          illumination: illumination,
+          waxing: waxing,
+          nextFull: nextFull,
+          nextNew: nextNew,
+          time: time,
+        ),
+      ),
+      child: _WeatherCard(
+        title: 'MOON PHASE',
+        child: Row(
+          children: [
+            SizedBox(
+              width: 88,
+              height: 88,
+              child: CustomPaint(
+                painter: _MoonPhasePainter(
+                  illumination: illumination,
+                  waxing: waxing,
+                  shadowColor: colors.surfaceContainerHighest,
+                  lightColor: const Color(0xFFF4E9C9),
                 ),
-              ),
-              Text(
-                '${age.toStringAsFixed(1)} days',
-                style: const TextStyle(
-                  color: _textMuted,
-                  fontSize: 11,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 15),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 0, end: illumination),
-              duration: const Duration(milliseconds: 1100),
-              curve: Curves.easeOutCubic,
-              builder: (context, value, _) => LinearProgressIndicator(
-                value: value,
-                minHeight: 9,
-                backgroundColor: colors.surfaceContainerHighest,
-                color: const Color(0xFFC9B7FF),
               ),
             ),
-          ),
-          const SizedBox(height: 7),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'New moon',
-                style: TextStyle(color: _textMuted, fontSize: 10),
+            const SizedBox(width: 18),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    phase,
+                    style: TextStyle(
+                      color: colors.onSurface,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    '${(illumination * 100).round()}% illuminated',
+                    style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    'Lunar age · ${age.toStringAsFixed(1)} days',
+                    style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
+                  ),
+                ],
               ),
-              Text(
-                'Full moon',
-                style: TextStyle(color: _textMuted, fontSize: 10),
+            ),
+            Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant, size: 25),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MoonPhasePainter extends CustomPainter {
+  const _MoonPhasePainter({
+    required this.illumination,
+    required this.waxing,
+    required this.shadowColor,
+    required this.lightColor,
+  });
+
+  final double illumination;
+  final bool waxing;
+  final Color shadowColor;
+  final Color lightColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final radius = math.min(size.width, size.height) / 2 - 5;
+    final center = Offset(size.width / 2, size.height / 2);
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    canvas.drawCircle(
+      center,
+      radius + 4,
+      Paint()..color = lightColor.withValues(alpha: 0.12),
+    );
+    canvas.drawCircle(center, radius, Paint()..color = shadowColor);
+    final angle = illumination * math.pi;
+    final terminatorWidth = math.cos(angle).abs() * radius;
+    final litOnRight = waxing;
+    final litRect = Rect.fromCenter(
+      center: Offset(
+        center.dx + (litOnRight ? radius - terminatorWidth : -radius + terminatorWidth),
+        center.dy,
+      ),
+      width: math.max(1, terminatorWidth * 2),
+      height: radius * 2,
+    );
+    canvas.save();
+    canvas.clipPath(Path()..addOval(rect));
+    canvas.drawOval(litRect, Paint()..color = lightColor);
+    if (illumination > 0.5) {
+      final darkRect = Rect.fromCenter(
+        center: Offset(
+          center.dx + (litOnRight ? -radius + terminatorWidth : radius - terminatorWidth),
+          center.dy,
+        ),
+        width: math.max(1, terminatorWidth * 2),
+        height: radius * 2,
+      );
+      canvas.drawOval(darkRect, Paint()..color = shadowColor);
+    }
+    canvas.restore();
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..color = lightColor.withValues(alpha: 0.35)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _MoonPhasePainter oldDelegate) =>
+      oldDelegate.illumination != illumination ||
+      oldDelegate.waxing != waxing ||
+      oldDelegate.shadowColor != shadowColor;
+}
+
+class _MoonInformationSheet extends StatelessWidget {
+  const _MoonInformationSheet({
+    required this.phase,
+    required this.age,
+    required this.illumination,
+    required this.waxing,
+    required this.nextFull,
+    required this.nextNew,
+    required this.time,
+  });
+
+  final String phase;
+  final double age;
+  final double illumination;
+  final bool waxing;
+  final double nextFull;
+  final double nextNew;
+  final DateTime time;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 30),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Moon details', style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 18),
+            Center(
+              child: SizedBox(
+                width: 150,
+                height: 150,
+                child: CustomPaint(
+                  painter: _MoonPhasePainter(
+                    illumination: illumination,
+                    waxing: waxing,
+                    shadowColor: colors.surfaceContainerHighest,
+                    lightColor: const Color(0xFFF4E9C9),
+                  ),
+                ),
               ),
-            ],
-          ),
-        ],
+            ),
+            const SizedBox(height: 18),
+            _InfoLine(label: 'Current phase', value: phase),
+            _InfoLine(label: 'Illuminated', value: '${(illumination * 100).round()}%'),
+            _InfoLine(label: 'Lunar age', value: '${age.toStringAsFixed(1)} days'),
+            _InfoLine(label: 'Next full moon', value: 'In ${nextFull.toStringAsFixed(1)} days'),
+            _InfoLine(label: 'Next new moon', value: 'In ${nextNew.toStringAsFixed(1)} days'),
+            _InfoLine(label: 'Date', value: DateFormat('EEE, d MMM yyyy').format(time)),
+            const SizedBox(height: 8),
+            Text(
+              'Phase and event timing are astronomical estimates based on the average lunar cycle.',
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1141,7 +1403,7 @@ class _HourlyCard extends StatelessWidget {
         children: [
           Text(
             'The next hours at a glance',
-            style: theme.textTheme.bodyMedium?.copyWith(color: _textMuted),
+            style: theme.textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 14),
           SizedBox(
@@ -1183,12 +1445,12 @@ class _HourlyCard extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(label, style: theme.textTheme.labelLarge?.copyWith(color: _textPrimary)),
+                            Text(label, style: theme.textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.onSurface)),
                             Icon(_iconFor(item.weatherCode), color: theme.colorScheme.tertiary, size: 26),
                             Text(
                               '${item.temperature.round()}°',
                               style: theme.textTheme.headlineSmall?.copyWith(
-                                color: _textPrimary,
+                                color: Theme.of(context).colorScheme.onSurface,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -1197,13 +1459,13 @@ class _HourlyCard extends StatelessWidget {
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    const Icon(Icons.thermostat_outlined, size: 13, color: _textMuted),
+                                    const Icon(Icons.thermostat_outlined, size: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
                                     const SizedBox(width: 3),
-                                    Text('$feelsLike°', style: theme.textTheme.labelSmall?.copyWith(color: _textMuted)),
+                                    Text('$feelsLike°', style: theme.textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                                     const SizedBox(width: 7),
-                                    const Icon(Icons.air_rounded, size: 13, color: _textMuted),
+                                    const Icon(Icons.air_rounded, size: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
                                     const SizedBox(width: 2),
-                                    Text('$wind', style: theme.textTheme.labelSmall?.copyWith(color: _textMuted)),
+                                    Text('$wind', style: theme.textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                                   ],
                                 ),
                                 const SizedBox(height: 4),
@@ -1214,9 +1476,9 @@ class _HourlyCard extends StatelessWidget {
                                     const SizedBox(width: 3),
                                     Text('${item.precipitationProbability}%', style: theme.textTheme.labelSmall?.copyWith(color: const Color(0xFF9EDBFF))),
                                     const SizedBox(width: 7),
-                                    const Icon(Icons.opacity_rounded, size: 12, color: _textMuted),
+                                    const Icon(Icons.opacity_rounded, size: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                                     const SizedBox(width: 2),
-                                    Text('$humidity%', style: theme.textTheme.labelSmall?.copyWith(color: _textMuted)),
+                                    Text('$humidity%', style: theme.textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                                   ],
                                 ),
                               ],
@@ -1237,7 +1499,7 @@ class _HourlyCard extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 'Tap an hour for the full forecast',
-                style: theme.textTheme.labelMedium?.copyWith(color: _textMuted),
+                style: theme.textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ],
           ),
@@ -1276,8 +1538,8 @@ class _HourlyDetailsSheet extends StatelessWidget {
                 Expanded(
                   child: Text(
                     label == 'Now' ? 'Current hour' : DateFormat('EEEE, h a').format(item.time),
-                    style: const TextStyle(
-                      color: _textPrimary,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 20,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1286,14 +1548,14 @@ class _HourlyDetailsSheet extends StatelessWidget {
                 IconButton(
                   tooltip: 'Close',
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded, color: _textMuted),
+                  icon: const Icon(Icons.close_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               ],
             ),
             const SizedBox(height: 4),
             Text(
               weatherDescription(item.weatherCode),
-              style: const TextStyle(color: _textMuted, fontSize: 14),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
             ),
             const SizedBox(height: 18),
             Row(
@@ -1302,8 +1564,8 @@ class _HourlyDetailsSheet extends StatelessWidget {
                 const SizedBox(width: 10),
                 Text(
                   '${item.temperature.round()}°',
-                  style: const TextStyle(
-                    color: _textPrimary,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 42,
                     fontWeight: FontWeight.w300,
                   ),
@@ -1328,15 +1590,15 @@ class _HourlyDetailsSheet extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        Icon(metric.$3, color: _textMuted, size: 18),
+                        Icon(metric.$3, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 18),
                         const SizedBox(width: 9),
                         Expanded(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(metric.$2, style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.w600)),
-                              Text(metric.$1, style: const TextStyle(color: _textMuted, fontSize: 10)),
+                              Text(metric.$2, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600)),
+                              Text(metric.$1, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10)),
                             ],
                           ),
                         ),
@@ -1385,7 +1647,7 @@ class _DailyCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         i == 0 ? 'Today' : DateFormat('EEE').format(items[i].date),
-                        style: const TextStyle(color: _textPrimary),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                       ),
                     ),
                     Icon(
@@ -1398,7 +1660,7 @@ class _DailyCard extends StatelessWidget {
                     const SizedBox(width: 14),
                     Text(
                       '${items[i].minTemperature.round()}°',
-                      style: const TextStyle(color: _textMuted),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(width: 12),
                     SizedBox(
@@ -1406,11 +1668,11 @@ class _DailyCard extends StatelessWidget {
                       child: Text(
                         '${items[i].maxTemperature.round()}°',
                         textAlign: TextAlign.end,
-                        style: const TextStyle(color: _textPrimary),
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.chevron_right_rounded, color: _textMuted, size: 18),
+                    const Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 18),
                   ],
                 ),
               ),
@@ -1453,8 +1715,8 @@ class _DailyDetailsSheet extends StatelessWidget {
                 Expanded(
                   child: Text(
                     isToday ? 'Today' : DateFormat('EEEE, MMM d').format(item.date),
-                    style: const TextStyle(
-                      color: _textPrimary,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 20,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1463,13 +1725,13 @@ class _DailyDetailsSheet extends StatelessWidget {
                 IconButton(
                   tooltip: 'Close',
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded, color: _textMuted),
+                  icon: const Icon(Icons.close_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               ],
             ),
             Text(
               weatherDescription(item.weatherCode),
-              style: const TextStyle(color: _textMuted, fontSize: 14),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
             ),
             const SizedBox(height: 16),
             Row(
@@ -1478,12 +1740,12 @@ class _DailyDetailsSheet extends StatelessWidget {
                 const SizedBox(width: 9),
                 Text(
                   '${item.minTemperature.round()}°',
-                  style: const TextStyle(color: _textMuted, fontSize: 27, fontWeight: FontWeight.w300),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 27, fontWeight: FontWeight.w300),
                 ),
                 const SizedBox(width: 12),
                 Text(
                   '${item.maxTemperature.round()}°',
-                  style: const TextStyle(color: _textPrimary, fontSize: 38, fontWeight: FontWeight.w300),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 38, fontWeight: FontWeight.w300),
                 ),
               ],
             ),
@@ -1516,15 +1778,15 @@ class _DailyDetailsSheet extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        Icon(metric.$3, color: _textMuted, size: 18),
+                        Icon(metric.$3, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 18),
                         const SizedBox(width: 9),
                         Expanded(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(metric.$2, style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.w600)),
-                              Text(metric.$1, style: const TextStyle(color: _textMuted, fontSize: 10)),
+                              Text(metric.$2, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600)),
+                              Text(metric.$1, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10)),
                             ],
                           ),
                         ),
@@ -1556,8 +1818,8 @@ class _SunTimeTile extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(color: _textMuted, fontSize: 11)),
-            Text(DateFormat('h:mm a').format(time), style: const TextStyle(color: _textPrimary, fontWeight: FontWeight.w600)),
+            Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11)),
+            Text(DateFormat('h:mm a').format(time), style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600)),
           ],
         ),
       ],
@@ -1588,22 +1850,22 @@ class _DetailsEntryCard extends StatelessWidget {
         title: 'WEATHER DETAILS',
         child: Row(
           children: [
-            const Icon(Icons.tune_rounded, color: _textMuted, size: 25),
+            const Icon(Icons.tune_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 25),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Explore all conditions', style: TextStyle(color: _textPrimary, fontSize: 15, fontWeight: FontWeight.w600)),
+                  const Text('Explore all conditions', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 15, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
                   Text(
                     aqi == null ? 'Humidity, wind, UV and more' : 'Air quality index ${aqi.round()} · Humidity, wind and more',
-                    style: const TextStyle(color: _textMuted, fontSize: 12),
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios_rounded, color: _textMuted, size: 16),
+            const Icon(Icons.arrow_forward_ios_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 16),
           ],
         ),
       ),
@@ -1624,7 +1886,7 @@ class _WeatherDetailsPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Weather details'),
         backgroundColor: Colors.transparent,
-        foregroundColor: _textPrimary,
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
         elevation: 0,
       ),
       body: ListView(
@@ -1720,14 +1982,14 @@ class _DetailsGrid extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(item.$3, color: _textMuted, size: 20),
+                    Icon(item.$3, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 20),
                     const Spacer(),
                     Text(
                       item.$2,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: _textPrimary,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 19,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1802,7 +2064,7 @@ class _ErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.cloud_off, size: 52, color: _textMuted),
+            const Icon(Icons.cloud_off, size: 52, color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(height: 16),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 8),
