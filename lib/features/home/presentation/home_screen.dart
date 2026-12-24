@@ -49,7 +49,7 @@ class HomeScreen extends ConsumerWidget {
               child: weather.when(
                 skipLoadingOnRefresh: true,
                 skipLoadingOnReload: true,
-                loading: () => const Center(
+                loading: () => Center(
                   child: CircularProgressIndicator(color: Theme.of(context).colorScheme.onSurface),
                 ),
                 error: (error, stack) => _ErrorView(
@@ -203,7 +203,7 @@ class _LocationHeader extends ConsumerWidget {
           },
           itemBuilder: (context) => savedLocations.isEmpty
               ? [
-                  const PopupMenuItem<WeatherLocation>(
+                  PopupMenuItem<WeatherLocation>(
                     enabled: false,
                     child: Text(
                       'No saved places yet',
@@ -357,10 +357,10 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
             ),
             const SizedBox(height: 12),
             if (_loading) Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.onSurface)),
-            if (_error != null) Text(_error!, style: TextStyle(color: Color(0xFFFFC4C4))),
+            if (_error != null) Text(_error!, style: const TextStyle(color: Color(0xFFFFC4C4))),
             if (!_loading && _error == null && _controller.text.trim().length >= 2 && _results.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(12),
+              Padding(
+                padding: const EdgeInsets.all(12),
                 child: Text('No matching cities found.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ),
             if (_results.isNotEmpty)
