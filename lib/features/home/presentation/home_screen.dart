@@ -77,12 +77,30 @@ class HomeScreen extends ConsumerWidget {
                         current: snapshot.current,
                       ),
                       if (snapshot.daily.isNotEmpty) ...[
-                        _DayNightCycleCard(
-                          current: snapshot.current,
-                          day: snapshot.daily.first,
-                        ),
-                        const SizedBox(height: 16),
-                        _MoonPhaseCard(time: snapshot.current.time),
+                        if (wide)
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: _DayNightCycleCard(
+                                  current: snapshot.current,
+                                  day: snapshot.daily.first,
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: _MoonPhaseCard(time: snapshot.current.time),
+                              ),
+                            ],
+                          )
+                        else ...[
+                          _DayNightCycleCard(
+                            current: snapshot.current,
+                            day: snapshot.daily.first,
+                          ),
+                          const SizedBox(height: 16),
+                          _MoonPhaseCard(time: snapshot.current.time),
+                        ],
                         const SizedBox(height: 16),
                       ],
                       _RainTimelineCard(items: snapshot.hourly),
@@ -2025,7 +2043,7 @@ class _WeatherCard extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(22),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -2033,12 +2051,12 @@ class _WeatherCard extends StatelessWidget {
               title,
               style: TextStyle(
                 color: colors.onSurfaceVariant,
-                fontSize: 11,
-                letterSpacing: 0.7,
+                fontSize: 12,
+                letterSpacing: 0.8,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 17),
             child,
           ],
         ),
