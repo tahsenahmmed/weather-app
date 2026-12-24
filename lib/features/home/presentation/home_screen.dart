@@ -15,15 +15,62 @@ import '../../weather/data/weather_models.dart';
 
 
 class _WeatherBackdrop extends StatelessWidget {
-  const _WeatherBackdrop({required this.child});
+  const _WeatherBackdrop({
+    required this.child,
+    required this.weatherCode,
+    required this.isDay,
+  });
 
   final Widget child;
+  final int weatherCode;
+  final bool isDay;
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: Theme.of(context).colorScheme.surface,
-      child: child,
+    final colors = Theme.of(context).colorScheme;
+    final isWet = (weatherCode >= 51 && weatherCode <= 67) ||
+        (weatherCode >= 80 && weatherCode <= 86) ||
+        weatherCode >= 95;
+    final isClear = weatherCode <= 1;
+    final atmosphere = isWet
+        ? const Color(0xFF527D91)
+        : isClear
+            ? const Color(0xFFD49A52)
+            : const Color(0xFF78949C);
+    final base = colors.surface;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 1400),
+          curve: Curves.easeInOutCubic,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color.lerp(base, atmosphere, isDay ? 0.105 : 0.075)!,
+                base,
+                base,
+              ],
+              stops: const [0, 0.48, 1],
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Opacity(
+              opacity: isDay ? 0.19 : 0.12,
+              child: _WeatherScene(
+                weatherCode: weatherCode,
+                isDay: isDay,
+              ),
+            ),
+          ),
+        ),
+        child,
+      ],
     );
   }
 }
@@ -42,6 +89,8 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: _WeatherBackdrop(
+        weatherCode: weather.valueOrNull?.current.weatherCode ?? 0,
+        isDay: weather.valueOrNull?.current.isDay ?? true,
         child: SafeArea(
           top: false,
           child: Center(
@@ -87,6 +136,14 @@ class HomeScreen extends ConsumerWidget {
                           nextHour: snapshot.hourly.isEmpty
                               ? null
                               : snapshot.hourly.first,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      _EntranceMotion(
+                        delay: const Duration(milliseconds: 105),
+                        child: _TemperatureTrendCard(
+                          items: snapshot.hourly,
+                          current: snapshot.current,
                         ),
                       ),
                       const SizedBox(height: 18),
@@ -1802,6 +1859,304 @@ class _HourlyCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _TemperatureTrendCard extends StatefulWidget {
+  const _TemperatureTrendCard({
+    required this.items,
+    required this.current,
+  });
+
+  final List<HourForecast> items;
+  final CurrentWeather current;
+
+  @override
+  State<_TemperatureTrendCard> createState() => _TemperatureTrendCardState();
+}
+
+class _TemperatureTrendCardState extends State<_TemperatureTrendCard> {
+  int _selectedIndex = 0;
+
+  @override
+  void didUpdateWidget(covariant _TemperatureTrendCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.items.length != widget.items.length ||
+        (widget.items.isNotEmpty &&
+            oldWidget.items.first.time != widget.items.first.time)) {
+      _selectedIndex = 0;
+    } else if (_selectedIndex >= widget.items.length) {
+      _selectedIndex = widget.items.isEmpty ? 0 : widget.items.length - 1;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = widget.items.take(24).toList();
+    if (items.length < 2) return const SizedBox.shrink();
+
+    final selected = items[_selectedIndex.clamp(0, items.length - 1)];
+    final minTemp = items.map((item) => item.temperature).reduce(math.min);
+    final maxTemp = items.map((item) => item.temperature).reduce(math.max);
+    final colors = Theme.of(context).colorScheme;
+    final range = (maxTemp - minTemp).abs();
+
+    return _WeatherCard(
+      title: 'TEMPERATURE · NEXT 24 HOURS',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '${selected.temperature.round()}°',
+                style: TextStyle(
+                  color: colors.onSurface,
+                  fontSize: 34,
+                  height: 1,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: -1.5,
+                ),
+              ),
+              const SizedBox(width: 9),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 3),
+                child: Text(
+                  _selectedIndex == 0
+                      ? 'Now'
+                      : DateFormat('EEE, h a').format(selected.time),
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                '${minTemp.round()}° – ${maxTemp.round()}°',
+                style: TextStyle(
+                  color: colors.onSurfaceVariant,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 154,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                const pointSpacing = 48.0;
+                final chartWidth = math.max(
+                  constraints.maxWidth,
+                  (items.length - 1) * pointSpacing + 24,
+                );
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  child: SizedBox(
+                    width: chartWidth,
+                    height: 154,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapDown: (details) {
+                        final usableWidth = chartWidth - 24;
+                        final index = ((details.localPosition.dx - 12) /
+                                usableWidth *
+                                (items.length - 1))
+                            .round()
+                            .clamp(0, items.length - 1);
+                        setState(() => _selectedIndex = index);
+                      },
+                      child: CustomPaint(
+                        painter: _TemperatureCurvePainter(
+                          items: items,
+                          selectedIndex: _selectedIndex,
+                          minTemperature: minTemp - (range < 2 ? 2 : 1),
+                          maxTemperature: maxTemp + (range < 2 ? 2 : 1),
+                          lineColor: colors.primary,
+                          fillColor: colors.primaryContainer,
+                          gridColor: colors.outlineVariant,
+                          textColor: colors.onSurfaceVariant,
+                          highlightColor: colors.tertiary,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 2),
+          Row(
+            children: [
+              Icon(Icons.swipe_rounded, size: 15, color: colors.onSurfaceVariant),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Tap the curve or swipe to explore each hour',
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+              Text(
+                '${selected.precipitationProbability}% rain',
+                style: TextStyle(
+                  color: colors.primary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TemperatureCurvePainter extends CustomPainter {
+  const _TemperatureCurvePainter({
+    required this.items,
+    required this.selectedIndex,
+    required this.minTemperature,
+    required this.maxTemperature,
+    required this.lineColor,
+    required this.fillColor,
+    required this.gridColor,
+    required this.textColor,
+    required this.highlightColor,
+  });
+
+  final List<HourForecast> items;
+  final int selectedIndex;
+  final double minTemperature;
+  final double maxTemperature;
+  final Color lineColor;
+  final Color fillColor;
+  final Color gridColor;
+  final Color textColor;
+  final Color highlightColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const left = 12.0;
+    const right = 12.0;
+    const top = 16.0;
+    const bottom = 30.0;
+    final chartHeight = size.height - top - bottom;
+    final chartWidth = size.width - left - right;
+    final step = chartWidth / (items.length - 1);
+    final span = (maxTemperature - minTemperature).abs().clamp(0.1, 1000);
+
+    Offset pointAt(int index) {
+      final value = items[index].temperature;
+      final normalized = ((value - minTemperature) / span).clamp(0.0, 1.0);
+      return Offset(
+        left + step * index,
+        top + chartHeight * (1 - normalized),
+      );
+    }
+
+    final points = List<Offset>.generate(items.length, pointAt);
+    final baseline = size.height - bottom + 2;
+
+    for (var i = 0; i < 3; i++) {
+      final y = top + chartHeight * i / 2;
+      canvas.drawLine(
+        Offset(left, y),
+        Offset(size.width - right, y),
+        Paint()
+          ..color = gridColor.withValues(alpha: 0.45)
+          ..strokeWidth = 1,
+      );
+    }
+
+    final curve = Path()..moveTo(points.first.dx, points.first.dy);
+    for (var i = 1; i < points.length; i++) {
+      final previous = points[i - 1];
+      final current = points[i];
+      final middle = (previous.dx + current.dx) / 2;
+      curve.cubicTo(middle, previous.dy, middle, current.dy, current.dx, current.dy);
+    }
+
+    final area = Path.from(curve)
+      ..lineTo(points.last.dx, baseline)
+      ..lineTo(points.first.dx, baseline)
+      ..close();
+    canvas.drawPath(
+      area,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset(0, top),
+          Offset(0, baseline),
+          [
+            fillColor.withValues(alpha: 0.48),
+            fillColor.withValues(alpha: 0.015),
+          ],
+        ),
+    );
+    canvas.drawPath(
+      curve,
+      Paint()
+        ..color = lineColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    final selectedPoint = points[selectedIndex.clamp(0, points.length - 1)];
+    canvas.drawLine(
+      Offset(selectedPoint.dx, top),
+      Offset(selectedPoint.dx, baseline),
+      Paint()
+        ..color = highlightColor.withValues(alpha: 0.55)
+        ..strokeWidth = 1.4,
+    );
+    canvas.drawCircle(
+      selectedPoint,
+      8,
+      Paint()..color = highlightColor.withValues(alpha: 0.18),
+    );
+    canvas.drawCircle(selectedPoint, 4.5, Paint()..color = highlightColor);
+
+    final labelStyle = TextStyle(
+      color: textColor,
+      fontSize: 10,
+      fontWeight: FontWeight.w500,
+    );
+    for (var i = 0; i < items.length; i++) {
+      if (i % 3 != 0 && i != items.length - 1) continue;
+      final label = i == 0
+          ? 'Now'
+          : DateFormat('ha').format(items[i].time).toLowerCase();
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: labelStyle),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      painter.paint(
+        canvas,
+        Offset(
+          (points[i].dx - painter.width / 2)
+              .clamp(0.0, size.width - painter.width),
+          size.height - 17,
+        ),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TemperatureCurvePainter oldDelegate) =>
+      oldDelegate.items != items ||
+      oldDelegate.selectedIndex != selectedIndex ||
+      oldDelegate.minTemperature != minTemperature ||
+      oldDelegate.maxTemperature != maxTemperature ||
+      oldDelegate.lineColor != lineColor ||
+      oldDelegate.fillColor != fillColor;
 }
 
 class _HourlyDetailsSheet extends StatelessWidget {
