@@ -1334,21 +1334,27 @@ class _CurrentConditions extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Expanded(child: _PrimaryWeatherMetric(
-                    icon: Icons.air_rounded,
-                    label: 'WIND',
-                    value: '${current.windSpeed.round()} km/h',
-                  )),
-                  Expanded(child: _PrimaryWeatherMetric(
-                    icon: Icons.water_drop_outlined,
-                    label: 'HUMIDITY',
-                    value: '${current.humidity}%',
-                  )),
-                  Expanded(child: _PrimaryWeatherMetric(
-                    icon: Icons.umbrella_outlined,
-                    label: 'RAIN',
-                    value: nextHour == null ? '—' : '${nextHour!.precipitationProbability}%',
-                  )),
+                  Expanded(
+                    child: _PrimaryWeatherMetric(
+                      icon: Icons.air_rounded,
+                      label: 'WIND',
+                      value: '${current.windSpeed.round()} km/h',
+                    ),
+                  ),
+                  Expanded(
+                    child: _PrimaryWeatherMetric(
+                      icon: Icons.water_drop_outlined,
+                      label: 'HUMIDITY',
+                      value: '${current.humidity}%',
+                    ),
+                  ),
+                  Expanded(
+                    child: _PrimaryWeatherMetric(
+                      icon: Icons.umbrella_outlined,
+                      label: 'RAIN',
+                      value: nextHour == null ? '—' : '${nextHour!.precipitationProbability}%',
+                    ),
+                  ),
                 ],
               ),
             ),
