@@ -1911,7 +1911,7 @@ class _CurrentConditions extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
               'CURRENT WEATHER',
@@ -1921,13 +1921,15 @@ class _CurrentConditions extends StatelessWidget {
                 letterSpacing: 1.1,
                 fontWeight: FontWeight.w700,
               ),
+              textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
-            Row(
+            Center(
+              child: Row(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Expanded(
-                  child: AnimatedSwitcher(
+                AnimatedSwitcher(
                     duration: const Duration(milliseconds: 450),
                     switchInCurve: Curves.easeOutCubic,
                     transitionBuilder: (child, animation) => FadeTransition(
@@ -1954,7 +1956,6 @@ class _CurrentConditions extends StatelessWidget {
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
-                  ),
                 ),
                 const SizedBox(width: 12),
                 PulsarWeatherIcon(
@@ -1965,7 +1966,8 @@ class _CurrentConditions extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 2),
+            ),
+            const SizedBox(height: 6),
             Text(
               weatherDescription(current.weatherCode),
               style: TextStyle(
@@ -1976,6 +1978,7 @@ class _CurrentConditions extends StatelessWidget {
                 letterSpacing: -0.2,
                 fontWeight: FontWeight.w600,
               ),
+              textAlign: TextAlign.center,
             ),
           ],
         ),
