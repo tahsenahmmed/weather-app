@@ -363,7 +363,7 @@ class _RadarScreenState extends State<RadarScreen> {
         actions: [
           IconButton(
             tooltip: 'Refresh radar',
-            onPressed: _loading ? null : _loadRadar,
+            onPressed: _loading ? null : () { _loadRadar(); _loadWeatherGrid(); },
             icon: const Icon(Icons.refresh_rounded),
           ),
         ],
