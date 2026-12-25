@@ -2005,7 +2005,7 @@ class _CurrentConditions extends StatelessWidget {
                     ],
                   ),
                 ),
-                _AnimatedWeatherIcon(icon: icon, color: accent),
+                _AnimatedWeatherIcon(weatherCode: current.weatherCode, isDay: current.isDay),
               ],
             ),
             Text(
@@ -2456,11 +2456,70 @@ class _WeatherScenePainter extends CustomPainter {
       oldDelegate.isDay != isDay;
 }
 
-class _AnimatedWeatherIcon extends StatefulWidget {
-  const _AnimatedWeatherIcon({required this.icon, required this.color});
+String _pulsarWeatherSlug(int code, {required bool isDay}) {
+  if (code == 0 || code == 1) return isDay ? 'sun' : 'bright-moon';
+  if (code == 2) return isDay ? 'partly-cloudy-day' : 'partly-cloudy-night';
+  if (code == 3) return 'cloud';
+  if (code == 45 || code == 48) return 'fog-night';
+  if (code >= 51 && code <= 57) return 'light-rain';
+  if (code >= 61 && code <= 67) return 'rain';
+  if (code >= 71 && code <= 77) return 'snow';
+  if (code == 80 || code == 81 || code == 82) return 'heavy-rain';
+  if (code == 85 || code == 86) return 'light-snow';
+  if (code >= 95 && code <= 99) return 'cloud-lightning';
+  return 'cloud';
+}
 
-  final IconData icon;
-  final Color color;
+class PulsarWeatherIcon extends StatelessWidget {
+  const PulsarWeatherIcon({
+    super.key,
+    required this.weatherCode,
+    this.isDay = true,
+    this.size = 28,
+    this.color,
+  });
+
+  final int weatherCode;
+  final bool isDay;
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final iconColor = color ?? Theme.of(context).colorScheme.onSurface;
+    final slug = _pulsarWeatherSlug(weatherCode, isDay: isDay);
+    final hex = iconColor.value.toRadixString(16).substring(2).toUpperCase();
+    final url = 'https://img.icons8.com/pulsar-line/${size.ceil() * 2}/$hex/$slug.png';
+    return Image.network(
+      url,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stackTrace) => Icon(
+        _fallbackWeatherIcon(weatherCode, isDay: isDay),
+        size: size,
+        color: iconColor,
+      ),
+    );
+  }
+}
+
+IconData _fallbackWeatherIcon(int code, {required bool isDay}) {
+  if (code <= 1) return isDay ? Icons.wb_sunny_outlined : Icons.nightlight_round;
+  if (code == 2) return Icons.cloud_queue_rounded;
+  if (code == 3) return Icons.cloud_outlined;
+  if (code == 45 || code == 48) return Icons.blur_on_rounded;
+  if (code >= 95) return Icons.thunderstorm_outlined;
+  if ((code >= 71 && code <= 77) || code == 85 || code == 86) return Icons.ac_unit_rounded;
+  if (code >= 51 && code <= 67 || (code >= 80 && code <= 82)) return Icons.water_drop_outlined;
+  return Icons.cloud_outlined;
+}
+
+class _AnimatedWeatherIcon extends StatefulWidget {
+  const _AnimatedWeatherIcon({required this.weatherCode, required this.isDay});
+
+  final int weatherCode;
+  final bool isDay;
 
   @override
   State<_AnimatedWeatherIcon> createState() => _AnimatedWeatherIconState();
@@ -2492,11 +2551,12 @@ class _AnimatedWeatherIconState extends State<_AnimatedWeatherIcon>
       ),
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 450),
-        child: Icon(
-          widget.icon,
-          key: ValueKey(widget.icon),
+        child: PulsarWeatherIcon(
+          key: ValueKey('${widget.weatherCode}-${widget.isDay}'),
+          weatherCode: widget.weatherCode,
+          isDay: widget.isDay,
           size: 76,
-          color: widget.color,
+          color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
     );
@@ -2581,15 +2641,6 @@ class _HourlyCard extends StatelessWidget {
 
   final List<HourForecast> items;
 
-  IconData _iconFor(int code) {
-    if (code == 0) return Icons.wb_sunny_rounded;
-    if (code >= 95) return Icons.thunderstorm_rounded;
-    if (code >= 71 && code <= 86) return Icons.ac_unit_rounded;
-    if (code >= 51 || (code >= 80 && code <= 82)) return Icons.water_drop_rounded;
-    if (code == 45 || code == 48) return Icons.foggy;
-    return Icons.cloud_rounded;
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -2646,7 +2697,7 @@ class _HourlyCard extends StatelessWidget {
                                 color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
-                            Icon(_iconFor(item.weatherCode), color: theme.colorScheme.tertiary, size: 24),
+                            PulsarWeatherIcon(weatherCode: item.weatherCode, size: 28, color: theme.colorScheme.onSurface),
                             Text(
                               '${item.temperature.round()}°',
                               style: theme.textTheme.titleLarge?.copyWith(
@@ -3218,12 +3269,10 @@ class _DailyCard extends StatelessWidget {
                         style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                       ),
                     ),
-                    Icon(
-                      items[i].weatherCode == 0
-                          ? Icons.wb_sunny_outlined
-                          : Icons.cloud_outlined,
-                      color: const Color(0xFFFFE7A8),
-                      size: 20,
+                    PulsarWeatherIcon(
+                      weatherCode: items[i].weatherCode,
+                      size: 24,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 14),
                     Text(
