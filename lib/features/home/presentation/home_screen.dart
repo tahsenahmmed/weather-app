@@ -3053,15 +3053,20 @@ class _BlurredSheet extends StatelessWidget {
 }
 
 class _WeatherCard extends StatelessWidget {
-  const _WeatherCard({required this.title, required this.child});
+  const _WeatherCard({
+    required this.title,
+    required this.child,
+    this.enablePopup = true,
+  });
 
   final String title;
   final Widget child;
+  final bool enablePopup;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Card(
+    final card = Card(
       margin: EdgeInsets.zero,
       elevation: 0,
       color: title.contains('ALERT')
@@ -3093,6 +3098,17 @@ class _WeatherCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+
+    if (!enablePopup) return card;
+    return InkWell(
+      borderRadius: BorderRadius.circular(26),
+      onTap: () => _showForecastPopup(
+        context,
+        0,
+        _WeatherCard(title: title, child: child, enablePopup: false),
+      ),
+      child: card,
     );
   }
 }
