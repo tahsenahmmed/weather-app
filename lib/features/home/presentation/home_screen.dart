@@ -1500,18 +1500,29 @@ class _CurrentConditions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final icon = current.weatherCode == 0
-        ? Icons.wb_sunny_rounded
-        : current.weatherCode >= 95
+    final code = current.weatherCode;
+    final isSnow = code >= 71 && code <= 77 || code == 85 || code == 86;
+    final isThunder = code >= 95;
+    final isRain = (code >= 51 && code <= 67) || (code >= 80 && code <= 82);
+    final isFog = code == 45 || code == 48;
+    final icon = code == 0
+        ? (current.isDay ? Icons.wb_sunny_rounded : Icons.nightlight_round)
+        : isThunder
             ? Icons.thunderstorm_rounded
-            : current.weatherCode >= 51
-                ? Icons.water_drop_rounded
-                : Icons.cloud_rounded;
-    final accent = current.weatherCode >= 95
+            : isSnow
+                ? Icons.ac_unit_rounded
+                : isRain
+                    ? Icons.water_drop_rounded
+                    : isFog
+                        ? Icons.blur_on_rounded
+                        : Icons.cloud_rounded;
+    final accent = isThunder
         ? colors.tertiary
-        : current.weatherCode >= 51
+        : (isRain || isSnow || isFog)
             ? colors.secondary
-            : colors.primary;
+            : code <= 1
+                ? const Color(0xFFE6B65D)
+                : colors.primary;
 
     return Card(
       margin: EdgeInsets.zero,
@@ -1670,64 +1681,130 @@ class _TemperatureAtmosphereState extends State<_TemperatureAtmosphere>
 
 class _TemperatureAtmospherePainter extends CustomPainter {
   const _TemperatureAtmospherePainter({
-    required this.progress, required this.weatherCode, required this.isDay,
+    required this.progress,
+    required this.weatherCode,
+    required this.isDay,
   });
+
   final double progress;
   final int weatherCode;
   final bool isDay;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final fog = weatherCode == 45 || weatherCode == 48;
-    final rain = (weatherCode >= 51 && weatherCode <= 67) ||
-        (weatherCode >= 80 && weatherCode <= 82) || weatherCode >= 95;
-    final clear = weatherCode <= 1;
-    final p = Paint()..style = PaintingStyle.fill;
+    final code = weatherCode;
+    final fog = code == 45 || code == 48;
+    final drizzle = code >= 51 && code <= 57;
+    final rain = (code >= 61 && code <= 67) ||
+        (code >= 80 && code <= 82) ||
+        (code >= 95 && code <= 99);
+    final snow = (code >= 71 && code <= 77) || code == 85 || code == 86;
+    final clear = code == 0;
+    final partlyCloudy = code >= 1 && code <= 3;
+    final paint = Paint()..style = PaintingStyle.fill;
+
     if (clear && isDay) {
-      final center = Offset(size.width * 0.72, size.height * 0.40);
+      final center = Offset(size.width * 0.72, size.height * 0.39);
       final pulse = 0.5 + 0.5 * math.sin(progress * math.pi * 2);
-      p.shader = ui.Gradient.radial(center, 42, [
-        const Color(0xFFFFE6A0).withValues(alpha: 0.42 + pulse * 0.10),
+      paint.shader = ui.Gradient.radial(center, 43, [
+        Color(0xFFFFE6A0).withValues(alpha: 0.46 + pulse * 0.08),
         const Color(0xFFFFE6A0).withValues(alpha: 0),
       ]);
-      canvas.drawCircle(center, 42, p);
-      p..shader = null..color = const Color(0xFFFFE8B0).withValues(alpha: 0.75)
-        ..style = PaintingStyle.stroke..strokeWidth = 1.6;
+      canvas.drawCircle(center, 43, paint);
+      paint
+        ..shader = null
+        ..color = const Color(0xFFFFE8B0).withValues(alpha: 0.72)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5;
       for (var i = 0; i < 8; i++) {
-        final a = i * math.pi / 4 + progress * 0.35;
-        final c = center + Offset(math.cos(a) * 25, math.sin(a) * 25);
-        canvas.drawLine(c, center + Offset(math.cos(a) * 31, math.sin(a) * 31), p);
+        final angle = i * math.pi / 4 + progress * 0.22;
+        final start = center + Offset(math.cos(angle) * 23, math.sin(angle) * 23);
+        final end = center + Offset(math.cos(angle) * 30, math.sin(angle) * 30);
+        canvas.drawLine(start, end, paint);
       }
-      p..style = PaintingStyle.fill..color = const Color(0xFFFFD77A).withValues(alpha: 0.50);
-      canvas.drawCircle(center, 17, p);
-    } else if (fog) {
+      paint
+        ..style = PaintingStyle.fill
+        ..color = const Color(0xFFFFD77A).withValues(alpha: 0.9);
+      canvas.drawCircle(center, 16, paint);
+      return;
+    }
+
+    if (clear && !isDay) {
+      final center = Offset(size.width * 0.72, size.height * 0.38);
+      paint.color = const Color(0xFFDCEBFF).withValues(alpha: 0.9);
+      canvas.drawCircle(center, 15, paint);
+      paint.color = const Color(0xFF52647E).withValues(alpha: 0.9);
+      canvas.drawCircle(center + const Offset(7, -6), 14, paint);
+      for (var i = 0; i < 5; i++) {
+        final x = (i * 19.0 + 8) % size.width;
+        final y = 8.0 + (i * 13.0) % 42;
+        paint.color = Colors.white.withValues(
+          alpha: 0.35 + 0.35 * (0.5 + 0.5 * math.sin(progress * math.pi * 2 + i)),
+        );
+        canvas.drawCircle(Offset(x, y), 1.2, paint);
+      }
+      return;
+    }
+
+    final cloudColor = isDay
+        ? const Color(0xFFEAF3F5).withValues(alpha: 0.76)
+        : const Color(0xFFB9C8D9).withValues(alpha: 0.48);
+    final drift = math.sin(progress * math.pi * 2) * 5;
+    paint.color = cloudColor;
+    canvas.drawOval(Rect.fromLTWH(17 + drift, 23, 48, 18), paint);
+    canvas.drawOval(Rect.fromLTWH(35 + drift, 13, 35, 27), paint);
+    canvas.drawOval(Rect.fromLTWH(53 + drift, 24, 37, 16), paint);
+
+    if (fog) {
+      paint
+        ..color = Colors.white.withValues(alpha: 0.28)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3;
       for (var i = 0; i < 3; i++) {
-        final y = 15.0 + i * 17 + math.sin(progress * math.pi * 2 + i) * 3;
-        p.color = Colors.white.withValues(alpha: 0.20 - i * 0.025);
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTWH(5 + i * 9, y, 82, 7), const Radius.circular(8)), p,
+        final y = 47.0 + i * 6 + math.sin(progress * math.pi * 2 + i) * 2;
+        canvas.drawLine(Offset(12, y), Offset(size.width - 8, y), paint);
+      }
+    } else if (snow) {
+      paint
+        ..style = PaintingStyle.fill
+        ..color = const Color(0xFFE7F4FF).withValues(alpha: 0.9);
+      for (var i = 0; i < 5; i++) {
+        final x = 27.0 + i * 13 + math.sin(progress * math.pi * 2 + i) * 2;
+        final y = 49.0 + ((progress * 14 + i * 8) % 15);
+        canvas.drawCircle(Offset(x, y), 1.8, paint);
+      }
+    } else if (rain || drizzle) {
+      paint
+        ..color = const Color(0xFFBCE8FF).withValues(alpha: 0.78)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = drizzle ? 1.1 : 1.7
+        ..strokeCap = StrokeCap.round;
+      final drops = drizzle ? 3 : 5;
+      for (var i = 0; i < drops; i++) {
+        final x = 25.0 + i * 12 + drift * 0.25;
+        final y = 47.0 + ((progress * (rain ? 24 : 13) + i * 6) % 16);
+        canvas.drawLine(
+          Offset(x, y),
+          Offset(x - (rain ? 3 : 1), y + (rain ? 8 : 4)),
+          paint,
         );
       }
-    } else {
-      final drift = math.sin(progress * math.pi * 2) * 7;
-      p.color = Colors.white.withValues(alpha: rain ? 0.24 : 0.32);
-      canvas.drawOval(Rect.fromLTWH(18 + drift, 22, 48, 19), p);
-      canvas.drawOval(Rect.fromLTWH(36 - drift * 0.4, 13, 34, 27), p);
-      canvas.drawOval(Rect.fromLTWH(52 + drift * 0.3, 24, 39, 17), p);
-      if (rain) {
-        p..color = const Color(0xFFBCE8FF).withValues(alpha: 0.55)
-          ..strokeWidth = 1.5..style = PaintingStyle.stroke;
-        for (var i = 0; i < 4; i++) {
-          final x = 35.0 + i * 13 + drift * 0.2;
-          final y = 48.0 + ((progress * 18 + i * 7) % 12);
-          canvas.drawLine(Offset(x, y), Offset(x - 3, y + 7), p);
-        }
-      }
+    } else if (partlyCloudy) {
+      final sun = Offset(size.width * 0.73, size.height * 0.32);
+      paint
+        ..style = PaintingStyle.fill
+        ..color = const Color(0xFFFFD77A).withValues(alpha: 0.82);
+      canvas.drawCircle(sun, 12, paint);
+      paint.color = cloudColor;
+      canvas.drawOval(Rect.fromLTWH(31, 25, 52, 22), paint);
     }
   }
+
   @override
   bool shouldRepaint(covariant _TemperatureAtmospherePainter old) =>
-      old.progress != progress || old.weatherCode != weatherCode || old.isDay != isDay;
+      old.progress != progress ||
+      old.weatherCode != weatherCode ||
+      old.isDay != isDay;
 }
 
 class _WeatherScene extends StatefulWidget {
@@ -1808,45 +1885,99 @@ class _WeatherScenePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final isSnow = weatherCode >= 71 && weatherCode <= 86;
-    final isRain = (weatherCode >= 51 && weatherCode <= 67) ||
-        (weatherCode >= 80 && weatherCode <= 82);
-    final isStorm = weatherCode >= 95;
-    final isClear = weatherCode <= 1;
-    final opacity = isDay ? 0.16 : 0.11;
+    final code = weatherCode;
+    final isSnow = (code >= 71 && code <= 77) || code == 85 || code == 86;
+    final isDrizzle = code >= 51 && code <= 57;
+    final isRain = (code >= 61 && code <= 67) || (code >= 80 && code <= 82);
+    final isStorm = code >= 95 && code <= 99;
+    final isFog = code == 45 || code == 48;
+    final isClear = code == 0;
+    final isPartlyCloudy = code >= 1 && code <= 3;
+    final opacity = isDay ? 0.17 : 0.12;
     final paint = Paint()..style = PaintingStyle.fill;
 
     if (isClear) {
       final center = Offset(size.width * 0.83, size.height * 0.22);
-      paint.color = const Color(0xFFFFE3A3).withValues(alpha: opacity);
-      canvas.drawCircle(center, 48 + 5 * math.sin(progress * math.pi * 2), paint);
+      if (isDay) {
+        paint.color = const Color(0xFFFFE3A3).withValues(alpha: opacity);
+        canvas.drawCircle(center, 46 + 4 * math.sin(progress * math.pi * 2), paint);
+        paint
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..color = const Color(0xFFFFE3A3).withValues(alpha: opacity * 1.6);
+        for (var i = 0; i < 8; i++) {
+          final angle = i * math.pi / 4 + progress * 0.2;
+          canvas.drawLine(
+            center + Offset(math.cos(angle) * 55, math.sin(angle) * 55),
+            center + Offset(math.cos(angle) * 67, math.sin(angle) * 67),
+            paint,
+          );
+        }
+      } else {
+        paint.color = const Color(0xFFDCEBFF).withValues(alpha: opacity * 2.2);
+        canvas.drawCircle(center, 19, paint);
+        paint.color = const Color(0xFF52647E).withValues(alpha: opacity * 2.2);
+        canvas.drawCircle(center + const Offset(9, -7), 18, paint);
+        for (var i = 0; i < 18; i++) {
+          final x = (i * 47.0 + 13) % size.width;
+          final y = (i * 29.0 + 9) % (size.height * 0.65);
+          paint.color = Colors.white.withValues(alpha: opacity * (0.7 + 0.3 * math.sin(progress * math.pi * 2 + i)));
+          canvas.drawCircle(Offset(x, y), 1.1 + (i % 2) * 0.5, paint);
+        }
+      }
+      return;
+    }
+
+    if (isFog) {
       paint
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4
-        ..color = const Color(0xFFFFE3A3).withValues(alpha: opacity * 1.6);
-      for (var i = 0; i < 8; i++) {
-        final angle = i * math.pi / 4 + progress * 0.25;
-        final start = center + Offset(math.cos(angle) * 58, math.sin(angle) * 58);
-        final end = center + Offset(math.cos(angle) * 72, math.sin(angle) * 72);
-        canvas.drawLine(start, end, paint);
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round;
+      for (var i = 0; i < 5; i++) {
+        final y = size.height * (0.22 + i * 0.13) +
+            math.sin(progress * math.pi * 2 + i) * 5;
+        paint.color = Colors.white.withValues(alpha: opacity * (1.2 - i * 0.1));
+        canvas.drawLine(Offset(-10, y), Offset(size.width + 10, y), paint);
       }
-    } else if (isRain || isSnow || isStorm) {
-      for (var i = 0; i < 34; i++) {
-        final x = ((i * 37.0 + progress * (isSnow ? 34 : 95)) %
-                (size.width + 24)) -
-            12;
-        final y = ((i * 53.0 + progress * (isSnow ? 110 : 250)) %
-                (size.height + 30)) -
-            15;
+      return;
+    }
+
+    final cloudAlpha = isDay ? 0.18 : 0.13;
+    final drift = math.sin(progress * math.pi * 2) * 12;
+    paint.color = Colors.white.withValues(alpha: cloudAlpha);
+    for (var i = 0; i < 4; i++) {
+      final x = size.width * (0.56 + i * 0.12) + drift * (i.isEven ? 1 : -0.6);
+      final y = size.height * (0.15 + (i % 2) * 0.12);
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset(x, y), width: 82, height: 28),
+        paint,
+      );
+    }
+
+    if (isPartlyCloudy) {
+      final sun = Offset(size.width * 0.82, size.height * 0.19);
+      paint.color = const Color(0xFFFFE3A3).withValues(alpha: opacity * 2);
+      canvas.drawCircle(sun, 22, paint);
+      return;
+    }
+
+    if (isSnow || isRain || isDrizzle || isStorm) {
+      final count = isSnow ? 24 : isDrizzle ? 18 : 30;
+      for (var i = 0; i < count; i++) {
+        final x = ((i * 37.0 + progress * (isSnow ? 30 : 92)) %
+                (size.width + 24)) - 12;
+        final y = ((i * 53.0 + progress * (isSnow ? 85 : 220)) %
+                (size.height + 30)) - 15;
         paint.color = Colors.white.withValues(
-          alpha: isSnow ? 0.34 : opacity * (isStorm ? 1.5 : 1.2),
+          alpha: isSnow ? 0.32 : opacity * (isStorm ? 1.6 : 1.15),
         );
         if (isSnow) {
-          canvas.drawCircle(Offset(x, y), 1.5 + (i % 3) * 0.7, paint);
+          canvas.drawCircle(Offset(x, y), 1.4 + (i % 3) * 0.6, paint);
         } else {
           paint
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.2;
+            ..strokeWidth = isDrizzle ? 0.8 : 1.2
+            ..strokeCap = StrokeCap.round;
           canvas.drawLine(Offset(x, y), Offset(x - 5, y + 13), paint);
           paint.style = PaintingStyle.fill;
         }
@@ -1862,18 +1993,6 @@ class _WeatherScenePainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 3;
         canvas.drawPath(bolt, paint);
-      }
-    } else {
-      paint.color = Colors.white.withValues(alpha: opacity);
-      for (var i = 0; i < 3; i++) {
-        final x = ((size.width * (0.62 + i * 0.16)) +
-                math.sin(progress * math.pi * 2 + i) * 9) %
-            (size.width + 70);
-        final y = size.height * (0.17 + i * 0.12);
-        canvas.drawOval(
-          Rect.fromCenter(center: Offset(x, y), width: 58, height: 18),
-          paint,
-        );
       }
     }
   }
