@@ -2293,38 +2293,26 @@ class _WeatherScenePainter extends CustomPainter {
     final isStorm = code >= 95 && code <= 99;
     final isFog = code == 45 || code == 48;
     final isClear = code == 0;
-    final isPartlyCloudy = code >= 1 && code <= 3;
-    final opacity = isDay ? 0.17 : 0.12;
+    final isPartlyCloudy = code >= 1 && code <= 2;
+    final opacity = isDay ? 0.19 : 0.15;
     final paint = Paint()..style = PaintingStyle.fill;
+    final center = Offset(size.width * 0.80, size.height * 0.22);
 
+    // One coherent weather illustration: never tile or scatter duplicate
+    // suns, moons, or clouds across the background.
     if (isClear) {
-      final center = Offset(size.width * 0.83, size.height * 0.22);
       if (isDay) {
-        paint.color = const Color(0xFFFFE3A3).withValues(alpha: opacity);
-        canvas.drawCircle(center, 46 + 4 * math.sin(progress * math.pi * 2), paint);
-        paint
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
-          ..color = const Color(0xFFFFE3A3).withValues(alpha: opacity * 1.6);
-        for (var i = 0; i < 8; i++) {
-          final angle = i * math.pi / 4 + progress * 0.2;
-          canvas.drawLine(
-            center + Offset(math.cos(angle) * 55, math.sin(angle) * 55),
-            center + Offset(math.cos(angle) * 67, math.sin(angle) * 67),
-            paint,
-          );
-        }
+        paint.color = const Color(0xFFFFD98A).withValues(alpha: opacity);
+        canvas.drawCircle(
+          center,
+          39 + 3 * math.sin(progress * math.pi * 2),
+          paint,
+        );
       } else {
-        paint.color = const Color(0xFFDCEBFF).withValues(alpha: opacity * 2.2);
-        canvas.drawCircle(center, 19, paint);
-        paint.color = const Color(0xFF52647E).withValues(alpha: opacity * 2.2);
-        canvas.drawCircle(center + const Offset(9, -7), 18, paint);
-        for (var i = 0; i < 18; i++) {
-          final x = (i * 47.0 + 13) % size.width;
-          final y = (i * 29.0 + 9) % (size.height * 0.65);
-          paint.color = Colors.white.withValues(alpha: opacity * (0.7 + 0.3 * math.sin(progress * math.pi * 2 + i)));
-          canvas.drawCircle(Offset(x, y), 1.1 + (i % 2) * 0.5, paint);
-        }
+        paint.color = const Color(0xFFDCEBFF).withValues(alpha: opacity * 1.7);
+        canvas.drawCircle(center, 23, paint);
+        paint.color = const Color(0xFF34445F).withValues(alpha: opacity * 1.8);
+        canvas.drawCircle(center + const Offset(11, -8), 21, paint);
       }
       return;
     }
@@ -2333,66 +2321,79 @@ class _WeatherScenePainter extends CustomPainter {
       paint
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round;
-      for (var i = 0; i < 5; i++) {
-        final y = size.height * (0.22 + i * 0.13) +
-            math.sin(progress * math.pi * 2 + i) * 5;
-        paint.color = Colors.white.withValues(alpha: opacity * (1.2 - i * 0.1));
-        canvas.drawLine(Offset(-10, y), Offset(size.width + 10, y), paint);
+        ..strokeCap = StrokeCap.round
+        ..color = Colors.white.withValues(alpha: opacity);
+      final drift = math.sin(progress * math.pi * 2) * 7;
+      for (var i = 0; i < 3; i++) {
+        final y = size.height * (0.25 + i * 0.13);
+        canvas.drawLine(
+          Offset(size.width * 0.59 + drift, y),
+          Offset(size.width * 0.96 + drift, y),
+          paint,
+        );
       }
       return;
     }
 
-    final cloudAlpha = isDay ? 0.18 : 0.13;
-    final drift = math.sin(progress * math.pi * 2) * 12;
-    paint.color = Colors.white.withValues(alpha: cloudAlpha);
-    for (var i = 0; i < 4; i++) {
-      final x = size.width * (0.56 + i * 0.12) + drift * (i.isEven ? 1 : -0.6);
-      final y = size.height * (0.15 + (i % 2) * 0.12);
-      canvas.drawOval(
-        Rect.fromCenter(center: Offset(x, y), width: 82, height: 28),
-        paint,
-      );
+    final drift = math.sin(progress * math.pi * 2) * 5;
+    final cloudCenter = Offset(size.width * 0.79 + drift, size.height * 0.27);
+    final cloud = Path()
+      ..moveTo(cloudCenter.dx - 48, cloudCenter.dy + 16)
+      ..cubicTo(cloudCenter.dx - 65, cloudCenter.dy + 16,
+          cloudCenter.dx - 66, cloudCenter.dy - 8,
+          cloudCenter.dx - 49, cloudCenter.dy - 13)
+      ..cubicTo(cloudCenter.dx - 47, cloudCenter.dy - 34,
+          cloudCenter.dx - 19, cloudCenter.dy - 43,
+          cloudCenter.dx - 5, cloudCenter.dy - 25)
+      ..cubicTo(cloudCenter.dx + 14, cloudCenter.dy - 48,
+          cloudCenter.dx + 48, cloudCenter.dy - 35,
+          cloudCenter.dx + 48, cloudCenter.dy - 9)
+      ..cubicTo(cloudCenter.dx + 73, cloudCenter.dy - 5,
+          cloudCenter.dx + 69, cloudCenter.dy + 19,
+          cloudCenter.dx + 47, cloudCenter.dy + 19)
+      ..lineTo(cloudCenter.dx - 48, cloudCenter.dy + 19)
+      ..close();
+
+    if (isPartlyCloudy && isDay) {
+      paint.color = const Color(0xFFFFD98A).withValues(alpha: opacity * 1.8);
+      final sunCenter = cloudCenter + const Offset(-30, -31);
+      canvas.drawCircle(sunCenter, 24, paint);
     }
 
-    if (isPartlyCloudy) {
-      final sun = Offset(size.width * 0.82, size.height * 0.19);
-      paint.color = const Color(0xFFFFE3A3).withValues(alpha: opacity * 2);
-      canvas.drawCircle(sun, 22, paint);
-      return;
-    }
+    paint.color = Colors.white.withValues(alpha: isDay ? 0.24 : 0.18);
+    canvas.drawShadow(cloud, Colors.black.withValues(alpha: 0.08), 10, false);
+    canvas.drawPath(cloud, paint);
 
     if (isSnow || isRain || isDrizzle || isStorm) {
-      final count = isSnow ? 24 : isDrizzle ? 18 : 30;
+      final count = isSnow ? 18 : isDrizzle ? 12 : 16;
       for (var i = 0; i < count; i++) {
-        final x = ((i * 37.0 + progress * (isSnow ? 30 : 92)) %
-                (size.width + 24)) - 12;
-        final y = ((i * 53.0 + progress * (isSnow ? 85 : 220)) %
-                (size.height + 30)) - 15;
+        final x = cloudCenter.dx - 42 + (i % 6) * 17;
+        final y = cloudCenter.dy + 27 + (i ~/ 6) * 17 +
+            ((progress * 24 + i * 3) % 12);
         paint.color = Colors.white.withValues(
-          alpha: isSnow ? 0.32 : opacity * (isStorm ? 1.6 : 1.15),
+          alpha: isSnow ? 0.32 : opacity * (isStorm ? 1.5 : 1.1),
         );
         if (isSnow) {
-          canvas.drawCircle(Offset(x, y), 1.4 + (i % 3) * 0.6, paint);
+          canvas.drawCircle(Offset(x, y), 1.8, paint);
         } else {
           paint
             ..style = PaintingStyle.stroke
-            ..strokeWidth = isDrizzle ? 0.8 : 1.2
+            ..strokeWidth = isDrizzle ? 0.9 : 1.2
             ..strokeCap = StrokeCap.round;
-          canvas.drawLine(Offset(x, y), Offset(x - 5, y + 13), paint);
+          canvas.drawLine(Offset(x, y), Offset(x - 4, y + 11), paint);
           paint.style = PaintingStyle.fill;
         }
       }
       if (isStorm && progress > 0.48 && progress < 0.54) {
         final bolt = Path()
-          ..moveTo(size.width * 0.76, 12)
-          ..lineTo(size.width * 0.69, 38)
-          ..lineTo(size.width * 0.75, 38)
-          ..lineTo(size.width * 0.70, 58);
+          ..moveTo(cloudCenter.dx + 9, cloudCenter.dy + 16)
+          ..lineTo(cloudCenter.dx - 1, cloudCenter.dy + 37)
+          ..lineTo(cloudCenter.dx + 8, cloudCenter.dy + 37)
+          ..lineTo(cloudCenter.dx - 2, cloudCenter.dy + 55);
         paint
-          ..color = const Color(0xFFFFE6A6).withValues(alpha: 0.75)
+          ..color = const Color(0xFFFFE6A6).withValues(alpha: 0.8)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 3;
+          ..strokeWidth = 2.5;
         canvas.drawPath(bolt, paint);
       }
     }
