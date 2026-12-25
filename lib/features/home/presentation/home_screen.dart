@@ -177,13 +177,14 @@ class HomeScreen extends ConsumerWidget {
                         delay: const Duration(milliseconds: 95),
                         child: _ComfortAirCard(
                           current: snapshot.current,
-                          airQuality: snapshot.airQuality,
                         ),
                       ),
                       const SizedBox(height: 14),
                       _EntranceMotion(
                         delay: const Duration(milliseconds: 108),
-                        child: _AirPollutionCard(airQuality: snapshot.airQuality),
+                        child: _AirPollutionCard(
+                          airQuality: snapshot.airQuality,
+                        ),
                       ),
                       const SizedBox(height: 14),
                       _EntranceMotion(
@@ -1046,11 +1047,57 @@ class _ComfortAirCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Card(margin: EdgeInsets.zero, elevation: 0, color: colors.surfaceContainerHigh.withValues(alpha: 0.76), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)), clipBehavior: Clip.antiAlias, child: BackdropFilter(filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10), child: Padding(padding: const EdgeInsets.fromLTRB(16, 15, 16, 16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('THERMAL COMFORT', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.15)),
-      const SizedBox(height: 12),
-      Row(children: [Expanded(child: _ComfortMetric(icon: Icons.device_thermostat_rounded, label: 'FEELS LIKE', value: '${current.apparentTemperature.round()}°', tint: colors.primary)), const SizedBox(width: 10), Expanded(child: _ComfortMetric(icon: Icons.water_drop_outlined, label: 'DEW POINT', value: '${current.value('dew_point_2m').round()}°', tint: colors.secondary))]),
-    ]))));
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: colors.surfaceContainerHigh.withValues(alpha: 0.76),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'THERMAL COMFORT',
+                style: TextStyle(
+                  color: colors.onSurfaceVariant,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.15,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _ComfortMetric(
+                      icon: Icons.device_thermostat_rounded,
+                      label: 'FEELS LIKE',
+                      value: '${current.apparentTemperature.round()}°',
+                      tint: colors.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _ComfortMetric(
+                      icon: Icons.water_drop_outlined,
+                      label: 'DEW POINT',
+                      value: '${current.value('dew_point_2m').round()}°',
+                      tint: colors.secondary,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -1117,7 +1164,8 @@ class _AirPollutantGrid extends StatelessWidget {
       final columns = constraints.maxWidth < 360 ? 2 : 3;
       return GridView.count(crossAxisCount: columns, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), crossAxisSpacing: 8, mainAxisSpacing: 8, childAspectRatio: 2.25, children: [
         for (final item in pollutants) Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8), decoration: BoxDecoration(color: colors.surfaceContainerHighest.withValues(alpha: 0.78), borderRadius: BorderRadius.circular(13)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [Text(item.$2, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w700)), const SizedBox(height: 3), Text(airQuality?.values[item.$1] == null ? '—' : '${airQuality!.values[item.$1]!.toStringAsFixed(1)} µg/m³', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: colors.onSurface, fontSize: 12, fontWeight: FontWeight.w700))])),
-      ]);
+      ],
+      );
     });
   }
 }
@@ -1135,7 +1183,9 @@ class _AirPollutionDetails extends StatelessWidget {
       Row(children: [Expanded(child: _AirDetailValue(label: 'US AQI', value: airQuality?.values['us_aqi']?.round().toString() ?? '—', color: color)), const SizedBox(width: 10), Expanded(child: _AirDetailValue(label: 'EU AQI', value: airQuality?.values['european_aqi']?.round().toString() ?? '—', color: colors.primary))]),
       const SizedBox(height: 14), _AirPollutantGrid(airQuality: airQuality), const SizedBox(height: 14),
       Text('AQI is an index, not a pollutant concentration. Pollutant concentrations are shown in µg/m³. These are provider model estimates and may differ from local monitoring stations.', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11, height: 1.4)),
-    ])));
+    ],
+    )));
+
   }
 }
 
