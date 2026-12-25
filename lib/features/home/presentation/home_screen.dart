@@ -1119,7 +1119,8 @@ class _ComfortAirCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 }
 
@@ -1193,12 +1194,11 @@ class _WindHumidityRainCard extends StatelessWidget {
                 ),
               ],
             ),
-              ],
-            ),
-          ),
+          ],
         ),
       ),
-    );
+    ),
+  );
   }
 }
 
