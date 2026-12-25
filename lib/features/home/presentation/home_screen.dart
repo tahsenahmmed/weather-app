@@ -339,7 +339,7 @@ class _EntranceMotionState extends State<_EntranceMotion>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 680),
+      duration: const Duration(milliseconds: 760),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -347,9 +347,7 @@ class _EntranceMotionState extends State<_EntranceMotion>
         _controller.value = 1;
         return;
       }
-      Future<void>.delayed(widget.delay, () {
-        if (mounted) _controller.forward();
-      });
+      _controller.forward();
     });
   }
 
@@ -2342,7 +2340,7 @@ Future<void> _showForecastPopup(
     barrierDismissible: true,
     barrierLabel: 'Close forecast details',
     barrierColor: Colors.transparent,
-    transitionDuration: const Duration(milliseconds: 280),
+    transitionDuration: const Duration(milliseconds: 420),
     pageBuilder: (context, animation, secondaryAnimation) {
       final colors = Theme.of(context).colorScheme;
       final accent = weatherCode >= 95
@@ -2392,13 +2390,19 @@ Future<void> _showForecastPopup(
     transitionBuilder: (context, animation, secondaryAnimation, child) {
       final curved = CurvedAnimation(
         parent: animation,
-        curve: Curves.easeOutCubic,
+        curve: Curves.easeOutQuart,
       );
       return FadeTransition(
         opacity: curved,
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 0.94, end: 1).animate(curved),
-          child: child,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.035),
+            end: Offset.zero,
+          ).animate(curved),
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.965, end: 1).animate(curved),
+            child: child,
+          ),
         ),
       );
     },
@@ -3452,22 +3456,19 @@ class _WeatherCard extends StatelessWidget {
     final card = Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: (title.contains('ALERT')
-              ? colors.tertiaryContainer
-              : title.contains('RAIN')
-                  ? colors.secondaryContainer
-                  : colors.surfaceContainerHigh)
-          .withValues(alpha: 0.78),
+      color: title.contains('ALERT')
+          ? colors.tertiaryContainer
+          : title.contains('RAIN')
+              ? colors.secondaryContainer
+              : colors.surfaceContainerHigh,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(26),
         side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.38)),
       ),
       clipBehavior: Clip.antiAlias,
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 9, sigmaY: 9),
-        child: Padding(
-          padding: const EdgeInsets.all(22),
-          child: Column(
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -3480,9 +3481,8 @@ class _WeatherCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 17),
-              child,
-            ],
-          ),
+            child,
+          ],
         ),
       ),
     );
