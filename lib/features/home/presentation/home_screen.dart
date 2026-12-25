@@ -1707,7 +1707,7 @@ class _TemperatureAtmospherePainter extends CustomPainter {
       final center = Offset(size.width * 0.72, size.height * 0.39);
       final pulse = 0.5 + 0.5 * math.sin(progress * math.pi * 2);
       paint.shader = ui.Gradient.radial(center, 43, [
-        Color(0xFFFFE6A0).withValues(alpha: 0.46 + pulse * 0.08),
+        const Color(0xFFFFE6A0).withValues(alpha: 0.46 + pulse * 0.08),
         const Color(0xFFFFE6A0).withValues(alpha: 0),
       ]);
       canvas.drawCircle(center, 43, paint);
@@ -1796,7 +1796,7 @@ class _TemperatureAtmospherePainter extends CustomPainter {
         ..color = const Color(0xFFFFD77A).withValues(alpha: 0.82);
       canvas.drawCircle(sun, 12, paint);
       paint.color = cloudColor;
-      canvas.drawOval(Rect.fromLTWH(31, 25, 52, 22), paint);
+      canvas.drawOval(const Rect.fromLTWH(31, 25, 52, 22), paint);
     }
   }
 
