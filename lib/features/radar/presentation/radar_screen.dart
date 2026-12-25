@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
@@ -42,8 +42,8 @@ class _RadarData {
   }
 }
 
-class _RadarEntryCard extends StatelessWidget {
-  const _RadarEntryCard({required this.location});
+class RadarEntryCard extends StatelessWidget {
+  const RadarEntryCard({super.key, required this.location});
 
   final WeatherLocation location;
 
@@ -111,8 +111,11 @@ class _RadarEntryCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(Icons.arrow_forward_ios_rounded,
-                  size: 17, color: colors.onSurfaceVariant),
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 17,
+                color: colors.onSurfaceVariant,
+              ),
             ],
           ),
         ),
@@ -345,7 +348,9 @@ class _RadarScreenState extends State<RadarScreen> {
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 11, vertical: 8),
+                            horizontal: 11,
+                            vertical: 8,
+                          ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -390,8 +395,11 @@ class _RadarScreenState extends State<RadarScreen> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.cloud_off_rounded,
-                                    size: 38, color: colors.onSurfaceVariant),
+                                Icon(
+                                  Icons.cloud_off_rounded,
+                                  size: 38,
+                                  color: colors.onSurfaceVariant,
+                                ),
                                 const SizedBox(height: 12),
                                 Text(_error!, textAlign: TextAlign.center),
                                 const SizedBox(height: 12),
@@ -432,7 +440,8 @@ class _RadarScreenState extends State<RadarScreen> {
               elevation: 0,
               color: colors.surfaceContainerHigh,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24)),
+                borderRadius: BorderRadius.circular(24),
+              ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
                 child: Column(
@@ -482,16 +491,21 @@ class _RadarScreenState extends State<RadarScreen> {
                           onPressed: frames.length < 2
                               ? null
                               : () => _selectFrame(
-                                  (_frameIndex - 1).clamp(0, frames.length - 1).toInt()),
+                                  (_frameIndex - 1)
+                                      .clamp(0, frames.length - 1)
+                                      .toInt(),
+                                ),
                           icon: const Icon(Icons.skip_previous_rounded),
                         ),
                         const SizedBox(width: 8),
                         FilledButton.icon(
                           onPressed:
                               frames.length < 2 ? null : _togglePlayback,
-                          icon: Icon(_playing
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded),
+                          icon: Icon(
+                            _playing
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                          ),
                           label: Text(_playing ? 'Pause' : 'Play radar'),
                         ),
                         const SizedBox(width: 8),
@@ -500,7 +514,10 @@ class _RadarScreenState extends State<RadarScreen> {
                           onPressed: frames.length < 2
                               ? null
                               : () => _selectFrame(
-                                  (_frameIndex + 1).clamp(0, frames.length - 1).toInt()),
+                                  (_frameIndex + 1)
+                                      .clamp(0, frames.length - 1)
+                                      .toInt(),
+                                ),
                           icon: const Icon(Icons.skip_next_rounded),
                         ),
                         const Spacer(),
@@ -537,8 +554,11 @@ class _RadarScreenState extends State<RadarScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline_rounded,
-                    size: 18, color: colors.onSurfaceVariant),
+                Icon(
+                  Icons.info_outline_rounded,
+                  size: 18,
+                  color: colors.onSurfaceVariant,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
