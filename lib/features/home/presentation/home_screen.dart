@@ -1899,63 +1899,54 @@ class _CurrentConditions extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      color: colors.surfaceContainerHigh.withValues(alpha: 0.88),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(30),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.32)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              'CURRENT WEATHER',
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-                fontSize: 11,
-                letterSpacing: 1.1,
-                fontWeight: FontWeight.w700,
-              ),
-              textAlign: TextAlign.center,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            'CURRENT WEATHER',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: colors.onSurfaceVariant,
+              fontSize: 11,
+              letterSpacing: 1.1,
+              fontWeight: FontWeight.w700,
             ),
-            const SizedBox(height: 8),
-            Center(
-              child: Row(
+          ),
+          const SizedBox(height: 8),
+          Center(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 450),
-                    switchInCurve: Curves.easeOutCubic,
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0, 0.10),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
-                      ),
+                  duration: const Duration(milliseconds: 450),
+                  switchInCurve: Curves.easeOutCubic,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.10),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
                     ),
-                    child: Text(
-                      '${current.temperature.round()}°',
-                      key: ValueKey(current.temperature.round()),
-                      maxLines: 1,
-                      style: TextStyle(
-                        color: colors.onSurface,
-                        fontFamily: 'serif',
-                        fontSize: 98,
-                        height: 0.98,
-                        fontWeight: FontWeight.w400,
-                        letterSpacing: -4.8,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+                  ),
+                  child: Text(
+                    '${current.temperature.round()}°',
+                    key: ValueKey(current.temperature.round()),
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: colors.onSurface,
+                      fontFamily: 'serif',
+                      fontSize: 98,
+                      height: 0.98,
+                      fontWeight: FontWeight.w400,
+                      letterSpacing: -4.8,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 PulsarWeatherIcon(
@@ -1966,22 +1957,21 @@ class _CurrentConditions extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            weatherDescription(current.weatherCode),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: colors.onSurface,
+              fontFamily: 'sans-serif-medium',
+              fontSize: 19,
+              height: 1.2,
+              letterSpacing: -0.2,
+              fontWeight: FontWeight.w600,
             ),
-            const SizedBox(height: 6),
-            Text(
-              weatherDescription(current.weatherCode),
-              style: TextStyle(
-                color: colors.onSurface,
-                fontFamily: 'sans-serif-medium',
-                fontSize: 19,
-                height: 1.2,
-                letterSpacing: -0.2,
-                fontWeight: FontWeight.w600,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -2437,15 +2427,17 @@ class _HourlyCard extends StatelessWidget {
           const SizedBox(height: 14),
           SizedBox(
             height: 166,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
+            child: PageView.builder(
               itemCount: visibleItems.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              padEnds: false,
+              pageSnapping: true,
+              physics: const BouncingScrollPhysics(),
+              controller: PageController(viewportFraction: 0.27),
               itemBuilder: (context, index) {
                 final item = visibleItems[index];
                 final label = index == 0 ? 'Now' : DateFormat('ha').format(item.time);
-                return SizedBox(
-                  width: 78,
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Material(
                     color: index == 0
                         ? theme.colorScheme.primaryContainer.withValues(alpha: 0.30)
