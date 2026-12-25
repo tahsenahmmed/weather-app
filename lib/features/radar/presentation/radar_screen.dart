@@ -398,20 +398,48 @@ class _RadarScreenState extends State<RadarScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('MAP LAYERS', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant, fontWeight: FontWeight.w800, letterSpacing: 1)),
                   const SizedBox(height: 10),
-                  Wrap(spacing: 8, runSpacing: 8, children: _WeatherLayer.values.map((layer) => ChoiceChip(
-                    label: Text(_layerLabel(layer)),
-                    selected: _selectedLayer == layer,
-                    onSelected: (_) {
-                      setState(() => _selectedLayer = layer);
-                      if (layer != _WeatherLayer.rain && _weatherGrid.isEmpty && !_gridLoading) _loadWeatherGrid();
-                    },
-                  )).toList()),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: _WeatherLayer.values
+                        .map(
+                          (layer) => ChoiceChip(
+                            label: Text(_layerLabel(layer)),
+                            selected: _selectedLayer == layer,
+                            onSelected: (_) {
+                              setState(() => _selectedLayer = layer);
+                              if (layer != _WeatherLayer.rain &&
+                                  _weatherGrid.isEmpty &&
+                                  !_gridLoading) {
+                                _loadWeatherGrid();
+                              }
+                            },
+                          ),
+                        )
+                        .toList(),
+                  ),
                   const SizedBox(height: 8),
-                  Row(children: [
-                    Expanded(child: Text(_layerDescription, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant))),
-                    if (_gridLoading && _selectedLayer != _WeatherLayer.rain) const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-                  ]),
-                ]),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _layerDescription,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(color: colors.onSurfaceVariant),
+                        ),
+                      ),
+                      if (_gridLoading &&
+                          _selectedLayer != _WeatherLayer.rain)
+                        const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                    ],
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 12),            ClipRRect(
@@ -463,7 +491,8 @@ class _RadarScreenState extends State<RadarScreen> {
                               borderColor: shade.withValues(alpha: 0.7),
                               borderStrokeWidth: 1,
                             );
-                          }).toList()),
+                          }).toList(),
+                          ),
                         MarkerLayer(
                           markers: [
                             Marker(
