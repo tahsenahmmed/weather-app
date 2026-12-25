@@ -191,7 +191,7 @@ class HomeScreen extends ConsumerWidget {
                       const SizedBox(height: 14),
                       _EntranceMotion(
                         delay: const Duration(milliseconds: 145),
-                        child: _RadarEntryCard(
+                        child: RadarEntryCard(
                           location: ref.watch(selectedLocationProvider),
                         ),
                       ),
