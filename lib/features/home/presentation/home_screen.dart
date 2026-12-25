@@ -2669,14 +2669,15 @@ class _TemperatureTrendCardState extends State<_TemperatureTrendCard> {
     final items = widget.items.take(24).toList();
     if (items.length < 2) return const SizedBox.shrink();
 
-    final selected = items[_selectedIndex.clamp(0, items.length - 1).toInt()];
+    final index = _selectedIndex.clamp(0, items.length - 1).toInt();
+    final selected = items[index];
+    final colors = Theme.of(context).colorScheme;
     final minTemp = items.map((item) => item.temperature).reduce(math.min);
     final maxTemp = items.map((item) => item.temperature).reduce(math.max);
-    final colors = Theme.of(context).colorScheme;
-    final range = (maxTemp - minTemp).abs();
+    final wind = selected.value('wind_speed_10m');
 
     return _WeatherCard(
-      title: 'TEMPERATURE · NEXT 24 HOURS',
+      title: 'WEATHER PULSE · NEXT 24 HOURS',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2687,75 +2688,127 @@ class _TemperatureTrendCardState extends State<_TemperatureTrendCard> {
                 '${selected.temperature.round()}°',
                 style: TextStyle(
                   color: colors.onSurface,
-                  fontSize: 34,
+                  fontSize: 38,
                   height: 1,
                   fontWeight: FontWeight.w500,
-                  letterSpacing: -1.5,
+                  letterSpacing: -1.8,
+                  fontFamily: 'serif',
                 ),
               ),
-              const SizedBox(width: 9),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 3),
-                child: Text(
-                  _selectedIndex == 0
-                      ? 'Now'
-                      : DateFormat('EEE, h a').format(selected.time),
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        index == 0 ? 'Right now' : DateFormat('EEE · h:mm a').format(selected.time),
+                        style: TextStyle(
+                          color: colors.onSurface,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        weatherDescription(selected.weatherCode),
+                        style: TextStyle(
+                          color: colors.onSurfaceVariant,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const Spacer(),
-              Text(
-                '${minTemp.round()}° – ${maxTemp.round()}°',
-                style: TextStyle(
-                  color: colors.onSurfaceVariant,
-                  fontSize: 12,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '${selected.precipitationProbability}%',
+                    style: TextStyle(
+                      color: colors.primary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text('RAIN CHANCE', style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 9,
+                    letterSpacing: 0.7,
+                    fontWeight: FontWeight.w700,
+                  )),
+                ],
               ),
             ],
           ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerLow.withValues(alpha: 0.72),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Row(
+              children: [
+                _PulseLegend(color: colors.primary, label: 'TEMPERATURE'),
+                const Spacer(),
+                _PulseLegend(color: const Color(0xFF65B9D1), label: 'RAIN'),
+                const Spacer(),
+                Icon(Icons.air_rounded, size: 13, color: colors.tertiary),
+                const SizedBox(width: 4),
+                Text(
+                  '${wind.round()} km/h WIND',
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 9,
+                    letterSpacing: 0.55,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 8),
           SizedBox(
-            height: 154,
+            height: 178,
             child: LayoutBuilder(
               builder: (context, constraints) {
-                const pointSpacing = 48.0;
+                const spacing = 46.0;
                 final chartWidth = math.max(
                   constraints.maxWidth,
-                  (items.length - 1) * pointSpacing + 24,
+                  (items.length - 1) * spacing + 30,
                 );
                 return SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
                   child: SizedBox(
                     width: chartWidth,
-                    height: 154,
+                    height: 178,
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTapDown: (details) {
-                        final usableWidth = chartWidth - 24;
-                        final index = ((details.localPosition.dx - 12) /
-                                usableWidth *
-                                (items.length - 1))
+                        final usableWidth = chartWidth - 30;
+                        final next = ((details.localPosition.dx - 15) /
+                                usableWidth * (items.length - 1))
                             .round()
                             .clamp(0, items.length - 1)
                             .toInt();
-                        setState(() => _selectedIndex = index);
+                        setState(() => _selectedIndex = next);
                       },
                       child: CustomPaint(
-                        painter: _TemperatureCurvePainter(
+                        painter: _WeatherPulsePainter(
                           items: items,
-                          selectedIndex: _selectedIndex,
-                          minTemperature: minTemp - (range < 2 ? 2 : 1),
-                          maxTemperature: maxTemp + (range < 2 ? 2 : 1),
-                          lineColor: colors.primary,
-                          fillColor: colors.primaryContainer,
+                          selectedIndex: index,
+                          minTemperature: minTemp - (maxTemp - minTemp < 2 ? 2 : 1),
+                          maxTemperature: maxTemp + (maxTemp - minTemp < 2 ? 2 : 1),
+                          temperatureColor: colors.primary,
+                          temperatureFill: colors.primaryContainer,
+                          rainColor: const Color(0xFF65B9D1),
+                          windColor: colors.tertiary,
                           gridColor: colors.outlineVariant,
                           textColor: colors.onSurfaceVariant,
-                          highlightColor: colors.tertiary,
+                          markerColor: colors.onSurface,
                         ),
                       ),
                     ),
@@ -2764,25 +2817,21 @@ class _TemperatureTrendCardState extends State<_TemperatureTrendCard> {
               },
             ),
           ),
-          const SizedBox(height: 2),
           Row(
             children: [
-              Icon(Icons.swipe_rounded, size: 15, color: colors.onSurfaceVariant),
+              Icon(Icons.touch_app_rounded, size: 14, color: colors.onSurfaceVariant),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Tap the curve or swipe to explore each hour',
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                    fontSize: 11,
-                  ),
+                  'Select any point to read the changing conditions',
+                  style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10),
                 ),
               ),
               Text(
-                '${selected.precipitationProbability}% rain',
+                '${minTemp.round()}° — ${maxTemp.round()}°',
                 style: TextStyle(
-                  color: colors.primary,
-                  fontSize: 11,
+                  color: colors.onSurfaceVariant,
+                  fontSize: 10,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -2792,6 +2841,194 @@ class _TemperatureTrendCardState extends State<_TemperatureTrendCard> {
       ),
     );
   }
+}
+
+class _PulseLegend extends StatelessWidget {
+  const _PulseLegend({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 7,
+        height: 7,
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      ),
+      const SizedBox(width: 5),
+      Text(label, style: TextStyle(
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+        fontSize: 9,
+        letterSpacing: 0.55,
+        fontWeight: FontWeight.w700,
+      )),
+    ],
+  );
+}
+
+class _WeatherPulsePainter extends CustomPainter {
+  const _WeatherPulsePainter({
+    required this.items,
+    required this.selectedIndex,
+    required this.minTemperature,
+    required this.maxTemperature,
+    required this.temperatureColor,
+    required this.temperatureFill,
+    required this.rainColor,
+    required this.windColor,
+    required this.gridColor,
+    required this.textColor,
+    required this.markerColor,
+  });
+
+  final List<HourForecast> items;
+  final int selectedIndex;
+  final double minTemperature;
+  final double maxTemperature;
+  final Color temperatureColor;
+  final Color temperatureFill;
+  final Color rainColor;
+  final Color windColor;
+  final Color gridColor;
+  final Color textColor;
+  final Color markerColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const left = 15.0;
+    const right = 15.0;
+    const top = 18.0;
+    const rainBase = 139.0;
+    const labelY = 157.0;
+    final width = size.width - left - right;
+    final step = width / (items.length - 1);
+    final tempHeight = 83.0;
+    final span = (maxTemperature - minTemperature).abs().clamp(0.1, 1000).toDouble();
+
+    final points = <Offset>[];
+    for (var i = 0; i < items.length; i++) {
+      final normalized = ((items[i].temperature - minTemperature) / span)
+          .clamp(0.0, 1.0).toDouble();
+      points.add(Offset(left + step * i, top + tempHeight * (1 - normalized)));
+    }
+
+    final gridPaint = Paint()
+      ..color = gridColor.withValues(alpha: 0.35)
+      ..strokeWidth = 1;
+    for (var i = 0; i < 3; i++) {
+      final y = top + tempHeight * i / 2;
+      canvas.drawLine(Offset(left, y), Offset(size.width - right, y), gridPaint);
+    }
+
+    final curve = Path()..moveTo(points.first.dx, points.first.dy);
+    for (var i = 1; i < points.length; i++) {
+      final a = points[i - 1];
+      final b = points[i];
+      final middle = (a.dx + b.dx) / 2;
+      curve.cubicTo(middle, a.dy, middle, b.dy, b.dx, b.dy);
+    }
+    final area = Path.from(curve)
+      ..lineTo(points.last.dx, rainBase - 8)
+      ..lineTo(points.first.dx, rainBase - 8)
+      ..close();
+    canvas.drawPath(
+      area,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          const Offset(0, top),
+          const Offset(0, rainBase),
+          [
+            temperatureFill.withValues(alpha: 0.52),
+            temperatureFill.withValues(alpha: 0.015),
+          ],
+        ),
+    );
+    canvas.drawPath(
+      curve,
+      Paint()
+        ..color = temperatureColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.8
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    for (var i = 0; i < items.length; i++) {
+      final x = points[i].dx;
+      final probability = items[i].precipitationProbability.clamp(0, 100);
+      final barHeight = probability / 100 * 28;
+      final isSelected = i == selectedIndex;
+      final barRect = RRect.fromRectAndRadius(
+        Rect.fromLTWH(x - 4, rainBase - barHeight, 8, barHeight),
+        const Radius.circular(5),
+      );
+      canvas.drawRRect(
+        barRect,
+        Paint()..color = rainColor.withValues(alpha: probability == 0 ? 0.10 : 0.28 + probability / 180),
+      );
+
+      final wind = items[i].value('wind_speed_10m').clamp(0, 80);
+      final dashLength = 4 + wind / 80 * 8;
+      final flowPaint = Paint()
+        ..color = windColor.withValues(alpha: isSelected ? 0.95 : 0.45)
+        ..strokeWidth = isSelected ? 2 : 1.3
+        ..strokeCap = StrokeCap.round;
+      final flowY = 116.0 + (i.isEven ? 0 : 4);
+      canvas.drawLine(Offset(x - dashLength / 2, flowY), Offset(x + dashLength / 2, flowY), flowPaint);
+      canvas.drawCircle(points[i], isSelected ? 5.2 : 2.2, Paint()..color = isSelected ? markerColor : temperatureColor);
+      if (isSelected) {
+        canvas.drawCircle(
+          points[i],
+          8,
+          Paint()
+            ..color = temperatureColor.withValues(alpha: 0.16)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 4,
+        );
+      }
+
+      if (i % 3 == 0 || i == items.length - 1) {
+        final label = TextPainter(
+          text: TextSpan(
+            text: DateFormat('ha').format(items[i].time).toLowerCase(),
+            style: TextStyle(
+              color: textColor,
+              fontSize: 9,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        label.paint(canvas, Offset(x - label.width / 2, labelY));
+      }
+    }
+
+    final selectedX = points[selectedIndex].dx;
+    canvas.drawLine(
+      Offset(selectedX, top - 5),
+      Offset(selectedX, rainBase + 3),
+      Paint()
+        ..color = temperatureColor.withValues(alpha: 0.48)
+        ..strokeWidth = 1
+        ..style = PaintingStyle.stroke,
+    );
+    canvas.drawCircle(
+      Offset(selectedX, rainBase + 3),
+      3,
+      Paint()..color = rainColor,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _WeatherPulsePainter oldDelegate) =>
+      oldDelegate.items != items ||
+      oldDelegate.selectedIndex != selectedIndex ||
+      oldDelegate.minTemperature != minTemperature ||
+      oldDelegate.maxTemperature != maxTemperature ||
+      oldDelegate.temperatureColor != temperatureColor;
 }
 
 class _TemperatureCurvePainter extends CustomPainter {
