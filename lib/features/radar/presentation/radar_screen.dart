@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../weather/data/weather_location.dart';
 
@@ -227,7 +228,7 @@ class _RadarScreenState extends State<RadarScreen> {
     final data = _data;
     final frames = data?.frames ?? const <_RadarFrame>[];
     final selectedFrame =
-        frames.isEmpty ? null : frames[_frameIndex.clamp(0, frames.length - 1)];
+        frames.isEmpty ? null : frames[_frameIndex.clamp(0, frames.length - 1).toInt()];
 
     return Scaffold(
       appBar: AppBar(
@@ -481,7 +482,7 @@ class _RadarScreenState extends State<RadarScreen> {
                           onPressed: frames.length < 2
                               ? null
                               : () => _selectFrame(
-                                  (_frameIndex - 1).clamp(0, frames.length - 1)),
+                                  (_frameIndex - 1).clamp(0, frames.length - 1).toInt()),
                           icon: const Icon(Icons.skip_previous_rounded),
                         ),
                         const SizedBox(width: 8),
@@ -499,7 +500,7 @@ class _RadarScreenState extends State<RadarScreen> {
                           onPressed: frames.length < 2
                               ? null
                               : () => _selectFrame(
-                                  (_frameIndex + 1).clamp(0, frames.length - 1)),
+                                  (_frameIndex + 1).clamp(0, frames.length - 1).toInt()),
                           icon: const Icon(Icons.skip_next_rounded),
                         ),
                         const Spacer(),
@@ -516,7 +517,23 @@ class _RadarScreenState extends State<RadarScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 14,
+              children: [
+                TextButton.icon(
+                  onPressed: () => launchUrl(Uri.parse('https://www.rainviewer.com/')),
+                  icon: const Icon(Icons.open_in_new_rounded, size: 15),
+                  label: const Text('RainViewer'),
+                ),
+                TextButton.icon(
+                  onPressed: () => launchUrl(Uri.parse('https://www.openstreetmap.org/copyright')),
+                  icon: const Icon(Icons.open_in_new_rounded, size: 15),
+                  label: const Text('OpenStreetMap'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -527,7 +544,7 @@ class _RadarScreenState extends State<RadarScreen> {
                   child: Text(
                     'Radar shows observed precipitation, not a rain forecast. '
                     'Coverage and update availability vary by region. '
-                    'Weather data by RainViewer.',
+                    'Radar source: RainViewer.',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
                           height: 1.4,
