@@ -2405,15 +2405,30 @@ Future<void> _showForecastPopup(
   );
 }
 
-class _HourlyCard extends StatelessWidget {
+class _HourlyCard extends StatefulWidget {
   const _HourlyCard({required this.items});
 
   final List<HourForecast> items;
 
   @override
+  State<_HourlyCard> createState() => _HourlyCardState();
+}
+
+class _HourlyCardState extends State<_HourlyCard> {
+  late final PageController _pageController = PageController(
+    viewportFraction: 0.27,
+  );
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final visibleItems = items.take(24).toList();
+    final visibleItems = widget.items.take(24).toList();
 
     return _WeatherCard(
       title: 'HOURLY FORECAST',
@@ -2432,7 +2447,7 @@ class _HourlyCard extends StatelessWidget {
               padEnds: false,
               pageSnapping: true,
               physics: const BouncingScrollPhysics(),
-              controller: PageController(viewportFraction: 0.27),
+              controller: _pageController,
               itemBuilder: (context, index) {
                 final item = visibleItems[index];
                 final label = index == 0 ? 'Now' : DateFormat('ha').format(item.time);
