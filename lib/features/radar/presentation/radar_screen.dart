@@ -626,8 +626,8 @@ class _RadarScreenState extends State<RadarScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            if (_selectedLayer == _WeatherLayer.rain)
-            Card(
+            if (_selectedLayer == _WeatherLayer.rain) ...[
+              Card(
               elevation: 0,
               color: colors.surfaceContainerHigh,
               shape: RoundedRectangleBorder(
@@ -724,7 +724,8 @@ class _RadarScreenState extends State<RadarScreen> {
                   ],
                 ),
               ),
-            ),
+              ),
+            ],
             const SizedBox(height: 8),
             Wrap(
               spacing: 14,
