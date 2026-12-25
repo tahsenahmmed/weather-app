@@ -1984,6 +1984,361 @@ class _CurrentConditions extends StatelessWidget {
   }
 }
 
+class _WeatherScene extends StatefulWidget {
+  const _WeatherScene({required this.weatherCode, required this.isDay});
+
+  final int weatherCode;
+  final bool isDay;
+
+  @override
+  State<_WeatherScene> createState() => _WeatherSceneState();
+}
+
+class _WeatherSceneState extends State<_WeatherScene>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 9),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _controller.stop();
+      _controller.value = 0.35;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _WeatherScene oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.weatherCode != widget.weatherCode ||
+        oldWidget.isDay != widget.isDay) {
+      // Keep the scene continuous while its weather elements transition.
+      _controller.forward(from: _controller.value);
+      if (!_controller.isAnimating &&
+          !MediaQuery.of(context).disableAnimations) {
+        _controller.repeat();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) => CustomPaint(
+          painter: _WeatherScenePainter(
+            progress: _controller.value,
+            weatherCode: widget.weatherCode,
+            isDay: widget.isDay,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WeatherScenePainter extends CustomPainter {
+  const _WeatherScenePainter({
+    required this.progress,
+    required this.weatherCode,
+    required this.isDay,
+  });
+
+  final double progress;
+  final int weatherCode;
+  final bool isDay;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final code = weatherCode;
+    if (code < 0 || code > 99) return;
+    final isSnow = (code >= 71 && code <= 77) || code == 85 || code == 86;
+    final isDrizzle = code >= 51 && code <= 57;
+    final isRain = (code >= 61 && code <= 67) || (code >= 80 && code <= 82);
+    final isStorm = code >= 95 && code <= 99;
+    final isFog = code == 45 || code == 48;
+    final isClear = code == 0 || code == 1;
+    final isPartlyCloudy = code == 2;
+    final opacity = isDay ? 0.19 : 0.15;
+    final paint = Paint()..style = PaintingStyle.fill;
+    final center = Offset(size.width * 0.80, size.height * 0.22);
+
+    // One coherent weather illustration: never tile or scatter duplicate
+    // suns, moons, or clouds across the background.
+    if (isClear) {
+      if (isDay) {
+        paint.color = const Color(0xFFFFD98A).withValues(alpha: opacity);
+        canvas.drawCircle(
+          center,
+          39 + 3 * math.sin(progress * math.pi * 2),
+          paint,
+        );
+      } else {
+        paint.color = const Color(0xFFDCEBFF).withValues(alpha: opacity * 1.7);
+        canvas.drawCircle(center, 23, paint);
+        paint.color = const Color(0xFF34445F).withValues(alpha: opacity * 1.8);
+        canvas.drawCircle(center + const Offset(11, -8), 21, paint);
+      }
+      return;
+    }
+
+    if (isFog) {
+      paint
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round
+        ..color = Colors.white.withValues(alpha: opacity);
+      final drift = math.sin(progress * math.pi * 2) * 7;
+      for (var i = 0; i < 3; i++) {
+        final y = size.height * (0.25 + i * 0.13);
+        canvas.drawLine(
+          Offset(size.width * 0.59 + drift, y),
+          Offset(size.width * 0.96 + drift, y),
+          paint,
+        );
+      }
+      return;
+    }
+
+    final drift = math.sin(progress * math.pi * 2) * 5;
+    final cloudCenter = Offset(
+      size.width * 0.79 + drift,
+      size.height * 0.27,
+    );
+    final cloud = Path()
+      ..moveTo(cloudCenter.dx - 48, cloudCenter.dy + 16)
+      ..cubicTo(
+        cloudCenter.dx - 65,
+        cloudCenter.dy + 16,
+        cloudCenter.dx - 66,
+        cloudCenter.dy - 8,
+        cloudCenter.dx - 49,
+        cloudCenter.dy - 13,
+      )
+      ..cubicTo(
+        cloudCenter.dx - 47,
+        cloudCenter.dy - 34,
+        cloudCenter.dx - 19,
+        cloudCenter.dy - 43,
+        cloudCenter.dx - 5,
+        cloudCenter.dy - 25,
+      )
+      ..cubicTo(
+        cloudCenter.dx + 14,
+        cloudCenter.dy - 48,
+        cloudCenter.dx + 48,
+        cloudCenter.dy - 35,
+        cloudCenter.dx + 48,
+        cloudCenter.dy - 9,
+      )
+      ..cubicTo(
+        cloudCenter.dx + 73,
+        cloudCenter.dy - 5,
+        cloudCenter.dx + 69,
+        cloudCenter.dy + 19,
+        cloudCenter.dx + 47,
+        cloudCenter.dy + 19,
+      )
+      ..lineTo(cloudCenter.dx - 48, cloudCenter.dy + 19)
+      ..close();
+
+    if (isPartlyCloudy) {
+      final skyBodyCenter = cloudCenter + const Offset(-30, -31);
+      if (isDay) {
+        paint.color = const Color(0xFFFFD98A).withValues(alpha: opacity * 1.8);
+        canvas.drawCircle(skyBodyCenter, 24, paint);
+      } else {
+        final crescent = Path()
+          ..moveTo(skyBodyCenter.dx + 15, skyBodyCenter.dy - 20)
+          ..quadraticBezierTo(
+            skyBodyCenter.dx - 13,
+            skyBodyCenter.dy - 20,
+            skyBodyCenter.dx - 15,
+            skyBodyCenter.dy + 3,
+          )
+          ..quadraticBezierTo(
+            skyBodyCenter.dx - 11,
+            skyBodyCenter.dy + 25,
+            skyBodyCenter.dx + 15,
+            skyBodyCenter.dy + 20,
+          )
+          ..quadraticBezierTo(
+            skyBodyCenter.dx + 1,
+            skyBodyCenter.dy + 5,
+            skyBodyCenter.dx + 15,
+            skyBodyCenter.dy - 20,
+          )
+          ..close();
+        paint.color = const Color(0xFFDCEBFF).withValues(alpha: opacity * 1.7);
+        canvas.drawPath(crescent, paint);
+      }
+    }
+
+    paint.color = Colors.white.withValues(alpha: isDay ? 0.24 : 0.18);
+    canvas.drawShadow(cloud, Colors.black.withValues(alpha: 0.08), 10, false);
+    canvas.drawPath(cloud, paint);
+
+    if (isSnow || isRain || isDrizzle || isStorm) {
+      final count = isSnow ? 18 : isDrizzle ? 12 : 16;
+      for (var i = 0; i < count; i++) {
+        final x = cloudCenter.dx - 42 + (i % 6) * 17;
+        final y = cloudCenter.dy + 27 + (i ~/ 6) * 17 +
+            ((progress * 24 + i * 3) % 12);
+        paint.color = Colors.white.withValues(
+          alpha: isSnow ? 0.32 : opacity * (isStorm ? 1.5 : 1.1),
+        );
+        if (isSnow) {
+          canvas.drawCircle(Offset(x, y), 1.8, paint);
+        } else {
+          paint
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = isDrizzle ? 0.9 : 1.2
+            ..strokeCap = StrokeCap.round;
+          canvas.drawLine(Offset(x, y), Offset(x - 4, y + 11), paint);
+          paint.style = PaintingStyle.fill;
+        }
+      }
+      if (isStorm && progress > 0.48 && progress < 0.54) {
+        final bolt = Path()
+          ..moveTo(cloudCenter.dx + 9, cloudCenter.dy + 16)
+          ..lineTo(cloudCenter.dx - 1, cloudCenter.dy + 37)
+          ..lineTo(cloudCenter.dx + 8, cloudCenter.dy + 37)
+          ..lineTo(cloudCenter.dx - 2, cloudCenter.dy + 55);
+        paint
+          ..color = const Color(0xFFFFE6A6).withValues(alpha: 0.8)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5;
+        canvas.drawPath(bolt, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _WeatherScenePainter oldDelegate) =>
+      oldDelegate.progress != progress ||
+      oldDelegate.weatherCode != weatherCode ||
+      oldDelegate.isDay != isDay;
+}
+
+String _pulsarWeatherSlug(int code, {required bool isDay}) {
+  if (code == 0 || code == 1) return isDay ? 'sun' : 'bright-moon';
+  if (code == 2) return isDay ? 'partly-cloudy-day' : 'partly-cloudy-night';
+  if (code == 3) return 'cloud';
+  if (code == 45 || code == 48) return 'fog-night';
+  if (code >= 51 && code <= 57) return 'light-rain';
+  if (code >= 61 && code <= 67) return 'rain';
+  if (code >= 71 && code <= 77) return 'snow';
+  if (code == 80 || code == 81 || code == 82) return 'heavy-rain';
+  if (code == 85 || code == 86) return 'light-snow';
+  if (code >= 95 && code <= 99) return 'cloud-lightning';
+  return 'cloud';
+}
+
+class PulsarWeatherIcon extends StatelessWidget {
+  const PulsarWeatherIcon({
+    super.key,
+    required this.weatherCode,
+    this.isDay = true,
+    this.size = 28,
+    this.color,
+  });
+
+  final int weatherCode;
+  final bool isDay;
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final iconColor = color ?? Theme.of(context).colorScheme.onSurface;
+    final slug = _pulsarWeatherSlug(weatherCode, isDay: isDay);
+    final hex = iconColor.toARGB32().toRadixString(16).substring(2).toUpperCase();
+    final url = 'https://img.icons8.com/pulsar-line/${size.ceil() * 2}/$hex/$slug.png';
+    return Image.network(
+      url,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stackTrace) => Icon(
+        _fallbackWeatherIcon(weatherCode, isDay: isDay),
+        size: size,
+        color: iconColor,
+      ),
+    );
+  }
+}
+
+IconData _fallbackWeatherIcon(int code, {required bool isDay}) {
+  if (code <= 1) return isDay ? Icons.wb_sunny_outlined : Icons.nightlight_round;
+  if (code == 2) return Icons.cloud_queue_rounded;
+  if (code == 3) return Icons.cloud_outlined;
+  if (code == 45 || code == 48) return Icons.blur_on_rounded;
+  if (code >= 95) return Icons.thunderstorm_outlined;
+  if ((code >= 71 && code <= 77) || code == 85 || code == 86) return Icons.ac_unit_rounded;
+  if (code >= 51 && code <= 67 || (code >= 80 && code <= 82)) return Icons.water_drop_outlined;
+  return Icons.cloud_outlined;
+}
+
+class _AnimatedWeatherIcon extends StatefulWidget {
+  const _AnimatedWeatherIcon({required this.weatherCode, required this.isDay});
+
+  final int weatherCode;
+  final bool isDay;
+
+  @override
+  State<_AnimatedWeatherIcon> createState() => _AnimatedWeatherIconState();
+}
+
+class _AnimatedWeatherIconState extends State<_AnimatedWeatherIcon>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(0, -5 * _controller.value),
+        child: Transform.scale(
+          scale: 0.96 + (_controller.value * 0.08),
+          child: child,
+        ),
+      ),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 450),
+        child: PulsarWeatherIcon(
+          key: ValueKey('${widget.weatherCode}-${widget.isDay}'),
+          weatherCode: widget.weatherCode,
+          isDay: widget.isDay,
+          size: 76,
+          color: Theme.of(context).colorScheme.onSurface,
+        ),
+      ),
+    );
+  }
+}
+
 Future<void> _showForecastPopup(
   BuildContext context,
   int weatherCode,
