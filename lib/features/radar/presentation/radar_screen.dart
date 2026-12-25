@@ -9,6 +9,14 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../weather/data/weather_location.dart';
 
+enum _WeatherLayer { rain, clouds, temperature, wind, humidity, uv, pressure }
+
+class _WeatherGridPoint {
+  const _WeatherGridPoint({required this.point, required this.values});
+  final LatLng point;
+  final Map<String, double> values;
+  double value(String key) => values[key] ?? 0;
+}
 class _RadarFrame {
   const _RadarFrame({required this.time, required this.path});
 
@@ -150,12 +158,16 @@ class _RadarScreenState extends State<RadarScreen> {
   bool _loading = true;
   bool _playing = false;
   String? _error;
+  _WeatherLayer _selectedLayer = _WeatherLayer.rain;
+  List<_WeatherGridPoint> _weatherGrid = const [];
+  bool _gridLoading = false;
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
     _loadRadar();
+    _loadWeatherGrid();
   }
 
   @override
@@ -194,6 +206,118 @@ class _RadarScreenState extends State<RadarScreen> {
     }
   }
 
+  Future<void> _loadWeatherGrid() async {
+    if (mounted) setState(() => _gridLoading = true);
+    try {
+      const spacing = 0.65;
+      final latitudes = <double>[];
+      final longitudes = <double>[];
+      for (var row = -2; row <= 2; row++) {
+        for (var column = -2; column <= 2; column++) {
+          latitudes.add(widget.location.latitude + row * spacing);
+          longitudes.add(widget.location.longitude + column * spacing);
+        }
+      }
+      final response = await _dio.get<dynamic>(
+        'https://api.open-meteo.com/v1/forecast',
+        queryParameters: {
+          'latitude': latitudes.join(','),
+          'longitude': longitudes.join(','),
+          'current': 'temperature_2m,cloud_cover,wind_speed_10m,relative_humidity_2m,uv_index,pressure_msl',
+          'timezone': 'auto',
+        },
+      );
+      final raw = response.data;
+      if (raw is! List) throw const FormatException('Invalid weather grid');
+      final points = <_WeatherGridPoint>[];
+      for (var i = 0; i < raw.length && i < latitudes.length; i++) {
+        final item = raw[i];
+        if (item is! Map || item['current'] is! Map) continue;
+        final current = Map<String, dynamic>.from(item['current'] as Map);
+        final values = <String, double>{};
+        for (final key in ['temperature_2m', 'cloud_cover', 'wind_speed_10m', 'relative_humidity_2m', 'uv_index', 'pressure_msl']) {
+          if (current[key] is num) values[key] = (current[key] as num).toDouble();
+        }
+        points.add(_WeatherGridPoint(point: LatLng(latitudes[i], longitudes[i]), values: values));
+      }
+      if (!mounted) return;
+      setState(() { _weatherGrid = points; _gridLoading = false; });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _gridLoading = false);
+    }
+  }
+
+  String get _layerValueKey {
+    switch (_selectedLayer) {
+      case _WeatherLayer.clouds: return 'cloud_cover';
+      case _WeatherLayer.temperature: return 'temperature_2m';
+      case _WeatherLayer.wind: return 'wind_speed_10m';
+      case _WeatherLayer.humidity: return 'relative_humidity_2m';
+      case _WeatherLayer.uv: return 'uv_index';
+      case _WeatherLayer.pressure: return 'pressure_msl';
+      case _WeatherLayer.rain: return '';
+    }
+  }
+
+  Color _layerColor(double value) {
+    switch (_selectedLayer) {
+      case _WeatherLayer.clouds:
+        if (value < 20) return const Color(0xFF8BC9F5);
+        if (value < 50) return const Color(0xFF56B4A8);
+        if (value < 80) return const Color(0xFF8B9BB2);
+        return const Color(0xFF596579);
+      case _WeatherLayer.temperature:
+        if (value < 18) return const Color(0xFF438CE0);
+        if (value < 25) return const Color(0xFF42B9B0);
+        if (value < 31) return const Color(0xFFFFB547);
+        return const Color(0xFFE85D52);
+      case _WeatherLayer.wind:
+        if (value < 10) return const Color(0xFF55B98A);
+        if (value < 20) return const Color(0xFFB6C94C);
+        if (value < 35) return const Color(0xFFFFA34A);
+        return const Color(0xFFE65B58);
+      case _WeatherLayer.humidity:
+        if (value < 35) return const Color(0xFFE5A34B);
+        if (value < 60) return const Color(0xFF64B9A8);
+        if (value < 80) return const Color(0xFF559FE0);
+        return const Color(0xFF7776C8);
+      case _WeatherLayer.uv:
+        if (value < 3) return const Color(0xFF55B98A);
+        if (value < 6) return const Color(0xFFE3C34D);
+        if (value < 8) return const Color(0xFFF39A42);
+        return const Color(0xFFE65B58);
+      case _WeatherLayer.pressure:
+        if (value < 1000) return const Color(0xFFE68B55);
+        if (value < 1015) return const Color(0xFF58B7A8);
+        return const Color(0xFF578FCE);
+      case _WeatherLayer.rain: return Colors.transparent;
+    }
+  }
+
+  String _layerLabel(_WeatherLayer layer) {
+    switch (layer) {
+      case _WeatherLayer.rain: return 'Rain';
+      case _WeatherLayer.clouds: return 'Clouds';
+      case _WeatherLayer.temperature: return 'Temperature';
+      case _WeatherLayer.wind: return 'Wind';
+      case _WeatherLayer.humidity: return 'Humidity';
+      case _WeatherLayer.uv: return 'UV index';
+      case _WeatherLayer.pressure: return 'Pressure';
+    }
+  }
+
+  String get _layerDescription {
+    switch (_selectedLayer) {
+      case _WeatherLayer.rain: return 'Observed precipitation · RainViewer';
+      case _WeatherLayer.clouds: return 'Cloud cover · percentage';
+      case _WeatherLayer.temperature: return 'Air temperature · °C';
+      case _WeatherLayer.wind: return 'Wind speed · km/h';
+      case _WeatherLayer.humidity: return 'Relative humidity · percentage';
+      case _WeatherLayer.uv: return 'UV index · exposure strength';
+      case _WeatherLayer.pressure: return 'Sea-level pressure · hPa';
+    }
+  }
   void _togglePlayback() {
     if (_playing) {
       _timer?.cancel();
@@ -235,7 +359,7 @@ class _RadarScreenState extends State<RadarScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Weather radar'),
+        title: const Text('Weather layers'),
         actions: [
           IconButton(
             tooltip: 'Refresh radar',
@@ -257,13 +381,40 @@ class _RadarScreenState extends State<RadarScreen> {
             ),
             const SizedBox(height: 3),
             Text(
-              'Precipitation radar · Past 2 hours',
+              _selectedLayer == _WeatherLayer.rain
+                  ? 'Precipitation radar · Past 2 hours'
+                  : 'Live modelled conditions around this location',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
             ),
             const SizedBox(height: 14),
-            ClipRRect(
+            Card(
+              elevation: 0,
+              color: colors.surfaceContainerHigh,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('MAP LAYERS', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant, fontWeight: FontWeight.w800, letterSpacing: 1)),
+                  const SizedBox(height: 10),
+                  Wrap(spacing: 8, runSpacing: 8, children: _WeatherLayer.values.map((layer) => ChoiceChip(
+                    label: Text(_layerLabel(layer)),
+                    selected: _selectedLayer == layer,
+                    onSelected: (_) {
+                      setState(() => _selectedLayer = layer);
+                      if (layer != _WeatherLayer.rain && _weatherGrid.isEmpty && !_gridLoading) _loadWeatherGrid();
+                    },
+                  )).toList()),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Expanded(child: Text(_layerDescription, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant))),
+                    if (_gridLoading && _selectedLayer != _WeatherLayer.rain) const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                  ]),
+                ]),
+              ),
+            ),
+            const SizedBox(height: 12),            ClipRRect(
               borderRadius: BorderRadius.circular(28),
               child: SizedBox(
                 height: 430,
@@ -288,21 +439,31 @@ class _RadarScreenState extends State<RadarScreen> {
                           userAgentPackageName: 'com.example.weather_app',
                           maxZoom: 19,
                         ),
-                        if (data != null && selectedFrame != null)
+                        if (_selectedLayer == _WeatherLayer.rain && data != null && selectedFrame != null)
                           TileLayer(
                             key: ValueKey(selectedFrame.path),
-                            urlTemplate:
-                                '${data.host}${selectedFrame.path}/256/{z}/{x}/{y}/2/1_1.png',
+                            urlTemplate: '${data.host}${selectedFrame.path}/256/{z}/{x}/{y}/2/1_1.png',
                             userAgentPackageName: 'com.example.weather_app',
                             maxNativeZoom: 7,
                             maxZoom: 7,
-                            tileBuilder: (context, tileWidget, tile) =>
-                                AnimatedOpacity(
+                            tileBuilder: (context, tileWidget, tile) => AnimatedOpacity(
                               opacity: 0.78,
                               duration: const Duration(milliseconds: 280),
                               child: tileWidget,
                             ),
                           ),
+                        if (_selectedLayer != _WeatherLayer.rain)
+                          CircleLayer(circles: _weatherGrid.map((sample) {
+                            final shade = _layerColor(sample.value(_layerValueKey));
+                            return CircleMarker(
+                              point: sample.point,
+                              radius: 88,
+                              useRadiusInMeter: false,
+                              color: shade.withValues(alpha: 0.32),
+                              borderColor: shade.withValues(alpha: 0.7),
+                              borderStrokeWidth: 1,
+                            );
+                          }).toList()),
                         MarkerLayer(
                           markers: [
                             Marker(
@@ -436,6 +597,7 @@ class _RadarScreenState extends State<RadarScreen> {
               ),
             ),
             const SizedBox(height: 14),
+            if (_selectedLayer == _WeatherLayer.rain)
             Card(
               elevation: 0,
               color: colors.surfaceContainerHigh,
@@ -562,9 +724,9 @@ class _RadarScreenState extends State<RadarScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Radar shows observed precipitation, not a rain forecast. '
-                    'Coverage and update availability vary by region. '
-                    'Radar source: RainViewer.',
+                    _selectedLayer == _WeatherLayer.rain
+                        ? 'Radar shows observed precipitation, not a rain forecast. Coverage and update availability vary by region. Radar source: RainViewer.'
+                        : 'Weather layers are model-based estimates sampled across the surrounding area, not direct radar or satellite observations. Source: Open-Meteo.',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
                           height: 1.4,
