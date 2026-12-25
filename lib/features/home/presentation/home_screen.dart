@@ -1898,29 +1898,6 @@ class _CurrentConditions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final code = current.weatherCode;
-    final isSnow = code >= 71 && code <= 77 || code == 85 || code == 86;
-    final isThunder = code >= 95;
-    final isRain = (code >= 51 && code <= 67) || (code >= 80 && code <= 82);
-    final isFog = code == 45 || code == 48;
-    final icon = code == 0
-        ? (current.isDay ? Icons.wb_sunny_rounded : Icons.nightlight_round)
-        : isThunder
-            ? Icons.thunderstorm_rounded
-            : isSnow
-                ? Icons.ac_unit_rounded
-                : isRain
-                    ? Icons.water_drop_rounded
-                    : isFog
-                        ? Icons.blur_on_rounded
-                        : Icons.cloud_rounded;
-    final accent = isThunder
-        ? colors.tertiary
-        : (isRain || isSnow || isFog)
-            ? colors.secondary
-            : code <= 1
-                ? const Color(0xFFE6B65D)
-                : colors.primary;
 
     return Card(
       margin: EdgeInsets.zero,
@@ -2488,7 +2465,7 @@ class PulsarWeatherIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final iconColor = color ?? Theme.of(context).colorScheme.onSurface;
     final slug = _pulsarWeatherSlug(weatherCode, isDay: isDay);
-    final hex = iconColor.value.toRadixString(16).substring(2).toUpperCase();
+    final hex = iconColor.toARGB32().toRadixString(16).substring(2).toUpperCase();
     final url = 'https://img.icons8.com/pulsar-line/${size.ceil() * 2}/$hex/$slug.png';
     return Image.network(
       url,
