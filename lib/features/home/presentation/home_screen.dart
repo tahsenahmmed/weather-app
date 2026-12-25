@@ -32,7 +32,7 @@ class _WeatherBackdrop extends StatelessWidget {
     final isWet = (weatherCode >= 51 && weatherCode <= 67) ||
         (weatherCode >= 80 && weatherCode <= 86) ||
         weatherCode >= 95;
-    final isClear = weatherCode <= 1;
+    final isClear = weatherCode == 0 || weatherCode == 1;
     final atmosphere = isWet
         ? const Color(0xFF527D91)
         : isClear
@@ -126,7 +126,7 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: _WeatherBackdrop(
-        weatherCode: weather.valueOrNull?.current.weatherCode ?? 0,
+        weatherCode: weather.valueOrNull?.current.weatherCode ?? -1,
         isDay: weather.valueOrNull?.current.isDay ?? true,
         child: SafeArea(
           top: false,
@@ -2287,13 +2287,14 @@ class _WeatherScenePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final code = weatherCode;
+    if (code < 0 || code > 99) return;
     final isSnow = (code >= 71 && code <= 77) || code == 85 || code == 86;
     final isDrizzle = code >= 51 && code <= 57;
     final isRain = (code >= 61 && code <= 67) || (code >= 80 && code <= 82);
     final isStorm = code >= 95 && code <= 99;
     final isFog = code == 45 || code == 48;
-    final isClear = code == 0;
-    final isPartlyCloudy = code >= 1 && code <= 2;
+    final isClear = code == 0 || code == 1;
+    final isPartlyCloudy = code == 2;
     final opacity = isDay ? 0.19 : 0.15;
     final paint = Paint()..style = PaintingStyle.fill;
     final center = Offset(size.width * 0.80, size.height * 0.22);
