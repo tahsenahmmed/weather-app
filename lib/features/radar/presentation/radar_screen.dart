@@ -442,7 +442,9 @@ class _RadarScreenState extends State<RadarScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),            ClipRRect(
+            ),
+            const SizedBox(height: 12),
+            ClipRRect(
               borderRadius: BorderRadius.circular(28),
               child: SizedBox(
                 height: 430,
