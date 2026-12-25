@@ -112,11 +112,42 @@ class _WeatherBackdrop extends StatelessWidget {
   }
 }
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0);
+
+  void _handleScroll() {
+    if (!_scrollController.hasClients) return;
+    final progress = (_scrollController.offset / 210).clamp(0.0, 1.0);
+    if ((progress - _scrollProgress.value).abs() > 0.008) {
+      _scrollProgress.value = progress;
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_handleScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_handleScroll);
+    _scrollController.dispose();
+    _scrollProgress.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ref = this.ref;
     final weather = ref.watch(weatherProvider);
     final wide = MediaQuery.sizeOf(context).width >= 760;
     ref.listen(selectedLocationProvider, (_, next) {
@@ -146,10 +177,13 @@ class HomeScreen extends ConsumerWidget {
                   detail: error.toString(),
                   onRetry: () => ref.invalidate(weatherProvider),
                 ),
-                data: (snapshot) => RefreshIndicator(
+                data: (snapshot) => Stack(
+                  children: [
+                    RefreshIndicator(
                   onRefresh: () => ref.refresh(weatherProvider.future),
                   color: Theme.of(context).colorScheme.primary,
                   child: ListView(
+                    controller: _scrollController,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: EdgeInsets.fromLTRB(
                       wide ? 28 : 20,
@@ -170,6 +204,7 @@ class HomeScreen extends ConsumerWidget {
                         child: _CurrentConditions(
                           current: snapshot.current,
                           airQuality: snapshot.airQuality,
+                          scrollProgress: _scrollProgress,
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -307,6 +342,33 @@ class HomeScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
+                ),
+                    AnimatedBuilder(
+                      animation: _scrollProgress,
+                      builder: (context, _) {
+                        final visible = _scrollProgress.value >= 0.72;
+                        return Positioned(
+                          top: MediaQuery.paddingOf(context).top + 8,
+                          left: wide ? 28 : 20,
+                          right: wide ? 28 : 20,
+                          child: IgnorePointer(
+                            ignoring: !visible,
+                            child: AnimatedSlide(
+                              offset: visible ? Offset.zero : const Offset(0, -0.45),
+                              duration: const Duration(milliseconds: 360),
+                              curve: Curves.easeOutCubic,
+                              child: AnimatedOpacity(
+                                opacity: visible ? 1 : 0,
+                                duration: const Duration(milliseconds: 240),
+                                curve: Curves.easeOut,
+                                child: _FloatingWeatherHeader(current: snapshot.current),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
             ),
