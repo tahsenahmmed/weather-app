@@ -2378,10 +2378,36 @@ class _WeatherScenePainter extends CustomPainter {
       ..lineTo(cloudCenter.dx - 48, cloudCenter.dy + 19)
       ..close();
 
-    if (isPartlyCloudy && isDay) {
-      paint.color = const Color(0xFFFFD98A).withValues(alpha: opacity * 1.8);
-      final sunCenter = cloudCenter + const Offset(-30, -31);
-      canvas.drawCircle(sunCenter, 24, paint);
+    if (isPartlyCloudy) {
+      final skyBodyCenter = cloudCenter + const Offset(-30, -31);
+      if (isDay) {
+        paint.color = const Color(0xFFFFD98A).withValues(alpha: opacity * 1.8);
+        canvas.drawCircle(skyBodyCenter, 24, paint);
+      } else {
+        final crescent = Path()
+          ..moveTo(skyBodyCenter.dx + 15, skyBodyCenter.dy - 20)
+          ..quadraticBezierTo(
+            skyBodyCenter.dx - 13,
+            skyBodyCenter.dy - 20,
+            skyBodyCenter.dx - 15,
+            skyBodyCenter.dy + 3,
+          )
+          ..quadraticBezierTo(
+            skyBodyCenter.dx - 11,
+            skyBodyCenter.dy + 25,
+            skyBodyCenter.dx + 15,
+            skyBodyCenter.dy + 20,
+          )
+          ..quadraticBezierTo(
+            skyBodyCenter.dx + 1,
+            skyBodyCenter.dy + 5,
+            skyBodyCenter.dx + 15,
+            skyBodyCenter.dy - 20,
+          )
+          ..close();
+        paint.color = const Color(0xFFDCEBFF).withValues(alpha: opacity * 1.7);
+        canvas.drawPath(crescent, paint);
+      }
     }
 
     paint.color = Colors.white.withValues(alpha: isDay ? 0.24 : 0.18);
