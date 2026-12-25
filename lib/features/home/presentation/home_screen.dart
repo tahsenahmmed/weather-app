@@ -1888,88 +1888,169 @@ class _CurrentConditions extends StatelessWidget {
   const _CurrentConditions({
     required this.current,
     required this.airQuality,
+    required this.scrollProgress,
   });
 
   final CurrentWeather current;
   final AirQuality? airQuality;
+  final ValueListenable<double> scrollProgress;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    return AnimatedBuilder(
+      animation: scrollProgress,
+      builder: (context, _) {
+        final progress = Curves.easeInOutCubic.transform(scrollProgress.value);
+        final temperatureSize = ui.lerpDouble(98, 58, progress)!;
+        final iconSize = ui.lerpDouble(48, 31, progress)!;
+        final statusSize = ui.lerpDouble(19, 14, progress)!;
+        final verticalSpace = ui.lerpDouble(12, 3, progress)!;
+        final weight = FontWeight.lerp(FontWeight.w300, FontWeight.w600, progress)!;
+        return Padding(
+          padding: EdgeInsets.symmetric(vertical: verticalSpace),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Opacity(
+                opacity: 1 - progress,
+                child: Text(
+                  'CURRENT WEATHER',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 11,
+                    letterSpacing: 1.1,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              SizedBox(height: ui.lerpDouble(8, 2, progress)),
+              Center(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 350),
+                      switchInCurve: Curves.easeOutCubic,
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0, 0.10),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      ),
+                      child: Text(
+                        '${current.temperature.round()}°',
+                        key: ValueKey(current.temperature.round()),
+                        maxLines: 1,
+                        style: TextStyle(
+                          color: colors.onSurface,
+                          fontFamily: 'serif',
+                          fontSize: temperatureSize,
+                          height: 0.98,
+                          fontWeight: weight,
+                          letterSpacing: ui.lerpDouble(-4.8, -2.2, progress),
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: ui.lerpDouble(12, 8, progress)),
+                    PulsarWeatherIcon(
+                      weatherCode: current.weatherCode,
+                      isDay: current.isDay,
+                      size: iconSize,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: ui.lerpDouble(6, 2, progress)),
+              Text(
+                weatherDescription(current.weatherCode),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: colors.onSurface,
+                  fontFamily: 'sans-serif-medium',
+                  fontSize: statusSize,
+                  height: 1.2,
+                  letterSpacing: -0.2,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            'CURRENT WEATHER',
-            textAlign: TextAlign.center,
-            style: TextStyle(
+class _FloatingWeatherHeader extends StatelessWidget {
+  const _FloatingWeatherHeader({required this.current});
+  final CurrentWeather current;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.surfaceContainerHigh,
+      elevation: 5,
+      shadowColor: Colors.black.withValues(alpha: 0.18),
+      borderRadius: BorderRadius.circular(24),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: colors.outlineVariant.withValues(alpha: 0.55),
+          ),
+        ),
+        child: Row(
+          children: [
+            Text(
+              '${current.temperature.round()}°',
+              style: TextStyle(
+                color: colors.onSurface,
+                fontFamily: 'serif',
+                fontSize: 27,
+                height: 1,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -1.1,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(width: 10),
+            PulsarWeatherIcon(
+              weatherCode: current.weatherCode,
+              isDay: current.isDay,
+              size: 25,
               color: colors.onSurfaceVariant,
-              fontSize: 11,
-              letterSpacing: 1.1,
-              fontWeight: FontWeight.w700,
             ),
-          ),
-          const SizedBox(height: 8),
-          Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 450),
-                  switchInCurve: Curves.easeOutCubic,
-                  transitionBuilder: (child, animation) => FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(
-                      position: Tween<Offset>(
-                        begin: const Offset(0, 0.10),
-                        end: Offset.zero,
-                      ).animate(animation),
-                      child: child,
-                    ),
-                  ),
-                  child: Text(
-                    '${current.temperature.round()}°',
-                    key: ValueKey(current.temperature.round()),
-                    maxLines: 1,
-                    style: TextStyle(
-                      color: colors.onSurface,
-                      fontFamily: 'serif',
-                      fontSize: 98,
-                      height: 0.98,
-                      fontWeight: FontWeight.w400,
-                      letterSpacing: -4.8,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
+            const SizedBox(width: 11),
+            Expanded(
+              child: Text(
+                weatherDescription(current.weatherCode),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: colors.onSurface,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
                 ),
-                const SizedBox(width: 12),
-                PulsarWeatherIcon(
-                  weatherCode: current.weatherCode,
-                  isDay: current.isDay,
-                  size: 48,
-                  color: colors.onSurfaceVariant,
-                ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            weatherDescription(current.weatherCode),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: colors.onSurface,
-              fontFamily: 'sans-serif-medium',
-              fontSize: 19,
-              height: 1.2,
-              letterSpacing: -0.2,
-              fontWeight: FontWeight.w600,
+            Icon(
+              Icons.keyboard_arrow_up_rounded,
+              color: colors.onSurfaceVariant,
+              size: 20,
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
