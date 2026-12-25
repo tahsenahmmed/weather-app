@@ -3106,7 +3106,7 @@ class _WeatherCard extends StatelessWidget {
       onTap: () => _showForecastPopup(
         context,
         0,
-        _WeatherCard(title: title, child: child, enablePopup: false),
+        _WeatherCard(title: title, enablePopup: false, child: child),
       ),
       child: card,
     );
