@@ -2737,7 +2737,7 @@ class _TemperatureTrendCardState extends State<_TemperatureTrendCard> {
                     fontSize: 9,
                     letterSpacing: 0.7,
                     fontWeight: FontWeight.w700,
-                  )),
+                  ),),
                 ],
               ),
             ],
@@ -2753,7 +2753,7 @@ class _TemperatureTrendCardState extends State<_TemperatureTrendCard> {
               children: [
                 _PulseLegend(color: colors.primary, label: 'TEMPERATURE'),
                 const Spacer(),
-                _PulseLegend(color: const Color(0xFF65B9D1), label: 'RAIN'),
+                const _PulseLegend(color: Color(0xFF65B9D1), label: 'RAIN'),
                 const Spacer(),
                 Icon(Icons.air_rounded, size: 13, color: colors.tertiary),
                 const SizedBox(width: 4),
@@ -2864,7 +2864,7 @@ class _PulseLegend extends StatelessWidget {
         fontSize: 9,
         letterSpacing: 0.55,
         fontWeight: FontWeight.w700,
-      )),
+      ),),
     ],
   );
 }
@@ -2905,7 +2905,7 @@ class _WeatherPulsePainter extends CustomPainter {
     const labelY = 157.0;
     final width = size.width - left - right;
     final step = width / (items.length - 1);
-    final tempHeight = 83.0;
+    const tempHeight = 83.0;
     final span = (maxTemperature - minTemperature).abs().clamp(0.1, 1000).toDouble();
 
     final points = <Offset>[];
@@ -3000,7 +3000,7 @@ class _WeatherPulsePainter extends CustomPainter {
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
-          textDirection: TextDirection.ltr,
+          textDirection: ui.TextDirection.ltr,
         )..layout();
         label.paint(canvas, Offset(x - label.width / 2, labelY));
       }
@@ -3029,147 +3029,6 @@ class _WeatherPulsePainter extends CustomPainter {
       oldDelegate.minTemperature != minTemperature ||
       oldDelegate.maxTemperature != maxTemperature ||
       oldDelegate.temperatureColor != temperatureColor;
-}
-
-class _TemperatureCurvePainter extends CustomPainter {
-  const _TemperatureCurvePainter({
-    required this.items,
-    required this.selectedIndex,
-    required this.minTemperature,
-    required this.maxTemperature,
-    required this.lineColor,
-    required this.fillColor,
-    required this.gridColor,
-    required this.textColor,
-    required this.highlightColor,
-  });
-
-  final List<HourForecast> items;
-  final int selectedIndex;
-  final double minTemperature;
-  final double maxTemperature;
-  final Color lineColor;
-  final Color fillColor;
-  final Color gridColor;
-  final Color textColor;
-  final Color highlightColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const left = 12.0;
-    const right = 12.0;
-    const top = 16.0;
-    const bottom = 30.0;
-    final chartHeight = size.height - top - bottom;
-    final chartWidth = size.width - left - right;
-    final step = chartWidth / (items.length - 1);
-    final span = (maxTemperature - minTemperature).abs().clamp(0.1, 1000).toDouble();
-
-    Offset pointAt(int index) {
-      final value = items[index].temperature;
-      final normalized = ((value - minTemperature) / span).clamp(0.0, 1.0).toDouble();
-      return Offset(
-        left + step * index,
-        top + chartHeight * (1 - normalized),
-      );
-    }
-
-    final points = List<Offset>.generate(items.length, pointAt);
-    final baseline = size.height - bottom + 2;
-
-    for (var i = 0; i < 3; i++) {
-      final y = top + chartHeight * i / 2;
-      canvas.drawLine(
-        Offset(left, y),
-        Offset(size.width - right, y),
-        Paint()
-          ..color = gridColor.withValues(alpha: 0.45)
-          ..strokeWidth = 1,
-      );
-    }
-
-    final curve = Path()..moveTo(points.first.dx, points.first.dy);
-    for (var i = 1; i < points.length; i++) {
-      final previous = points[i - 1];
-      final current = points[i];
-      final middle = (previous.dx + current.dx) / 2;
-      curve.cubicTo(middle, previous.dy, middle, current.dy, current.dx, current.dy);
-    }
-
-    final area = Path.from(curve)
-      ..lineTo(points.last.dx, baseline)
-      ..lineTo(points.first.dx, baseline)
-      ..close();
-    canvas.drawPath(
-      area,
-      Paint()
-        ..shader = ui.Gradient.linear(
-          const Offset(0, top),
-          Offset(0, baseline),
-          [
-            fillColor.withValues(alpha: 0.48),
-            fillColor.withValues(alpha: 0.015),
-          ],
-        ),
-    );
-    canvas.drawPath(
-      curve,
-      Paint()
-        ..color = lineColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-
-    final selectedPoint = points[selectedIndex.clamp(0, points.length - 1).toInt()];
-    canvas.drawLine(
-      Offset(selectedPoint.dx, top),
-      Offset(selectedPoint.dx, baseline),
-      Paint()
-        ..color = highlightColor.withValues(alpha: 0.55)
-        ..strokeWidth = 1.4,
-    );
-    canvas.drawCircle(
-      selectedPoint,
-      8,
-      Paint()..color = highlightColor.withValues(alpha: 0.18),
-    );
-    canvas.drawCircle(selectedPoint, 4.5, Paint()..color = highlightColor);
-
-    final labelStyle = TextStyle(
-      color: textColor,
-      fontSize: 10,
-      fontWeight: FontWeight.w500,
-    );
-    for (var i = 0; i < items.length; i++) {
-      if (i % 3 != 0 && i != items.length - 1) continue;
-      final label = i == 0
-          ? 'Now'
-          : DateFormat('ha').format(items[i].time).toLowerCase();
-      final painter = TextPainter(
-        text: TextSpan(text: label, style: labelStyle),
-        textDirection: ui.TextDirection.ltr,
-      )..layout();
-      painter.paint(
-        canvas,
-        Offset(
-          (points[i].dx - painter.width / 2)
-              .clamp(0.0, size.width - painter.width),
-          size.height - 17,
-        ),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _TemperatureCurvePainter oldDelegate) =>
-      oldDelegate.items != items ||
-      oldDelegate.selectedIndex != selectedIndex ||
-      oldDelegate.minTemperature != minTemperature ||
-      oldDelegate.maxTemperature != maxTemperature ||
-      oldDelegate.lineColor != lineColor ||
-      oldDelegate.fillColor != fillColor;
 }
 
 class _HourlyDetailsSheet extends StatelessWidget {
