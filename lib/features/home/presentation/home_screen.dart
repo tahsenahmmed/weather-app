@@ -12,6 +12,7 @@ import '../../weather/data/weather_location.dart';
 
 import '../../weather/application/weather_providers.dart';
 import '../../weather/data/weather_models.dart';
+import '../../radar/presentation/radar_screen.dart';
 
 
 class _WeatherBackdrop extends StatelessWidget {
@@ -185,6 +186,13 @@ class HomeScreen extends ConsumerWidget {
                         child: _WindHumidityRainCard(
                           current: snapshot.current,
                           nextHour: snapshot.hourly.isEmpty ? null : snapshot.hourly.first,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      _EntranceMotion(
+                        delay: const Duration(milliseconds: 145),
+                        child: _RadarEntryCard(
+                          location: ref.watch(selectedLocationProvider),
                         ),
                       ),
                       const SizedBox(height: 18),
