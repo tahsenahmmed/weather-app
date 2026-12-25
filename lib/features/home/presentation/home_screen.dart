@@ -1932,6 +1932,79 @@ class _AnimatedWeatherIconState extends State<_AnimatedWeatherIcon>
   }
 }
 
+Future<void> _showForecastPopup(
+  BuildContext context,
+  int weatherCode,
+  Widget content,
+) {
+  return showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Close forecast details',
+    barrierColor: Colors.transparent,
+    transitionDuration: const Duration(milliseconds: 280),
+    pageBuilder: (context, animation, secondaryAnimation) {
+      final colors = Theme.of(context).colorScheme;
+      final accent = weatherCode >= 95
+          ? const Color(0xFF9B8AE8)
+          : (weatherCode >= 51 && weatherCode <= 86)
+              ? const Color(0xFF78B9D2)
+              : weatherCode <= 1
+                  ? const Color(0xFFE6B65D)
+                  : const Color(0xFF8CAEB0);
+      return Stack(
+        children: [
+          Positioned.fill(
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+              child: const ColoredBox(color: Colors.transparent),
+            ),
+          ),
+          SafeArea(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: 430,
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.78,
+                  ),
+                  child: Material(
+                    color: colors.surfaceContainerHigh.withValues(alpha: 0.94),
+                    elevation: 18,
+                    shadowColor: Colors.black.withValues(alpha: 0.16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                      side: BorderSide(color: accent.withValues(alpha: 0.42)),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: SingleChildScrollView(
+                      child: content,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+    transitionBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.94, end: 1).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
 class _HourlyCard extends StatelessWidget {
   const _HourlyCard({required this.items});
 
@@ -1985,13 +2058,10 @@ class _HourlyCard extends StatelessWidget {
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       borderRadius: BorderRadius.circular(24),
-                      onTap: () => showModalBottomSheet<void>(
-                        context: context,
-                        backgroundColor: Colors.transparent,
-                        barrierColor: Colors.black.withValues(alpha: 0.32),
-                        showDragHandle: true,
-                        isScrollControlled: true,
-                        builder: (_) => _BlurredSheet(child: _HourlyDetailsSheet(item: item, label: label)),
+                      onTap: () => _showForecastPopup(
+                        context,
+                        item.weatherCode,
+                        _HourlyDetailsSheet(item: item, label: label),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
@@ -2466,16 +2536,10 @@ class _DailyCard extends StatelessWidget {
               Divider(color: Colors.white.withValues(alpha: 0.10), height: 16),
             InkWell(
               borderRadius: BorderRadius.circular(12),
-              onTap: () => showModalBottomSheet<void>(
-                context: context,
-                backgroundColor: Colors.transparent,
-                barrierColor: Colors.black.withValues(alpha: 0.32),
-                showDragHandle: true,
-                isScrollControlled: true,
-                builder: (_) => _BlurredSheet(child: _DailyDetailsSheet(
-                  item: items[i],
-                  isToday: i == 0,
-                ),),
+              onTap: () => _showForecastPopup(
+                context,
+                items[i].weatherCode,
+                _DailyDetailsSheet(item: items[i], isToday: i == 0),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 5),
