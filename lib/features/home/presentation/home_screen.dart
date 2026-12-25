@@ -2336,21 +2336,44 @@ class _WeatherScenePainter extends CustomPainter {
     }
 
     final drift = math.sin(progress * math.pi * 2) * 5;
-    final cloudCenter = Offset(size.width * 0.79 + drift, size.height * 0.27);
+    final cloudCenter = Offset(
+      size.width * 0.79 + drift,
+      size.height * 0.27,
+    );
     final cloud = Path()
       ..moveTo(cloudCenter.dx - 48, cloudCenter.dy + 16)
-      ..cubicTo(cloudCenter.dx - 65, cloudCenter.dy + 16,
-          cloudCenter.dx - 66, cloudCenter.dy - 8,
-          cloudCenter.dx - 49, cloudCenter.dy - 13)
-      ..cubicTo(cloudCenter.dx - 47, cloudCenter.dy - 34,
-          cloudCenter.dx - 19, cloudCenter.dy - 43,
-          cloudCenter.dx - 5, cloudCenter.dy - 25)
-      ..cubicTo(cloudCenter.dx + 14, cloudCenter.dy - 48,
-          cloudCenter.dx + 48, cloudCenter.dy - 35,
-          cloudCenter.dx + 48, cloudCenter.dy - 9)
-      ..cubicTo(cloudCenter.dx + 73, cloudCenter.dy - 5,
-          cloudCenter.dx + 69, cloudCenter.dy + 19,
-          cloudCenter.dx + 47, cloudCenter.dy + 19)
+      ..cubicTo(
+        cloudCenter.dx - 65,
+        cloudCenter.dy + 16,
+        cloudCenter.dx - 66,
+        cloudCenter.dy - 8,
+        cloudCenter.dx - 49,
+        cloudCenter.dy - 13,
+      )
+      ..cubicTo(
+        cloudCenter.dx - 47,
+        cloudCenter.dy - 34,
+        cloudCenter.dx - 19,
+        cloudCenter.dy - 43,
+        cloudCenter.dx - 5,
+        cloudCenter.dy - 25,
+      )
+      ..cubicTo(
+        cloudCenter.dx + 14,
+        cloudCenter.dy - 48,
+        cloudCenter.dx + 48,
+        cloudCenter.dy - 35,
+        cloudCenter.dx + 48,
+        cloudCenter.dy - 9,
+      )
+      ..cubicTo(
+        cloudCenter.dx + 73,
+        cloudCenter.dy - 5,
+        cloudCenter.dx + 69,
+        cloudCenter.dy + 19,
+        cloudCenter.dx + 47,
+        cloudCenter.dy + 19,
+      )
       ..lineTo(cloudCenter.dx - 48, cloudCenter.dy + 19)
       ..close();
 
