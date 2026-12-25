@@ -1059,11 +1059,14 @@ class _ComfortAirCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: colors.surfaceContainerHigh,
+      color: colors.surfaceContainerHigh.withValues(alpha: 0.76),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
-        child: Column(
+      clipBehavior: Clip.antiAlias,
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -1137,11 +1140,14 @@ class _WindHumidityRainCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: colors.surfaceContainerHigh,
+      color: colors.surfaceContainerHigh.withValues(alpha: 0.76),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
-        child: Column(
+      clipBehavior: Clip.antiAlias,
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -1187,7 +1193,9 @@ class _WindHumidityRainCard extends StatelessWidget {
                 ),
               ],
             ),
-          ],
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -3069,19 +3077,22 @@ class _WeatherCard extends StatelessWidget {
     final card = Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: title.contains('ALERT')
-          ? colors.tertiaryContainer
-          : title.contains('RAIN')
-              ? colors.secondaryContainer
-              : colors.surfaceContainerHigh,
+      color: (title.contains('ALERT')
+              ? colors.tertiaryContainer
+              : title.contains('RAIN')
+                  ? colors.secondaryContainer
+                  : colors.surfaceContainerHigh)
+          .withValues(alpha: 0.78),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(26),
         side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.38)),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(22),
-        child: Column(
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 9, sigmaY: 9),
+        child: Padding(
+          padding: const EdgeInsets.all(22),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -3094,8 +3105,9 @@ class _WeatherCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 17),
-            child,
-          ],
+              child,
+            ],
+          ),
         ),
       ),
     );
