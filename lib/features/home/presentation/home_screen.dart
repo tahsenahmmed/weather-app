@@ -2116,11 +2116,11 @@ class _HeroMorphLayoutDelegate extends MultiChildLayoutDelegate {
     // collapsed horizontal layout, creating a visible last-moment jump.
     final statusCenter = interpolatedStatusCenter;
 
-    // Keep the city name comfortably below the status-bar area in the
-    // expanded hero. It then lifts away as the temperature/status row forms
-    // the compact floating bar, rather than being clipped at the top edge.
+    // Anchor the city label at the top-center of the expanded hero.
+    // It stays clear of the system status bar because this layout is already
+    // inset below the safe area, then lifts into the compact header position.
     final locationCenter = Offset.lerp(
-      Offset(size.width / 2, 54),
+      Offset(size.width / 2, 30),
       Offset(size.width / 2, 14),
       p,
     )!;
