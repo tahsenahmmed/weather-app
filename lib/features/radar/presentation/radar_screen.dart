@@ -366,11 +366,13 @@ class _RadarScreenState extends State<RadarScreen> {
   _WeatherGridPoint? get _nearestGridPoint {
     if (_weatherGrid.isEmpty) return null;
     final origin = LatLng(widget.location.latitude, widget.location.longitude);
-    return _weatherGrid.reduce((a, b) =>
-        const Distance().as(LengthUnit.Meter, origin, a.point) <
-                const Distance().as(LengthUnit.Meter, origin, b.point)
-            ? a
-            : b);
+    return _weatherGrid.reduce(
+      (a, b) =>
+          const Distance().as(LengthUnit.Meter, origin, a.point) <
+                  const Distance().as(LengthUnit.Meter, origin, b.point)
+              ? a
+              : b,
+    );
   }
 
   void _togglePlayback() {
@@ -711,14 +713,31 @@ class _RadarScreenState extends State<RadarScreen> {
                       Wrap(
                         spacing: 14,
                         runSpacing: 10,
-                        children: _legendItems.map((entry) => Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(width: 11, height: 11, decoration: BoxDecoration(color: entry.$2, borderRadius: BorderRadius.circular(3))),
-                            const SizedBox(width: 6),
-                            Text(entry.$1, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
-                          ],
-                        )).toList(),
+                        children: _legendItems
+                            .map(
+                              (entry) => Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 11,
+                                    height: 11,
+                                    decoration: BoxDecoration(
+                                      color: entry.$2,
+                                      borderRadius: BorderRadius.circular(3),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    entry.$1,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(color: colors.onSurfaceVariant),
+                                  ),
+                                ],
+                              ),
+                            )
+                            .toList(),
                       ),
                       const SizedBox(height: 11),
                       Text('Each colored cell represents a model sample, not a precise boundary. The map visualizes a coarse Open-Meteo grid; colors do not indicate observed radar.', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant, height: 1.35)),
