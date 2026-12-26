@@ -2393,11 +2393,17 @@ class _CurrentConditions extends StatelessWidget {
     final statusIconSize = ui.lerpDouble(34, 22, p)!;
     final statusSize = ui.lerpDouble(19, 13, p)!;
     final weightProgress = Curves.easeInCubic.transform(p);
+    // A bolder editorial temperature anchors the hero, while a touch of
+    // translucency keeps the oversized type integrated with the atmosphere.
     final weight = FontWeight.lerp(
-      FontWeight.w100,
-      FontWeight.w600,
+      FontWeight.w800,
+      FontWeight.w700,
       weightProgress,
     )!;
+    final temperatureColor = (isDark
+            ? Colors.white
+            : const Color(0xFF102A43))
+        .withValues(alpha: ui.lerpDouble(0.88, 0.96, p)!);
     final letterSpacing = ui.lerpDouble(-7.2, -1.5, p)!;
 
     // Location is presented in the floating bottom-left control, not above
@@ -2442,8 +2448,8 @@ class _CurrentConditions extends StatelessWidget {
                     '${current.temperature.round()}',
                     key: ValueKey(current.temperature.round()),
                     style: TextStyle(
-                      color: isDark ? Colors.white : const Color(0xFF102A43),
-                      fontFamily: 'sans-serif-condensed',
+                      color: temperatureColor,
+                      fontFamily: 'sans-serif-medium',
                       fontSize: temperatureSize,
                       height: 0.94,
                       fontWeight: weight,
@@ -2463,8 +2469,8 @@ class _CurrentConditions extends StatelessWidget {
                     child: Text(
                       '°',
                       style: TextStyle(
-                        color: isDark ? Colors.white : const Color(0xFF102A43),
-                        fontFamily: 'sans-serif-condensed',
+                        color: temperatureColor,
+                        fontFamily: 'sans-serif-medium',
                         fontSize: temperatureSize * 0.36,
                         height: 1,
                         fontWeight: weight,
