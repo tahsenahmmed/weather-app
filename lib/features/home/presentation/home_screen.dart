@@ -3142,7 +3142,6 @@ class _ForecastDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final base = Theme.of(context);
     final detailTheme = _weatherReactiveTheme(
       base,
