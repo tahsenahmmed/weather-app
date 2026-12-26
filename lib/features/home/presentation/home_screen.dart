@@ -2163,41 +2163,36 @@ class _CurrentConditions extends StatelessWidget {
           alignment: Alignment.center,
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: '${current.temperature.round()}',
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${current.temperature.round()}',
+                  style: TextStyle(
+                    color: isDark ? Colors.white : const Color(0xFF102A43),
+                    fontFamily: 'sans-serif-condensed',
+                    fontSize: temperatureSize,
+                    height: 0.94,
+                    fontWeight: weight,
+                    letterSpacing: letterSpacing,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                Transform.translate(
+                  offset: Offset(0, -temperatureSize * 0.055),
+                  child: Text(
+                    '°',
                     style: TextStyle(
                       color: isDark ? Colors.white : const Color(0xFF102A43),
                       fontFamily: 'sans-serif-condensed',
-                      fontSize: temperatureSize,
-                      height: 0.94,
+                      fontSize: temperatureSize * 0.36,
+                      height: 1,
                       fontWeight: weight,
-                      letterSpacing: letterSpacing,
-                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  WidgetSpan(
-                    alignment: PlaceholderAlignment.top,
-                    child: Transform.translate(
-                      offset: Offset(0, -temperatureSize * 0.035),
-                      child: Text(
-                        '°',
-                        style: TextStyle(
-                          color: isDark ? Colors.white : const Color(0xFF102A43),
-                          fontFamily: 'sans-serif-condensed',
-                          fontSize: temperatureSize * 0.39,
-                          height: 1,
-                          fontWeight: weight,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              maxLines: 1,
-              textAlign: TextAlign.center,
+                ),
+              ],
             ),
           ),
         ),
@@ -2664,13 +2659,6 @@ class _ForecastDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = weatherCode >= 95
-        ? const Color(0xFF9B8AE8)
-        : (weatherCode >= 51 && weatherCode <= 86)
-            ? const Color(0xFF78B9D2)
-            : weatherCode <= 1
-                ? const Color(0xFFE6B65D)
-                : const Color(0xFF8CAEB0);
     return Scaffold(
       backgroundColor: isDark ? Colors.black : const Color(0xFFF4F8FC),
       appBar: AppBar(
@@ -2681,19 +2669,9 @@ class _ForecastDetailPage extends StatelessWidget {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 36),
           children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF15191F) : Colors.white,
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: accent.withValues(alpha: 0.42)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: content,
-              ),
-            ),
+            content,
           ],
         ),
       ),
@@ -3547,6 +3525,7 @@ class _DetailsEntryCard extends StatelessWidget {
       ),
       child: _WeatherCard(
         title: 'WEATHER DETAILS',
+        enablePopup: false,
         child: Row(
           children: [
             Icon(Icons.tune_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 25),
@@ -3615,14 +3594,8 @@ class _WeatherDetailsPage extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(18, 12, 18, 36),
               children: [
-                Container(
-                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-                  decoration: BoxDecoration(
-                    color: (isDark ? const Color(0xFF101820) : Colors.white)
-                        .withValues(alpha: 0.82),
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.42)),
-                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(2, 8, 2, 4),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -3630,7 +3603,7 @@ class _WeatherDetailsPage extends StatelessWidget {
                         DateFormat('EEEE, MMMM d · h:mm a').format(current.time),
                         style: TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w600),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
@@ -3639,7 +3612,7 @@ class _WeatherDetailsPage extends StatelessWidget {
                               '${current.temperature.round()}°',
                               style: TextStyle(
                                 color: textColor,
-                                fontSize: 64,
+                                fontSize: 68,
                                 height: 0.98,
                                 fontWeight: FontWeight.w300,
                                 letterSpacing: -3,
@@ -3649,15 +3622,15 @@ class _WeatherDetailsPage extends StatelessWidget {
                           PulsarWeatherIcon(
                             weatherCode: current.weatherCode,
                             isDay: current.isDay,
-                            size: 58,
+                            size: 62,
                             color: muted,
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 3),
                       Text(
                         weatherDescription(current.weatherCode),
-                        style: TextStyle(color: textColor, fontSize: 17, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 5),
                       Text(
@@ -3667,7 +3640,17 @@ class _WeatherDetailsPage extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 28),
+                Text(
+                  'CONDITIONS',
+                  style: TextStyle(
+                    color: muted,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.1,
+                  ),
+                ),
+                const SizedBox(height: 14),
                 _DetailsGrid(current: current, airQuality: airQuality),
               ],
             ),
@@ -3932,7 +3915,22 @@ class _WeatherCard extends StatelessWidget {
       onTap: () => _showForecastPopup(
         context,
         0,
-        _WeatherCard(title: title, enablePopup: false, child: child),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                fontSize: 12,
+                letterSpacing: 0.8,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 18),
+            child,
+          ],
+        ),
       ),
       child: card,
     );
