@@ -2642,14 +2642,45 @@ class _AnimatedWeatherIconState extends State<_AnimatedWeatherIcon>
 Future<void> _showForecastPopup(
   BuildContext context,
   int weatherCode,
-  Widget content,
-) async {
+  Widget content, {
+  String? heroTag,
+}) async {
   await Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
-      builder: (_) => _ForecastDetailPage(
+    PageRouteBuilder<void>(
+      transitionDuration: const Duration(milliseconds: 520),
+      reverseTransitionDuration: const Duration(milliseconds: 380),
+      pageBuilder: (_, __, ___) => _ForecastDetailPage(
         weatherCode: weatherCode,
         content: content,
+        heroTag: heroTag,
       ),
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: AnimatedBuilder(
+            animation: curved,
+            child: child,
+            builder: (context, child) {
+              final t = curved.value;
+              final scale = 0.965 + (0.035 * t);
+              final radius = 30 * (1 - t);
+              return Transform.scale(
+                scale: scale,
+                alignment: Alignment.center,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(radius),
+                  child: child,
+                ),
+              );
+            },
+          ),
+        );
+      },
     ),
   );
 }
@@ -2658,10 +2689,12 @@ class _ForecastDetailPage extends StatelessWidget {
   const _ForecastDetailPage({
     required this.weatherCode,
     required this.content,
+    this.heroTag,
   });
 
   final int weatherCode;
   final Widget content;
+  final String? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -2678,7 +2711,18 @@ class _ForecastDetailPage extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 36),
           children: [
-            content,
+            if (heroTag != null)
+              Hero(
+                tag: heroTag!,
+                createRectTween: (begin, end) =>
+                    MaterialRectArcTween(begin: begin, end: end),
+                child: Material(
+                  color: Colors.transparent,
+                  child: content,
+                ),
+              )
+            else
+              content,
           ],
         ),
       ),
@@ -3938,8 +3982,17 @@ class _WeatherCard extends StatelessWidget {
             child,
           ],
         ),
+        heroTag: 'weather-card-$title',
       ),
-      child: card,
+      child: Hero(
+        tag: 'weather-card-$title',
+        createRectTween: (begin, end) =>
+            MaterialRectArcTween(begin: begin, end: end),
+        child: Material(
+          color: Colors.transparent,
+          child: card,
+        ),
+      ),
     );
   }
 }
