@@ -1966,26 +1966,66 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
     final range = maxExtent - minExtent;
     final progress = range <= 0 ? 1.0 : (shrinkOffset / range).clamp(0.0, 1.0);
     final blurProgress = Curves.easeInOutCubic.transform(progress);
-    final blurSigma = ui.lerpDouble(0, 22, blurProgress)!;
-    final glassTint = (isDark ? Colors.black : Colors.white).withValues(
-      alpha: ui.lerpDouble(0, isDark ? 0.22 : 0.34, blurProgress)!,
-    );
+    final blurSigma = ui.lerpDouble(0, 26, blurProgress)!;
+    final tintAlpha = ui.lerpDouble(0, isDark ? 0.24 : 0.36, blurProgress)!;
+    final glassColor = isDark ? Colors.black : Colors.white;
 
-    // Fill the complete pinned region, including the system status-bar inset.
-    // The content alone is inset; the glass treatment extends behind system UI.
+    // Concentrate the glass treatment around the system status bar, then
+    // feather it smoothly into the clear hero content below.
     return ClipRect(
       child: Stack(
         fit: StackFit.expand,
         children: [
-          BackdropFilter(
-            filter: ui.ImageFilter.blur(
-              sigmaX: blurSigma,
-              sigmaY: blurSigma,
-              tileMode: TileMode.clamp,
+          Positioned.fill(
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (bounds) => LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: const [
+                  Colors.white,
+                  Colors.white,
+                  Colors.transparent,
+                ],
+                stops: [
+                  0,
+                  (topInset + 34).clamp(0.0, bounds.height) / bounds.height,
+                  (topInset + 210).clamp(0.0, bounds.height) / bounds.height,
+                ],
+              ).createShader(bounds),
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(
+                  sigmaX: blurSigma,
+                  sigmaY: blurSigma,
+                  tileMode: TileMode.clamp,
+                ),
+                child: const SizedBox.expand(),
+              ),
             ),
-            child: const SizedBox.expand(),
           ),
-          ColoredBox(color: glassTint),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      glassColor.withValues(alpha: tintAlpha),
+                      glassColor.withValues(alpha: tintAlpha * 0.72),
+                      Colors.transparent,
+                    ],
+                    stops: [
+                      0,
+                      (topInset + 42).clamp(0.0, 1.0e6) /
+                          (topInset + 210).clamp(1.0, 1.0e6),
+                      1,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
           Padding(
             padding: EdgeInsets.only(top: topInset),
             child: _CurrentConditions(current: current, progress: progress),
