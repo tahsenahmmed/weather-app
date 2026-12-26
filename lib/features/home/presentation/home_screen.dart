@@ -95,7 +95,7 @@ class _WeatherBackdrop extends StatelessWidget {
                   stops: [0, 0.48, 1],
                 ).createShader(bounds),
                 child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 25, sigmaY: 25, tileMode: TileMode.clamp),
+                  filter: ui.ImageFilter.blur(sigmaX: 32, sigmaY: 32, tileMode: TileMode.clamp),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -2143,8 +2143,8 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
     final blurProgress = Curves.easeInOutCubic.transform(progress);
     // Keep a strong, stable blur behind the pinned status bar and floating
     // hero. A fixed kernel avoids per-frame filter re-rasterization.
-    const blurSigma = 18.0;
-    final tintAlpha = ui.lerpDouble(isDark ? 0.10 : 0.12, isDark ? 0.18 : 0.24, blurProgress)!;
+    const blurSigma = 34.0;
+    final tintAlpha = ui.lerpDouble(isDark ? 0.18 : 0.20, isDark ? 0.30 : 0.34, blurProgress)!;
     final glassColor = isDark ? Colors.black : Colors.white;
 
     // Concentrate the glass treatment around the system status bar, then
@@ -2209,12 +2209,12 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
                 ).createShader(bounds),
                 child: BackdropFilter(
                   filter: ui.ImageFilter.blur(
-                    sigmaX: 26,
-                    sigmaY: 26,
+                    sigmaX: 42,
+                    sigmaY: 42,
                     tileMode: TileMode.clamp,
                   ),
                   child: ColoredBox(
-                    color: glassColor.withValues(alpha: isDark ? 0.22 : 0.28),
+                    color: glassColor.withValues(alpha: isDark ? 0.30 : 0.36),
                   ),
                 ),
               ),
