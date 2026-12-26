@@ -134,7 +134,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void _handleScroll() {
     if (!_scrollController.hasClients) return;
     final target = (_scrollController.offset / 360).clamp(0.0, 1.0);
-    if ((_scrollProgress.value - target).abs() > 0.001) {
+    if ((_scrollProgress.value - target).abs() > 0.0005) {
       _scrollProgress.value = target;
     }
   }
@@ -192,8 +192,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   color: Theme.of(context).colorScheme.primary,
                   child: ListView(
                     controller: _scrollController,
-                    physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-                    scrollCacheExtent: const ScrollCacheExtent.pixels(900),
+                    physics: const ClampingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
+                    ),
                     padding: EdgeInsets.fromLTRB(
                       wide ? 28 : 20,
                       MediaQuery.paddingOf(context).top + 18,
@@ -355,22 +356,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     AnimatedBuilder(
                       animation: _scrollProgress,
                       builder: (context, _) {
-                        final visible = _scrollProgress.value >= 0.86;
+                        final progress = _scrollProgress.value.clamp(0.0, 1.0);
+                        final morphProgress = Curves.easeInOutCubic.transform(
+                          ((progress - 0.58) / 0.32).clamp(0.0, 1.0),
+                        );
                         return Positioned(
                           top: MediaQuery.paddingOf(context).top + 8,
                           left: wide ? 28 : 20,
                           right: wide ? 28 : 20,
                           child: IgnorePointer(
-                            ignoring: !visible,
-                            child: AnimatedSlide(
-                              offset: visible ? Offset.zero : const Offset(0, -0.45),
-                              duration: const Duration(milliseconds: 360),
-                              curve: Curves.easeOutCubic,
-                              child: AnimatedOpacity(
-                                opacity: visible ? 1 : 0,
-                                duration: const Duration(milliseconds: 240),
-                                curve: Curves.easeOut,
-                                child: _FloatingWeatherHeader(current: snapshot.current),
+                            ignoring: morphProgress < 0.98,
+                            child: Opacity(
+                              opacity: morphProgress,
+                              child: Transform.translate(
+                                offset: Offset(0, ui.lerpDouble(-14, 0, morphProgress)!),
+                                child: _FloatingWeatherHeader(
+                                  current: snapshot.current,
+                                ),
                               ),
                             ),
                           ),
@@ -2016,29 +2018,18 @@ class _CurrentConditions extends StatelessWidget {
           weightProgress,
         )!;
         final letterSpacing = ui.lerpDouble(-7.2, -1.5, sizeProgress)!;
-        final blur = ui.lerpDouble(0, 5.5, sizeProgress)!;
+        final heroOpacity = 1 -
+            Curves.easeInOutCubic.transform(
+              ((rawProgress - 0.58) / 0.32).clamp(0.0, 1.0),
+            );
 
         return Padding(
           padding: EdgeInsets.symmetric(vertical: verticalSpace),
-          child: ClipRect(
-            child: ShaderMask(
-              blendMode: BlendMode.dstIn,
-              shaderCallback: (bounds) => const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.transparent,
-                  Colors.white,
-                  Colors.white,
-                  Colors.transparent,
-                ],
-                stops: [0, 0.18, 0.82, 1],
-              ).createShader(bounds),
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 5),
-                  child: Column(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Opacity(
+              opacity: heroOpacity,
+              child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -2153,8 +2144,6 @@ class _CurrentConditions extends StatelessWidget {
                         ],
                       ),
                     ],
-                  ),
-                ),
               ),
             ),
           ),
@@ -2171,66 +2160,48 @@ class _FloatingWeatherHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: Theme.of(context).brightness == Brightness.dark
-                ? Colors.black.withValues(alpha: 0.42)
-                : Colors.white.withValues(alpha: 0.78),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.10),
-              width: 0.7,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 10),
+      child: Row(
+        children: [
+          Text(
+            '${current.temperature.round()}°',
+            style: TextStyle(
+              color: colors.onSurface,
+              fontFamily: 'sans-serif',
+              fontSize: 27,
+              height: 1,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -1.1,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
-            borderRadius: BorderRadius.circular(24),
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 10),
-            child: Row(
-          children: [
-            Text(
-              '${current.temperature.round()}°',
+          const SizedBox(width: 10),
+          PulsarWeatherIcon(
+            weatherCode: current.weatherCode,
+            isDay: current.isDay,
+            size: 25,
+            color: colors.onSurfaceVariant,
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Text(
+              weatherDescription(current.weatherCode),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colors.onSurface,
-                fontFamily: 'sans-serif',
-                fontSize: 27,
-                height: 1,
+                fontSize: 13,
                 fontWeight: FontWeight.w600,
-                letterSpacing: -1.1,
-                fontFeatures: const [FontFeature.tabularFigures()],
               ),
-            ),
-            const SizedBox(width: 10),
-            PulsarWeatherIcon(
-              weatherCode: current.weatherCode,
-              isDay: current.isDay,
-              size: 25,
-              color: colors.onSurfaceVariant,
-            ),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Text(
-                weatherDescription(current.weatherCode),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: colors.onSurface,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            Icon(
-              Icons.keyboard_arrow_up_rounded,
-              color: colors.onSurfaceVariant,
-              size: 20,
-            ),
-          ],
             ),
           ),
-        ),
+          Icon(
+            Icons.keyboard_arrow_up_rounded,
+            color: colors.onSurfaceVariant,
+            size: 20,
+          ),
+        ],
       ),
     );
   }
