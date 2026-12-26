@@ -1979,15 +1979,14 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (blurSigma > 0.01)
-              BackdropFilter(
-                filter: ui.ImageFilter.blur(
-                  sigmaX: blurSigma,
-                  sigmaY: blurSigma,
-                  tileMode: TileMode.clamp,
-                ),
-                child: const SizedBox.expand(),
+            BackdropFilter(
+              filter: ui.ImageFilter.blur(
+                sigmaX: blurSigma,
+                sigmaY: blurSigma,
+                tileMode: TileMode.clamp,
               ),
+              child: const SizedBox.expand(),
+            ),
             ColoredBox(color: glassTint),
             _CurrentConditions(current: current, progress: progress),
           ],
