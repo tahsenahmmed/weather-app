@@ -40,14 +40,18 @@ class GeocodingService {
     final address = Map<String, dynamic>.from(
       response.data?['address'] as Map? ?? const {},
     );
-    final name = [
+    final candidates = [
       address['city'],
       address['town'],
       address['village'],
       address['municipality'],
       address['suburb'],
       address['county'],
-    ].whereType<String>().firstOrNull;
+    ];
+    final name = candidates.whereType<String>().firstWhere(
+      (value) => value.isNotEmpty,
+      orElse: () => 'Current area',
+    );
     return WeatherLocation(
       name: name ?? 'Current area',
       country: address['country'] as String? ?? '',
