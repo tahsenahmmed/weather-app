@@ -1952,7 +1952,7 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
   final double topInset;
   final bool isDark;
 
-  static const double _expandedContentExtent = 370;
+  static const double _expandedContentExtent = 410;
   static const double _collapsedContentExtent = 64;
 
   @override
@@ -2142,7 +2142,6 @@ class _CurrentConditions extends StatelessWidget {
             ],
           ),
         );
-    );
   }
 }
 
