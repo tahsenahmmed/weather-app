@@ -2179,16 +2179,23 @@ class _CurrentConditions extends StatelessWidget {
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-                Transform.translate(
-                  offset: Offset(0, -temperatureSize * 0.055),
-                  child: Text(
-                    '°',
-                    style: TextStyle(
-                      color: isDark ? Colors.white : const Color(0xFF102A43),
-                      fontFamily: 'sans-serif-condensed',
-                      fontSize: temperatureSize * 0.36,
-                      height: 1,
-                      fontWeight: weight,
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: temperatureSize * 0.015,
+                  ),
+                  child: Transform.translate(
+                    // Text's smaller font has proportionally larger ascent
+                    // space. Lift the glyph enough to sit as a true superscript.
+                    offset: Offset(0, -temperatureSize * 0.20),
+                    child: Text(
+                      '°',
+                      style: TextStyle(
+                        color: isDark ? Colors.white : const Color(0xFF102A43),
+                        fontFamily: 'sans-serif-condensed',
+                        fontSize: temperatureSize * 0.36,
+                        height: 1,
+                        fontWeight: weight,
+                      ),
                     ),
                   ),
                 ),
