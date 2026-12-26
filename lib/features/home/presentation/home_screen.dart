@@ -447,6 +447,34 @@ class _EntranceMotionState extends State<_EntranceMotion>
 
 enum _HeaderAction { useCurrentLocation, toggleSaved }
 
+class _HeaderGlassSurface extends StatelessWidget {
+  const _HeaderGlassSurface({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return ClipOval(
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14, tileMode: TileMode.clamp),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: (dark ? Colors.white : Colors.black).withValues(alpha: 0.075),
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: colors.onSurface.withValues(alpha: dark ? 0.12 : 0.09),
+              width: 0.8,
+            ),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
 class _LocationHeader extends ConsumerWidget {
   const _LocationHeader({required this.location});
 
@@ -461,8 +489,14 @@ class _LocationHeader extends ConsumerWidget {
     return Row(
       children: [
         const Spacer(),
-        IconButton.filledTonal(
+        _HeaderGlassSurface(
+          child: IconButton(
           tooltip: 'Search city',
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.transparent,
+            foregroundColor: colors.onSurface,
+            fixedSize: const Size(48, 48),
+          ),
           onPressed: () => showModalBottomSheet<void>(
             context: context,
             isScrollControlled: true,
@@ -471,14 +505,17 @@ class _LocationHeader extends ConsumerWidget {
             builder: (_) => const _BlurredSheet(child: _CitySearchSheet()),
           ),
           icon: const Icon(Icons.search_rounded),
+          ),
         ),
         const SizedBox(width: 8),
-        PopupMenuButton<Object>(
+        _HeaderGlassSurface(
+          child: PopupMenuButton<Object>(
           tooltip: 'More location options',
           icon: const Icon(Icons.more_horiz_rounded),
           style: IconButton.styleFrom(
-            backgroundColor: colors.surfaceContainerHighest,
-            foregroundColor: colors.onSurfaceVariant,
+            backgroundColor: Colors.transparent,
+            foregroundColor: colors.onSurface,
+            fixedSize: const Size(48, 48),
           ),
           color: colors.surfaceContainerHigh,
           onSelected: (selection) {
@@ -538,6 +575,7 @@ class _LocationHeader extends ConsumerWidget {
               ),
             ),
           ],
+          ),
         ),
       ],
     );
@@ -1968,8 +2006,8 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
     final blurProgress = Curves.easeInOutCubic.transform(progress);
     // Keep the blur kernel stable while scrolling. Continuously changing a
     // BackdropFilter sigma forces expensive re-rasterization on every frame.
-    const blurSigma = 18.0;
-    final tintAlpha = ui.lerpDouble(0, isDark ? 0.24 : 0.36, blurProgress)!;
+    const blurSigma = 13.0;
+    final tintAlpha = ui.lerpDouble(0, isDark ? 0.16 : 0.22, blurProgress)!;
     final glassColor = isDark ? Colors.black : Colors.white;
 
     // Concentrate the glass treatment around the system status bar, then
