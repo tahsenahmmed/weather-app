@@ -3175,7 +3175,7 @@ class _AnimatedWeatherIconState extends State<_AnimatedWeatherIcon>
 
 Future<void> _showForecastPopup(
   BuildContext context,
-  int _weatherCode,
+  int weatherCode,
   Widget content,
 ) async {
   await showModalBottomSheet<void>(
