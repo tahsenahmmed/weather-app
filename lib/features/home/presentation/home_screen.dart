@@ -2980,13 +2980,11 @@ class _HourlyCard extends StatefulWidget {
 }
 
 class _HourlyCardState extends State<_HourlyCard> {
-  late final PageController _pageController = PageController(
-    viewportFraction: 0.27,
-  );
+  late final ScrollController _hourlyScrollController = ScrollController();
 
   @override
   void dispose() {
-    _pageController.dispose();
+    _hourlyScrollController.dispose();
     super.dispose();
   }
 
@@ -3007,18 +3005,21 @@ class _HourlyCardState extends State<_HourlyCard> {
           const SizedBox(height: 14),
           SizedBox(
             height: 166,
-            child: PageView.builder(
+            child: ListView.builder(
+              controller: _hourlyScrollController,
               itemCount: visibleItems.length,
-              padEnds: false,
-              pageSnapping: true,
-              physics: const BouncingScrollPhysics(),
-              controller: _pageController,
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(
+                decelerationRate: ScrollDecelerationRate.fast,
+              ),
               itemBuilder: (context, index) {
                 final item = visibleItems[index];
                 final label = index == 0 ? 'Now' : DateFormat('ha').format(item.time);
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Material(
+                return SizedBox(
+                  width: 88,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Material(
                     color: index == 0
                         ? theme.colorScheme.primaryContainer.withValues(alpha: 0.30)
                         : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.42),
