@@ -2082,7 +2082,7 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
       isDark != oldDelegate.isDark;
 }
 
-enum _HeroMorphSlot { temperature, status }
+enum _HeroMorphSlot { location, temperature, status }
 
 class _HeroMorphLayoutDelegate extends MultiChildLayoutDelegate {
   _HeroMorphLayoutDelegate({required this.progress});
@@ -2097,6 +2097,10 @@ class _HeroMorphLayoutDelegate extends MultiChildLayoutDelegate {
     final temperatureWidth = ui.lerpDouble(size.width * 0.90, 112, p)!;
     final statusMaxWidth = ui.lerpDouble(size.width * 0.78, 190, p)!;
 
+    final locationSize = layoutChild(
+      _HeroMorphSlot.location,
+      BoxConstraints(maxWidth: ui.lerpDouble(size.width * 0.82, 92, p)!, maxHeight: 34),
+    );
     final temperatureSize = layoutChild(
       _HeroMorphSlot.temperature,
       BoxConstraints(maxWidth: temperatureWidth, maxHeight: size.height),
@@ -2142,6 +2146,15 @@ class _HeroMorphLayoutDelegate extends MultiChildLayoutDelegate {
     // collapsed horizontal layout, creating a visible last-moment jump.
     final statusCenter = interpolatedStatusCenter;
 
+    final locationCenter = Offset.lerp(
+      Offset(size.width / 2, 27),
+      Offset(size.width / 2, 8),
+      p,
+    )!;
+    positionChild(
+      _HeroMorphSlot.location,
+      Offset(locationCenter.dx - locationSize.width / 2, locationCenter.dy - locationSize.height / 2),
+    );
     positionChild(
       _HeroMorphSlot.temperature,
       Offset(
@@ -2192,6 +2205,24 @@ class _CurrentConditions extends StatelessWidget {
       weightProgress,
     )!;
     final letterSpacing = ui.lerpDouble(-7.2, -1.5, p)!;
+
+    final locationTitle = SizedBox(
+      width: ui.lerpDouble(screenWidth * 0.82, 92, p)!,
+      child: Text(
+        location.name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          color: colors.onSurface,
+          fontFamily: 'sans-serif-medium',
+          fontSize: ui.lerpDouble(21, 11, p)!,
+          fontWeight: FontWeight.lerp(FontWeight.w600, FontWeight.w800, p),
+          letterSpacing: ui.lerpDouble(-0.5, 0.1, p)!,
+          height: 1,
+        ),
+      ),
+    );
 
     final temperature = SizedBox(
       width: ui.lerpDouble(screenWidth * 0.90, 112, p)!,
@@ -2306,6 +2337,7 @@ class _CurrentConditions extends StatelessWidget {
       child: CustomMultiChildLayout(
         delegate: _HeroMorphLayoutDelegate(progress: p),
         children: [
+          LayoutId(id: _HeroMorphSlot.location, child: locationTitle),
           LayoutId(id: _HeroMorphSlot.temperature, child: temperature),
           LayoutId(
             id: _HeroMorphSlot.status,
