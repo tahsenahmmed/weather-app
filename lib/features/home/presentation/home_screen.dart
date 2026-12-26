@@ -2059,10 +2059,12 @@ class _CurrentConditions extends StatelessWidget {
                                   final slide = Tween<Offset>(
                                     begin: const Offset(0, 0.12),
                                     end: Offset.zero,
-                                  ).animate(CurvedAnimation(
-                                    parent: animation,
-                                    curve: Curves.easeOutCubic,
-                                  ));
+                                  ).animate(
+                                    CurvedAnimation(
+                                      parent: animation,
+                                      curve: Curves.easeOutCubic,
+                                    ),
+                                  );
                                   return FadeTransition(
                                     opacity: animation,
                                     child: SlideTransition(
