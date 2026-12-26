@@ -370,7 +370,7 @@ class _EntranceMotionState extends State<_EntranceMotion>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 560),
+      duration: const Duration(milliseconds: 640),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -405,12 +405,18 @@ class _EntranceMotionState extends State<_EntranceMotion>
                 ? -1.0
                 : 1.0
             : 0.0;
-        final travel = (cardWidth * 0.022).clamp(5.0, 11.0).toDouble();
+        final travel = (cardWidth * 0.022).clamp(7.0, 13.0).toDouble();
+
+        // SlideTransition offsets are fractions of the child's own size.
+        // Dividing a vertical offset by the card width made full-width cards
+        // move only 1–3 px because their height is much smaller than width.
+        // Use a height-relative fraction vertically and a width-relative
+        // distance horizontally so both directions remain perceptible.
         final beginOffset = isCompactCard
             ? Offset(direction * travel / math.max(cardWidth, 1), 0)
-            : Offset(0, travel / math.max(cardWidth, 1));
-        final beginScale = (1 - (cardWidth / screenWidth) * 0.014)
-            .clamp(0.982, 0.991)
+            : const Offset(0, 0.085);
+        final beginScale = (1 - (cardWidth / screenWidth) * 0.028)
+            .clamp(0.965, 0.982)
             .toDouble();
         final motion = CurvedAnimation(
           parent: _controller,
