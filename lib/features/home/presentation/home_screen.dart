@@ -1116,13 +1116,14 @@ class _ComfortAirCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: const Color(0xFF000000),
+      color: isDark ? Colors.black : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(26),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.10)),
+        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.32)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -1136,7 +1137,7 @@ class _ComfortAirCard extends StatelessWidget {
                   width: 30,
                   height: 30,
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                    color: isDark ? const Color(0xFF101010) : const Color(0xFFF1F1F1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(Icons.thermostat_rounded, color: colors.onSurface, size: 18),
@@ -1224,6 +1225,7 @@ class _AirPollutionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final aqi = _aqi();
     final tint = _color(aqi);
     final details = _AirPollutionDetails(
@@ -1239,10 +1241,10 @@ class _AirPollutionCard extends StatelessWidget {
       child: Card(
         margin: EdgeInsets.zero,
         elevation: 0,
-        color: const Color(0xFF000000),
+        color: isDark ? Colors.black : Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: tint.withValues(alpha: 0.42), width: 1.2),
+          side: BorderSide(color: tint.withValues(alpha: isDark ? 0.42 : 0.32), width: 1.2),
         ),
         clipBehavior: Clip.antiAlias,
         child: Padding(
@@ -1606,13 +1608,17 @@ class _WindHumidityRainCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final rainChance = nextHour?.precipitationProbability;
 
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: const Color(0xFF000000),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      color: isDark ? Colors.black : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.32)),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
@@ -1687,12 +1693,15 @@ class _ComfortMetric extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       constraints: const BoxConstraints(minHeight: 116),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF0A0A0A),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+        color: isDark ? const Color(0xFF0A0A0A) : const Color(0xFFF3F3F3),
+        border: Border.all(
+          color: colors.outlineVariant.withValues(alpha: isDark ? 0.18 : 0.42),
+        ),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
@@ -1980,88 +1989,88 @@ class _CurrentConditions extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return AnimatedBuilder(
       animation: scrollProgress,
-      builder: (context, _) => TweenAnimationBuilder<double>(
-        tween: Tween<double>(end: scrollProgress.value),
-        duration: const Duration(milliseconds: 115),
-        curve: Curves.easeOutCubic,
-        builder: (context, progress, child) {
-          final temperatureSize = ui.lerpDouble(250, 56, progress)!;
-          final statusIconSize = ui.lerpDouble(34, 22, progress)!;
-          final statusSize = ui.lerpDouble(19, 13, progress)!;
-          final verticalSpace = ui.lerpDouble(20, 1, progress)!;
-          final weight = FontWeight.lerp(FontWeight.w100, FontWeight.w700, progress)!;
-          final letterSpacing = ui.lerpDouble(-9.2, -2.0, progress)!;
-          final scrollBlur = math.sin(progress * math.pi) * 0.38;
+      builder: (context, _) {
+        final progress = Curves.easeOutCubic.transform(
+          scrollProgress.value.clamp(0.0, 1.0),
+        );
+        final temperatureSize = ui.lerpDouble(250, 56, progress)!;
+        final statusIconSize = ui.lerpDouble(34, 22, progress)!;
+        final statusSize = ui.lerpDouble(19, 13, progress)!;
+        final verticalSpace = ui.lerpDouble(20, 1, progress)!;
+        final weight = FontWeight.lerp(FontWeight.w100, FontWeight.w800, progress)!;
+        final letterSpacing = ui.lerpDouble(-8.0, -1.8, progress)!;
 
-          return ImageFiltered(
-            imageFilter: ui.ImageFilter.blur(sigmaX: scrollBlur, sigmaY: scrollBlur),
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: verticalSpace),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Opacity(
-                    opacity: 1 - progress,
-                    child: Text(
-                      'CURRENT WEATHER',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: colors.onSurfaceVariant,
-                        fontSize: 11,
-                        letterSpacing: 1.1,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+        return Padding(
+          padding: EdgeInsets.symmetric(vertical: verticalSpace),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Opacity(
+                opacity: 1 - progress,
+                child: Text(
+                  'CURRENT WEATHER',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 11,
+                    letterSpacing: 1.1,
+                    fontWeight: FontWeight.w700,
                   ),
-                  SizedBox(height: ui.lerpDouble(12, 3, progress)),
-                  Center(
+                ),
+              ),
+              SizedBox(height: ui.lerpDouble(12, 3, progress)),
+              SizedBox(
+                width: double.infinity,
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
                     child: Text(
                       '${current.temperature.round()}°',
                       maxLines: 1,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: colors.onSurface,
-                        fontFamily: 'serif',
+                        fontFamily: 'sans-serif',
                         fontSize: temperatureSize,
-                        height: 0.76,
+                        height: 0.86,
                         fontWeight: weight,
                         letterSpacing: letterSpacing,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
-                  SizedBox(height: ui.lerpDouble(16, 4, progress)),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      PulsarWeatherIcon(
-                        weatherCode: current.weatherCode,
-                        isDay: current.isDay,
-                        size: statusIconSize,
-                        color: colors.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        weatherDescription(current.weatherCode),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: colors.onSurface,
-                          fontFamily: 'sans-serif-medium',
-                          fontSize: statusSize,
-                          height: 1.2,
-                          letterSpacing: -0.2,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
+                ),
+              ),
+              SizedBox(height: ui.lerpDouble(16, 4, progress)),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  PulsarWeatherIcon(
+                    weatherCode: current.weatherCode,
+                    isDay: current.isDay,
+                    size: statusIconSize,
+                    color: colors.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    weatherDescription(current.weatherCode),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: colors.onSurface,
+                      fontFamily: 'sans-serif-medium',
+                      fontSize: statusSize,
+                      height: 1.2,
+                      letterSpacing: -0.2,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
-            ),
-          );
-        },
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -2387,17 +2396,17 @@ class _WeatherScenePainter extends CustomPainter {
 }
 
 String _pulsarWeatherSlug(int code, {required bool isDay}) {
-  if (code == 0 || code == 1) return isDay ? 'sun-symbol' : 'moon-symbol';
-  if (code == 2) return isDay ? 'partly-cloudy-day' : 'partly-cloudy-night';
-  if (code == 3) return 'clouds';
+  if (code == 0 || code == 1) return isDay ? 'sun' : 'night';
+  if (code == 2) return 'partly-cloudy-day';
+  if (code == 3) return 'cloud';
   if (code == 45 || code == 48) return 'fog';
   if (code >= 51 && code <= 57) return 'light-rain';
-  if (code >= 61 && code <= 67) return 'rain';
+  if (code >= 61 && code <= 67) return 'heavy-rain';
   if (code >= 71 && code <= 77) return 'snow';
-  if (code == 80 || code == 81 || code == 82) return 'heavy-rain';
-  if (code == 85 || code == 86) return 'light-snow';
+  if (code >= 80 && code <= 82) return 'heavy-rain';
+  if (code == 85 || code == 86) return 'snow';
   if (code >= 95 && code <= 99) return 'stormy-weather';
-  return 'clouds';
+  return 'cloud';
 }
 
 class PulsarWeatherIcon extends StatelessWidget {
@@ -2417,8 +2426,8 @@ class PulsarWeatherIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final slug = _pulsarWeatherSlug(weatherCode, isDay: isDay);
-    final pixels = (size * 2).ceil().clamp(96, 256);
-    final url = 'https://img.icons8.com/pulsar-gradient/$pixels/$slug.jpg';
+    const pixels = 100;
+    final url = 'https://img.icons8.com/pulsar-color/$pixels/$slug.jpg';
     return Image.network(
       url,
       width: size,
