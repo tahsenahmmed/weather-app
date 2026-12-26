@@ -2182,14 +2182,15 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
               ),
             ),
           ),
-          // A dedicated frosted strip guarantees that the blur reaches the
-          // transparent Android status-bar area instead of relying only on
-          // the larger hero-header blur below it.
+          // One continuous glass band covers the status bar and grows
+          // downward as the hero temperature morphs into its floating readout.
+          // Keeping it as a single BackdropFilter avoids a visible seam where
+          // two independently composited blur layers used to meet.
           Positioned(
             top: 0,
             left: 0,
             right: 0,
-            height: topInset + 18,
+            height: topInset + 18 + (42 * blurProgress),
             child: ClipRect(
               child: ShaderMask(
                 blendMode: BlendMode.dstIn,
@@ -2214,31 +2215,13 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
                     tileMode: TileMode.clamp,
                   ),
                   child: ColoredBox(
-                    color: glassColor.withValues(alpha: isDark ? 0.14 : 0.18),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // As the hero temperature morphs into the compact floating
-          // readout, give that exact header band its own restrained glass
-          // layer. It stays out of the expanded hero and never blurs the
-          // forecast content below.
-          Positioned(
-            top: topInset + 4,
-            left: 0,
-            right: 0,
-            height: 56,
-            child: ClipRect(
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(
-                  sigmaX: ui.lerpDouble(0, 18, blurProgress)!,
-                  sigmaY: ui.lerpDouble(0, 18, blurProgress)!,
-                  tileMode: TileMode.clamp,
-                ),
-                child: ColoredBox(
-                  color: glassColor.withValues(
-                    alpha: ui.lerpDouble(0, isDark ? 0.12 : 0.15, blurProgress)!,
+                    color: glassColor.withValues(
+                      alpha: ui.lerpDouble(
+                        isDark ? 0.14 : 0.18,
+                        isDark ? 0.20 : 0.24,
+                        blurProgress,
+                      )!,
+                    ),
                   ),
                 ),
               ),
