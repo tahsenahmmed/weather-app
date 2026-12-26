@@ -2393,18 +2393,18 @@ class _CurrentConditions extends StatelessWidget {
     final statusIconSize = ui.lerpDouble(34, 22, p)!;
     final statusSize = ui.lerpDouble(19, 13, p)!;
     final weightProgress = Curves.easeInCubic.transform(p);
-    // A bolder editorial temperature anchors the hero, while a touch of
-    // translucency keeps the oversized type integrated with the atmosphere.
+    // A light, modern display face gives the hero an airy editorial feel.
+    // Its translucency gently increases as it settles into the compact bar.
     final weight = FontWeight.lerp(
-      FontWeight.w800,
-      FontWeight.w700,
+      FontWeight.w300,
+      FontWeight.w500,
       weightProgress,
     )!;
     final temperatureColor = (isDark
             ? Colors.white
             : const Color(0xFF102A43))
-        .withValues(alpha: ui.lerpDouble(0.88, 0.96, p)!);
-    final letterSpacing = ui.lerpDouble(-7.2, -1.5, p)!;
+        .withValues(alpha: ui.lerpDouble(0.70, 0.86, p)!);
+    final letterSpacing = ui.lerpDouble(-6.4, -1.1, p)!;
 
     // Location is presented in the floating bottom-left control, not above
     // the temperature inside the hero.
@@ -2449,7 +2449,7 @@ class _CurrentConditions extends StatelessWidget {
                     key: ValueKey(current.temperature.round()),
                     style: TextStyle(
                       color: temperatureColor,
-                      fontFamily: 'sans-serif-medium',
+                      fontFamily: 'sans-serif',
                       fontSize: temperatureSize,
                       height: 0.94,
                       fontWeight: weight,
@@ -2470,7 +2470,7 @@ class _CurrentConditions extends StatelessWidget {
                       '°',
                       style: TextStyle(
                         color: temperatureColor,
-                        fontFamily: 'sans-serif-medium',
+                        fontFamily: 'sans-serif',
                         fontSize: temperatureSize * 0.36,
                         height: 1,
                         fontWeight: weight,
