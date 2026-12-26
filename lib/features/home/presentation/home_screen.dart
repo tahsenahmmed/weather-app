@@ -224,6 +224,16 @@ class _WeatherBackdrop extends StatelessWidget {
         ),
         Positioned.fill(
           child: IgnorePointer(
+            child: CustomPaint(
+              painter: _DuneLandscapePainter(
+                palette: _weatherPalette(weatherCode, isDay),
+                isDay: isDay,
+              ),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: IgnorePointer(
             child: Opacity(
               opacity: isDay ? 0.40 : 0.31,
               child: _WeatherScene(
@@ -2506,6 +2516,78 @@ class _CurrentWeatherHero extends StatelessWidget {
       ),
     );
   }
+}
+
+class _DuneLandscapePainter extends CustomPainter {
+  const _DuneLandscapePainter({required this.palette, required this.isDay});
+
+  final _WeatherPalette palette;
+  final bool isDay;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final horizon = size.height * 0.56;
+    final glowPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          palette.glow.withValues(alpha: isDay ? 0.23 : 0.16),
+          palette.glow.withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromCircle(
+        center: Offset(size.width * 0.78, size.height * 0.24),
+        radius: size.width * 0.58,
+      ));
+    canvas.drawRect(Offset.zero & size, glowPaint);
+
+    void dune(List<Offset> points, Color color) {
+      final path = Path()..moveTo(0, size.height);
+      path.lineTo(points.first.dx * size.width, points.first.dy * size.height);
+      for (var i = 1; i < points.length; i++) {
+        final previous = points[i - 1];
+        final point = points[i];
+        final mid = Offset(
+          (previous.dx + point.dx) * size.width / 2,
+          (previous.dy + point.dy) * size.height / 2,
+        );
+        path.quadraticBezierTo(
+          previous.dx * size.width,
+          previous.dy * size.height,
+          mid.dx,
+          mid.dy,
+        );
+      }
+      path.lineTo(size.width, points.last.dy * size.height);
+      path.lineTo(size.width, size.height);
+      path.close();
+      canvas.drawPath(path, Paint()..color = color);
+    }
+
+    final base = isDay ? const Color(0xFFE8A95D) : const Color(0xFF171D3A);
+    dune(
+      const [Offset(0, .72), Offset(.22, .65), Offset(.46, .73), Offset(.72, .62), Offset(1, .69)],
+      Color.lerp(base, palette.primary, isDay ? 0.22 : 0.28)!.withValues(alpha: isDay ? 0.20 : 0.28),
+    );
+    dune(
+      const [Offset(0, .82), Offset(.24, .74), Offset(.48, .81), Offset(.76, .70), Offset(1, .78)],
+      Color.lerp(base, palette.secondary, isDay ? 0.16 : 0.22)!.withValues(alpha: isDay ? 0.28 : 0.38),
+    );
+    dune(
+      const [Offset(0, .91), Offset(.20, .82), Offset(.48, .88), Offset(.73, .80), Offset(1, .87)],
+      Color.lerp(base, palette.deep, isDay ? 0.12 : 0.12)!.withValues(alpha: isDay ? 0.34 : 0.54),
+    );
+    dune(
+      const [Offset(0, .98), Offset(.28, .90), Offset(.55, .94), Offset(.78, .88), Offset(1, .94)],
+      Color.lerp(base, palette.deep, 0.42)!.withValues(alpha: isDay ? 0.24 : 0.68),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _DuneLandscapePainter oldDelegate) =>
+      palette.primary != oldDelegate.palette.primary ||
+      palette.secondary != oldDelegate.palette.secondary ||
+      palette.deep != oldDelegate.palette.deep ||
+      palette.glow != oldDelegate.palette.glow ||
+      isDay != oldDelegate.isDay;
 }
 
 class _WeatherScene extends StatefulWidget {
