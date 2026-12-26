@@ -2090,11 +2090,23 @@ class _HeroMorphLayoutDelegate extends MultiChildLayoutDelegate {
       temperatureCompactCenter,
       p,
     )!;
-    final statusCenter = Offset.lerp(
+    final interpolatedStatusCenter = Offset.lerp(
       statusExpandedCenter,
       statusCompactCenter,
       p,
     )!;
+    final temperatureBottom =
+        temperatureCenter.dy + temperatureSize.height / 2;
+    final statusCenter = Offset(
+      interpolatedStatusCenter.dx,
+      math.max(
+        interpolatedStatusCenter.dy,
+        temperatureBottom + ui.lerpDouble(12, 0, p)!,
+      ).clamp(
+        statusSize.height / 2,
+        size.height - statusSize.height / 2,
+      ),
+    );
 
     positionChild(
       _HeroMorphSlot.temperature,
@@ -2167,10 +2179,9 @@ class _CurrentConditions extends StatelessWidget {
                     ),
                   ),
                   WidgetSpan(
-                    alignment: PlaceholderAlignment.baseline,
-                    baseline: TextBaseline.alphabetic,
+                    alignment: PlaceholderAlignment.top,
                     child: Transform.translate(
-                      offset: Offset(0, -temperatureSize * 0.19),
+                      offset: Offset(0, -temperatureSize * 0.035),
                       child: Text(
                         '°',
                         style: TextStyle(
@@ -2630,85 +2641,64 @@ Future<void> _showForecastPopup(
   BuildContext context,
   int weatherCode,
   Widget content,
-) {
-  return showGeneralDialog<void>(
-    context: context,
-    barrierDismissible: true,
-    barrierLabel: 'Close forecast details',
-    barrierColor: Colors.transparent,
-    transitionDuration: const Duration(milliseconds: 520),
-    pageBuilder: (context, animation, secondaryAnimation) {
-      final accent = weatherCode >= 95
-          ? const Color(0xFF9B8AE8)
-          : (weatherCode >= 51 && weatherCode <= 86)
-              ? const Color(0xFF78B9D2)
-              : weatherCode <= 1
-                  ? const Color(0xFFE6B65D)
-                  : const Color(0xFF8CAEB0);
-      return Stack(
-        children: [
-          Positioned.fill(
-            child: BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-              child: ColoredBox(
-                color: (Theme.of(context).brightness == Brightness.dark
-                    ? Colors.black
-                    : const Color(0xFF172638)).withValues(alpha: 0.22),
-              ),
-            ),
-          ),
-          SafeArea(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: 440,
-                    maxHeight: MediaQuery.sizeOf(context).height * 0.84,
-                  ),
-                  child: Material(
-                    color: (Theme.of(context).brightness == Brightness.dark
-                        ? const Color(0xFF17191D)
-                        : const Color(0xFFF8FBFF)).withValues(alpha: 0.86),
-                    elevation: 24,
-                    shadowColor: Colors.black.withValues(alpha: 0.28),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(32),
-                      side: BorderSide(color: accent.withValues(alpha: 0.48), width: 1.1),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: content,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      );
-    },
-    transitionBuilder: (context, animation, secondaryAnimation, child) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-      );
-      return FadeTransition(
-        opacity: curved,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 0.022),
-            end: Offset.zero,
-          ).animate(curved),
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.94, end: 1).animate(curved),
-            child: child,
-          ),
-        ),
-      );
-    },
+) async {
+  await Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => _ForecastDetailPage(
+        weatherCode: weatherCode,
+        content: content,
+      ),
+    ),
   );
+}
+
+class _ForecastDetailPage extends StatelessWidget {
+  const _ForecastDetailPage({
+    required this.weatherCode,
+    required this.content,
+  });
+
+  final int weatherCode;
+  final Widget content;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = weatherCode >= 95
+        ? const Color(0xFF9B8AE8)
+        : (weatherCode >= 51 && weatherCode <= 86)
+            ? const Color(0xFF78B9D2)
+            : weatherCode <= 1
+                ? const Color(0xFFE6B65D)
+                : const Color(0xFF8CAEB0);
+    return Scaffold(
+      backgroundColor: isDark ? Colors.black : const Color(0xFFF4F8FC),
+      appBar: AppBar(
+        title: const Text('Weather information'),
+        backgroundColor: isDark ? Colors.black : const Color(0xFFF4F8FC),
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          children: [
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF15191F) : Colors.white,
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: accent.withValues(alpha: 0.42)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: content,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _HourlyCard extends StatefulWidget {
@@ -3724,64 +3714,75 @@ class _DetailsGrid extends StatelessWidget {
                 ],
               ),
             ),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: items.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                mainAxisExtent: 104,
-              ),
-              itemBuilder: (context, index) {
-                final item = items[index];
-                return Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: (isDark ? const Color(0xFF101010) : Colors.white)
-                        .withValues(alpha: 0.94),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.36)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        item.$1,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: colors.onSurfaceVariant,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
+            Column(
+              children: items.map((item) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 9),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                      vertical: 13,
+                    ),
+                    decoration: BoxDecoration(
+                      color: (isDark
+                              ? const Color(0xFF101010)
+                              : Colors.white)
+                          .withValues(alpha: 0.94),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: colors.outlineVariant.withValues(alpha: 0.36),
                       ),
-                      Text(
-                        item.$2,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: colors.onSurface,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.5,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.$1,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: colors.onSurfaceVariant,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                item.$3,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: colors.onSurfaceVariant,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      Text(
-                        item.$3,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: colors.onSurfaceVariant,
-                          fontSize: 10,
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Text(
+                            item.$2,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: TextStyle(
+                              color: colors.onSurface,
+                              fontSize: 21,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 );
-              },
+              }).toList(),
             ),
           ],
         ),
