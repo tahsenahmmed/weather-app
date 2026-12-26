@@ -2125,7 +2125,9 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
                 ],
               ).createShader(bounds),
               child: Opacity(
-                opacity: blurProgress,
+                // Keep the status-bar glass active even while the hero is expanded.
+                // Scrolling strengthens the tint, but never switches the blur off.
+                opacity: ui.lerpDouble(0.72, 1.0, blurProgress)!,
                 child: BackdropFilter(
                   filter: ui.ImageFilter.blur(
                     sigmaX: blurSigma,
