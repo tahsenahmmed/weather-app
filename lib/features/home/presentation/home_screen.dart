@@ -2020,10 +2020,8 @@ class _CurrentConditions extends StatelessWidget {
         )!;
         final letterSpacing = ui.lerpDouble(-7.2, -1.5, sizeProgress)!;
         return Padding(
-          padding: EdgeInsets.symmetric(vertical: verticalSpace),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 5),
-            child: Column(
+          padding: EdgeInsets.symmetric(vertical: verticalSpace + 5),
+          child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -2138,7 +2136,6 @@ class _CurrentConditions extends StatelessWidget {
                         ],
                       ),
                     ],
-            ),
           ),
         ),
       },
