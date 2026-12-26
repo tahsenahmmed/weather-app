@@ -15,6 +15,48 @@ class GeocodingService {
 
   final Dio _dio;
 
+  Future<WeatherLocation> reverseGeocode({
+    required double latitude,
+    required double longitude,
+  }) async {
+    final response = await Dio(
+      BaseOptions(
+        baseUrl: 'https://nominatim.openstreetmap.org',
+        connectTimeout: const Duration(seconds: 8),
+        receiveTimeout: const Duration(seconds: 8),
+        headers: const {'User-Agent': 'PasosWeather/1.0'},
+      ),
+    ).get<Map<String, dynamic>>(
+      '/reverse',
+      queryParameters: {
+        'format': 'jsonv2',
+        'lat': latitude,
+        'lon': longitude,
+        'zoom': 10,
+        'addressdetails': 1,
+      },
+    );
+
+    final address = Map<String, dynamic>.from(
+      response.data?['address'] as Map? ?? const {},
+    );
+    final name = [
+      address['city'],
+      address['town'],
+      address['village'],
+      address['municipality'],
+      address['suburb'],
+      address['county'],
+    ].whereType<String>().firstOrNull;
+    return WeatherLocation(
+      name: name ?? 'Current area',
+      country: address['country'] as String? ?? '',
+      admin1: address['state'] as String?,
+      latitude: latitude,
+      longitude: longitude,
+    );
+  }
+
   Future<List<WeatherLocation>> searchCities(String query) async {
     final trimmed = query.trim();
     if (trimmed.length < 2) return const [];
