@@ -198,10 +198,10 @@ class _WeatherBackdrop extends StatelessWidget {
     // the actual condition instead of grouping every precipitation type.
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final atmosphere = _weatherPalette(weatherCode, isDay).primary;
-    final base = isDark ? const Color(0xFF000000) : const Color(0xFFEAF6FF);
+    final base = isDark ? const Color(0xFF07182B) : const Color(0xFFFFF4DF);
     final horizon = isDark
-        ? Color.lerp(base, atmosphere, 0.62)!
-        : Color.lerp(atmosphere, const Color(0xFFF3FAFF), 0.52)!;
+        ? Color.lerp(base, atmosphere, 0.42)!
+        : Color.lerp(const Color(0xFFFFE5B7), atmosphere, 0.16)!;
 
     return Stack(
       fit: StackFit.expand,
@@ -214,9 +214,9 @@ class _WeatherBackdrop extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                isDark ? Color.lerp(base, atmosphere, 0.98)! : atmosphere,
-                isDark ? Color.lerp(base, atmosphere, 0.62)! : horizon,
-                isDark ? base : const Color(0xFFEAF6FF),
+                isDark ? Color.lerp(base, atmosphere, 0.54)! : const Color(0xFFFFEBD0),
+                isDark ? horizon : const Color(0xFFF5D5A0),
+                isDark ? base : const Color(0xFFF4DFC1),
               ],
               stops: const [0, 0.48, 1],
             ),
@@ -627,7 +627,8 @@ class _EntranceMotionState extends State<_EntranceMotion>
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-            final cardWidth = constraints.maxWidth.isFinite
+            final screenWidth = MediaQuery.sizeOf(context).width;
+        final cardWidth = constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : screenWidth;
         final isCompactCard = cardWidth < screenWidth * 0.72;
@@ -2339,10 +2340,10 @@ class _CurrentWeatherHero extends StatelessWidget {
           const SizedBox(height: 22),
           Container(
             width: double.infinity,
-            constraints: const BoxConstraints(minHeight: 300),
-            padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
+            constraints: const BoxConstraints(minHeight: 310),
+            padding: const EdgeInsets.fromLTRB(25, 20, 25, 23),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(34),
+              borderRadius: BorderRadius.circular(32),
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -2407,48 +2408,88 @@ class _CurrentWeatherHero extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     SizedBox(
-                      height: 132,
-                      child: PulsarWeatherIcon(
-                        weatherCode: current.weatherCode,
-                        isDay: current.isDay,
-                        size: 126,
-                        color: dark ? Colors.white : palette.deep,
+                      height: 178,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Positioned(
+                            right: 4,
+                            top: 10,
+                            child: Opacity(
+                              opacity: 0.92,
+                              child: PulsarWeatherIcon(
+                                weatherCode: current.weatherCode,
+                                isDay: current.isDay,
+                                size: 82,
+                                color: dark ? Colors.white : palette.deep,
+                              ),
+                            ),
+                          ),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 480),
+                              switchInCurve: Curves.easeOut,
+                              switchOutCurve: Curves.easeIn,
+                              transitionBuilder: (child, animation) =>
+                                  FadeTransition(opacity: animation, child: child),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  '$temperature°',
+                                  key: ValueKey(temperature),
+                                  style: TextStyle(
+                                    color: dark ? Colors.white : palette.deep,
+                                    fontSize: 142,
+                                    height: 0.92,
+                                    fontWeight: FontWeight.w300,
+                                    letterSpacing: -9,
+                                    fontFeatures: const [FontFeature.tabularFigures()],
+                                    shadows: [
+                                      Shadow(
+                                        color: palette.glow.withValues(alpha: 0.32),
+                                        blurRadius: 28,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 480),
-                      switchInCurve: Curves.easeOut,
-                      switchOutCurve: Curves.easeIn,
-                      transitionBuilder: (child, animation) =>
-                          FadeTransition(opacity: animation, child: child),
-                      child: Text(
-                        '$temperature°',
-                        key: ValueKey(temperature),
-                        style: TextStyle(
-                          color: dark ? Colors.white : palette.deep,
-                          fontSize: 88,
-                          height: 0.98,
-                          fontWeight: FontWeight.w300,
-                          letterSpacing: -5.5,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                          shadows: [
-                            Shadow(
-                              color: palette.glow.withValues(alpha: 0.34),
-                              blurRadius: 24,
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+                        decoration: BoxDecoration(
+                          color: (dark ? Colors.white : palette.deep).withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: (dark ? Colors.white : palette.deep).withValues(alpha: 0.15),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              current.isDay ? Icons.wb_sunny_rounded : Icons.nightlight_round,
+                              size: 15,
+                              color: dark ? Colors.white : palette.deep,
+                            ),
+                            const SizedBox(width: 7),
+                            Text(
+                              weatherDescription(current.weatherCode),
+                              style: TextStyle(
+                                color: dark ? Colors.white : palette.deep,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ],
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 7),
-                    Text(
-                      weatherDescription(current.weatherCode),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: dark ? Colors.white.withValues(alpha: 0.88) : palette.deep.withValues(alpha: 0.88),
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.1,
                       ),
                     ),
                     const SizedBox(height: 17),
@@ -2489,7 +2530,6 @@ class _DuneLandscapePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final horizon = size.height * 0.56;
     final glowPaint = Paint()
       ..shader = RadialGradient(
         colors: [
