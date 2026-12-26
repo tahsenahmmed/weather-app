@@ -1136,7 +1136,7 @@ class _ComfortAirCard extends StatelessWidget {
                   width: 30,
                   height: 30,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
+                    color: Theme.of(context).colorScheme.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(Icons.thermostat_rounded, color: colors.onSurface, size: 18),
@@ -1985,7 +1985,7 @@ class _CurrentConditions extends StatelessWidget {
         duration: const Duration(milliseconds: 115),
         curve: Curves.easeOutCubic,
         builder: (context, progress, child) {
-          final temperatureSize = ui.lerpDouble(172, 56, progress)!;
+          final temperatureSize = ui.lerpDouble(250, 56, progress)!;
           final statusIconSize = ui.lerpDouble(34, 22, progress)!;
           final statusSize = ui.lerpDouble(19, 13, progress)!;
           final verticalSpace = ui.lerpDouble(20, 1, progress)!;
@@ -2079,7 +2079,9 @@ class _FloatingWeatherHeader extends StatelessWidget {
         filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: const Color(0xFF050505).withValues(alpha: 0.28),
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Colors.black.withValues(alpha: 0.42)
+                : Colors.white.withValues(alpha: 0.78),
             border: Border.all(
               color: Colors.white.withValues(alpha: 0.10),
               width: 0.7,
@@ -3617,7 +3619,7 @@ class _WeatherCard extends StatelessWidget {
     final card = Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: const Color(0xFF050505),
+      color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF000000) : Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(26),
         side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.38)),
