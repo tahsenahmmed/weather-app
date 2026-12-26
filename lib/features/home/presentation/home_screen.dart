@@ -3661,7 +3661,7 @@ class _WeatherDetailsPage extends StatelessWidget {
                       const SizedBox(width: 16),
                       Expanded(child: _DetailsHeroStat(icon: Icons.air_rounded, label: 'AIR QUALITY', value: aqi?.round().toString() ?? '—', subtitle: aqiLabel)),
                     ],),
-                  ]),
+                  ],),
                 ),
                 const SizedBox(height: 28),
                 const _DetailsSectionHeading(eyebrow: 'THE FEEL OF THE AIR', title: 'Comfort', subtitle: 'How the weather interacts with your body.'),
@@ -3681,11 +3681,10 @@ class _WeatherDetailsPage extends StatelessWidget {
                  _DetailsGrid(current: current, airQuality: airQuality, section: _DetailsGroup.air),
                 const SizedBox(height: 12),
                 Text('Measurements are supplied by Open-Meteo. Some values may be unavailable or model-estimated.', style: TextStyle(color: c.onSurfaceVariant, fontSize: 10, height: 1.5),),
-              ])),
+              ],),),
             ),
           ],
-        ),
-      ]),
+        ],),
     );
   }
 }
@@ -3798,9 +3797,9 @@ class _DetailsGrid extends StatelessWidget {
               Text(metric.$1, style: TextStyle(color: c.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w700)),
               const SizedBox(height: 3),
               Text(metric.$3, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.onSurfaceVariant.withValues(alpha: 0.8), fontSize: 9, height: 1.25),),
-            ]),
-          )),
-      ]);
+            ],),
+          ),),
+      ],);
     });
   }
 }
