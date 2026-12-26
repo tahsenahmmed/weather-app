@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:flutter/physics.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -129,33 +128,20 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen>
-    with SingleTickerProviderStateMixin {
+class _HomeScreenState extends ConsumerState<HomeScreen> {
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0);
-  late final AnimationController _scrollMotion;
-
   void _handleScroll() {
     if (!_scrollController.hasClients) return;
     final target = (_scrollController.offset / 360).clamp(0.0, 1.0);
-    _scrollMotion.animateWith(
-      SpringSimulation(
-        const SpringDescription(mass: 1, stiffness: 285, damping: 31),
-        _scrollMotion.value,
-        target,
-        _scrollMotion.velocity,
-      ),
-    );
+    if ((_scrollProgress.value - target).abs() > 0.001) {
+      _scrollProgress.value = target;
+    }
   }
 
   @override
   void initState() {
     super.initState();
-    _scrollMotion = AnimationController(
-      vsync: this,
-      lowerBound: 0,
-      upperBound: 1,
-    )..addListener(() => _scrollProgress.value = _scrollMotion.value);
     _scrollController.addListener(_handleScroll);
   }
 
@@ -163,7 +149,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   void dispose() {
     _scrollController.removeListener(_handleScroll);
     _scrollController.dispose();
-    _scrollMotion.dispose();
     _scrollProgress.dispose();
     super.dispose();
   }
@@ -2009,87 +1994,114 @@ class _CurrentConditions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+
     return AnimatedBuilder(
       animation: scrollProgress,
       builder: (context, _) {
-        final progress = scrollProgress.value.clamp(0.0, 1.0);
+        // Scroll-linked values update once per rendered frame. Easing is
+        // applied to presentation only; the scroll position itself stays
+        // perfectly synchronized with the user's finger.
+        final rawProgress = scrollProgress.value.clamp(0.0, 1.0);
+        final progress = Curves.easeInOutCubic.transform(rawProgress);
         final temperatureSize = ui.lerpDouble(300, 56, progress)!;
         final statusIconSize = ui.lerpDouble(34, 22, progress)!;
         final statusSize = ui.lerpDouble(19, 13, progress)!;
-        final verticalSpace = ui.lerpDouble(20, 1, progress)!;
+        final verticalSpace = ui.lerpDouble(23, 2, progress)!;
         final weight = FontWeight.lerp(FontWeight.w100, FontWeight.w800, progress)!;
-        final letterSpacing = ui.lerpDouble(-8.0, -1.8, progress)!;
+        final letterSpacing = ui.lerpDouble(-7.0, -1.6, progress)!;
+        final blur = ui.lerpDouble(0, 11, progress)!;
+        final tintAlpha = progress * (isDark ? 0.13 : 0.20);
 
         return Padding(
           padding: EdgeInsets.symmetric(vertical: verticalSpace),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Opacity(
-                opacity: 1 - progress,
-                child: Text(
-                  'CURRENT WEATHER',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                    fontSize: 11,
-                    letterSpacing: 1.1,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              SizedBox(height: ui.lerpDouble(12, 3, progress)),
-              SizedBox(
-                width: double.infinity,
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      '${current.temperature.round()}°',
-                      maxLines: 1,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? Colors.white
-                            : const Color(0xFF102A43),
-                        fontFamily: 'sans-serif-condensed',
-                        fontSize: temperatureSize,
-                        height: 0.86,
-                        fontWeight: weight,
-                        letterSpacing: letterSpacing,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+          child: ClipRect(
+            child: BackdropFilter(
+              filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+              child: ColoredBox(
+                color: (isDark ? Colors.black : Colors.white)
+                    .withValues(alpha: tintAlpha),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Opacity(
+                        opacity: 1 - progress,
+                        child: Text(
+                          'CURRENT WEATHER',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: colors.onSurfaceVariant,
+                            fontSize: 11,
+                            letterSpacing: 1.1,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
-                    ),
+                      SizedBox(height: ui.lerpDouble(14, 3, progress)),
+                      SizedBox(
+                        width: screenWidth * 0.90,
+                        child: Center(
+                          child: Transform.scale(
+                            scaleX: 0.82,
+                            alignment: Alignment.center,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                '${current.temperature.round()}°',
+                                maxLines: 1,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: isDark
+                                      ? Colors.white
+                                      : const Color(0xFF102A43),
+                                  fontFamily: 'sans-serif-condensed',
+                                  fontSize: temperatureSize,
+                                  height: 0.90,
+                                  fontWeight: weight,
+                                  letterSpacing: letterSpacing,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: ui.lerpDouble(17, 4, progress)),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          PulsarWeatherIcon(
+                            weatherCode: current.weatherCode,
+                            isDay: current.isDay,
+                            size: statusIconSize,
+                            color: colors.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            weatherDescription(current.weatherCode),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: colors.onSurface,
+                              fontFamily: 'sans-serif-medium',
+                              fontSize: statusSize,
+                              height: 1.2,
+                              letterSpacing: -0.2,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
-              SizedBox(height: ui.lerpDouble(16, 4, progress)),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  PulsarWeatherIcon(
-                    weatherCode: current.weatherCode,
-                    isDay: current.isDay,
-                    size: statusIconSize,
-                    color: colors.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    weatherDescription(current.weatherCode),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: colors.onSurface,
-                      fontFamily: 'sans-serif-medium',
-                      fontSize: statusSize,
-                      height: 1.2,
-                      letterSpacing: -0.2,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
         );
       },
