@@ -215,7 +215,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       const SizedBox(height: 22),
                       // The hero is painted once in the Stack and follows
                       // this slot as it scrolls. This slot only preserves layout.
-                      SizedBox(height: 390, key: _heroSlotKey),
+                      KeepAlive(
+                        keepAlive: true,
+                        child: SizedBox(height: 390, key: _heroSlotKey),
+                      ),
                       const SizedBox(height: 14),
                       _EntranceMotion(
                         delay: const Duration(milliseconds: 95),
@@ -379,7 +382,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           child: RepaintBoundary(
                             child: _CurrentConditions(
                               current: snapshot.current,
-                              airQuality: snapshot.airQuality,
                               scrollProgress: _scrollProgress,
                             ),
                           ),
@@ -1993,12 +1995,10 @@ class _MoonInformationSheet extends StatelessWidget {
 class _CurrentConditions extends StatelessWidget {
   const _CurrentConditions({
     required this.current,
-    required this.airQuality,
     required this.scrollProgress,
   });
 
   final CurrentWeather current;
-  final AirQuality? airQuality;
   final ValueListenable<double> scrollProgress;
 
   @override
