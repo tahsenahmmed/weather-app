@@ -3681,10 +3681,10 @@ class _WeatherDetailsPage extends StatelessWidget {
                  _DetailsGrid(current: current, airQuality: airQuality, section: _DetailsGroup.air),
                 const SizedBox(height: 12),
                 Text('Measurements are supplied by Open-Meteo. Some values may be unavailable or model-estimated.', style: TextStyle(color: c.onSurfaceVariant, fontSize: 10, height: 1.5),),
-              ],),),
+              ])),
             ),
           ],
-        ],),
+        ),
     );
   }
 }
@@ -3707,7 +3707,7 @@ class _DetailsHeroStat extends StatelessWidget {
         Text(value, style: TextStyle(color: c.onSurface, fontSize: 20, fontWeight: FontWeight.w700)),
         if (subtitle != null) Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.onSurfaceVariant, fontSize: 9),),
       ],),),
-    ]);
+    ],);
   }
 }
 
@@ -3800,7 +3800,7 @@ class _DetailsGrid extends StatelessWidget {
             ],),
           ),),
       ],);
-    });
+    },);
   }
 }
 
