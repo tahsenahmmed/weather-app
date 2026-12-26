@@ -1965,32 +1965,32 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     final range = maxExtent - minExtent;
     final progress = range <= 0 ? 1.0 : (shrinkOffset / range).clamp(0.0, 1.0);
-    // The same pinned header becomes progressively more glass-like as
-    // the hero compresses. BackdropFilter affects only the scenery behind it,
-    // while the temperature and status remain crisp and fully opaque.
     final blurProgress = Curves.easeInOutCubic.transform(progress);
     final blurSigma = ui.lerpDouble(0, 22, blurProgress)!;
-    final glassTint = (isDark ? Colors.black : Colors.white)
-        .withValues(alpha: ui.lerpDouble(0, isDark ? 0.22 : 0.34, blurProgress)!);
+    final glassTint = (isDark ? Colors.black : Colors.white).withValues(
+      alpha: ui.lerpDouble(0, isDark ? 0.22 : 0.34, blurProgress)!,
+    );
 
-    return Padding(
-      padding: EdgeInsets.only(top: topInset),
-      child: ClipRect(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            BackdropFilter(
-              filter: ui.ImageFilter.blur(
-                sigmaX: blurSigma,
-                sigmaY: blurSigma,
-                tileMode: TileMode.clamp,
-              ),
-              child: const SizedBox.expand(),
+    // Fill the complete pinned region, including the system status-bar inset.
+    // The content alone is inset; the glass treatment extends behind system UI.
+    return ClipRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          BackdropFilter(
+            filter: ui.ImageFilter.blur(
+              sigmaX: blurSigma,
+              sigmaY: blurSigma,
+              tileMode: TileMode.clamp,
             ),
-            ColoredBox(color: glassTint),
-            _CurrentConditions(current: current, progress: progress),
-          ],
-        ),
+            child: const SizedBox.expand(),
+          ),
+          ColoredBox(color: glassTint),
+          Padding(
+            padding: EdgeInsets.only(top: topInset),
+            child: _CurrentConditions(current: current, progress: progress),
+          ),
+        ],
       ),
     );
   }
@@ -2000,6 +2000,85 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
       current != oldDelegate.current ||
       topInset != oldDelegate.topInset ||
       isDark != oldDelegate.isDark;
+}
+
+class _HeroMorphSlot {
+  const _HeroMorphSlot._();
+  static const temperature = _HeroMorphSlot._();
+  static const status = _HeroMorphSlot._();
+}
+
+class _HeroMorphLayoutDelegate extends MultiChildLayoutDelegate {
+  const _HeroMorphLayoutDelegate({required this.progress});
+
+  final double progress;
+
+  @override
+  void performLayout(Size size) {
+    final p = Curves.easeInOutCubic.transform(progress.clamp(0.0, 1.0));
+    final temperatureWidth = ui.lerpDouble(size.width * 0.90, 112, p)!;
+    final statusMaxWidth = ui.lerpDouble(size.width * 0.78, 190, p)!;
+
+    final temperatureSize = layoutChild(
+      _HeroMorphSlot.temperature,
+      BoxConstraints(maxWidth: temperatureWidth, maxHeight: size.height),
+    );
+    final statusSize = layoutChild(
+      _HeroMorphSlot.status,
+      BoxConstraints(maxWidth: statusMaxWidth, maxHeight: size.height),
+    );
+
+    const gap = 9.0;
+    final compactGroupWidth = temperatureSize.width + gap + statusSize.width;
+    final compactLeft = (size.width - compactGroupWidth) / 2;
+
+    final temperatureExpandedCenter = Offset(
+      size.width / 2,
+      size.height * 0.39,
+    );
+    final temperatureCompactCenter = Offset(
+      compactLeft + temperatureSize.width / 2,
+      size.height / 2,
+    );
+    final statusExpandedCenter = Offset(
+      size.width / 2,
+      size.height - statusSize.height / 2 - 10,
+    );
+    final statusCompactCenter = Offset(
+      compactLeft + temperatureSize.width + gap + statusSize.width / 2,
+      size.height / 2,
+    );
+
+    final temperatureCenter = Offset.lerp(
+      temperatureExpandedCenter,
+      temperatureCompactCenter,
+      p,
+    )!;
+    final statusCenter = Offset.lerp(
+      statusExpandedCenter,
+      statusCompactCenter,
+      p,
+    )!;
+
+    positionChild(
+      _HeroMorphSlot.temperature,
+      Offset(
+        temperatureCenter.dx - temperatureSize.width / 2,
+        temperatureCenter.dy - temperatureSize.height / 2,
+      ),
+    );
+    positionChild(
+      _HeroMorphSlot.status,
+      Offset(
+        statusCenter.dx - statusSize.width / 2,
+        statusCenter.dy - statusSize.height / 2,
+      ),
+    );
+  }
+
+  @override
+  bool shouldRelayout(covariant _HeroMorphLayoutDelegate oldDelegate) =>
+      progress != oldDelegate.progress;
 }
 
 class _CurrentConditions extends StatelessWidget {
@@ -2016,151 +2095,113 @@ class _CurrentConditions extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenWidth = MediaQuery.sizeOf(context).width;
+    final p = progress.clamp(0.0, 1.0);
+    final temperatureSize = ui.lerpDouble(300, 56, p)!;
+    final statusIconSize = ui.lerpDouble(34, 22, p)!;
+    final statusSize = ui.lerpDouble(19, 13, p)!;
+    final weightProgress = Curves.easeInCubic.transform(p);
+    final weight = FontWeight.lerp(
+      FontWeight.w100,
+      FontWeight.w600,
+      weightProgress,
+    )!;
+    final letterSpacing = ui.lerpDouble(-7.2, -1.5, p)!;
 
-    final progress = Curves.easeInOutCubic.transform(
-      this.progress.clamp(0.0, 1.0),
-    );
-        final temperatureSize = ui.lerpDouble(300, 56, progress)!;
-        final statusIconSize = ui.lerpDouble(34, 22, progress)!;
-        final statusSize = ui.lerpDouble(19, 13, progress)!;
-        final weightProgress = Curves.easeInCubic.transform(progress);
-        final weight = FontWeight.lerp(
-          FontWeight.w100,
-          FontWeight.w600,
-          weightProgress,
-        )!;
-        final letterSpacing = ui.lerpDouble(-7.2, -1.5, progress)!;
-        final temperatureSlotWidth =
-            ui.lerpDouble(screenWidth * 0.90, 112, progress)!;
-
-        return Padding(
-          padding: EdgeInsets.symmetric(
-            vertical: ui.lerpDouble(26, 3, progress)!,
-          ),
-          child: Wrap(
-            alignment: WrapAlignment.center,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: ui.lerpDouble(12, 9, progress)!,
-            runSpacing: ui.lerpDouble(15, 3, progress)!,
-            children: [
-              SizedBox(
-                width: temperatureSlotWidth,
-                child: Center(
-                  child: Transform.scale(
-                    scaleX: 0.76,
-                    alignment: Alignment.center,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 420),
-                        reverseDuration: const Duration(milliseconds: 300),
-                        switchInCurve: Curves.easeOutCubic,
-                        switchOutCurve: Curves.easeInCubic,
-                        transitionBuilder: (child, animation) {
-                          final slide = Tween<Offset>(
-                            begin: const Offset(0, 0.12),
-                            end: Offset.zero,
-                          ).animate(
-                            CurvedAnimation(
-                              parent: animation,
-                              curve: Curves.easeOutCubic,
-                            ),
-                          );
-                          return FadeTransition(
-                            opacity: animation,
-                            child: SlideTransition(
-                              position: slide,
-                              child: ScaleTransition(
-                                scale: Tween<double>(begin: 0.94, end: 1)
-                                    .animate(animation),
-                                child: child,
-                              ),
-                            ),
-                          );
-                        },
-                        child: Text.rich(
-                          key: ValueKey<int>(current.temperature.round()),
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: '${current.temperature.round()}',
-                                style: TextStyle(
-                                  color: isDark
-                                      ? Colors.white
-                                      : const Color(0xFF102A43),
-                                  fontFamily: 'sans-serif-condensed',
-                                  fontSize: temperatureSize,
-                                  height: 0.94,
-                                  fontWeight: weight,
-                                  letterSpacing: letterSpacing,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                              WidgetSpan(
-                                alignment: PlaceholderAlignment.baseline,
-                                baseline: TextBaseline.alphabetic,
-                                child: Transform.translate(
-                                  offset: Offset(0, -temperatureSize * 0.19),
-                                  child: Text(
-                                    '°',
-                                    style: TextStyle(
-                                      color: isDark
-                                          ? Colors.white
-                                          : const Color(0xFF102A43),
-                                      fontFamily: 'sans-serif-condensed',
-                                      fontSize: temperatureSize * 0.39,
-                                      height: 1,
-                                      fontWeight: weight,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          maxLines: 1,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+    final temperature = SizedBox(
+      width: ui.lerpDouble(screenWidth * 0.90, 112, p)!,
+      child: Center(
+        child: Transform.scale(
+          scaleX: 0.76,
+          alignment: Alignment.center,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text.rich(
+              TextSpan(
                 children: [
-                  PulsarWeatherIcon(
-                    weatherCode: current.weatherCode,
-                    isDay: current.isDay,
-                    size: statusIconSize,
-                    color: colors.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 9),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: ui.lerpDouble(screenWidth * 0.78, 190, progress)!,
+                  TextSpan(
+                    text: '${current.temperature.round()}',
+                    style: TextStyle(
+                      color: isDark ? Colors.white : const Color(0xFF102A43),
+                      fontFamily: 'sans-serif-condensed',
+                      fontSize: temperatureSize,
+                      height: 0.94,
+                      fontWeight: weight,
+                      letterSpacing: letterSpacing,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
-                    child: Text(
-                      weatherDescription(current.weatherCode),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: colors.onSurface,
-                        fontFamily: 'sans-serif-medium',
-                        fontSize: statusSize,
-                        height: 1.2,
-                        letterSpacing: -0.2,
-                        fontWeight: FontWeight.w600,
+                  ),
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.baseline,
+                    baseline: TextBaseline.alphabetic,
+                    child: Transform.translate(
+                      offset: Offset(0, -temperatureSize * 0.19),
+                      child: Text(
+                        '°',
+                        style: TextStyle(
+                          color: isDark ? Colors.white : const Color(0xFF102A43),
+                          fontFamily: 'sans-serif-condensed',
+                          fontSize: temperatureSize * 0.39,
+                          height: 1,
+                          fontWeight: weight,
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
-            ],
+              maxLines: 1,
+              textAlign: TextAlign.center,
+            ),
           ),
-        );
+        ),
+      ),
+    );
+
+    final status = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        PulsarWeatherIcon(
+          weatherCode: current.weatherCode,
+          isDay: current.isDay,
+          size: statusIconSize,
+          color: colors.onSurfaceVariant,
+        ),
+        const SizedBox(width: 9),
+        Flexible(
+          child: Text(
+            weatherDescription(current.weatherCode),
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: colors.onSurface,
+              fontFamily: 'sans-serif-medium',
+              fontSize: statusSize,
+              height: 1.2,
+              letterSpacing: -0.2,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: ui.lerpDouble(8, 0, p)!),
+      child: CustomMultiChildLayout(
+        delegate: _HeroMorphLayoutDelegate(progress: p),
+        children: [
+          LayoutId(id: _HeroMorphSlot.temperature, child: temperature),
+          LayoutId(
+            id: _HeroMorphSlot.status,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: ui.lerpDouble(screenWidth * 0.78, 190, p)!),
+              child: status,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
