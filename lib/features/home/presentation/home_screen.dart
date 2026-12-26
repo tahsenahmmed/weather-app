@@ -187,6 +187,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         pinned: true,
                         delegate: _CurrentConditionsHeaderDelegate(
                           current: snapshot.current,
+                          location: ref.watch(selectedLocationProvider),
                           topInset: MediaQuery.paddingOf(context).top,
                           isDark: Theme.of(context).brightness == Brightness.dark,
                         ),
@@ -461,26 +462,18 @@ class _LocationHeader extends ConsumerWidget {
       children: [
         Expanded(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'WELCOME HOME,',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1.1,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
                 location.name,
+                textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   color: colors.onSurface,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.35,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.55,
                 ),
               ),
               const SizedBox(height: 2),
@@ -488,6 +481,7 @@ class _LocationHeader extends ConsumerWidget {
                 location.subtitle.isEmpty
                     ? 'Your local weather'
                     : location.subtitle,
+                textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -1983,6 +1977,7 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
   });
 
   final CurrentWeather current;
+  final WeatherLocation location;
   final double topInset;
   final bool isDark;
 
@@ -2067,7 +2062,11 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
           ),
           Padding(
             padding: EdgeInsets.only(top: topInset),
-            child: _CurrentConditions(current: current, progress: progress),
+            child: _CurrentConditions(
+              current: current,
+              location: location,
+              progress: progress,
+            ),
           ),
         ],
       ),
@@ -2077,6 +2076,7 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(covariant _CurrentConditionsHeaderDelegate oldDelegate) =>
       current != oldDelegate.current ||
+      location != oldDelegate.location ||
       topInset != oldDelegate.topInset ||
       isDark != oldDelegate.isDark;
 }
@@ -2165,10 +2165,12 @@ class _HeroMorphLayoutDelegate extends MultiChildLayoutDelegate {
 class _CurrentConditions extends StatelessWidget {
   const _CurrentConditions({
     required this.current,
+    required this.location,
     required this.progress,
   });
 
   final CurrentWeather current;
+  final WeatherLocation location;
   final double progress;
 
   @override
@@ -2241,9 +2243,37 @@ class _CurrentConditions extends StatelessWidget {
       ),
     );
 
+    final locationTag = location.name.trim();
+    final locationAbbreviation = locationTag
+        .substring(0, math.min(3, locationTag.length))
+        .toUpperCase();
+
     final status = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        ClipRect(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            widthFactor: p,
+            child: Opacity(
+              opacity: p,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 7),
+                child: Text(
+                  locationAbbreviation,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontFamily: 'sans-serif-medium',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
         PulsarWeatherIcon(
           weatherCode: current.weatherCode,
           isDay: current.isDay,
