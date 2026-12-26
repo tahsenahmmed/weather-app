@@ -3631,7 +3631,9 @@ class _WeatherDetailsPage extends StatelessWidget {
             SliverAppBar(pinned: true, title: const Text('Weather details'), backgroundColor: (dark ? Colors.black : const Color(0xFFF2F6FA)).withValues(alpha: 0.84), surfaceTintColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 40),
-              sliver: SliverList(delegate: SliverChildListDelegate([
+              sliver: SliverList(
+                delegate: SliverChildListDelegate(
+                  [
                 Container(
                   padding: const EdgeInsets.all(22),
                   decoration: BoxDecoration(
@@ -3680,11 +3682,21 @@ class _WeatherDetailsPage extends StatelessWidget {
                 const SizedBox(height: 13),
                  _DetailsGrid(current: current, airQuality: airQuality, section: _DetailsGroup.air),
                 const SizedBox(height: 12),
-                Text('Measurements are supplied by Open-Meteo. Some values may be unavailable or model-estimated.', style: TextStyle(color: c.onSurfaceVariant, fontSize: 10, height: 1.5),),
-              ],)),
+                Text(
+                  'Measurements are supplied by Open-Meteo. Some values may be unavailable or model-estimated.',
+                  style: TextStyle(
+                    color: c.onSurfaceVariant,
+                    fontSize: 10,
+                    height: 1.5,
+                  ),
+                ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
+        ],
       ),
     );
   }
