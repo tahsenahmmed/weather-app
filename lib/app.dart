@@ -155,18 +155,18 @@ class WeatherApp extends StatelessWidget {
                     ? Typography.material2021().white.displayLarge
                     : Typography.material2021().black.displayLarge)
                 ?.copyWith(
-              fontFamily: 'serif',
-              fontWeight: FontWeight.w400,
-              letterSpacing: -1.4,
+              fontFamily: 'sans-serif-medium',
+              fontWeight: FontWeight.w800,
+              letterSpacing: -1.8,
               height: 1.04,
             ),
             displayMedium: (dark
                     ? Typography.material2021().white.displayMedium
                     : Typography.material2021().black.displayMedium)
                 ?.copyWith(
-              fontFamily: 'serif',
-              fontWeight: FontWeight.w400,
-              letterSpacing: -0.9,
+              fontFamily: 'sans-serif-medium',
+              fontWeight: FontWeight.w800,
+              letterSpacing: -1.2,
               height: 1.08,
             ),
             headlineLarge: (dark
@@ -174,16 +174,16 @@ class WeatherApp extends StatelessWidget {
                     : Typography.material2021().black.headlineLarge)
                 ?.copyWith(
               fontFamily: 'sans-serif-medium',
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.7,
             ),
             titleLarge: (dark
                     ? Typography.material2021().white.titleLarge
                     : Typography.material2021().black.titleLarge)
                 ?.copyWith(
               fontFamily: 'sans-serif-medium',
-              fontWeight: FontWeight.w600,
-              letterSpacing: -0.3,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.4,
             ),
             bodyLarge: (dark
                     ? Typography.material2021().white.bodyLarge
