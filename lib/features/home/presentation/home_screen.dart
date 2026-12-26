@@ -460,37 +460,7 @@ class _LocationHeader extends ConsumerWidget {
 
     return Row(
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                location.name,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: colors.onSurface,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.55,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                location.subtitle.isEmpty
-                    ? 'Your local weather'
-                    : location.subtitle,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
+        const Spacer(),
         IconButton.filledTonal(
           tooltip: 'Search city',
           onPressed: () => showModalBottomSheet<void>(
@@ -2275,37 +2245,9 @@ class _CurrentConditions extends StatelessWidget {
       ),
     );
 
-    final locationTag = location.name.trim();
-    final locationAbbreviation = locationTag
-        .substring(0, math.min(3, locationTag.length))
-        .toUpperCase();
-
     final status = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ClipRect(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            widthFactor: p,
-            child: Opacity(
-              opacity: p,
-              child: Padding(
-                padding: const EdgeInsets.only(right: 7),
-                child: Text(
-                  locationAbbreviation,
-                  maxLines: 1,
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                    fontFamily: 'sans-serif-medium',
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.7,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
         PulsarWeatherIcon(
           weatherCode: current.weatherCode,
           isDay: current.isDay,
