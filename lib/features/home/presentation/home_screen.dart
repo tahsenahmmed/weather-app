@@ -2009,7 +2009,7 @@ class _HeroMorphSlot {
 }
 
 class _HeroMorphLayoutDelegate extends MultiChildLayoutDelegate {
-  const _HeroMorphLayoutDelegate({required this.progress});
+  _HeroMorphLayoutDelegate({required this.progress});
 
   final double progress;
 
