@@ -370,15 +370,18 @@ class _EntranceMotionState extends State<_EntranceMotion>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 640),
+      duration: const Duration(milliseconds: 560),
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       if (MediaQuery.of(context).disableAnimations) {
         _controller.value = 1;
         return;
       }
-      _controller.forward();
+      if (widget.delay > Duration.zero) {
+        await Future<void>.delayed(widget.delay);
+      }
+      if (mounted) _controller.forward();
     });
   }
 
@@ -390,22 +393,47 @@ class _EntranceMotionState extends State<_EntranceMotion>
 
   @override
   Widget build(BuildContext context) {
-    final motion = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutQuart,
-    );
-    return FadeTransition(
-      opacity: motion,
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0, 0.035),
-          end: Offset.zero,
-        ).animate(motion),
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 0.975, end: 1).animate(motion),
-          child: widget.child,
-        ),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final screenWidth = MediaQuery.sizeOf(context).width;
+        final cardWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : screenWidth;
+        final isCompactCard = cardWidth < screenWidth * 0.72;
+        final direction = isCompactCard
+            ? (widget.delay.inMilliseconds ~/ 40).isEven
+                ? -1.0
+                : 1.0
+            : 0.0;
+        final travel = (cardWidth * 0.022).clamp(5.0, 11.0).toDouble();
+        final beginOffset = isCompactCard
+            ? Offset(direction * travel / math.max(cardWidth, 1), 0)
+            : Offset(0, travel / math.max(cardWidth, 1));
+        final beginScale = (1 - (cardWidth / screenWidth) * 0.014)
+            .clamp(0.982, 0.991)
+            .toDouble();
+        final motion = CurvedAnimation(
+          parent: _controller,
+          curve: Curves.easeOutCubic,
+        );
+
+        return FadeTransition(
+          opacity: motion,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: beginOffset,
+              end: Offset.zero,
+            ).animate(motion),
+            child: ScaleTransition(
+              scale: Tween<double>(
+                begin: beginScale,
+                end: 1,
+              ).animate(motion),
+              child: widget.child,
+            ),
+          ),
+        );
+      },
     );
   }
 }
