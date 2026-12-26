@@ -1972,6 +1972,7 @@ class _MoonInformationSheet extends StatelessWidget {
 class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
   _CurrentConditionsHeaderDelegate({
     required this.current,
+    required this.location,
     required this.topInset,
     required this.isDark,
   });
