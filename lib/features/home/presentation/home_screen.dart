@@ -679,24 +679,22 @@ class _EntranceMotionState extends State<_EntranceMotion>
 enum _HeaderAction { useCurrentLocation, toggleSaved }
 
 class _HeaderGlassSurface extends StatelessWidget {
-  const _HeaderGlassSurface({required this.child, this.rounded = false});
+  const _HeaderGlassSurface({required this.child});
 
   final Widget child;
-  final bool rounded;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(rounded ? 28 : 100),
+      borderRadius: BorderRadius.circular(100),
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14, tileMode: TileMode.clamp),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: (dark ? Colors.white : Colors.black).withValues(alpha: 0.075),
-            borderRadius: rounded ? BorderRadius.circular(28) : null,
-            shape: rounded ? BoxShape.rectangle : BoxShape.circle,
+            shape: BoxShape.circle,
             border: Border.all(
               color: colors.onSurface.withValues(alpha: dark ? 0.12 : 0.09),
               width: 0.8,
