@@ -480,8 +480,8 @@ class _LocationHeader extends ConsumerWidget {
     final savedLocations = ref.watch(savedLocationsProvider);
 
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        const Spacer(),
         _HeaderGlassSurface(
           child: IconButton(
           tooltip: 'Search city',
