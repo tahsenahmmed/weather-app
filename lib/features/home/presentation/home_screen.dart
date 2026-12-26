@@ -33,23 +33,22 @@ class _WeatherBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     // Open-Meteo uses WMO weather codes. Keep the palette specific to
     // the actual condition instead of grouping every precipitation type.
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final atmosphere = switch (weatherCode) {
-      0 => isDay ? const Color(0xFFB9782F) : const Color(0xFF303B70),
-      1 => isDay ? const Color(0xFF9A7445) : const Color(0xFF35445F),
-      2 => isDay ? const Color(0xFF647D91) : const Color(0xFF303F58),
-      3 => const Color(0xFF53616F),
-      45 || 48 => const Color(0xFF68777D),
-      51 || 53 || 55 => const Color(0xFF456B7D),
-      56 || 57 => const Color(0xFF527486),
-      61 || 63 || 65 => const Color(0xFF244B70),
-      66 || 67 => const Color(0xFF385D7D),
-      71 || 73 || 75 || 77 => const Color(0xFF66869F),
-      80 || 81 || 82 => const Color(0xFF315B78),
-      85 || 86 => const Color(0xFF7892A8),
-      95 || 96 || 99 => const Color(0xFF34345F),
-      _ => const Color(0xFF414B55),
+      0 || 1 => isDay ? const Color(0xFF63B8F5) : const Color(0xFF172D55),
+      2 => isDay ? const Color(0xFF8CB9D8) : const Color(0xFF263D5A),
+      3 => isDay ? const Color(0xFF9AAAB8) : const Color(0xFF303B4A),
+      45 || 48 => isDay ? const Color(0xFFB5C4CC) : const Color(0xFF394B59),
+      51 || 53 || 55 || 56 || 57 => isDay ? const Color(0xFF729EBB) : const Color(0xFF243F59),
+      61 || 63 || 65 || 66 || 67 || 80 || 81 || 82 => isDay ? const Color(0xFF527F9F) : const Color(0xFF1C3550),
+      71 || 73 || 75 || 77 || 85 || 86 => isDay ? const Color(0xFFB7D0E2) : const Color(0xFF526B83),
+      95 || 96 || 99 => isDay ? const Color(0xFF536C91) : const Color(0xFF171F42),
+      _ => isDay ? const Color(0xFF83B8D9) : const Color(0xFF263B55),
     };
-    const base = Color(0xFF000000);
+    final base = isDark ? const Color(0xFF000000) : const Color(0xFFEAF6FF);
+    final horizon = isDark
+        ? Color.lerp(base, atmosphere, 0.48)!
+        : Color.lerp(atmosphere, const Color(0xFFF3FAFF), 0.68)!;
 
     return Stack(
       fit: StackFit.expand,
@@ -62,9 +61,9 @@ class _WeatherBackdrop extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color.lerp(base, atmosphere, isDay ? 0.96 : 0.88)!,
-                Color.lerp(base, atmosphere, 0.46)!,
-                base,
+                isDark ? Color.lerp(base, atmosphere, 0.96)! : atmosphere,
+                isDark ? Color.lerp(base, atmosphere, 0.46)! : horizon,
+                isDark ? base : const Color(0xFFEAF6FF),
               ],
               stops: const [0, 0.48, 1],
             ),
@@ -105,8 +104,8 @@ class _WeatherBackdrop extends StatelessWidget {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          base.withValues(alpha: 0.10),
-                          base.withValues(alpha: 0.04),
+                          (isDark ? base : const Color(0xFFFFFFFF)).withValues(alpha: 0.12),
+                          (isDark ? base : const Color(0xFFFFFFFF)).withValues(alpha: 0.04),
                           Colors.transparent,
                         ],
                         stops: const [0, 0.58, 1],
@@ -1473,7 +1472,14 @@ class _AirPollutantGrid extends StatelessWidget {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF090909),
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? const Color(0xFF090909)
+                      : const Color(0xFFF0F5F9),
+                  border: Border.all(
+                    color: colors.outlineVariant.withValues(
+                      alpha: Theme.of(context).brightness == Brightness.dark ? 0.22 : 0.72,
+                    ),
+                  ),
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: Column(
@@ -1609,7 +1615,7 @@ class _AirDetailValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFF090909), borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)), const SizedBox(height: 4), Text(value, style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w800))]));
+    return Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF090909) : const Color(0xFFF0F5F9), border: Border.all(color: colors.outlineVariant.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.22 : 0.72)), borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)), const SizedBox(height: 4), Text(value, style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w800))]));
   }
 }
 class _WindHumidityRainCard extends StatelessWidget {
@@ -2043,7 +2049,9 @@ class _CurrentConditions extends StatelessWidget {
                       maxLines: 1,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: colors.onSurface,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white
+                            : const Color(0xFF102A43),
                         fontFamily: 'sans-serif-condensed',
                         fontSize: temperatureSize,
                         height: 0.86,
