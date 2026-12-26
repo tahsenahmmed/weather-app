@@ -2044,7 +2044,7 @@ class _CurrentConditions extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: colors.onSurface,
-                        fontFamily: 'sans-serif',
+                        fontFamily: 'sans-serif-condensed',
                         fontSize: temperatureSize,
                         height: 0.86,
                         fontWeight: weight,
