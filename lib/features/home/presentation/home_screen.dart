@@ -30,17 +30,26 @@ class _WeatherBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final isWet = (weatherCode >= 51 && weatherCode <= 67) ||
-        (weatherCode >= 80 && weatherCode <= 86) ||
-        weatherCode >= 95;
+    final isRain = (weatherCode >= 51 && weatherCode <= 67) ||
+        (weatherCode >= 80 && weatherCode <= 82);
+    final isStorm = weatherCode >= 95;
+    final isSnow = weatherCode >= 71 && weatherCode <= 86;
+    final isFog = weatherCode >= 45 && weatherCode <= 48;
     final isClear = weatherCode == 0 || weatherCode == 1;
-    final atmosphere = isWet
-        ? const Color(0xFF527D91)
-        : isClear
-            ? const Color(0xFFD49A52)
-            : const Color(0xFF78949C);
-    final base = colors.surface;
+    final atmosphere = isStorm
+        ? const Color(0xFF283B68)
+        : isSnow
+            ? const Color(0xFF526D88)
+            : isFog
+                ? const Color(0xFF52636B)
+                : isRain
+                    ? const Color(0xFF244F70)
+                    : isClear
+                        ? (isDay
+                            ? const Color(0xFF9A5B20)
+                            : const Color(0xFF252B59))
+                        : const Color(0xFF42616B);
+    const base = Color(0xFF000000);
 
     return Stack(
       fit: StackFit.expand,
@@ -53,8 +62,8 @@ class _WeatherBackdrop extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color.lerp(base, atmosphere, isDay ? 0.105 : 0.075)!,
-                base,
+                Color.lerp(base, atmosphere, isDay ? 0.92 : 0.76)!,
+                Color.lerp(base, atmosphere, 0.34)!,
                 base,
               ],
               stops: const [0, 0.48, 1],
@@ -64,7 +73,7 @@ class _WeatherBackdrop extends StatelessWidget {
         Positioned.fill(
           child: IgnorePointer(
             child: Opacity(
-              opacity: isDay ? 0.19 : 0.12,
+              opacity: isDay ? 0.30 : 0.22,
               child: _WeatherScene(
                 weatherCode: weatherCode,
                 isDay: isDay,
@@ -96,8 +105,8 @@ class _WeatherBackdrop extends StatelessWidget {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          colors.surface.withValues(alpha: 0.28),
-                          colors.surface.withValues(alpha: 0.10),
+                          base.withValues(alpha: 0.10),
+                          base.withValues(alpha: 0.04),
                           Colors.transparent,
                         ],
                         stops: const [0, 0.58, 1],
@@ -127,10 +136,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _handleScroll() {
     if (!_scrollController.hasClients) return;
-    final progress = (_scrollController.offset / 210).clamp(0.0, 1.0);
-    if ((progress - _scrollProgress.value).abs() > 0.008) {
-      _scrollProgress.value = progress;
-    }
+    final progress = (_scrollController.offset / 300).clamp(0.0, 1.0);
+    _scrollProgress.value = progress;
   }
 
   @override
@@ -348,7 +355,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     AnimatedBuilder(
                       animation: _scrollProgress,
                       builder: (context, _) {
-                        final visible = _scrollProgress.value >= 0.72;
+                        final visible = _scrollProgress.value >= 0.86;
                         return Positioned(
                           top: MediaQuery.paddingOf(context).top + 8,
                           left: wide ? 28 : 20,
@@ -1965,13 +1972,16 @@ class _CurrentConditions extends StatelessWidget {
     return AnimatedBuilder(
       animation: scrollProgress,
       builder: (context, _) {
-        final progress = Curves.easeInOutCubic.transform(scrollProgress.value);
-        final temperatureSize = ui.lerpDouble(98, 58, progress)!;
-        final iconSize = ui.lerpDouble(48, 31, progress)!;
-        final statusSize = ui.lerpDouble(19, 14, progress)!;
-        final verticalSpace = ui.lerpDouble(12, 3, progress)!;
-        final weight = FontWeight.lerp(FontWeight.w300, FontWeight.w600, progress)!;
-        return Padding(
+        final progress = Curves.easeOutCubic.transform(scrollProgress.value);
+        final temperatureSize = ui.lerpDouble(132, 56, progress)!;
+        final iconSize = ui.lerpDouble(52, 29, progress)!;
+        final statusSize = ui.lerpDouble(20, 13, progress)!;
+        final verticalSpace = ui.lerpDouble(17, 1, progress)!;
+        final weight = FontWeight.lerp(FontWeight.w200, FontWeight.w700, progress)!;
+        final scrollBlur = math.sin(progress * math.pi) * 0.62;
+        return ImageFiltered(
+          imageFilter: ui.ImageFilter.blur(sigmaX: scrollBlur, sigmaY: scrollBlur),
+          child: Padding(
           padding: EdgeInsets.symmetric(vertical: verticalSpace),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -2016,9 +2026,9 @@ class _CurrentConditions extends StatelessWidget {
                           color: colors.onSurface,
                           fontFamily: 'serif',
                           fontSize: temperatureSize,
-                          height: 0.98,
+                          height: 0.82,
                           fontWeight: weight,
-                          letterSpacing: ui.lerpDouble(-4.8, -2.2, progress),
+                          letterSpacing: ui.lerpDouble(-6.8, -2.0, progress),
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -2048,6 +2058,7 @@ class _CurrentConditions extends StatelessWidget {
               ),
             ],
           ),
+          ),
         );
       },
     );
@@ -2061,20 +2072,10 @@ class _FloatingWeatherHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Material(
-      color: colors.surfaceContainerHigh,
-      elevation: 5,
-      shadowColor: Colors.black.withValues(alpha: 0.18),
-      borderRadius: BorderRadius.circular(24),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 10),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: colors.outlineVariant.withValues(alpha: 0.55),
-          ),
-        ),
-        child: Row(
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 10),
+      color: Colors.transparent,
+      child: Row(
           children: [
             Text(
               '${current.temperature.round()}°',
@@ -2115,7 +2116,6 @@ class _FloatingWeatherHeader extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }
@@ -3601,11 +3601,7 @@ class _WeatherCard extends StatelessWidget {
     final card = Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: title.contains('ALERT')
-          ? colors.tertiaryContainer
-          : title.contains('RAIN')
-              ? colors.secondaryContainer
-              : colors.surfaceContainerHigh,
+      color: const Color(0xFF050505),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(26),
         side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.38)),
