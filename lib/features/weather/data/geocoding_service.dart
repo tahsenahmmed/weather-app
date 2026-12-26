@@ -38,7 +38,7 @@ class GeocodingService {
     );
 
     final address = Map<String, dynamic>.from(
-      response.data['address'] as Map? ?? const {},
+      response.data?['address'] as Map? ?? const {},
     );
     final candidates = [
       address['city'],
