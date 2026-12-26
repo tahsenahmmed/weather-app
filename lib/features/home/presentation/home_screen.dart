@@ -92,18 +92,18 @@ class _WeatherBackdrop extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [Colors.white, Colors.white, Colors.transparent],
-                  stops: [0, 0.42, 1],
+                  stops: [0, 0.48, 1],
                 ).createShader(bounds),
                 child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 13, sigmaY: 13),
+                  filter: ui.ImageFilter.blur(sigmaX: 25, sigmaY: 25, tileMode: TileMode.clamp),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          (isDark ? base : const Color(0xFFFFFFFF)).withValues(alpha: 0.12),
-                          (isDark ? base : const Color(0xFFFFFFFF)).withValues(alpha: 0.04),
+                          (isDark ? const Color(0xFF07111D) : const Color(0xFFF7FBFF)).withValues(alpha: 0.28),
+                          (isDark ? const Color(0xFF07111D) : const Color(0xFFF7FBFF)).withValues(alpha: 0.13),
                           Colors.transparent,
                         ],
                         stops: const [0, 0.58, 1],
@@ -120,6 +120,40 @@ class _WeatherBackdrop extends StatelessWidget {
   }
 }
 
+Future<WeatherLocation> _resolveDeviceLocation() async {
+  var permission = await Geolocator.checkPermission();
+  if (permission == LocationPermission.denied) {
+    permission = await Geolocator.requestPermission();
+  }
+  if (permission == LocationPermission.denied ||
+      permission == LocationPermission.deniedForever) {
+    throw Exception('Location permission was not granted.');
+  }
+  if (!await Geolocator.isLocationServiceEnabled()) {
+    throw Exception('Turn on location services and try again.');
+  }
+
+  final position = await Geolocator.getCurrentPosition(
+    locationSettings: const LocationSettings(
+      accuracy: LocationAccuracy.medium,
+      timeLimit: Duration(seconds: 15),
+    ),
+  );
+  try {
+    return await GeocodingService().reverseGeocode(
+      latitude: position.latitude,
+      longitude: position.longitude,
+    );
+  } catch (_) {
+    return WeatherLocation(
+      name: 'Current area',
+      country: '',
+      latitude: position.latitude,
+      longitude: position.longitude,
+    );
+  }
+}
+
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -130,11 +164,32 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final ScrollController _scrollController = ScrollController();
   bool _locationCompact = false;
+  bool _startupLocationRequested = false;
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_handleScroll);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _requestStartupLocation();
+    });
+  }
+
+  Future<void> _requestStartupLocation() async {
+    if (_startupLocationRequested || !mounted) return;
+    _startupLocationRequested = true;
+    final initialSelection = ref.read(selectedLocationProvider);
+    try {
+      final location = await _resolveDeviceLocation();
+      if (!mounted || !identical(ref.read(selectedLocationProvider), initialSelection)) {
+        return;
+      }
+      ref.read(selectedLocationProvider.notifier).state = location;
+      ref.invalidate(weatherProvider);
+    } catch (_) {
+      // A denied permission or disabled location service must not block
+      // access to the last selected city or the weather dashboard.
+    }
   }
 
   void _handleScroll() {
@@ -687,18 +742,8 @@ class _LocationHeader extends ConsumerWidget {
           permission == LocationPermission.deniedForever) {
         throw Exception('Location permission was not granted.');
       }
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-          timeLimit: Duration(seconds: 15),
-        ),
-      );
-      ref.read(selectedLocationProvider.notifier).state = WeatherLocation(
-        name: 'My location',
-        country: 'Current position',
-        latitude: position.latitude,
-        longitude: position.longitude,
-      );
+      final location = await _resolveDeviceLocation();
+      ref.read(selectedLocationProvider.notifier).state = location;
       ref.invalidate(weatherProvider);
     } catch (error) {
       if (!context.mounted) return;
@@ -2364,16 +2409,40 @@ class _CurrentConditions extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '${current.temperature.round()}',
-                  style: TextStyle(
-                    color: isDark ? Colors.white : const Color(0xFF102A43),
-                    fontFamily: 'sans-serif-condensed',
-                    fontSize: temperatureSize,
-                    height: 0.94,
-                    fontWeight: weight,
-                    letterSpacing: letterSpacing,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 520),
+                  reverseDuration: const Duration(milliseconds: 360),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.24),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  layoutBuilder: (currentChild, previousChildren) => Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      ...previousChildren,
+                      if (currentChild != null) currentChild,
+                    ],
+                  ),
+                  child: Text(
+                    '${current.temperature.round()}',
+                    key: ValueKey(current.temperature.round()),
+                    style: TextStyle(
+                      color: isDark ? Colors.white : const Color(0xFF102A43),
+                      fontFamily: 'sans-serif-condensed',
+                      fontSize: temperatureSize,
+                      height: 0.94,
+                      fontWeight: weight,
+                      letterSpacing: letterSpacing,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
                 Padding(
