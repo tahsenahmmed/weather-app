@@ -192,7 +192,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   color: Theme.of(context).colorScheme.primary,
                   child: ListView(
                     controller: _scrollController,
-                    physics: const AlwaysScrollableScrollPhysics(),
+                    physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+                    cacheExtent: 900,
                     padding: EdgeInsets.fromLTRB(
                       wide ? 28 : 20,
                       MediaQuery.paddingOf(context).top + 18,
@@ -409,7 +410,7 @@ class _EntranceMotionState extends State<_EntranceMotion>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 760),
+      duration: const Duration(milliseconds: 640),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -431,17 +432,17 @@ class _EntranceMotionState extends State<_EntranceMotion>
   Widget build(BuildContext context) {
     final motion = CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeOutCubic,
+      curve: Curves.easeOutQuart,
     );
     return FadeTransition(
       opacity: motion,
       child: SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(0, 0.055),
+          begin: const Offset(0, 0.035),
           end: Offset.zero,
         ).animate(motion),
         child: ScaleTransition(
-          scale: Tween<double>(begin: 0.985, end: 1).animate(motion),
+          scale: Tween<double>(begin: 0.975, end: 1).animate(motion),
           child: widget.child,
         ),
       ),
@@ -2015,7 +2016,7 @@ class _CurrentConditions extends StatelessWidget {
           weightProgress,
         )!;
         final letterSpacing = ui.lerpDouble(-7.2, -1.5, sizeProgress)!;
-        final blur = ui.lerpDouble(0, 9, sizeProgress)!;
+        final blur = ui.lerpDouble(0, 5.5, sizeProgress)!;
 
         return Padding(
           padding: EdgeInsets.symmetric(vertical: verticalSpace),
@@ -2049,8 +2050,34 @@ class _CurrentConditions extends StatelessWidget {
                             alignment: Alignment.center,
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: Text.rich(
-                                TextSpan(
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 420),
+                                reverseDuration: const Duration(milliseconds: 300),
+                                switchInCurve: Curves.easeOutCubic,
+                                switchOutCurve: Curves.easeInCubic,
+                                transitionBuilder: (child, animation) {
+                                  final slide = Tween<Offset>(
+                                    begin: const Offset(0, 0.12),
+                                    end: Offset.zero,
+                                  ).animate(CurvedAnimation(
+                                    parent: animation,
+                                    curve: Curves.easeOutCubic,
+                                  ));
+                                  return FadeTransition(
+                                    opacity: animation,
+                                    child: SlideTransition(
+                                      position: slide,
+                                      child: ScaleTransition(
+                                        scale: Tween<double>(begin: 0.94, end: 1)
+                                            .animate(animation),
+                                        child: child,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: Text.rich(
+                                  key: ValueKey<int>(current.temperature.round()),
+                                  TextSpan(
                                   children: [
                                     TextSpan(
                                       text: '${current.temperature.round()}',
@@ -2089,8 +2116,9 @@ class _CurrentConditions extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                maxLines: 1,
-                                textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  textAlign: TextAlign.center,
+                                  ),
                               ),
                             ),
                           ),
@@ -2601,7 +2629,7 @@ Future<void> _showForecastPopup(
     barrierDismissible: true,
     barrierLabel: 'Close forecast details',
     barrierColor: Colors.transparent,
-    transitionDuration: const Duration(milliseconds: 420),
+    transitionDuration: const Duration(milliseconds: 520),
     pageBuilder: (context, animation, secondaryAnimation) {
       final colors = Theme.of(context).colorScheme;
       final accent = weatherCode >= 95
@@ -2651,17 +2679,17 @@ Future<void> _showForecastPopup(
     transitionBuilder: (context, animation, secondaryAnimation, child) {
       final curved = CurvedAnimation(
         parent: animation,
-        curve: Curves.easeOutQuart,
+        curve: Curves.easeOutCubic,
       );
       return FadeTransition(
         opacity: curved,
         child: SlideTransition(
           position: Tween<Offset>(
-            begin: const Offset(0, 0.035),
+            begin: const Offset(0, 0.022),
             end: Offset.zero,
           ).animate(curved),
           child: ScaleTransition(
-            scale: Tween<double>(begin: 0.965, end: 1).animate(curved),
+            scale: Tween<double>(begin: 0.94, end: 1).animate(curved),
             child: child,
           ),
         ),
