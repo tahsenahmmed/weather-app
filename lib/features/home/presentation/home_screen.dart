@@ -16,6 +16,163 @@ import '../../weather/data/weather_models.dart';
 import '../../radar/presentation/radar_screen.dart';
 
 
+class _WeatherPalette {
+  const _WeatherPalette({
+    required this.primary,
+    required this.secondary,
+    required this.tertiary,
+    required this.deep,
+    required this.glow,
+  });
+
+  final Color primary;
+  final Color secondary;
+  final Color tertiary;
+  final Color deep;
+  final Color glow;
+}
+
+_WeatherPalette _weatherPalette(int code, bool isDay) {
+  // Saturated colors are sampled from the visual character of each sky:
+  // golden sunlight, cyan cloud breaks, steel-blue overcast, teal rain,
+  // glacial snow and electric violet storm light.
+  if (code == 0 || code == 1) {
+    return isDay
+        ? const _WeatherPalette(
+            primary: Color(0xFFFFB52E),
+            secondary: Color(0xFF20A8FF),
+            tertiary: Color(0xFFFF7043),
+            deep: Color(0xFF8C4D12),
+            glow: Color(0xFFFFD166),
+          )
+        : const _WeatherPalette(
+            primary: Color(0xFF9B91FF),
+            secondary: Color(0xFF4C8DFF),
+            tertiary: Color(0xFFFFA6D5),
+            deep: Color(0xFF27265F),
+            glow: Color(0xFF8D9BFF),
+          );
+  }
+  if (code == 2) {
+    return isDay
+        ? const _WeatherPalette(
+            primary: Color(0xFF24C5D8),
+            secondary: Color(0xFFFFB547),
+            tertiary: Color(0xFF6B8DFF),
+            deep: Color(0xFF075B78),
+            glow: Color(0xFF65E5E8),
+          )
+        : const _WeatherPalette(
+            primary: Color(0xFF8C8CFF),
+            secondary: Color(0xFF40C5D8),
+            tertiary: Color(0xFFFF9DCA),
+            deep: Color(0xFF292D70),
+            glow: Color(0xFF8D9BFF),
+          );
+  }
+  if (code == 3) {
+    return const _WeatherPalette(
+      primary: Color(0xFF729DCC),
+      secondary: Color(0xFFB2C9E8),
+      tertiary: Color(0xFF8D8CEB),
+      deep: Color(0xFF304D75),
+      glow: Color(0xFF91B8E8),
+    );
+  }
+  if (code == 45 || code == 48) {
+    return const _WeatherPalette(
+      primary: Color(0xFF8DCFCB),
+      secondary: Color(0xFFB7A8F4),
+      tertiary: Color(0xFFE3D9FF),
+      deep: Color(0xFF426D78),
+      glow: Color(0xFFA5E7DE),
+    );
+  }
+  if (code >= 51 && code <= 57) {
+    return const _WeatherPalette(
+      primary: Color(0xFF28C6C8),
+      secondary: Color(0xFF55A8FF),
+      tertiary: Color(0xFF8BE8D5),
+      deep: Color(0xFF075D70),
+      glow: Color(0xFF48E0D2),
+    );
+  }
+  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) {
+    return const _WeatherPalette(
+      primary: Color(0xFF348BFF),
+      secondary: Color(0xFF22D0E8),
+      tertiary: Color(0xFF7A8CFF),
+      deep: Color(0xFF123E83),
+      glow: Color(0xFF4DBBFF),
+    );
+  }
+  if ((code >= 71 && code <= 77) || code == 85 || code == 86) {
+    return const _WeatherPalette(
+      primary: Color(0xFF8BCBFF),
+      secondary: Color(0xFFC2B8FF),
+      tertiary: Color(0xFF65E0E8),
+      deep: Color(0xFF3B6092),
+      glow: Color(0xFFB5E6FF),
+    );
+  }
+  if (code >= 95 && code <= 99) {
+    return const _WeatherPalette(
+      primary: Color(0xFF9B72FF),
+      secondary: Color(0xFF39C9FF),
+      tertiary: Color(0xFFFFD34E),
+      deep: Color(0xFF35206F),
+      glow: Color(0xFFB18AFF),
+    );
+  }
+  return const _WeatherPalette(
+    primary: Color(0xFF42B8E8),
+    secondary: Color(0xFF8D9BFF),
+    tertiary: Color(0xFFFFC36B),
+    deep: Color(0xFF245C80),
+    glow: Color(0xFF62D5F2),
+  );
+}
+
+ThemeData _weatherReactiveTheme(ThemeData base, CurrentWeather? current) {
+  if (current == null) return base;
+  final palette = _weatherPalette(current.weatherCode, current.isDay);
+  final dark = base.brightness == Brightness.dark;
+  final original = base.colorScheme;
+  Color tint(Color color, double amount) =>
+      Color.lerp(dark ? const Color(0xFF101B2B) : Colors.white, color, amount)!;
+  final scheme = original.copyWith(
+    primary: palette.primary,
+    onPrimary: dark ? const Color(0xFF101522) : Colors.white,
+    primaryContainer: tint(palette.primary, dark ? 0.34 : 0.19),
+    onPrimaryContainer: dark ? Colors.white : palette.deep,
+    secondary: palette.secondary,
+    onSecondary: dark ? const Color(0xFF071522) : Colors.white,
+    secondaryContainer: tint(palette.secondary, dark ? 0.27 : 0.16),
+    onSecondaryContainer: dark ? Colors.white : palette.deep,
+    tertiary: palette.tertiary,
+    onTertiary: dark ? const Color(0xFF171321) : Colors.white,
+    tertiaryContainer: tint(palette.tertiary, dark ? 0.24 : 0.15),
+    onTertiaryContainer: dark ? Colors.white : palette.deep,
+    surface: tint(palette.deep, dark ? 0.34 : 0.055),
+    surfaceContainerLowest: tint(palette.deep, dark ? 0.25 : 0.025),
+    surfaceContainerLow: tint(palette.deep, dark ? 0.39 : 0.065),
+    surfaceContainer: tint(palette.deep, dark ? 0.47 : 0.085),
+    surfaceContainerHigh: tint(palette.deep, dark ? 0.56 : 0.11),
+    surfaceContainerHighest: tint(palette.deep, dark ? 0.64 : 0.15),
+    outlineVariant: Color.lerp(original.outlineVariant, palette.secondary, 0.42)!,
+  );
+  return base.copyWith(
+    colorScheme: scheme,
+    scaffoldBackgroundColor: scheme.surface,
+    cardTheme: base.cardTheme.copyWith(
+      color: scheme.surfaceContainerHigh,
+      shadowColor: palette.deep.withValues(alpha: dark ? 0.48 : 0.22),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: palette.primary),
+  );
+}
+
+
 class _WeatherBackdrop extends StatelessWidget {
   const _WeatherBackdrop({
     required this.child,
@@ -217,7 +374,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+    final reactiveTheme = _weatherReactiveTheme(
+      Theme.of(context),
+      weather.valueOrNull?.current,
+    );
+    return Theme(
+      data: reactiveTheme,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
@@ -440,6 +603,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ),
         ),
+      ),
       ),
       ),
     );
@@ -2400,10 +2564,14 @@ class _CurrentConditions extends StatelessWidget {
       FontWeight.w500,
       weightProgress,
     )!;
+    final weatherPalette = _weatherPalette(current.weatherCode, current.isDay);
     final temperatureColor = (isDark
-            ? Colors.white
-            : const Color(0xFF102A43))
-        .withValues(alpha: ui.lerpDouble(0.70, 0.86, p)!);
+            ? Color.lerp(Colors.white, weatherPalette.glow, 0.42)!
+            : Color.lerp(weatherPalette.deep, weatherPalette.primary, 0.34)!)
+        .withValues(alpha: ui.lerpDouble(0.82, 0.96, p)!);
+    final temperatureGlow = weatherPalette.glow.withValues(
+      alpha: ui.lerpDouble(0.30, 0.48, p)!,
+    );
     final letterSpacing = ui.lerpDouble(-6.4, -1.1, p)!;
 
     // Location is presented in the floating bottom-left control, not above
@@ -2455,6 +2623,18 @@ class _CurrentConditions extends StatelessWidget {
                       fontWeight: weight,
                       letterSpacing: letterSpacing,
                       fontFeatures: const [FontFeature.tabularFigures()],
+                      shadows: [
+                        Shadow(
+                          color: temperatureGlow,
+                          blurRadius: ui.lerpDouble(30, 12, p)!,
+                          offset: const Offset(0, 3),
+                        ),
+                        Shadow(
+                          color: weatherPalette.primary.withValues(alpha: 0.18),
+                          blurRadius: 4,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -2474,6 +2654,9 @@ class _CurrentConditions extends StatelessWidget {
                         fontSize: temperatureSize * 0.36,
                         height: 1,
                         fontWeight: weight,
+                        shadows: [
+                          Shadow(color: temperatureGlow, blurRadius: 16),
+                        ],
                       ),
                     ),
                   ),
@@ -2962,11 +3145,22 @@ class _ForecastDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Scaffold(
-      backgroundColor: isDark ? Colors.black : const Color(0xFFF4F8FC),
+    final palette = _weatherPalette(weatherCode, true);
+    final base = Theme.of(context);
+    final detailTheme = _weatherReactiveTheme(base, null).copyWith(
+      colorScheme: base.colorScheme.copyWith(
+        primary: palette.primary,
+        secondary: palette.secondary,
+        tertiary: palette.tertiary,
+      ),
+    );
+    return Theme(
+      data: detailTheme,
+      child: Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: const Text('Weather information'),
-        backgroundColor: isDark ? Colors.black : const Color(0xFFF4F8FC),
+        backgroundColor: Theme.of(context).colorScheme.surface,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
       ),
@@ -2975,6 +3169,7 @@ class _ForecastDetailPage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 36),
           children: [content],
         ),
+      ),
       ),
     );
   }
@@ -4130,29 +4325,28 @@ class _WeatherCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: dark
-              ? const [Color(0xFF263B50), Color(0xFF17283A), Color(0xFF101D2B)]
-              : const [Color(0xFFFFFFFF), Color(0xFFF3F8FC), Color(0xFFE8F1F8)],
+          colors: [
+            colors.surfaceContainerHighest,
+            colors.surfaceContainerHigh,
+            colors.surfaceContainerLow,
+          ],
           stops: const [0, 0.48, 1],
         ),
         border: Border.all(
           color: dark
-              ? Colors.white.withValues(alpha: 0.17)
-              : Colors.white.withValues(alpha: 0.92),
+              ? colors.primary.withValues(alpha: 0.46)
+              : colors.primary.withValues(alpha: 0.30),
           width: 1.1,
         ),
         boxShadow: [
           BoxShadow(
-            color: dark
-                ? const Color(0xFF000000).withValues(alpha: 0.38)
-                : const Color(0xFF54738D).withValues(alpha: 0.17),
-            blurRadius: 22,
+            color: colors.primary.withValues(alpha: dark ? 0.20 : 0.13),
+            blurRadius: 26,
+            spreadRadius: 1,
             offset: const Offset(0, 11),
           ),
           BoxShadow(
-            color: dark
-                ? const Color(0xFF91B7D5).withValues(alpha: 0.10)
-                : Colors.white.withValues(alpha: 0.95),
+            color: colors.secondary.withValues(alpha: dark ? 0.12 : 0.30),
             blurRadius: 1,
             offset: const Offset(0, -1),
           ),
@@ -4176,9 +4370,9 @@ class _WeatherCard extends StatelessWidget {
             Text(
               title,
               style: TextStyle(
-                color: colors.onSurfaceVariant,
+                color: colors.primary,
                 fontSize: 12,
-                letterSpacing: 0.8,
+                letterSpacing: 0.9,
                 fontWeight: FontWeight.w700,
               ),
             ),
