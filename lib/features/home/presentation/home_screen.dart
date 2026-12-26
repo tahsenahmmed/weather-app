@@ -2427,7 +2427,7 @@ class PulsarWeatherIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final slug = _pulsarWeatherSlug(weatherCode, isDay: isDay);
     const pixels = 100;
-    final url = 'https://img.icons8.com/pulsar-color/$pixels/$slug.jpg';
+    final url = 'https://img.icons8.com/pulsar-color/$pixels/$slug.png';
     return Image.network(
       url,
       width: size,
