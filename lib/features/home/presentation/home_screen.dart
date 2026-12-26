@@ -2002,11 +2002,7 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
       isDark != oldDelegate.isDark;
 }
 
-class _HeroMorphSlot {
-  const _HeroMorphSlot._();
-  static const temperature = _HeroMorphSlot._();
-  static const status = _HeroMorphSlot._();
-}
+enum _HeroMorphSlot { temperature, status }
 
 class _HeroMorphLayoutDelegate extends MultiChildLayoutDelegate {
   _HeroMorphLayoutDelegate({required this.progress});
