@@ -22,7 +22,9 @@ class CurrentWeather {
   factory CurrentWeather.fromJson(Map<String, dynamic> json) {
     final values = <String, double?>{};
     for (final entry in json.entries) {
-      if (entry.value is num) values[entry.key] = (entry.value as num).toDouble();
+      if (entry.value is num) {
+        values[entry.key] = (entry.value as num).toDouble();
+      }
     }
     return CurrentWeather(
       time: DateTime.parse(json['time'] as String),
@@ -72,7 +74,10 @@ class DayForecast {
 }
 
 class AirQualityHour {
-  const AirQualityHour({required this.time, required this.values});
+  const AirQualityHour({
+    required this.time,
+    required this.values,
+  });
 
   final DateTime time;
   final Map<String, double?> values;
@@ -99,7 +104,9 @@ class AirQuality {
   }) {
     final values = <String, double?>{};
     for (final entry in json.entries) {
-      if (entry.value is num) values[entry.key] = (entry.value as num).toDouble();
+      if (entry.value is num) {
+        values[entry.key] = (entry.value as num).toDouble();
+      }
     }
     return AirQuality(
       time: DateTime.parse(json['time'] as String),
@@ -145,12 +152,15 @@ List<HourForecast> buildHourlyForecast(
 }) {
   final times = (hourlyData['time'] as List).cast<String>();
   final currentHour = DateTime(
-    current.time.year, current.time.month, current.time.day, current.time.hour,
+    current.time.year,
+    current.time.month,
+    current.time.day,
+    current.time.hour,
   );
   final forecasts = <HourForecast>[];
 
   // The API's hourly value for the current clock-hour is a model estimate.
-  // Use observed current conditions for the "Now" point so every dashboard
+  // Use the observed current conditions for the "Now" point so every dashboard
   // surface displays the same temperature and condition.
   final currentValues = <String, double?>{...current.values};
   final currentHourIndex = times.indexWhere((raw) {
@@ -161,19 +171,22 @@ List<HourForecast> buildHourlyForecast(
         time.hour == currentHour.hour;
   });
   if (currentHourIndex >= 0) {
-    final probability = (hourlyData['precipitation_probability'] as List?) ;
-    if (probability != null && currentHourIndex < probability.length &&
+    final probability = hourlyData['precipitation_probability'] as List?;
+    if (probability != null &&
+        currentHourIndex < probability.length &&
         probability[currentHourIndex] is num) {
       currentValues['precipitation_probability'] =
           (probability[currentHourIndex] as num).toDouble();
     }
   }
-  forecasts.add(HourForecast(
-    time: current.time,
-    values: currentValues,
-    weatherCode: current.weatherCode,
-    isDay: current.isDay,
-  ));
+  forecasts.add(
+    HourForecast(
+      time: current.time,
+      values: currentValues,
+      weatherCode: current.weatherCode,
+      isDay: current.isDay,
+    ),
+  );
 
   for (var i = 0; i < times.length; i++) {
     final time = DateTime.parse(times[i]);
@@ -186,12 +199,14 @@ List<HourForecast> buildHourlyForecast(
         values[entry.key] = (list[i] as num).toDouble();
       }
     }
-    forecasts.add(HourForecast(
-      time: time,
-      values: values,
-      weatherCode: (values['weather_code'] ?? 0).round(),
-      isDay: (values['is_day'] ?? 0) == 1,
-    ));
+    forecasts.add(
+      HourForecast(
+        time: time,
+        values: values,
+        weatherCode: (values['weather_code'] ?? 0).round(),
+        isDay: (values['is_day'] ?? 0) == 1,
+      ),
+    );
     if (forecasts.length >= limit) break;
   }
   return forecasts.take(limit).toList();
