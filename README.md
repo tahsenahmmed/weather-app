@@ -58,7 +58,7 @@ flutter build web --release
 
 ## Icon credits
 
-Weather condition icons use the [Pulsar Line weather icon collection](https://icons8.com/icons/set/weather--style-pulsar-line) by [Icons8](https://icons8.com/). Icons are loaded from the collection's official image CDN and recolored to match the app's monochrome light and AMOLED-dark themes. Review the [Icons8 license](https://icons8.com/vue-static/landings/pricing/icons8-license.pdf) before redistributing or publishing the app; attribution and usage terms depend on the account/license used.
+Weather condition icons use the [Pulsar Gradient weather icon collection](https://icons8.com/icons/set/weather--style-pulsar-gradient) by [Icons8](https://icons8.com/). Icons are loaded from the collection's official image CDN. Review the [Icons8 license](https://icons8.com/vue-static/landings/pricing/icons8-license.pdf) before redistributing or publishing the app; attribution and usage terms depend on the account/license used. Review the [Icons8 license](https://icons8.com/vue-static/landings/pricing/icons8-license.pdf) before redistributing or publishing the app; attribution and usage terms depend on the account/license used.
 
 ## Data
 
