@@ -2634,17 +2634,17 @@ class _CurrentConditions extends StatelessWidget {
     // A light, modern display face gives the hero an airy editorial feel.
     // Its translucency gently increases as it settles into the compact bar.
     final weight = FontWeight.lerp(
-      FontWeight.w300,
-      FontWeight.w500,
+      FontWeight.w200,
+      FontWeight.w400,
       weightProgress,
     )!;
     final weatherPalette = _weatherPalette(current.weatherCode, current.isDay);
     final temperatureColor = (isDark
-            ? Color.lerp(Colors.white, weatherPalette.glow, 0.42)!
-            : Color.lerp(weatherPalette.deep, weatherPalette.primary, 0.34)!)
-        .withValues(alpha: ui.lerpDouble(0.82, 0.96, p)!);
+            ? Color.lerp(Colors.white, weatherPalette.glow, 0.30)!
+            : Color.lerp(Colors.white, weatherPalette.deep, 0.18)!)
+        .withValues(alpha: ui.lerpDouble(0.72, 0.94, p)!);
     final temperatureGlow = weatherPalette.glow.withValues(
-      alpha: ui.lerpDouble(0.30, 0.48, p)!,
+      alpha: ui.lerpDouble(0.22, 0.40, p)!,
     );
     final letterSpacing = ui.lerpDouble(-6.4, -1.1, p)!;
 
@@ -4382,66 +4382,94 @@ class _WeatherCard extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final card = Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(27),
+        borderRadius: BorderRadius.circular(30),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            colors.surfaceContainerHighest,
-            colors.surfaceContainerHigh,
-            colors.surfaceContainerLow,
+            Color.alphaBlend(colors.primary.withValues(alpha: dark ? 0.13 : 0.075), colors.surfaceContainerHigh),
+            colors.surfaceContainerHigh.withValues(alpha: 0.96),
+            Color.alphaBlend(colors.secondary.withValues(alpha: dark ? 0.075 : 0.045), colors.surfaceContainerLow),
           ],
-          stops: const [0, 0.48, 1],
+          stops: const [0, 0.52, 1],
         ),
         border: Border.all(
-          color: dark
-              ? colors.primary.withValues(alpha: 0.46)
-              : colors.primary.withValues(alpha: 0.30),
-          width: 1.1,
+          color: colors.primary.withValues(alpha: dark ? 0.25 : 0.20),
+          width: 0.9,
         ),
         boxShadow: [
           BoxShadow(
-            color: colors.primary.withValues(alpha: dark ? 0.20 : 0.13),
-            blurRadius: 26,
-            spreadRadius: 1,
-            offset: const Offset(0, 11),
+            color: colors.primary.withValues(alpha: dark ? 0.13 : 0.075),
+            blurRadius: 30,
+            spreadRadius: -4,
+            offset: const Offset(0, 14),
           ),
           BoxShadow(
-            color: colors.secondary.withValues(alpha: dark ? 0.12 : 0.30),
-            blurRadius: 1,
-            offset: const Offset(0, -1),
+            color: Colors.black.withValues(alpha: dark ? 0.16 : 0.035),
+            blurRadius: 18,
+            offset: const Offset(0, 7),
           ),
         ],
       ),
-      child: Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      color: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(26),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: dark ? 0.20 : 0.30)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(22),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(29),
+        child: Stack(
           children: [
-            Text(
-              title,
-              style: TextStyle(
-                color: colors.primary,
-                fontSize: 12,
-                letterSpacing: 0.9,
-                fontWeight: FontWeight.w700,
+            Positioned(
+              top: -64,
+              right: -48,
+              child: IgnorePointer(
+                child: Container(
+                  width: 164,
+                  height: 164,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [colors.primary.withValues(alpha: dark ? 0.13 : 0.09), Colors.transparent],
+                    ),
+                  ),
+                ),
               ),
             ),
-            const SizedBox(height: 17),
-            child,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(21, 20, 21, 21),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 5,
+                        height: 15,
+                        decoration: BoxDecoration(
+                          color: colors.primary,
+                          borderRadius: BorderRadius.circular(8),
+                          boxShadow: [BoxShadow(color: colors.primary.withValues(alpha: 0.35), blurRadius: 9)],
+                        ),
+                      ),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            color: colors.onSurfaceVariant.withValues(alpha: 0.92),
+                            fontSize: 10,
+                            letterSpacing: 1.35,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      if (enablePopup)
+                        Icon(Icons.north_east_rounded, size: 14, color: colors.onSurfaceVariant.withValues(alpha: 0.55)),
+                    ],
+                  ),
+                  const SizedBox(height: 19),
+                  child,
+                ],
+              ),
+            ),
           ],
         ),
-      ),
       ),
     );
 
