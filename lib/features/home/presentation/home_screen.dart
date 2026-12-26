@@ -2000,7 +2000,9 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
     final range = maxExtent - minExtent;
     final progress = range <= 0 ? 1.0 : (shrinkOffset / range).clamp(0.0, 1.0);
     final blurProgress = Curves.easeInOutCubic.transform(progress);
-    final blurSigma = ui.lerpDouble(0, 26, blurProgress)!;
+    // Keep the blur kernel stable while scrolling. Continuously changing a
+    // BackdropFilter sigma forces expensive re-rasterization on every frame.
+    const blurSigma = 18.0;
     final tintAlpha = ui.lerpDouble(0, isDark ? 0.24 : 0.36, blurProgress)!;
     final glassColor = isDark ? Colors.black : Colors.white;
 
@@ -2027,13 +2029,16 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
                   (topInset + 210).clamp(0.0, bounds.height) / bounds.height,
                 ],
               ).createShader(bounds),
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(
-                  sigmaX: blurSigma,
-                  sigmaY: blurSigma,
-                  tileMode: TileMode.clamp,
+              child: Opacity(
+                opacity: blurProgress,
+                child: BackdropFilter(
+                  filter: ui.ImageFilter.blur(
+                    sigmaX: blurSigma,
+                    sigmaY: blurSigma,
+                    tileMode: TileMode.clamp,
+                  ),
+                  child: const SizedBox.expand(),
                 ),
-                child: const SizedBox.expand(),
               ),
             ),
           ),
@@ -2085,7 +2090,9 @@ class _HeroMorphLayoutDelegate extends MultiChildLayoutDelegate {
 
   @override
   void performLayout(Size size) {
-    final p = Curves.easeInOutCubic.transform(progress.clamp(0.0, 1.0));
+    // The caller already applies the shared easing curve to every hero
+    // property. Do not ease the layout a second time.
+    final p = progress.clamp(0.0, 1.0);
     final temperatureWidth = ui.lerpDouble(size.width * 0.90, 112, p)!;
     final statusMaxWidth = ui.lerpDouble(size.width * 0.78, 190, p)!;
 
@@ -2129,18 +2136,10 @@ class _HeroMorphLayoutDelegate extends MultiChildLayoutDelegate {
       statusCompactCenter,
       p,
     )!;
-    final temperatureBottom =
-        temperatureCenter.dy + temperatureSize.height / 2;
-    final statusCenter = Offset(
-      interpolatedStatusCenter.dx,
-      math.max(
-        interpolatedStatusCenter.dy,
-        temperatureBottom + ui.lerpDouble(12, 0, p)!,
-      ).clamp(
-        statusSize.height / 2,
-        size.height - statusSize.height / 2,
-      ),
-    );
+    // Both positions share the same eased progress. The previous collision
+    // clamp forced the status label below the temperature even at the fully
+    // collapsed horizontal layout, creating a visible last-moment jump.
+    final statusCenter = interpolatedStatusCenter;
 
     positionChild(
       _HeroMorphSlot.temperature,
@@ -2177,7 +2176,9 @@ class _CurrentConditions extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final p = progress.clamp(0.0, 1.0);
+    final p = Curves.easeInOutCubic.transform(
+      progress.clamp(0.0, 1.0),
+    );
     final temperatureSize = ui.lerpDouble(300, 56, p)!;
     final statusIconSize = ui.lerpDouble(34, 22, p)!;
     final statusSize = ui.lerpDouble(19, 13, p)!;
@@ -2676,17 +2677,15 @@ class _AnimatedWeatherIconState extends State<_AnimatedWeatherIcon>
 Future<void> _showForecastPopup(
   BuildContext context,
   int weatherCode,
-  Widget content, {
-  String? heroTag,
-}) async {
+  Widget content,
+) async {
   await Navigator.of(context).push<void>(
     PageRouteBuilder<void>(
-      transitionDuration: const Duration(milliseconds: 520),
-      reverseTransitionDuration: const Duration(milliseconds: 380),
+      transitionDuration: const Duration(milliseconds: 420),
+      reverseTransitionDuration: const Duration(milliseconds: 320),
       pageBuilder: (_, __, ___) => _ForecastDetailPage(
         weatherCode: weatherCode,
         content: content,
-        heroTag: heroTag,
       ),
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         final curved = CurvedAnimation(
@@ -2696,22 +2695,12 @@ Future<void> _showForecastPopup(
         );
         return FadeTransition(
           opacity: curved,
-          child: AnimatedBuilder(
-            animation: curved,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.035),
+              end: Offset.zero,
+            ).animate(curved),
             child: child,
-            builder: (context, child) {
-              final t = curved.value;
-              final scale = 0.965 + (0.035 * t);
-              final radius = 30 * (1 - t);
-              return Transform.scale(
-                scale: scale,
-                alignment: Alignment.center,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(radius),
-                  child: child,
-                ),
-              );
-            },
           ),
         );
       },
@@ -2723,12 +2712,10 @@ class _ForecastDetailPage extends StatelessWidget {
   const _ForecastDetailPage({
     required this.weatherCode,
     required this.content,
-    this.heroTag,
   });
 
   final int weatherCode;
   final Widget content;
-  final String? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -2744,20 +2731,7 @@ class _ForecastDetailPage extends StatelessWidget {
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 36),
-          children: [
-            if (heroTag != null)
-              Hero(
-                tag: heroTag!,
-                createRectTween: (begin, end) =>
-                    MaterialRectArcTween(begin: begin, end: end),
-                child: Material(
-                  color: Colors.transparent,
-                  child: content,
-                ),
-              )
-            else
-              content,
-          ],
+          children: [content],
         ),
       ),
     );
@@ -4016,17 +3990,8 @@ class _WeatherCard extends StatelessWidget {
             child,
           ],
         ),
-        heroTag: 'weather-card-$title',
       ),
-      child: Hero(
-        tag: 'weather-card-$title',
-        createRectTween: (begin, end) =>
-            MaterialRectArcTween(begin: begin, end: end),
-        child: Material(
-          color: Colors.transparent,
-          child: card,
-        ),
-      ),
+      child: card,
     );
   }
 }
