@@ -165,18 +165,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       floatingActionButton: weather.hasValue
           ? Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _FloatingLocationPill(
-                    location: ref.watch(selectedLocationProvider),
-                    compact: _locationCompact,
-                  ),
-                  const SizedBox(width: 8),
-                  _LocationHeader(
-                    location: ref.watch(selectedLocationProvider),
-                  ),
-                ],
+              child: SizedBox(
+                width: MediaQuery.sizeOf(context).width - 32,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _FloatingLocationPill(
+                      location: ref.watch(selectedLocationProvider),
+                      compact: _locationCompact,
+                    ),
+                    _LocationHeader(
+                      location: ref.watch(selectedLocationProvider),
+                    ),
+                  ],
+                ),
               ),
             )
           : null,
@@ -2297,28 +2299,9 @@ class _CurrentConditions extends StatelessWidget {
     )!;
     final letterSpacing = ui.lerpDouble(-7.2, -1.5, p)!;
 
-    final locationTitle = Opacity(
-      // The city belongs to the expanded hero. Let it recede before the
-      // compact temperature/status bar reaches its final position.
-      opacity: (1 - Curves.easeInCubic.transform(p)).clamp(0.0, 1.0),
-      child: SizedBox(
-        width: ui.lerpDouble(screenWidth * 0.82, 92, p)!,
-        child: Text(
-          location.name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: colors.onSurface,
-            fontFamily: 'sans-serif-medium',
-            fontSize: ui.lerpDouble(21, 11, p)!,
-            fontWeight: FontWeight.lerp(FontWeight.w600, FontWeight.w800, p),
-            letterSpacing: ui.lerpDouble(-0.5, 0.1, p)!,
-            height: 1,
-          ),
-        ),
-      ),
-    );
+    // Location is presented in the floating bottom-left control, not above
+    // the temperature inside the hero.
+    const locationTitle = SizedBox.shrink();
 
     final temperature = SizedBox(
       width: ui.lerpDouble(screenWidth * 0.90, 112, p)!,
@@ -2351,7 +2334,7 @@ class _CurrentConditions extends StatelessWidget {
                   child: Transform.translate(
                     // Text's smaller font has proportionally larger ascent
                     // space. Lift the glyph enough to sit as a true superscript.
-                    offset: Offset(0, -temperatureSize * 0.20),
+                    offset: Offset(0, -temperatureSize * 0.08),
                     child: Text(
                       '°',
                       style: TextStyle(
