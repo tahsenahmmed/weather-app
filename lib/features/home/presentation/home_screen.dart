@@ -2000,78 +2000,103 @@ class _CurrentConditions extends StatelessWidget {
     return AnimatedBuilder(
       animation: scrollProgress,
       builder: (context, _) {
-        // Scroll-linked values update once per rendered frame. Easing is
-        // applied to presentation only; the scroll position itself stays
-        // perfectly synchronized with the user's finger.
         final rawProgress = scrollProgress.value.clamp(0.0, 1.0);
-        final progress = Curves.easeInOutCubic.transform(rawProgress);
-        final temperatureSize = ui.lerpDouble(300, 56, progress)!;
-        final statusIconSize = ui.lerpDouble(34, 22, progress)!;
-        final statusSize = ui.lerpDouble(19, 13, progress)!;
-        final verticalSpace = ui.lerpDouble(23, 2, progress)!;
-        final weight = FontWeight.lerp(FontWeight.w100, FontWeight.w800, progress)!;
-        final letterSpacing = ui.lerpDouble(-7.0, -1.6, progress)!;
-        final blur = ui.lerpDouble(0, 11, progress)!;
-        final tintAlpha = progress * (isDark ? 0.13 : 0.20);
+        final sizeProgress = Curves.easeInOutCubic.transform(rawProgress);
+        // Weight changes on a slower curve so the hero starts delicate and
+        // gains visual strength gradually instead of becoming bold too soon.
+        final weightProgress = Curves.easeInCubic.transform(rawProgress);
+        final temperatureSize = ui.lerpDouble(300, 56, sizeProgress)!;
+        final statusIconSize = ui.lerpDouble(34, 22, sizeProgress)!;
+        final statusSize = ui.lerpDouble(19, 13, sizeProgress)!;
+        final verticalSpace = ui.lerpDouble(26, 2, sizeProgress)!;
+        final weight = FontWeight.lerp(
+          FontWeight.w100,
+          FontWeight.w600,
+          weightProgress,
+        )!;
+        final letterSpacing = ui.lerpDouble(-7.2, -1.5, sizeProgress)!;
+        final blur = ui.lerpDouble(0, 9, sizeProgress)!;
 
         return Padding(
           padding: EdgeInsets.symmetric(vertical: verticalSpace),
           child: ClipRect(
-            child: BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-              child: ColoredBox(
-                color: (isDark ? Colors.black : Colors.white)
-                    .withValues(alpha: tintAlpha),
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (bounds) => const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.transparent,
+                  Colors.white,
+                  Colors.white,
+                  Colors.transparent,
+                ],
+                stops: [0, 0.18, 0.82, 1],
+              ).createShader(bounds),
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  padding: const EdgeInsets.symmetric(vertical: 5),
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Opacity(
-                        opacity: 1 - progress,
-                        child: Text(
-                          'CURRENT WEATHER',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: colors.onSurfaceVariant,
-                            fontSize: 11,
-                            letterSpacing: 1.1,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: ui.lerpDouble(14, 3, progress)),
                       SizedBox(
                         width: screenWidth * 0.90,
                         child: Center(
                           child: Transform.scale(
-                            scaleX: 0.82,
+                            scaleX: 0.76,
                             alignment: Alignment.center,
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: Text(
-                                '${current.temperature.round()}°',
-                                maxLines: 1,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: isDark
-                                      ? Colors.white
-                                      : const Color(0xFF102A43),
-                                  fontFamily: 'sans-serif-condensed',
-                                  fontSize: temperatureSize,
-                                  height: 0.90,
-                                  fontWeight: weight,
-                                  letterSpacing: letterSpacing,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
+                              child: Text.rich(
+                                TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: '${current.temperature.round()}',
+                                      style: TextStyle(
+                                        color: isDark
+                                            ? Colors.white
+                                            : const Color(0xFF102A43),
+                                        fontFamily: 'sans-serif-condensed',
+                                        fontSize: temperatureSize,
+                                        height: 0.94,
+                                        fontWeight: weight,
+                                        letterSpacing: letterSpacing,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                    WidgetSpan(
+                                      alignment: PlaceholderAlignment.baseline,
+                                      baseline: TextBaseline.alphabetic,
+                                      child: Transform.translate(
+                                        offset: Offset(0, -temperatureSize * 0.19),
+                                        child: Text(
+                                          '°',
+                                          style: TextStyle(
+                                            color: isDark
+                                                ? Colors.white
+                                                : const Color(0xFF102A43),
+                                            fontFamily: 'sans-serif-condensed',
+                                            fontSize: temperatureSize * 0.39,
+                                            height: 1,
+                                            fontWeight: weight,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                                   ],
                                 ),
+                                maxLines: 1,
+                                textAlign: TextAlign.center,
                               ),
                             ),
                           ),
                         ),
                       ),
-                      SizedBox(height: ui.lerpDouble(17, 4, progress)),
+                      SizedBox(height: ui.lerpDouble(19, 4, sizeProgress)),
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.center,
