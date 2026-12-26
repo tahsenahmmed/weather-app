@@ -140,17 +140,44 @@ String weatherDescription(int code) {
 
 List<HourForecast> buildHourlyForecast(
   Map<String, dynamic> hourlyData,
-  DateTime currentTime, {
+  CurrentWeather current, {
   int limit = 24,
 }) {
   final times = (hourlyData['time'] as List).cast<String>();
   final currentHour = DateTime(
-    currentTime.year, currentTime.month, currentTime.day, currentTime.hour,
+    current.time.year, current.time.month, current.time.day, current.time.hour,
   );
   final forecasts = <HourForecast>[];
+
+  // The API's hourly value for the current clock-hour is a model estimate.
+  // Use observed current conditions for the "Now" point so every dashboard
+  // surface displays the same temperature and condition.
+  final currentValues = <String, double?>{...current.values};
+  final currentHourIndex = times.indexWhere((raw) {
+    final time = DateTime.parse(raw);
+    return time.year == currentHour.year &&
+        time.month == currentHour.month &&
+        time.day == currentHour.day &&
+        time.hour == currentHour.hour;
+  });
+  if (currentHourIndex >= 0) {
+    final probability = (hourlyData['precipitation_probability'] as List?) ;
+    if (probability != null && currentHourIndex < probability.length &&
+        probability[currentHourIndex] is num) {
+      currentValues['precipitation_probability'] =
+          (probability[currentHourIndex] as num).toDouble();
+    }
+  }
+  forecasts.add(HourForecast(
+    time: current.time,
+    values: currentValues,
+    weatherCode: current.weatherCode,
+    isDay: current.isDay,
+  ));
+
   for (var i = 0; i < times.length; i++) {
     final time = DateTime.parse(times[i]);
-    if (time.isBefore(currentHour)) continue;
+    if (!time.isAfter(currentHour)) continue;
     final values = <String, double?>{};
     for (final entry in hourlyData.entries) {
       if (entry.key == 'time' || entry.value is! List) continue;
@@ -164,9 +191,8 @@ List<HourForecast> buildHourlyForecast(
       values: values,
       weatherCode: (values['weather_code'] ?? 0).round(),
       isDay: (values['is_day'] ?? 0) == 1,
-    ),
-    );
+    ));
     if (forecasts.length >= limit) break;
   }
-  return forecasts;
+  return forecasts.take(limit).toList();
 }
