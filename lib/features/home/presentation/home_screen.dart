@@ -1465,7 +1465,7 @@ class _ComfortAirCard extends StatelessWidget {
                   width: 30,
                   height: 30,
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF101010) : const Color(0xFFF1F1F1),
+                    color: colors.primary.withValues(alpha: isDark ? 0.22 : 0.13),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(Icons.thermostat_rounded, color: colors.onSurface, size: 18),
@@ -1490,7 +1490,7 @@ class _ComfortAirCard extends StatelessWidget {
                     icon: Icons.device_thermostat_rounded,
                     label: 'FEELS LIKE',
                     value: '${current.apparentTemperature.round()}°',
-                    tint: const Color(0xFFFFB86B),
+                    tint: colors.primary,
                     footnote: 'Perceived temperature',
                   ),
                 ),
@@ -1500,7 +1500,7 @@ class _ComfortAirCard extends StatelessWidget {
                     icon: Icons.water_drop_outlined,
                     label: 'DEW POINT',
                     value: '${current.value('dew_point_2m').round()}°',
-                    tint: const Color(0xFF80CFFF),
+                    tint: colors.secondary,
                     footnote: 'Moisture in the air',
                   ),
                 ),
@@ -3236,43 +3236,6 @@ Future<void> _showForecastPopup(
   );
 }
 
-class _ForecastDetailPage extends StatelessWidget {
-  const _ForecastDetailPage({
-    required this.weatherCode,
-    required this.content,
-  });
-
-  final int weatherCode;
-  final Widget content;
-
-  @override
-  Widget build(BuildContext context) {
-    final base = Theme.of(context);
-    final detailTheme = _weatherReactiveTheme(
-      base,
-      null,
-      weatherCode: weatherCode,
-    );
-    return Theme(
-      data: detailTheme,
-      child: Scaffold(
-      backgroundColor: detailTheme.colorScheme.surface,
-      appBar: AppBar(
-        title: const Text('Weather information'),
-        backgroundColor: detailTheme.colorScheme.surface,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 36),
-          children: [content],
-        ),
-      ),
-      ),
-    );
-  }
-}
 
 class _HourlyCard extends StatefulWidget {
   const _HourlyCard({required this.items});
