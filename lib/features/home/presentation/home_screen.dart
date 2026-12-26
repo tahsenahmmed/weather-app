@@ -2220,6 +2220,30 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
               ),
             ),
           ),
+          // As the hero temperature morphs into the compact floating
+          // readout, give that exact header band its own restrained glass
+          // layer. It stays out of the expanded hero and never blurs the
+          // forecast content below.
+          Positioned(
+            top: topInset + 4,
+            left: 0,
+            right: 0,
+            height: 56,
+            child: ClipRect(
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(
+                  sigmaX: ui.lerpDouble(0, 18, blurProgress)!,
+                  sigmaY: ui.lerpDouble(0, 18, blurProgress)!,
+                  tileMode: TileMode.clamp,
+                ),
+                child: ColoredBox(
+                  color: glassColor.withValues(
+                    alpha: ui.lerpDouble(0, isDark ? 0.12 : 0.15, blurProgress)!,
+                  ),
+                ),
+              ),
+            ),
+          ),
           Positioned.fill(
             child: IgnorePointer(
               child: DecoratedBox(
