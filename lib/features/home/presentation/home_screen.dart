@@ -3712,11 +3712,14 @@ class _DetailsGrid extends StatelessWidget {
                 children: [
                   Icon(icon, size: 17, color: colors.onSurfaceVariant),
                   const SizedBox(width: 8),
-                  Text(title, style: TextStyle(
-                    color: colors.onSurface,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.0,
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: colors.onSurface,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.0,
+                    ),
                   ),
                 ],
               ),
