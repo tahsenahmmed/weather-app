@@ -730,6 +730,40 @@ class _RadarScreenState extends State<RadarScreen> {
             ],
             if (_selectedLayer == _WeatherLayer.rain) ...[
               Card(
+                elevation: 0,
+                color: colors.surfaceContainerHigh,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                child: Padding(
+                  padding: const EdgeInsets.all(15),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('PRECIPITATION INTENSITY', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant, fontWeight: FontWeight.w800, letterSpacing: 1)),
+                      const SizedBox(height: 11),
+                      Row(
+                        children: [
+                          for (final color in [const Color(0xFF80D8FF), const Color(0xFF28A9E0), const Color(0xFF35C66B), const Color(0xFFFFD43B), const Color(0xFFFF7043), const Color(0xFFE53935)])
+                            Expanded(child: Container(height: 8, margin: const EdgeInsets.only(right: 3), decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)))),
+                        ],
+                      ),
+                      const SizedBox(height: 7),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text('Lighter', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+                          Text('Heavier', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text('Color indicates relative precipitation intensity in the radar image. It is not a forecast or a calibrated rainfall total.', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant, height: 1.35)),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
+            if (_selectedLayer == _WeatherLayer.rain) ...[
+              Card(
               elevation: 0,
               color: colors.surfaceContainerHigh,
               shape: RoundedRectangleBorder(
