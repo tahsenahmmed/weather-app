@@ -1615,11 +1615,9 @@ class _WindHumidityRainCard extends StatelessWidget {
       color: const Color(0xFF000000),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       clipBehavior: Clip.antiAlias,
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
-          child: Column(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -1668,8 +1666,7 @@ class _WindHumidityRainCard extends StatelessWidget {
           ],
         ),
       ),
-    ),
-  );
+    );
   }
 }
 
