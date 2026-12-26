@@ -66,7 +66,10 @@ class RadarEntryCard extends StatelessWidget {
       child: InkWell(
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => RadarScreen(location: location),
+            builder: (_) => Theme(
+              data: Theme.of(context),
+              child: RadarScreen(location: location),
+            ),
           ),
         ),
         child: Padding(
