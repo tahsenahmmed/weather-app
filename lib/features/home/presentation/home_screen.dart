@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:geolocator/geolocator.dart';
@@ -160,7 +161,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       saveSelectedLocation(next);
     });
 
-    return Scaffold(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarDividerColor: Colors.transparent,
+        systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+      ),
+      child: Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       floatingActionButton: weather.hasValue
           ? Padding(
@@ -2087,7 +2098,7 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
     // Keep the blur kernel stable while scrolling. Continuously changing a
     // BackdropFilter sigma forces expensive re-rasterization on every frame.
     const blurSigma = 13.0;
-    final tintAlpha = ui.lerpDouble(0, isDark ? 0.16 : 0.22, blurProgress)!;
+    final tintAlpha = ui.lerpDouble(isDark ? 0.10 : 0.12, isDark ? 0.18 : 0.24, blurProgress)!;
     final glassColor = isDark ? Colors.black : Colors.white;
 
     // Concentrate the glass treatment around the system status bar, then
