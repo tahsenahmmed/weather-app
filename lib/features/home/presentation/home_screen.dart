@@ -133,9 +133,17 @@ _WeatherPalette _weatherPalette(int code, bool isDay) {
   );
 }
 
-ThemeData _weatherReactiveTheme(ThemeData base, CurrentWeather? current) {
-  if (current == null) return base;
-  final palette = _weatherPalette(current.weatherCode, current.isDay);
+ThemeData _weatherReactiveTheme(
+  ThemeData base,
+  CurrentWeather? current, {
+  int? weatherCode,
+  bool isDay = true,
+}) {
+  if (current == null && weatherCode == null) return base;
+  final palette = _weatherPalette(
+    current?.weatherCode ?? weatherCode!,
+    current?.isDay ?? isDay,
+  );
   final dark = base.brightness == Brightness.dark;
   final original = base.colorScheme;
   Color tint(Color color, double amount) =>
@@ -189,17 +197,7 @@ class _WeatherBackdrop extends StatelessWidget {
     // Open-Meteo uses WMO weather codes. Keep the palette specific to
     // the actual condition instead of grouping every precipitation type.
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final atmosphere = switch (weatherCode) {
-      0 || 1 => isDay ? const Color(0xFF39A9FF) : const Color(0xFF234B91),
-      2 => isDay ? const Color(0xFF65B9E8) : const Color(0xFF31577C),
-      3 => isDay ? const Color(0xFF829EB5) : const Color(0xFF354B62),
-      45 || 48 => isDay ? const Color(0xFF91B7C9) : const Color(0xFF405D70),
-      51 || 53 || 55 || 56 || 57 => isDay ? const Color(0xFF4E9FCB) : const Color(0xFF285579),
-      61 || 63 || 65 || 66 || 67 || 80 || 81 || 82 => isDay ? const Color(0xFF347EBA) : const Color(0xFF20466F),
-      71 || 73 || 75 || 77 || 85 || 86 => isDay ? const Color(0xFF9BCBEA) : const Color(0xFF5B7899),
-      95 || 96 || 99 => isDay ? const Color(0xFF596FB0) : const Color(0xFF292F70),
-      _ => isDay ? const Color(0xFF55A9D9) : const Color(0xFF31577C),
-    };
+    final atmosphere = _weatherPalette(weatherCode, isDay).primary;
     final base = isDark ? const Color(0xFF000000) : const Color(0xFFEAF6FF);
     final horizon = isDark
         ? Color.lerp(base, atmosphere, 0.62)!
@@ -390,7 +388,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
       ),
       child: Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: reactiveTheme.colorScheme.surface,
       floatingActionButton: weather.hasValue
           ? Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -3145,22 +3143,19 @@ class _ForecastDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final palette = _weatherPalette(weatherCode, true);
     final base = Theme.of(context);
-    final detailTheme = _weatherReactiveTheme(base, null).copyWith(
-      colorScheme: base.colorScheme.copyWith(
-        primary: palette.primary,
-        secondary: palette.secondary,
-        tertiary: palette.tertiary,
-      ),
+    final detailTheme = _weatherReactiveTheme(
+      base,
+      null,
+      weatherCode: weatherCode,
     );
     return Theme(
       data: detailTheme,
       child: Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: detailTheme.colorScheme.surface,
       appBar: AppBar(
         title: const Text('Weather information'),
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: detailTheme.colorScheme.surface,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
       ),
