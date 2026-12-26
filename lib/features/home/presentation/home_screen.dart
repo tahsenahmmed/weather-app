@@ -1759,7 +1759,6 @@ class _AirPollutionCard extends StatelessWidget {
           ),
           ),
         ),
-        ),
     );
   }
 }
