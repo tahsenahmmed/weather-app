@@ -1413,16 +1413,48 @@ class _ComfortAirCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Card(
+    return InkWell(
+      borderRadius: BorderRadius.circular(26),
+      onTap: () => _showForecastPopup(
+        context,
+        current.weatherCode,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Thermal comfort', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            Text('How warm or cool the air feels on your body, combining air temperature and moisture.', style: TextStyle(color: colors.onSurfaceVariant, height: 1.45)),
+            const SizedBox(height: 18),
+            _InfoLine(label: 'Air temperature', value: '${current.temperature.round()}°'),
+            _InfoLine(label: 'Feels like', value: '${current.apparentTemperature.round()}°'),
+            _InfoLine(label: 'Dew point', value: '${current.value('dew_point_2m').round()}°'),
+            _InfoLine(label: 'Relative humidity', value: '${current.humidity}%'),
+            _InfoLine(label: 'Wind speed', value: '${current.windSpeed.round()} km/h'),
+            const SizedBox(height: 12),
+            Text('A higher dew point generally means the air feels more humid. Wind can make the perceived temperature feel cooler.', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12, height: 1.45)),
+          ],
+        ),
+      ),
+      child: Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: isDark ? Colors.black : Colors.white,
+      color: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(26),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.32)),
+        side: BorderSide(color: colors.primary.withValues(alpha: isDark ? 0.48 : 0.34), width: 1.2),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Padding(
+      child: Ink(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(26),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [colors.surfaceContainerHighest, colors.surfaceContainerHigh, colors.surfaceContainerLow],
+          ),
+        ),
+        child: Padding(
         padding: const EdgeInsets.fromLTRB(19, 18, 19, 19),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1476,6 +1508,8 @@ class _ComfortAirCard extends StatelessWidget {
             ),
           ],
         ),
+        ),
+      ),
       ),
     );
   }
@@ -1537,13 +1571,23 @@ class _AirPollutionCard extends StatelessWidget {
       child: Card(
         margin: EdgeInsets.zero,
         elevation: 0,
-        color: isDark ? Colors.black : Colors.white,
+        color: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: tint.withValues(alpha: isDark ? 0.42 : 0.32), width: 1.2),
+          side: BorderSide(color: colors.primary.withValues(alpha: isDark ? 0.48 : 0.34), width: 1.2),
         ),
         clipBehavior: Clip.antiAlias,
-        child: Padding(
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(26),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [colors.surfaceContainerHighest, colors.surfaceContainerHigh, colors.surfaceContainerLow],
+            ),
+          ),
+          child: Padding(
             padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1713,6 +1757,8 @@ class _AirPollutionCard extends StatelessWidget {
               ],
             ),
           ),
+          ),
+        ),
         ),
     );
   }
@@ -1753,9 +1799,7 @@ class _AirPollutantGrid extends StatelessWidget {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? const Color(0xFF090909)
-                      : const Color(0xFFF0F5F9),
+                  color: colors.surfaceContainerLow,
                   border: Border.all(
                     color: colors.outlineVariant.withValues(
                       alpha: Theme.of(context).brightness == Brightness.dark ? 0.22 : 0.72,
@@ -1914,16 +1958,47 @@ class _WindHumidityRainCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final rainChance = nextHour?.precipitationProbability;
 
-    return Card(
+    return InkWell(
+      borderRadius: BorderRadius.circular(24),
+      onTap: () => _showForecastPopup(
+        context,
+        current.weatherCode,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Wind, humidity & rain', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            Text('A closer look at the conditions shaping how the weather feels right now.', style: TextStyle(color: colors.onSurfaceVariant, height: 1.45)),
+            const SizedBox(height: 18),
+            _InfoLine(label: 'Wind speed', value: '${current.windSpeed.toStringAsFixed(1)} km/h'),
+            _InfoLine(label: 'Wind direction', value: '${current.value('wind_direction_10m').round()}°'),
+            _InfoLine(label: 'Humidity', value: '${current.humidity}%'),
+            _InfoLine(label: 'Rain chance next hour', value: rainChance == null ? 'Unavailable' : '$rainChance%'),
+            _InfoLine(label: 'Precipitation', value: '${current.value('precipitation').toStringAsFixed(1)} mm'),
+            _InfoLine(label: 'Pressure', value: '${current.value('pressure_msl').round()} hPa'),
+          ],
+        ),
+      ),
+      child: Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: isDark ? Colors.black : Colors.white,
+      color: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.32)),
+        side: BorderSide(color: colors.primary.withValues(alpha: isDark ? 0.48 : 0.34), width: 1.2),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Padding(
+      child: Ink(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [colors.surfaceContainerHighest, colors.surfaceContainerHigh, colors.surfaceContainerLow],
+          ),
+        ),
+        child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1973,6 +2048,8 @@ class _WindHumidityRainCard extends StatelessWidget {
             ),
           ],
         ),
+        ),
+      ),
       ),
     );
   }
@@ -2001,7 +2078,7 @@ class _ComfortMetric extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 116),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0A0A0A) : const Color(0xFFF3F3F3),
+        color: colors.surfaceContainerLow,
         border: Border.all(
           color: colors.outlineVariant.withValues(alpha: isDark ? 0.18 : 0.42),
         ),
@@ -2552,7 +2629,7 @@ class _CurrentConditions extends StatelessWidget {
       progress.clamp(0.0, 1.0),
     );
     final temperatureSize = ui.lerpDouble(300, 56, p)!;
-    final statusIconSize = ui.lerpDouble(34, 22, p)!;
+    final statusIconSize = ui.lerpDouble(116, 24, p)!;
     final statusSize = ui.lerpDouble(19, 13, p)!;
     final weightProgress = Curves.easeInCubic.transform(p);
     // A light, modern display face gives the hero an airy editorial feel.
@@ -2615,7 +2692,7 @@ class _CurrentConditions extends StatelessWidget {
                     key: ValueKey(current.temperature.round()),
                     style: TextStyle(
                       color: temperatureColor,
-                      fontFamily: 'sans-serif',
+                      fontFamily: Theme.of(context).textTheme.bodyLarge?.fontFamily,
                       fontSize: temperatureSize,
                       height: 0.94,
                       fontWeight: weight,
@@ -2684,7 +2761,7 @@ class _CurrentConditions extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: colors.onSurface,
-              fontFamily: 'sans-serif-medium',
+              fontFamily: Theme.of(context).textTheme.bodyLarge?.fontFamily,
               fontSize: statusSize,
               height: 1.2,
               letterSpacing: -0.2,
@@ -3089,7 +3166,7 @@ class _AnimatedWeatherIconState extends State<_AnimatedWeatherIcon>
           key: ValueKey('${widget.weatherCode}-${widget.isDay}'),
           weatherCode: widget.weatherCode,
           isDay: widget.isDay,
-          size: 76,
+          size: 116,
           color: Theme.of(context).colorScheme.onSurface,
         ),
       ),
@@ -3099,35 +3176,63 @@ class _AnimatedWeatherIconState extends State<_AnimatedWeatherIcon>
 
 Future<void> _showForecastPopup(
   BuildContext context,
-  int weatherCode,
+  int _weatherCode,
   Widget content,
 ) async {
-  await Navigator.of(context).push<void>(
-    PageRouteBuilder<void>(
-      transitionDuration: const Duration(milliseconds: 420),
-      reverseTransitionDuration: const Duration(milliseconds: 320),
-      pageBuilder: (_, __, ___) => _ForecastDetailPage(
-        weatherCode: weatherCode,
-        content: content,
-      ),
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-          reverseCurve: Curves.easeInCubic,
-        );
-        return FadeTransition(
-          opacity: curved,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.035),
-              end: Offset.zero,
-            ).animate(curved),
-            child: child,
-          ),
-        );
-      },
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+    barrierColor: Colors.black.withValues(alpha: 0.48),
+    elevation: 0,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
     ),
+    builder: (sheetContext) {
+      final colors = Theme.of(sheetContext).colorScheme;
+      return FractionallySizedBox(
+        heightFactor: 0.84,
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+          child: Material(
+            color: colors.surfaceContainerHigh,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: colors.onSurfaceVariant.withValues(alpha: 0.35),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        tooltip: 'Close details',
+                        onPressed: () => Navigator.of(sheetContext).pop(),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),
+                    child: content,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
   );
 }
 
