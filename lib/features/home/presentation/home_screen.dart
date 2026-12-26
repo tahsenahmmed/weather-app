@@ -675,53 +675,6 @@ class _EntranceMotionState extends State<_EntranceMotion>
   }
 }
 
-class _FloatingLocationPill extends StatelessWidget {
-  const _FloatingLocationPill({
-    required this.location,
-    required this.compact,
-  });
-
-  final WeatherLocation location;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return _HeaderGlassSurface(
-      rounded: true,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOutCubic,
-        width: compact ? 48 : null,
-        height: 48,
-        padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 15),
-        child: compact
-            ? Icon(Icons.location_on_rounded, color: colors.onSurface, size: 20)
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.location_on_rounded, color: colors.onSurface, size: 18),
-                  const SizedBox(width: 8),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 150),
-                    child: Text(
-                      location.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: colors.onSurface,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-      ),
-    );
-  }
-}
-
 enum _HeaderAction { useCurrentLocation, toggleSaved }
 
 class _HeaderGlassSurface extends StatelessWidget {
@@ -2342,26 +2295,36 @@ class _CurrentWeatherHero extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.location_on_rounded, size: 17, color: colors.primary),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  location.name,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: colors.onSurface,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.55,
-                  ),
+          SizedBox(
+            height: 50,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.location_on_rounded, size: 17, color: colors.primary),
+                    const SizedBox(width: 6),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 150),
+                      child: Text(
+                        location.name,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.onSurface,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.55,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
+                Positioned(right: 0, child: _LocationHeader(location: location)),
+              ],
+            ),
           ),
           const SizedBox(height: 7),
           Text(
