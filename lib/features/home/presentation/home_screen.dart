@@ -2534,10 +2534,12 @@ class _DuneLandscapePainter extends CustomPainter {
           palette.glow.withValues(alpha: isDay ? 0.23 : 0.16),
           palette.glow.withValues(alpha: 0.0),
         ],
-      ).createShader(Rect.fromCircle(
-        center: Offset(size.width * 0.78, size.height * 0.24),
-        radius: size.width * 0.58,
-      ));
+      ).createShader(
+        Rect.fromCircle(
+          center: Offset(size.width * 0.78, size.height * 0.24),
+          radius: size.width * 0.58,
+        ),
+      );
     canvas.drawRect(Offset.zero & size, glowPaint);
 
     void dune(List<Offset> points, Color color) {
