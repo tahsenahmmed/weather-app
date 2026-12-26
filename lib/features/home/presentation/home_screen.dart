@@ -3681,10 +3681,11 @@ class _WeatherDetailsPage extends StatelessWidget {
                  _DetailsGrid(current: current, airQuality: airQuality, section: _DetailsGroup.air),
                 const SizedBox(height: 12),
                 Text('Measurements are supplied by Open-Meteo. Some values may be unavailable or model-estimated.', style: TextStyle(color: c.onSurfaceVariant, fontSize: 10, height: 1.5),),
-              ])),
+              ],)),
             ),
           ],
         ),
+      ),
     );
   }
 }
