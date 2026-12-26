@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'features/home/presentation/home_screen.dart';
 
@@ -71,6 +72,7 @@ class WeatherApp extends StatelessWidget {
       brightness: brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: dark ? const Color(0xFF0D1925) : const Color(0xFFEAF2F8),
+      fontFamily: GoogleFonts.googleSans().fontFamily,
       visualDensity: VisualDensity.standard,
       splashFactory: InkSparkle.splashFactory,
       appBarTheme: AppBarTheme(
@@ -149,7 +151,7 @@ class WeatherApp extends StatelessWidget {
           .apply(
             bodyColor: scheme.onSurface,
             displayColor: scheme.onSurface,
-            fontFamily: 'sans-serif',
+            fontFamily: GoogleFonts.googleSans().fontFamily,
           )
           .copyWith(
             displayLarge: (dark
@@ -174,7 +176,7 @@ class WeatherApp extends StatelessWidget {
                     ? Typography.material2021().white.headlineLarge
                     : Typography.material2021().black.headlineLarge)
                 ?.copyWith(
-              fontFamily: 'sans-serif-medium',
+              fontFamily: GoogleFonts.googleSans().fontFamily,
               fontWeight: FontWeight.w600,
               letterSpacing: -0.5,
             ),
