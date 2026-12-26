@@ -2,8 +2,6 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show ValueListenable;
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -129,30 +127,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  final ScrollController _scrollController = ScrollController();
-  final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0);
-  void _handleScroll() {
-    if (!_scrollController.hasClients) return;
-    final target = (_scrollController.offset / 360).clamp(0.0, 1.0);
-    if ((_scrollProgress.value - target).abs() > 0.0005) {
-      _scrollProgress.value = target;
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _scrollController.addListener(_handleScroll);
-  }
-
-  @override
-  void dispose() {
-    _scrollController.removeListener(_handleScroll);
-    _scrollController.dispose();
-    _scrollProgress.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final ref = this.ref;
@@ -188,33 +162,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 data: (snapshot) => RefreshIndicator(
                   onRefresh: () => ref.refresh(weatherProvider.future),
                   color: Theme.of(context).colorScheme.primary,
-                  child: ListView(
-                    controller: _scrollController,
+                  child: CustomScrollView(
                     physics: const ClampingScrollPhysics(
                       parent: AlwaysScrollableScrollPhysics(),
                     ),
-                    padding: EdgeInsets.fromLTRB(
-                      wide ? 28 : 20,
-                      MediaQuery.paddingOf(context).top + 18,
-                      wide ? 28 : 20,
-                      36,
-                    ),
-                    children: [
-                      _EntranceMotion(
-                        delay: Duration.zero,
-                        child: _LocationHeader(
-                          location: ref.watch(selectedLocationProvider),
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            wide ? 28 : 20,
+                            MediaQuery.paddingOf(context).top + 18,
+                            wide ? 28 : 20,
+                            22,
+                          ),
+                          child: _EntranceMotion(
+                            delay: Duration.zero,
+                            child: _LocationHeader(
+                              location: ref.watch(selectedLocationProvider),
+                            ),
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 22),
-                      _EntranceMotion(
-                        delay: const Duration(milliseconds: 55),
-                        child: _CurrentConditions(
+                      SliverPersistentHeader(
+                        pinned: true,
+                        delegate: _CurrentConditionsHeaderDelegate(
                           current: snapshot.current,
-                          scrollProgress: _scrollProgress,
+                          topInset: MediaQuery.paddingOf(context).top,
+                          isDark: Theme.of(context).brightness == Brightness.dark,
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      SliverPadding(
+                        padding: EdgeInsets.fromLTRB(
+                          wide ? 28 : 20,
+                          14,
+                          wide ? 28 : 20,
+                          36,
+                        ),
+                        sliver: SliverList(
+                          delegate: SliverChildListDelegate([
                       _EntranceMotion(
                         delay: const Duration(milliseconds: 95),
                         child: _ComfortAirCard(
@@ -345,6 +330,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: _DetailsEntryCard(
                           current: snapshot.current,
                           airQuality: snapshot.airQuality,
+                        ),
+                      ),
+                          ]),
                         ),
                       ),
                     ],
@@ -1953,14 +1941,56 @@ class _MoonInformationSheet extends StatelessWidget {
   }
 }
 
-class _CurrentConditions extends StatelessWidget {
-  const _CurrentConditions({
+class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
+  _CurrentConditionsHeaderDelegate({
     required this.current,
-    required this.scrollProgress,
+    required this.topInset,
+    required this.isDark,
   });
 
   final CurrentWeather current;
-  final ValueListenable<double> scrollProgress;
+  final double topInset;
+  final bool isDark;
+
+  static const double _expandedContentExtent = 370;
+  static const double _collapsedContentExtent = 64;
+
+  @override
+  double get maxExtent => topInset + _expandedContentExtent;
+
+  @override
+  double get minExtent => topInset + _collapsedContentExtent;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    final range = maxExtent - minExtent;
+    final progress = range <= 0 ? 1.0 : (shrinkOffset / range).clamp(0.0, 1.0);
+    return ColoredBox(
+      color: Colors.transparent,
+      child: Padding(
+        padding: EdgeInsets.only(top: topInset),
+        child: ClipRect(
+          child: _CurrentConditions(current: current, progress: progress),
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _CurrentConditionsHeaderDelegate oldDelegate) =>
+      current != oldDelegate.current ||
+      topInset != oldDelegate.topInset ||
+      isDark != oldDelegate.isDark;
+}
+
+class _CurrentConditions extends StatelessWidget {
+  const _CurrentConditions({
+    required this.current,
+    required this.progress,
+  });
+
+  final CurrentWeather current;
+  final double progress;
 
   @override
   Widget build(BuildContext context) {
@@ -1968,12 +1998,9 @@ class _CurrentConditions extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenWidth = MediaQuery.sizeOf(context).width;
 
-    return AnimatedBuilder(
-      animation: scrollProgress,
-      builder: (context, _) {
-        final progress = Curves.easeInOutCubic.transform(
-          scrollProgress.value.clamp(0.0, 1.0),
-        );
+    final progress = Curves.easeInOutCubic.transform(
+      this.progress.clamp(0.0, 1.0),
+    );
         final temperatureSize = ui.lerpDouble(300, 56, progress)!;
         final statusIconSize = ui.lerpDouble(34, 22, progress)!;
         final statusSize = ui.lerpDouble(19, 13, progress)!;
@@ -2115,7 +2142,6 @@ class _CurrentConditions extends StatelessWidget {
             ],
           ),
         );
-      },
     );
   }
 }
