@@ -1112,57 +1112,72 @@ class _RainTimelineCard extends StatelessWidget {
 class _ComfortAirCard extends StatelessWidget {
   const _ComfortAirCard({required this.current});
   final CurrentWeather current;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: colors.surfaceContainerHigh.withValues(alpha: 0.76),
+      color: const Color(0xFF000000),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(26),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.10)),
       ),
       clipBehavior: Clip.antiAlias,
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'THERMAL COMFORT',
-                style: TextStyle(
-                  color: colors.onSurfaceVariant,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.15,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(19, 18, 19, 19),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(Icons.thermostat_rounded, color: colors.onSurface, size: 18),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _ComfortMetric(
-                      icon: Icons.device_thermostat_rounded,
-                      label: 'FEELS LIKE',
-                      value: '${current.apparentTemperature.round()}°',
-                      tint: colors.primary,
-                    ),
+                const SizedBox(width: 10),
+                Text(
+                  'THERMAL COMFORT',
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.05,
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _ComfortMetric(
-                      icon: Icons.water_drop_outlined,
-                      label: 'DEW POINT',
-                      value: '${current.value('dew_point_2m').round()}°',
-                      tint: colors.secondary,
-                    ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 15),
+            Row(
+              children: [
+                Expanded(
+                  child: _ComfortMetric(
+                    icon: Icons.device_thermostat_rounded,
+                    label: 'FEELS LIKE',
+                    value: '${current.apparentTemperature.round()}°',
+                    tint: const Color(0xFFFFB86B),
+                    footnote: 'Perceived temperature',
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: _ComfortMetric(
+                    icon: Icons.water_drop_outlined,
+                    label: 'DEW POINT',
+                    value: '${current.value('dew_point_2m').round()}°',
+                    tint: const Color(0xFF80CFFF),
+                    footnote: 'Moisture in the air',
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -1224,15 +1239,13 @@ class _AirPollutionCard extends StatelessWidget {
       child: Card(
         margin: EdgeInsets.zero,
         elevation: 0,
-        color: colors.surfaceContainerHigh.withValues(alpha: 0.78),
+        color: const Color(0xFF000000),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(26),
           side: BorderSide(color: tint.withValues(alpha: 0.42), width: 1.2),
         ),
         clipBehavior: Clip.antiAlias,
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Padding(
+        child: Padding(
             padding: const EdgeInsets.all(18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1443,7 +1456,7 @@ class _AirPollutantGrid extends StatelessWidget {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: colors.surfaceContainerHighest.withValues(alpha: 0.78),
+                  color: const Color(0xFF090909),
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: Column(
@@ -1579,7 +1592,7 @@ class _AirDetailValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: colors.surfaceContainerHighest, borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)), const SizedBox(height: 4), Text(value, style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w800))]));
+    return Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFF090909), borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)), const SizedBox(height: 4), Text(value, style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w800))]));
   }
 }
 class _WindHumidityRainCard extends StatelessWidget {
@@ -1599,7 +1612,7 @@ class _WindHumidityRainCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: colors.surfaceContainerHigh.withValues(alpha: 0.76),
+      color: const Color(0xFF000000),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       clipBehavior: Clip.antiAlias,
       child: BackdropFilter(
@@ -1682,7 +1695,8 @@ class _ComfortMetric extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 116),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
+        color: const Color(0xFF0A0A0A),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
@@ -1970,53 +1984,43 @@ class _CurrentConditions extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return AnimatedBuilder(
       animation: scrollProgress,
-      builder: (context, _) {
-        final progress = Curves.easeOutCubic.transform(scrollProgress.value);
-        final temperatureSize = ui.lerpDouble(172, 56, progress)!;
-        final statusIconSize = ui.lerpDouble(34, 22, progress)!;
-        final statusSize = ui.lerpDouble(19, 13, progress)!;
-        final verticalSpace = ui.lerpDouble(20, 1, progress)!;
-        final weight = FontWeight.lerp(FontWeight.w100, FontWeight.w700, progress)!;
-        final scrollBlur = math.sin(progress * math.pi) * 0.62;
+      builder: (context, _) => TweenAnimationBuilder<double>(
+        tween: Tween<double>(end: scrollProgress.value),
+        duration: const Duration(milliseconds: 115),
+        curve: Curves.easeOutCubic,
+        builder: (context, progress, child) {
+          final temperatureSize = ui.lerpDouble(172, 56, progress)!;
+          final statusIconSize = ui.lerpDouble(34, 22, progress)!;
+          final statusSize = ui.lerpDouble(19, 13, progress)!;
+          final verticalSpace = ui.lerpDouble(20, 1, progress)!;
+          final weight = FontWeight.lerp(FontWeight.w100, FontWeight.w700, progress)!;
+          final letterSpacing = ui.lerpDouble(-9.2, -2.0, progress)!;
+          final scrollBlur = math.sin(progress * math.pi) * 0.38;
 
-        return ImageFiltered(
-          imageFilter: ui.ImageFilter.blur(sigmaX: scrollBlur, sigmaY: scrollBlur),
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: verticalSpace),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Opacity(
-                  opacity: 1 - progress,
-                  child: Text(
-                    'CURRENT WEATHER',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: colors.onSurfaceVariant,
-                      fontSize: 11,
-                      letterSpacing: 1.1,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                SizedBox(height: ui.lerpDouble(12, 3, progress)),
-                Center(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 350),
-                    switchInCurve: Curves.easeOutCubic,
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0, 0.10),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
+          return ImageFiltered(
+            imageFilter: ui.ImageFilter.blur(sigmaX: scrollBlur, sigmaY: scrollBlur),
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: verticalSpace),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Opacity(
+                    opacity: 1 - progress,
+                    child: Text(
+                      'CURRENT WEATHER',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: colors.onSurfaceVariant,
+                        fontSize: 11,
+                        letterSpacing: 1.1,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
+                  ),
+                  SizedBox(height: ui.lerpDouble(12, 3, progress)),
+                  Center(
                     child: Text(
                       '${current.temperature.round()}°',
-                      key: ValueKey(current.temperature.round()),
                       maxLines: 1,
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -2025,43 +2029,43 @@ class _CurrentConditions extends StatelessWidget {
                         fontSize: temperatureSize,
                         height: 0.76,
                         fontWeight: weight,
-                        letterSpacing: ui.lerpDouble(-9.2, -2.0, progress),
+                        letterSpacing: letterSpacing,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
-                ),
-                SizedBox(height: ui.lerpDouble(16, 4, progress)),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    PulsarWeatherIcon(
-                      weatherCode: current.weatherCode,
-                      isDay: current.isDay,
-                      size: statusIconSize,
-                      color: colors.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      weatherDescription(current.weatherCode),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: colors.onSurface,
-                        fontFamily: 'sans-serif-medium',
-                        fontSize: statusSize,
-                        height: 1.2,
-                        letterSpacing: -0.2,
-                        fontWeight: FontWeight.w600,
+                  SizedBox(height: ui.lerpDouble(16, 4, progress)),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      PulsarWeatherIcon(
+                        weatherCode: current.weatherCode,
+                        isDay: current.isDay,
+                        size: statusIconSize,
+                        color: colors.onSurfaceVariant,
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      const SizedBox(width: 10),
+                      Text(
+                        weatherDescription(current.weatherCode),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: colors.onSurface,
+                          fontFamily: 'sans-serif-medium',
+                          fontSize: statusSize,
+                          height: 1.2,
+                          letterSpacing: -0.2,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
