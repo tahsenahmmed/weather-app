@@ -2096,9 +2096,9 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
     final range = maxExtent - minExtent;
     final progress = range <= 0 ? 1.0 : (shrinkOffset / range).clamp(0.0, 1.0);
     final blurProgress = Curves.easeInOutCubic.transform(progress);
-    // Keep the blur kernel stable while scrolling. Continuously changing a
-    // BackdropFilter sigma forces expensive re-rasterization on every frame.
-    const blurSigma = 13.0;
+    // Keep a strong, stable blur behind the pinned status bar and floating
+    // hero. A fixed kernel avoids per-frame filter re-rasterization.
+    const blurSigma = 18.0;
     final tintAlpha = ui.lerpDouble(isDark ? 0.10 : 0.12, isDark ? 0.18 : 0.24, blurProgress)!;
     final glassColor = isDark ? Colors.black : Colors.white;
 
@@ -2125,18 +2125,15 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
                   (topInset + 210).clamp(0.0, bounds.height) / bounds.height,
                 ],
               ).createShader(bounds),
-              child: Opacity(
-                // Keep the status-bar glass active even while the hero is expanded.
-                // Scrolling strengthens the tint, but never switches the blur off.
-                opacity: ui.lerpDouble(0.72, 1.0, blurProgress)!,
-                child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(
-                    sigmaX: blurSigma,
-                    sigmaY: blurSigma,
-                    tileMode: TileMode.clamp,
-                  ),
-                  child: const SizedBox.expand(),
+              // Do not wrap BackdropFilter in Opacity: the extra compositing
+              // layer can weaken backdrop sampling over the Android system bars.
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(
+                  sigmaX: blurSigma,
+                  sigmaY: blurSigma,
+                  tileMode: TileMode.clamp,
                 ),
+                child: const SizedBox.expand(),
               ),
             ),
           ),
