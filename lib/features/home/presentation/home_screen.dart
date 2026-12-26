@@ -1972,91 +1972,93 @@ class _CurrentConditions extends StatelessWidget {
       animation: scrollProgress,
       builder: (context, _) {
         final progress = Curves.easeOutCubic.transform(scrollProgress.value);
-        final temperatureSize = ui.lerpDouble(150, 56, progress)!;
-        final iconSize = ui.lerpDouble(52, 29, progress)!;
-        final statusSize = ui.lerpDouble(20, 13, progress)!;
-        final verticalSpace = ui.lerpDouble(17, 1, progress)!;
+        final temperatureSize = ui.lerpDouble(172, 56, progress)!;
+        final statusIconSize = ui.lerpDouble(34, 22, progress)!;
+        final statusSize = ui.lerpDouble(19, 13, progress)!;
+        final verticalSpace = ui.lerpDouble(20, 1, progress)!;
         final weight = FontWeight.lerp(FontWeight.w100, FontWeight.w700, progress)!;
         final scrollBlur = math.sin(progress * math.pi) * 0.62;
+
         return ImageFiltered(
           imageFilter: ui.ImageFilter.blur(sigmaX: scrollBlur, sigmaY: scrollBlur),
           child: Padding(
-          padding: EdgeInsets.symmetric(vertical: verticalSpace),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Opacity(
-                opacity: 1 - progress,
-                child: Text(
-                  'CURRENT WEATHER',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                    fontSize: 11,
-                    letterSpacing: 1.1,
-                    fontWeight: FontWeight.w700,
+            padding: EdgeInsets.symmetric(vertical: verticalSpace),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Opacity(
+                  opacity: 1 - progress,
+                  child: Text(
+                    'CURRENT WEATHER',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: colors.onSurfaceVariant,
+                      fontSize: 11,
+                      letterSpacing: 1.1,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(height: ui.lerpDouble(8, 2, progress)),
-              Center(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 350),
-                      switchInCurve: Curves.easeOutCubic,
-                      transitionBuilder: (child, animation) => FadeTransition(
-                        opacity: animation,
-                        child: SlideTransition(
-                          position: Tween<Offset>(
-                            begin: const Offset(0, 0.10),
-                            end: Offset.zero,
-                          ).animate(animation),
-                          child: child,
-                        ),
-                      ),
-                      child: Text(
-                        '${current.temperature.round()}°',
-                        key: ValueKey(current.temperature.round()),
-                        maxLines: 1,
-                        style: TextStyle(
-                          color: colors.onSurface,
-                          fontFamily: 'serif',
-                          fontSize: temperatureSize,
-                          height: 0.82,
-                          fontWeight: weight,
-                          letterSpacing: ui.lerpDouble(-7.8, -2.0, progress),
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                SizedBox(height: ui.lerpDouble(12, 3, progress)),
+                Center(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 350),
+                    switchInCurve: Curves.easeOutCubic,
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.10),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
                       ),
                     ),
-                    SizedBox(width: ui.lerpDouble(12, 8, progress)),
+                    child: Text(
+                      '${current.temperature.round()}°',
+                      key: ValueKey(current.temperature.round()),
+                      maxLines: 1,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontFamily: 'serif',
+                        fontSize: temperatureSize,
+                        height: 0.76,
+                        fontWeight: weight,
+                        letterSpacing: ui.lerpDouble(-9.2, -2.0, progress),
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: ui.lerpDouble(16, 4, progress)),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
                     PulsarWeatherIcon(
                       weatherCode: current.weatherCode,
                       isDay: current.isDay,
-                      size: iconSize,
+                      size: statusIconSize,
                       color: colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      weatherDescription(current.weatherCode),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontFamily: 'sans-serif-medium',
+                        fontSize: statusSize,
+                        height: 1.2,
+                        letterSpacing: -0.2,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
-              ),
-              SizedBox(height: ui.lerpDouble(6, 2, progress)),
-              Text(
-                weatherDescription(current.weatherCode),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: colors.onSurface,
-                  fontFamily: 'sans-serif-medium',
-                  fontSize: statusSize,
-                  height: 1.2,
-                  letterSpacing: -0.2,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
+              ],
+            ),
           ),
         );
       },
