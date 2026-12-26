@@ -2782,21 +2782,18 @@ class _WeatherScenePainter extends CustomPainter {
       oldDelegate.isDay != isDay;
 }
 
-String _pulsarWeatherSlug(int code, {required bool isDay}) {
+String _skeuomorphicWeatherSlug(int code, {required bool isDay}) {
+  // Keep the mapping aligned with the Icons8 Skeuomorphism weather family.
+  // WMO codes stay distinct so rain, snow, fog and storms never share a glyph.
   return switch (code) {
-    0 || 1 => isDay ? 'sun' : 'moon-and-stars',
-    2 => isDay ? 'partly-cloudy-day' : 'clouds-night',
+    0 || 1 => isDay ? 'sun' : 'night',
+    2 => isDay ? 'partly-cloudy-day' : 'partly-cloudy-night',
     3 => 'cloud',
     45 || 48 => 'fog',
-    51 || 53 || 55 => 'light-rain',
-    56 || 57 || 66 || 67 => 'sleet',
-    61 => 'light-rain',
-    63 || 80 || 81 => 'moderate-rain',
-    65 || 82 => 'heavy-rain',
-    71 || 73 || 77 || 85 => 'light-snow',
-    75 || 86 => 'snow-storm',
-    95 => 'storm',
-    96 || 99 => 'storm-with-heavy-rain',
+    51 || 53 || 55 || 56 || 57 || 61 => 'rain',
+    63 || 65 || 66 || 67 || 80 || 81 || 82 => 'heavy-rain',
+    71 || 73 || 75 || 77 || 85 || 86 => 'snow',
+    95 || 96 || 99 => 'stormy-weather',
     _ => 'cloud',
   };
 }
@@ -2817,9 +2814,9 @@ class PulsarWeatherIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final slug = _pulsarWeatherSlug(weatherCode, isDay: isDay);
+    final slug = _skeuomorphicWeatherSlug(weatherCode, isDay: isDay);
     const pixels = 100;
-    final url = 'https://img.icons8.com/pulsar-color/$pixels/$slug.png';
+    final url = 'https://img.icons8.com/skeuomorphism/$pixels/$slug.png';
     return Image.network(
       url,
       width: size,
@@ -4126,13 +4123,49 @@ class _WeatherCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final card = Card(
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final card = Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(27),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: dark
+              ? const [Color(0xFF263B50), Color(0xFF17283A), Color(0xFF101D2B)]
+              : const [Color(0xFFFFFFFF), Color(0xFFF3F8FC), Color(0xFFE8F1F8)],
+          stops: const [0, 0.48, 1],
+        ),
+        border: Border.all(
+          color: dark
+              ? Colors.white.withValues(alpha: 0.17)
+              : Colors.white.withValues(alpha: 0.92),
+          width: 1.1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: dark
+                ? const Color(0xFF000000).withValues(alpha: 0.38)
+                : const Color(0xFF54738D).withValues(alpha: 0.17),
+            blurRadius: 22,
+            offset: const Offset(0, 11),
+          ),
+          BoxShadow(
+            color: dark
+                ? const Color(0xFF91B7D5).withValues(alpha: 0.10)
+                : Colors.white.withValues(alpha: 0.95),
+            blurRadius: 1,
+            offset: const Offset(0, -1),
+          ),
+        ],
+      ),
+      child: Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF000000) : Colors.white,
+      color: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(26),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.38)),
+        side: BorderSide(color: colors.outlineVariant.withValues(alpha: dark ? 0.20 : 0.30)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -4153,6 +4186,7 @@ class _WeatherCard extends StatelessWidget {
             child,
           ],
         ),
+      ),
       ),
     );
 
