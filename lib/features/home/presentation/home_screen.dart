@@ -131,11 +131,9 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0);
-  final GlobalKey _heroSlotKey = GlobalKey();
-  final GlobalKey _homeStackKey = GlobalKey();
   void _handleScroll() {
     if (!_scrollController.hasClients) return;
-    final target = (_scrollController.offset / 210).clamp(0.0, 1.0);
+    final target = (_scrollController.offset / 360).clamp(0.0, 1.0);
     if ((_scrollProgress.value - target).abs() > 0.0005) {
       _scrollProgress.value = target;
     }
@@ -187,11 +185,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   detail: error.toString(),
                   onRetry: () => ref.invalidate(weatherProvider),
                 ),
-                data: (snapshot) => Stack(
-                  key: _homeStackKey,
-                  clipBehavior: Clip.none,
-                  children: [
-                    RefreshIndicator(
+                data: (snapshot) => RefreshIndicator(
                   onRefresh: () => ref.refresh(weatherProvider.future),
                   color: Theme.of(context).colorScheme.primary,
                   child: ListView(
@@ -213,11 +207,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                       ),
                       const SizedBox(height: 22),
-                      // The hero is painted once in the Stack and follows
-                      // this slot as it scrolls. This slot only preserves layout.
-                      KeepAlive(
-                        keepAlive: true,
-                        child: SizedBox(height: 390, key: _heroSlotKey),
+                      _EntranceMotion(
+                        delay: const Duration(milliseconds: 55),
+                        child: _CurrentConditions(
+                          current: snapshot.current,
+                          scrollProgress: _scrollProgress,
+                        ),
                       ),
                       const SizedBox(height: 14),
                       _EntranceMotion(
@@ -355,41 +350,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ],
                   ),
                 ),
-                    AnimatedBuilder(
-                      animation: _scrollProgress,
-                      builder: (context, _) {
-                        final stackObject =
-                            _homeStackKey.currentContext?.findRenderObject();
-                        final slotObject =
-                            _heroSlotKey.currentContext?.findRenderObject();
-                        if (stackObject is! RenderBox ||
-                            slotObject is! RenderBox ||
-                            !stackObject.hasSize ||
-                            !slotObject.hasSize) {
-                          return const SizedBox.shrink();
-                        }
-                        // Read the reserved slot's live position in Stack
-                        // coordinates. The actual hero follows this position,
-                        // then pins in place when it reaches the top.
-                        final slotGlobal = slotObject.localToGlobal(Offset.zero);
-                        final slotTop = stackObject.globalToLocal(slotGlobal).dy;
-                        final pinTop = MediaQuery.paddingOf(context).top + 8;
-                        final heroTop = math.max(pinTop, slotTop);
-                        return Positioned(
-                          top: heroTop,
-                          left: wide ? 28 : 20,
-                          right: wide ? 28 : 20,
-                          child: RepaintBoundary(
-                            child: _CurrentConditions(
-                              current: snapshot.current,
-                              scrollProgress: _scrollProgress,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
+
               ),
             ),
           ),
