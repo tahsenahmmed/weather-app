@@ -1965,12 +1965,32 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     final range = maxExtent - minExtent;
     final progress = range <= 0 ? 1.0 : (shrinkOffset / range).clamp(0.0, 1.0);
-    return ColoredBox(
-      color: Colors.transparent,
-      child: Padding(
-        padding: EdgeInsets.only(top: topInset),
-        child: ClipRect(
-          child: _CurrentConditions(current: current, progress: progress),
+    // The same pinned header becomes progressively more glass-like as
+    // the hero compresses. BackdropFilter affects only the scenery behind it,
+    // while the temperature and status remain crisp and fully opaque.
+    final blurProgress = Curves.easeInOutCubic.transform(progress);
+    final blurSigma = ui.lerpDouble(0, 22, blurProgress)!;
+    final glassTint = (isDark ? Colors.black : Colors.white)
+        .withValues(alpha: ui.lerpDouble(0, isDark ? 0.22 : 0.34, blurProgress)!);
+
+    return Padding(
+      padding: EdgeInsets.only(top: topInset),
+      child: ClipRect(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (blurSigma > 0.01)
+              BackdropFilter(
+                filter: ui.ImageFilter.blur(
+                  sigmaX: blurSigma,
+                  sigmaY: blurSigma,
+                  tileMode: TileMode.clamp,
+                ),
+                child: const SizedBox.expand(),
+              ),
+            ColoredBox(color: glassTint),
+            _CurrentConditions(current: current, progress: progress),
+          ],
         ),
       ),
     );
