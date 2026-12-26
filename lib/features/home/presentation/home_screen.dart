@@ -2787,7 +2787,7 @@ String _skeuomorphicWeatherSlug(int code, {required bool isDay}) {
   // WMO codes stay distinct so rain, snow, fog and storms never share a glyph.
   return switch (code) {
     0 || 1 => isDay ? 'sun' : 'night',
-    2 => isDay ? 'partly-cloudy-day' : 'partly-cloudy-night',
+    2 => isDay ? 'partly-cloudy-day' : 'night',
     3 => 'cloud',
     45 || 48 => 'fog',
     51 || 53 || 55 || 56 || 57 || 61 => 'rain',
