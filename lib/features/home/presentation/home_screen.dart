@@ -2638,7 +2638,6 @@ Future<void> _showForecastPopup(
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 520),
     pageBuilder: (context, animation, secondaryAnimation) {
-      final colors = Theme.of(context).colorScheme;
       final accent = weatherCode >= 95
           ? const Color(0xFF9B8AE8)
           : (weatherCode >= 51 && weatherCode <= 86)
@@ -3689,30 +3688,6 @@ class _WeatherDetailsPage extends StatelessWidget {
   }
 }
 
-const Map<String, String> _airQualityLabels = {
-  'us_aqi': 'US AIR QUALITY INDEX',
-  'european_aqi': 'EU AIR QUALITY INDEX',
-  'pm2_5': 'PM2.5',
-  'pm10': 'PM10',
-  'carbon_monoxide': 'CARBON MONOXIDE',
-  'carbon_dioxide': 'CARBON DIOXIDE',
-  'nitrogen_dioxide': 'NITROGEN DIOXIDE',
-  'sulphur_dioxide': 'SULFUR DIOXIDE',
-  'ozone': 'OZONE',
-  'aerosol_optical_depth': 'AEROSOL OPTICAL DEPTH',
-  'dust': 'DUST',
-  'ammonia': 'AMMONIA',
-  'methane': 'METHANE',
-  'uv_index': 'AIR UV INDEX',
-  'uv_index_clear_sky': 'CLEAR-SKY UV INDEX',
-  'alder_pollen': 'ALDER POLLEN',
-  'birch_pollen': 'BIRCH POLLEN',
-  'grass_pollen': 'GRASS POLLEN',
-  'mugwort_pollen': 'MUGWORT POLLEN',
-  'olive_pollen': 'OLIVE POLLEN',
-  'ragweed_pollen': 'RAGWEED POLLEN',
-};
-
 class _DetailsGrid extends StatelessWidget {
   const _DetailsGrid({required this.current, required this.airQuality});
 
@@ -3742,7 +3717,7 @@ class _DetailsGrid extends StatelessWidget {
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.0,
-                  )),
+                  ),
                 ],
               ),
             ),
@@ -3770,12 +3745,36 @@ class _DetailsGrid extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(item.$1, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w600)),
-                      Text(item.$2, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: colors.onSurface, fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
-                      Text(item.$3, maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10)),
+                      Text(
+                        item.$1,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.onSurfaceVariant,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        item.$2,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.onSurface,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                      Text(
+                        item.$3,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.onSurfaceVariant,
+                          fontSize: 10,
+                        ),
+                      ),
                     ],
                   ),
                 );
@@ -3841,8 +3840,10 @@ class _DetailsGrid extends StatelessWidget {
         else
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Text('Air-quality measurements are currently unavailable.',
-              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
+            child: Text(
+              'Air-quality measurements are currently unavailable.',
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
+            ),
           ),
       ],
     );
