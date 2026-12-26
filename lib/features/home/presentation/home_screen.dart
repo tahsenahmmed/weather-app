@@ -32,20 +32,20 @@ class _WeatherBackdrop extends StatelessWidget {
     // the actual condition instead of grouping every precipitation type.
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final atmosphere = switch (weatherCode) {
-      0 || 1 => isDay ? const Color(0xFF63B8F5) : const Color(0xFF172D55),
-      2 => isDay ? const Color(0xFF8CB9D8) : const Color(0xFF263D5A),
-      3 => isDay ? const Color(0xFF9AAAB8) : const Color(0xFF303B4A),
-      45 || 48 => isDay ? const Color(0xFFB5C4CC) : const Color(0xFF394B59),
-      51 || 53 || 55 || 56 || 57 => isDay ? const Color(0xFF729EBB) : const Color(0xFF243F59),
-      61 || 63 || 65 || 66 || 67 || 80 || 81 || 82 => isDay ? const Color(0xFF527F9F) : const Color(0xFF1C3550),
-      71 || 73 || 75 || 77 || 85 || 86 => isDay ? const Color(0xFFB7D0E2) : const Color(0xFF526B83),
-      95 || 96 || 99 => isDay ? const Color(0xFF536C91) : const Color(0xFF171F42),
-      _ => isDay ? const Color(0xFF83B8D9) : const Color(0xFF263B55),
+      0 || 1 => isDay ? const Color(0xFF39A9FF) : const Color(0xFF234B91),
+      2 => isDay ? const Color(0xFF65B9E8) : const Color(0xFF31577C),
+      3 => isDay ? const Color(0xFF829EB5) : const Color(0xFF354B62),
+      45 || 48 => isDay ? const Color(0xFF91B7C9) : const Color(0xFF405D70),
+      51 || 53 || 55 || 56 || 57 => isDay ? const Color(0xFF4E9FCB) : const Color(0xFF285579),
+      61 || 63 || 65 || 66 || 67 || 80 || 81 || 82 => isDay ? const Color(0xFF347EBA) : const Color(0xFF20466F),
+      71 || 73 || 75 || 77 || 85 || 86 => isDay ? const Color(0xFF9BCBEA) : const Color(0xFF5B7899),
+      95 || 96 || 99 => isDay ? const Color(0xFF596FB0) : const Color(0xFF292F70),
+      _ => isDay ? const Color(0xFF55A9D9) : const Color(0xFF31577C),
     };
     final base = isDark ? const Color(0xFF000000) : const Color(0xFFEAF6FF);
     final horizon = isDark
-        ? Color.lerp(base, atmosphere, 0.48)!
-        : Color.lerp(atmosphere, const Color(0xFFF3FAFF), 0.68)!;
+        ? Color.lerp(base, atmosphere, 0.62)!
+        : Color.lerp(atmosphere, const Color(0xFFF3FAFF), 0.52)!;
 
     return Stack(
       fit: StackFit.expand,
@@ -58,8 +58,8 @@ class _WeatherBackdrop extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                isDark ? Color.lerp(base, atmosphere, 0.96)! : atmosphere,
-                isDark ? Color.lerp(base, atmosphere, 0.46)! : horizon,
+                isDark ? Color.lerp(base, atmosphere, 0.98)! : atmosphere,
+                isDark ? Color.lerp(base, atmosphere, 0.62)! : horizon,
                 isDark ? base : const Color(0xFFEAF6FF),
               ],
               stops: const [0, 0.48, 1],
@@ -69,7 +69,7 @@ class _WeatherBackdrop extends StatelessWidget {
         Positioned.fill(
           child: IgnorePointer(
             child: Opacity(
-              opacity: isDay ? 0.30 : 0.22,
+              opacity: isDay ? 0.40 : 0.31,
               child: _WeatherScene(
                 weatherCode: weatherCode,
                 isDay: isDay,
@@ -127,6 +127,30 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  final ScrollController _scrollController = ScrollController();
+  bool _locationCompact = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_handleScroll);
+  }
+
+  void _handleScroll() {
+    final compact = _scrollController.hasClients &&
+        _scrollController.offset > 28;
+    if (compact != _locationCompact && mounted) {
+      setState(() => _locationCompact = compact);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_handleScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final ref = this.ref;
@@ -141,8 +165,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       floatingActionButton: weather.hasValue
           ? Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: _LocationHeader(
-                location: ref.watch(selectedLocationProvider),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _FloatingLocationPill(
+                    location: ref.watch(selectedLocationProvider),
+                    compact: _locationCompact,
+                  ),
+                  const SizedBox(width: 8),
+                  _LocationHeader(
+                    location: ref.watch(selectedLocationProvider),
+                  ),
+                ],
               ),
             )
           : null,
@@ -172,6 +206,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onRefresh: () => ref.refresh(weatherProvider.future),
                   color: Theme.of(context).colorScheme.primary,
                   child: CustomScrollView(
+                    controller: _scrollController,
                     physics: const ClampingScrollPhysics(
                       parent: AlwaysScrollableScrollPhysics(),
                     ),
@@ -434,6 +469,52 @@ class _EntranceMotionState extends State<_EntranceMotion>
           ),
         );
       },
+    );
+  }
+}
+
+class _FloatingLocationPill extends StatelessWidget {
+  const _FloatingLocationPill({
+    required this.location,
+    required this.compact,
+  });
+
+  final WeatherLocation location;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return _HeaderGlassSurface(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+        width: compact ? 48 : null,
+        height: 48,
+        padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 15),
+        child: compact
+            ? Icon(Icons.location_on_rounded, color: colors.onSurface, size: 20)
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.location_on_rounded, color: colors.onSurface, size: 18),
+                  const SizedBox(width: 8),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 150),
+                    child: Text(
+                      location.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: colors.onSurface,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 }
