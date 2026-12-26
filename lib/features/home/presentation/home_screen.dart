@@ -3612,287 +3612,196 @@ class _DetailsEntryCard extends StatelessWidget {
 
 class _WeatherDetailsPage extends StatelessWidget {
   const _WeatherDetailsPage({required this.current, required this.airQuality});
-
   final CurrentWeather current;
   final AirQuality? airQuality;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = colors.onSurface;
-    final muted = colors.onSurfaceVariant;
-
+    final c = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final aqi = airQuality?.values['us_aqi'];
+    final aqiLabel = aqi == null ? 'Unavailable' : aqi <= 50 ? 'Good' : aqi <= 100 ? 'Moderate' : aqi <= 150 ? 'Sensitive groups' : aqi <= 200 ? 'Unhealthy' : 'Very unhealthy';
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: const Text('Weather details'),
-        backgroundColor: (isDark ? Colors.black : Colors.white).withValues(alpha: 0.62),
-        foregroundColor: textColor,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-      ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: isDark
-                      ? const [Color(0xFF15283A), Color(0xFF000000), Color(0xFF000000)]
-                      : const [Color(0xFFDCEEFF), Color(0xFFF5FAFF), Color(0xFFFFFFFF)],
-                ),
-              ),
-            ),
-          ),
-          SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 36),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(2, 8, 2, 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        DateFormat('EEEE, MMMM d · h:mm a').format(current.time),
-                        style: TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 14),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '${current.temperature.round()}°',
-                              style: TextStyle(
-                                color: textColor,
-                                fontSize: 68,
-                                height: 0.98,
-                                fontWeight: FontWeight.w300,
-                                letterSpacing: -3,
-                              ),
-                            ),
-                          ),
-                          PulsarWeatherIcon(
-                            weatherCode: current.weatherCode,
-                            isDay: current.isDay,
-                            size: 62,
-                            color: muted,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        weatherDescription(current.weatherCode),
-                        style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        'Feels like ${current.apparentTemperature.round()}°',
-                        style: TextStyle(color: muted, fontSize: 13),
-                      ),
-                    ],
+      backgroundColor: dark ? Colors.black : const Color(0xFFF2F6FA),
+      body: Stack(children: [
+        Positioned(top: -120, left: -80, right: -80, height: 420, child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(colors: dark ? [const Color(0xFF19415D).withValues(alpha: 0.75), Colors.transparent] : [const Color(0xFFB8DDF8).withValues(alpha: 0.85), Colors.transparent]))))),
+        CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            SliverAppBar(pinned: true, title: const Text('Weather details'), backgroundColor: (dark ? Colors.black : const Color(0xFFF2F6FA)).withValues(alpha: 0.84), surfaceTintColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 40),
+              sliver: SliverList(delegate: SliverChildListDelegate([
+                Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(30),
+                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: dark ? const [Color(0xFF173348), Color(0xFF090F16)] : const [Color(0xFFD9EDFC), Color(0xFFFFFFFF)]),
+                    border: Border.all(color: c.outlineVariant.withValues(alpha: 0.4)),
                   ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [Text('LIVE CONDITIONS', style: TextStyle(color: c.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.3)), const Spacer(), Icon(Icons.schedule_rounded, size: 13, color: c.onSurfaceVariant), const SizedBox(width: 5), Text(DateFormat('h:mm a').format(current.time), style: TextStyle(color: c.onSurfaceVariant, fontSize: 11))]),
+                    const SizedBox(height: 22),
+                    Row(children: [
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(current.temperature.round().toString() + '°', style: TextStyle(color: c.onSurface, fontSize: 76, height: 0.95, fontWeight: FontWeight.w200, letterSpacing: -5)),
+                        const SizedBox(height: 8),
+                        Text(weatherDescription(current.weatherCode), style: TextStyle(color: c.onSurface, fontSize: 17, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 4),
+                        Text(DateFormat('EEEE, d MMMM').format(current.time), style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)),
+                      ])),
+                      PulsarWeatherIcon(weatherCode: current.weatherCode, isDay: current.isDay, size: 100, color: c.onSurfaceVariant),
+                    ]),
+                    const SizedBox(height: 22),
+                    Divider(color: c.outlineVariant.withValues(alpha: 0.5)),
+                    const SizedBox(height: 12),
+                    Row(children: [
+                      Expanded(child: _DetailsHeroStat(icon: Icons.thermostat_rounded, label: 'FEELS LIKE', value: current.apparentTemperature.round().toString() + '°')),
+                      Container(width: 1, height: 38, color: c.outlineVariant),
+                      const SizedBox(width: 16),
+                      Expanded(child: _DetailsHeroStat(icon: Icons.air_rounded, label: 'AIR QUALITY', value: aqi?.round().toString() ?? '—', subtitle: aqiLabel)),
+                    ]),
+                  ]),
                 ),
                 const SizedBox(height: 28),
-                Text(
-                  'CONDITIONS',
-                  style: TextStyle(
-                    color: muted,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.1,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                _DetailsGrid(current: current, airQuality: airQuality),
-              ],
+                _DetailsSectionHeading(eyebrow: 'THE FEEL OF THE AIR', title: 'Comfort', subtitle: 'How the weather interacts with your body.'),
+                const SizedBox(height: 13),
+                _DetailsGrid(current: current, airQuality: airQuality, section: _DetailsGroup.comfort),
+                const SizedBox(height: 26),
+                _DetailsSectionHeading(eyebrow: 'MOVEMENT & WATER', title: 'Wind and rain', subtitle: 'What is moving through your local atmosphere.'),
+                const SizedBox(height: 13),
+                _DetailsGrid(current: current, airQuality: airQuality, section: _DetailsGroup.wind),
+                const SizedBox(height: 26),
+                _DetailsSectionHeading(eyebrow: 'ABOVE THE HORIZON', title: 'Atmosphere', subtitle: 'Clouds, pressure and visibility conditions.'),
+                const SizedBox(height: 13),
+                _DetailsGrid(current: current, airQuality: airQuality, section: _DetailsGroup.atmosphere),
+                const SizedBox(height: 26),
+                _DetailsSectionHeading(eyebrow: 'WHAT YOU BREATHE', title: 'Air quality', subtitle: 'Measured pollutants and the overall air-quality index.'),
+                const SizedBox(height: 13),
+                _DetailsGrid(current: current, airQuality: airQuality, section: _DetailsGroup.air),
+                const SizedBox(height: 12),
+                Text('Measurements are supplied by Open-Meteo. Some values may be unavailable or model-estimated.', style: TextStyle(color: c.onSurfaceVariant, fontSize: 10, height: 1.5)),
+              ])),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ]),
     );
   }
 }
 
-class _DetailsGrid extends StatelessWidget {
-  const _DetailsGrid({required this.current, required this.airQuality});
+class _DetailsHeroStat extends StatelessWidget {
+  const _DetailsHeroStat({required this.icon, required this.label, required this.value, this.subtitle});
+  final IconData icon;
+  final String label;
+  final String value;
+  final String? subtitle;
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Row(children: [
+      Icon(icon, size: 19, color: c.onSurfaceVariant),
+      const SizedBox(width: 9),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label, style: TextStyle(color: c.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 0.7)),
+        const SizedBox(height: 3),
+        Text(value, style: TextStyle(color: c.onSurface, fontSize: 20, fontWeight: FontWeight.w700)),
+        if (subtitle != null) Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.onSurfaceVariant, fontSize: 9)),
+      ])),
+    ]);
+  }
+}
 
+class _DetailsSectionHeading extends StatelessWidget {
+  const _DetailsSectionHeading({required this.eyebrow, required this.title, required this.subtitle});
+  final String eyebrow;
+  final String title;
+  final String subtitle;
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(eyebrow, style: TextStyle(color: c.primary, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
+      const SizedBox(height: 4),
+      Text(title, style: TextStyle(color: c.onSurface, fontSize: 23, fontWeight: FontWeight.w700, letterSpacing: -0.6)),
+      const SizedBox(height: 3),
+      Text(subtitle, style: TextStyle(color: c.onSurfaceVariant, fontSize: 11)),
+    ]);
+  }
+}
+
+enum _DetailsGroup { comfort, wind, atmosphere, air }
+
+class _DetailsGrid extends StatelessWidget {
+  const _DetailsGrid({required this.current, required this.airQuality, required this.section});
   final CurrentWeather current;
   final AirQuality? airQuality;
+  final _DetailsGroup section;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final colors = Theme.of(context).colorScheme;
-
-    Widget section(String title, IconData icon, List<(String, String, String)> items) {
-      if (items.isEmpty) return const SizedBox.shrink();
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 3, bottom: 11),
-              child: Row(
-                children: [
-                  Icon(icon, size: 17, color: colors.onSurfaceVariant),
-                  const SizedBox(width: 8),
-                  Text(
-                    title,
-                    style: TextStyle(
-                      color: colors.onSurface,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.0,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Column(
-              children: items.map((item) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 9),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 15,
-                      vertical: 13,
-                    ),
-                    decoration: BoxDecoration(
-                      color: (isDark
-                              ? const Color(0xFF101010)
-                              : Colors.white)
-                          .withValues(alpha: 0.94),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: colors.outlineVariant.withValues(alpha: 0.36),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item.$1,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: colors.onSurfaceVariant,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                item.$3,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: colors.onSurfaceVariant,
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Flexible(
-                          child: Text(
-                            item.$2,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.end,
-                            style: TextStyle(
-                              color: colors.onSurface,
-                              fontSize: 21,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.5,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ],
-        ),
-      );
-    }
-
+    final c = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     String value(String key, String unit, {int decimals = 0}) {
       final raw = current.values[key];
       if (raw == null) return '—';
-      return '${decimals == 0 ? raw.round() : raw.toStringAsFixed(decimals)}$unit';
+      return (decimals == 0 ? raw.round().toString() : raw.toStringAsFixed(decimals)) + unit;
     }
 
-    final temperatureItems = <(String, String, String)>[
-      ('Feels like', '${current.apparentTemperature.round()}°', 'Perceived temperature'),
-      ('Dew point', value('dew_point_2m', '°'), 'Moisture in the air'),
-      ('Humidity', '${current.humidity}%', 'Relative humidity'),
-      ('UV index', value('uv_index', '', decimals: 1), 'Sun exposure level'),
-    ];
-    final windItems = <(String, String, String)>[
-      ('Wind speed', '${current.windSpeed.round()} km/h', '10 m above ground'),
-      ('Wind gusts', value('wind_gusts_10m', ' km/h'), 'Peak wind speed'),
-      ('Wind direction', value('wind_direction_10m', '°'), 'Direction from north'),
-      ('Precipitation', value('precipitation', ' mm', decimals: 1), 'Current amount'),
-    ];
-    final atmosphereItems = <(String, String, String)>[
-      ('Cloud cover', value('cloud_cover', '%'), 'Sky covered by clouds'),
-      ('Pressure', value('pressure_msl', ' hPa'), 'Mean sea-level pressure'),
-      ('Visibility', value('visibility', ' km', decimals: 1), 'Horizontal visibility'),
-      ('Weather code', '${current.weatherCode}', 'WMO condition code'),
-    ];
-
-    final airItems = <(String, String, String)>[];
-    const airMetrics = <(String, String, String)>[
-      ('US AQI', 'us_aqi', ''),
-      ('PM2.5', 'pm2_5', ' µg/m³'),
-      ('PM10', 'pm10', ' µg/m³'),
-      ('Ozone', 'ozone', ' µg/m³'),
-      ('Nitrogen dioxide', 'nitrogen_dioxide', ' µg/m³'),
-      ('Sulfur dioxide', 'sulphur_dioxide', ' µg/m³'),
-      ('Carbon monoxide', 'carbon_monoxide', ' µg/m³'),
-      ('European AQI', 'european_aqi', ''),
-    ];
-    if (airQuality != null) {
-      for (final metric in airMetrics) {
-        final raw = airQuality!.values[metric.$2];
-        if (raw == null) continue;
-        airItems.add((metric.$1, '${raw.round()}${metric.$3}', 'Air quality measurement'));
-      }
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        section('TEMPERATURE & COMFORT', Icons.thermostat_rounded, temperatureItems),
-        section('WIND & PRECIPITATION', Icons.air_rounded, windItems),
-        section('ATMOSPHERE', Icons.cloud_outlined, atmosphereItems),
-        if (airItems.isNotEmpty)
-          section('AIR QUALITY', Icons.eco_outlined, airItems)
-        else
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Text(
-              'Air-quality measurements are currently unavailable.',
-              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
-            ),
-          ),
+    final metrics = switch (section) {
+      _DetailsGroup.comfort => <(String, String, String, IconData)>[
+        ('Feels like', current.apparentTemperature.round().toString() + '°', 'Perceived temperature', Icons.thermostat_rounded),
+        ('Humidity', current.humidity.toString() + '%', 'Relative moisture in the air', Icons.water_drop_outlined),
+        ('Dew point', value('dew_point_2m', '°'), 'When air becomes saturated', Icons.grain_rounded),
+        ('UV index', value('uv_index', '', decimals: 1), 'Ultraviolet radiation strength', Icons.wb_sunny_outlined),
       ],
-    );
+      _DetailsGroup.wind => <(String, String, String, IconData)>[
+        ('Wind speed', current.windSpeed.round().toString() + ' km/h', 'Wind at standard height', Icons.air_rounded),
+        ('Wind gusts', value('wind_gusts_10m', ' km/h'), 'Short bursts of stronger wind', Icons.cyclone_rounded),
+        ('Direction', value('wind_direction_10m', '°'), 'Degrees clockwise from north', Icons.explore_outlined),
+        ('Precipitation', value('precipitation', ' mm', decimals: 1), 'Recent precipitation amount', Icons.grain_rounded),
+      ],
+      _DetailsGroup.atmosphere => <(String, String, String, IconData)>[
+        ('Cloud cover', value('cloud_cover', '%'), 'Share of sky covered by clouds', Icons.cloud_outlined),
+        ('Pressure', value('pressure_msl', ' hPa'), 'Sea-level atmospheric pressure', Icons.speed_rounded),
+        ('Visibility', value('visibility', ' km', decimals: 1), 'Horizontal visibility', Icons.visibility_outlined),
+      ],
+      _DetailsGroup.air => <(String, String, String, IconData)>[
+        if (airQuality?.values['us_aqi'] != null) ('US AQI', airQuality!.values['us_aqi']!.round().toString(), 'Overall air-quality index', Icons.air_rounded),
+        if (airQuality?.values['pm2_5'] != null) ('PM2.5', airQuality!.values['pm2_5']!.toStringAsFixed(1) + ' µg/m³', 'Fine inhalable particles', Icons.blur_on_rounded),
+        if (airQuality?.values['pm10'] != null) ('PM10', airQuality!.values['pm10']!.toStringAsFixed(1) + ' µg/m³', 'Coarse inhalable particles', Icons.grain_rounded),
+        if (airQuality?.values['ozone'] != null) ('Ozone', airQuality!.values['ozone']!.toStringAsFixed(1) + ' µg/m³', 'Ground-level ozone', Icons.wb_sunny_outlined),
+        if (airQuality?.values['nitrogen_dioxide'] != null) ('Nitrogen dioxide', airQuality!.values['nitrogen_dioxide']!.toStringAsFixed(1) + ' µg/m³', 'Traffic-related pollutant', Icons.factory_outlined),
+        if (airQuality?.values['sulphur_dioxide'] != null) ('Sulfur dioxide', airQuality!.values['sulphur_dioxide']!.toStringAsFixed(1) + ' µg/m³', 'Combustion-related pollutant', Icons.cloud_outlined),
+        if (airQuality?.values['carbon_monoxide'] != null) ('Carbon monoxide', airQuality!.values['carbon_monoxide']!.toStringAsFixed(1) + ' µg/m³', 'Combustion-related gas', Icons.local_fire_department_outlined),
+        if (airQuality?.values['european_aqi'] != null) ('European AQI', airQuality!.values['european_aqi']!.round().toString(), 'European air-quality index', Icons.public_rounded),
+      ],
+    };
+
+    if (metrics.isEmpty) {
+      return Container(width: double.infinity, padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: dark ? const Color(0xFF101010) : Colors.white, borderRadius: BorderRadius.circular(21), border: Border.all(color: c.outlineVariant.withValues(alpha: 0.4))), child: Text('Air-quality measurements are not available right now.', style: TextStyle(color: c.onSurfaceVariant, fontSize: 12)));
+    }
+
+    return LayoutBuilder(builder: (context, constraints) {
+      final width = (constraints.maxWidth - 10) / 2;
+      return Wrap(spacing: 10, runSpacing: 10, children: [
+        for (final metric in metrics)
+          SizedBox(width: width, child: Container(
+            constraints: const BoxConstraints(minHeight: 116),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: dark ? const Color(0xFF101010) : Colors.white, borderRadius: BorderRadius.circular(21), border: Border.all(color: c.outlineVariant.withValues(alpha: 0.38))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [Icon(metric.$4, size: 17, color: c.primary), const Spacer(), Icon(Icons.more_horiz_rounded, size: 17, color: c.onSurfaceVariant.withValues(alpha: 0.55))]),
+              const SizedBox(height: 12),
+              Text(metric.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.onSurface, fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
+              const SizedBox(height: 3),
+              Text(metric.$1, style: TextStyle(color: c.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 3),
+              Text(metric.$3, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: c.onSurfaceVariant.withValues(alpha: 0.8), fontSize: 9, height: 1.25)),
+            ]),
+          )),
+      ]);
+    });
   }
 }
 
