@@ -138,6 +138,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
+      floatingActionButton: weather.hasValue
+          ? Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _LocationHeader(
+                location: ref.watch(selectedLocationProvider),
+              ),
+            )
+          : null,
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       body: _WeatherBackdrop(
         weatherCode: weather.valueOrNull?.current.weatherCode ?? -1,
         isDay: weather.valueOrNull?.current.isDay ?? true,
@@ -167,22 +176,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       parent: AlwaysScrollableScrollPhysics(),
                     ),
                     slivers: [
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            wide ? 28 : 20,
-                            MediaQuery.paddingOf(context).top + 18,
-                            wide ? 28 : 20,
-                            22,
-                          ),
-                          child: _EntranceMotion(
-                            delay: Duration.zero,
-                            child: _LocationHeader(
-                              location: ref.watch(selectedLocationProvider),
-                            ),
-                          ),
-                        ),
-                      ),
                       SliverPersistentHeader(
                         pinned: true,
                         delegate: _CurrentConditionsHeaderDelegate(
@@ -197,7 +190,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           wide ? 28 : 20,
                           14,
                           wide ? 28 : 20,
-                          36,
+                          112,
                         ),
                         sliver: SliverList(
                           delegate: SliverChildListDelegate([
@@ -2158,8 +2151,8 @@ class _HeroMorphLayoutDelegate extends MultiChildLayoutDelegate {
     // It stays clear of the system status bar because this layout is already
     // inset below the safe area, then lifts into the compact header position.
     final locationCenter = Offset.lerp(
-      Offset(size.width / 2, 30),
-      Offset(size.width / 2, 14),
+      Offset(size.width / 2, 12),
+      Offset(size.width / 2, 10),
       p,
     )!;
     positionChild(
@@ -2203,7 +2196,9 @@ class _CurrentConditions extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final p = Curves.easeInOutCubic.transform(
+    // Ease out immediately so the hero responds to the first pixels of scroll
+    // instead of appearing stationary before the morph starts.
+    final p = Curves.easeOutCubic.transform(
       progress.clamp(0.0, 1.0),
     );
     final temperatureSize = ui.lerpDouble(300, 56, p)!;
