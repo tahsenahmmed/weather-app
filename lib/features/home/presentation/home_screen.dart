@@ -2396,16 +2396,16 @@ class _WeatherScenePainter extends CustomPainter {
 }
 
 String _pulsarWeatherSlug(int code, {required bool isDay}) {
-  if (code == 0 || code == 1) return isDay ? 'sun' : 'night';
-  if (code == 2) return 'partly-cloudy-day';
+  if (code == 0 || code == 1) return isDay ? 'sun' : 'bright-moon';
+  if (code == 2) return isDay ? 'partly-cloudy-day' : 'partly-cloudy-night';
   if (code == 3) return 'cloud';
-  if (code == 45 || code == 48) return 'fog';
+  if (code == 45 || code == 48) return 'fog-night';
   if (code >= 51 && code <= 57) return 'light-rain';
-  if (code >= 61 && code <= 67) return 'heavy-rain';
+  if (code >= 61 && code <= 67) return 'rain';
   if (code >= 71 && code <= 77) return 'snow';
-  if (code >= 80 && code <= 82) return 'heavy-rain';
+  if (code >= 80 && code <= 82) return 'intense-rain';
   if (code == 85 || code == 86) return 'snow';
-  if (code >= 95 && code <= 99) return 'stormy-weather';
+  if (code >= 95 && code <= 99) return 'chance-of-storm';
   return 'cloud';
 }
 
