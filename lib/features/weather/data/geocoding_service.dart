@@ -38,7 +38,7 @@ class GeocodingService {
     );
 
     final address = Map<String, dynamic>.from(
-      response.data?['address'] as Map? ?? const {},
+      response.data['address'] as Map? ?? const {},
     );
     final candidates = [
       address['city'],
@@ -53,7 +53,7 @@ class GeocodingService {
       orElse: () => 'Current area',
     );
     return WeatherLocation(
-      name: name ?? 'Current area',
+      name: name,
       country: address['country'] as String? ?? '',
       admin1: address['state'] as String?,
       latitude: latitude,
