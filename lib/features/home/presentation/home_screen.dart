@@ -193,7 +193,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: ListView(
                     controller: _scrollController,
                     physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-                    cacheExtent: 900,
+                    scrollCacheExtent: 900,
                     padding: EdgeInsets.fromLTRB(
                       wide ? 28 : 20,
                       MediaQuery.paddingOf(context).top + 18,
