@@ -2650,29 +2650,36 @@ Future<void> _showForecastPopup(
         children: [
           Positioned.fill(
             child: BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-              child: const ColoredBox(color: Colors.transparent),
+              filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+              child: ColoredBox(
+                color: (Theme.of(context).brightness == Brightness.dark
+                    ? Colors.black
+                    : const Color(0xFF172638)).withValues(alpha: 0.22),
+              ),
             ),
           ),
           SafeArea(
             child: Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxWidth: 430,
-                    maxHeight: MediaQuery.sizeOf(context).height * 0.78,
+                    maxWidth: 440,
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.84,
                   ),
                   child: Material(
-                    color: colors.surfaceContainerHigh.withValues(alpha: 0.94),
-                    elevation: 18,
-                    shadowColor: Colors.black.withValues(alpha: 0.16),
+                    color: (Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF17191D)
+                        : const Color(0xFFF8FBFF)).withValues(alpha: 0.86),
+                    elevation: 24,
+                    shadowColor: Colors.black.withValues(alpha: 0.28),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                      side: BorderSide(color: accent.withValues(alpha: 0.42)),
+                      borderRadius: BorderRadius.circular(32),
+                      side: BorderSide(color: accent.withValues(alpha: 0.48), width: 1.1),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
                       child: content,
                     ),
                   ),
@@ -3584,17 +3591,99 @@ class _WeatherDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = colors.onSurface;
+    final muted = colors.onSurfaceVariant;
+
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text('Weather details'),
-        backgroundColor: Colors.transparent,
-        foregroundColor: Theme.of(context).colorScheme.onSurface,
+        backgroundColor: (isDark ? Colors.black : Colors.white).withValues(alpha: 0.62),
+        foregroundColor: textColor,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
       ),
-      body: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-          children: [_DetailsGrid(current: current, airQuality: airQuality)],
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: isDark
+                      ? const [Color(0xFF15283A), Color(0xFF000000), Color(0xFF000000)]
+                      : const [Color(0xFFDCEEFF), Color(0xFFF5FAFF), Color(0xFFFFFFFF)],
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 36),
+              children: [
+                Container(
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+                  decoration: BoxDecoration(
+                    color: (isDark ? const Color(0xFF101820) : Colors.white)
+                        .withValues(alpha: 0.82),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.42)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        DateFormat('EEEE, MMMM d · h:mm a').format(current.time),
+                        style: TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${current.temperature.round()}°',
+                              style: TextStyle(
+                                color: textColor,
+                                fontSize: 64,
+                                height: 0.98,
+                                fontWeight: FontWeight.w300,
+                                letterSpacing: -3,
+                              ),
+                            ),
+                          ),
+                          PulsarWeatherIcon(
+                            weatherCode: current.weatherCode,
+                            isDay: current.isDay,
+                            size: 58,
+                            color: muted,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        weatherDescription(current.weatherCode),
+                        style: TextStyle(color: textColor, fontSize: 17, fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        'Feels like ${current.apparentTemperature.round()}°',
+                        style: TextStyle(color: muted, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 22),
+                _DetailsGrid(current: current, airQuality: airQuality),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -3632,77 +3721,130 @@ class _DetailsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final metrics = <(String, String, IconData)>[
-      ('FEELS LIKE', '${current.apparentTemperature.round()}°', Icons.thermostat),
-      ('DEW POINT', '${current.value('dew_point_2m').round()}°', Icons.thermostat_auto),
-      ('UV INDEX', current.value('uv_index').toStringAsFixed(1), Icons.wb_sunny_outlined),
-      ('HUMIDITY', '${current.humidity}%', Icons.water_drop_outlined),
-      ('WIND', '${current.windSpeed.round()} km/h', Icons.air),
-      ('WIND GUSTS', '${current.value('wind_gusts_10m').round()} km/h', Icons.air),
-      ('CLOUD COVER', '${current.value('cloud_cover').round()}%', Icons.cloud_outlined),
-      ('PRESSURE', '${current.value('pressure_msl').round()} hPa', Icons.speed),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).colorScheme;
+
+    Widget section(String title, IconData icon, List<(String, String, String)> items) {
+      if (items.isEmpty) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 3, bottom: 11),
+              child: Row(
+                children: [
+                  Icon(icon, size: 17, color: colors.onSurfaceVariant),
+                  const SizedBox(width: 8),
+                  Text(title, style: TextStyle(
+                    color: colors.onSurface,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.0,
+                  )),
+                ],
+              ),
+            ),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: items.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                mainAxisExtent: 104,
+              ),
+              itemBuilder: (context, index) {
+                final item = items[index];
+                return Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: (isDark ? const Color(0xFF101010) : Colors.white)
+                        .withValues(alpha: 0.94),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.36)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(item.$1, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w600)),
+                      Text(item.$2, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: colors.onSurface, fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
+                      Text(item.$3, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10)),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      );
+    }
+
+    String value(String key, String unit, {int decimals = 0}) {
+      final raw = current.values[key];
+      if (raw == null) return '—';
+      return '${decimals == 0 ? raw.round() : raw.toStringAsFixed(decimals)}$unit';
+    }
+
+    final temperatureItems = <(String, String, String)>[
+      ('Feels like', '${current.apparentTemperature.round()}°', 'Perceived temperature'),
+      ('Dew point', value('dew_point_2m', '°'), 'Moisture in the air'),
+      ('Humidity', '${current.humidity}%', 'Relative humidity'),
+      ('UV index', value('uv_index', '', decimals: 1), 'Sun exposure level'),
+    ];
+    final windItems = <(String, String, String)>[
+      ('Wind speed', '${current.windSpeed.round()} km/h', '10 m above ground'),
+      ('Wind gusts', value('wind_gusts_10m', ' km/h'), 'Peak wind speed'),
+      ('Wind direction', value('wind_direction_10m', '°'), 'Direction from north'),
+      ('Precipitation', value('precipitation', ' mm', decimals: 1), 'Current amount'),
+    ];
+    final atmosphereItems = <(String, String, String)>[
+      ('Cloud cover', value('cloud_cover', '%'), 'Sky covered by clouds'),
+      ('Pressure', value('pressure_msl', ' hPa'), 'Mean sea-level pressure'),
+      ('Visibility', value('visibility', ' km', decimals: 1), 'Horizontal visibility'),
+      ('Weather code', '${current.weatherCode}', 'WMO condition code'),
     ];
 
-    const usefulAirMetrics = {
-      'us_aqi', 'pm2_5', 'pm10', 'ozone', 'nitrogen_dioxide',
-      'sulphur_dioxide', 'carbon_monoxide',
-    };
+    final airItems = <(String, String, String)>[];
+    const airMetrics = <(String, String, String)>[
+      ('US AQI', 'us_aqi', ''),
+      ('PM2.5', 'pm2_5', ' µg/m³'),
+      ('PM10', 'pm10', ' µg/m³'),
+      ('Ozone', 'ozone', ' µg/m³'),
+      ('Nitrogen dioxide', 'nitrogen_dioxide', ' µg/m³'),
+      ('Sulfur dioxide', 'sulphur_dioxide', ' µg/m³'),
+      ('Carbon monoxide', 'carbon_monoxide', ' µg/m³'),
+      ('European AQI', 'european_aqi', ''),
+    ];
     if (airQuality != null) {
-      for (final entry in airQuality!.values.entries) {
-        if (!usefulAirMetrics.contains(entry.key)) continue;
-        final value = entry.value;
-        if (value == null) continue;
-        final label = _airQualityLabels[entry.key] ?? entry.key.replaceAll('_', ' ').toUpperCase();
-        final unit = entry.key.contains('aqi')
-            ? ''
-            : entry.key.contains('pollen')
-                ? ' grains/m³'
-                : entry.key == 'carbon_dioxide'
-                    ? ' ppm'
-                    : entry.key.contains('uv_index')
-                        ? ''
-                        : entry.key == 'aerosol_optical_depth'
-                            ? ''
-                            : ' µg/m³';
-        metrics.add((label, '${value.toStringAsFixed(1)}$unit', Icons.science_outlined));
+      for (final metric in airMetrics) {
+        final raw = airQuality!.values[metric.$2];
+        if (raw == null) continue;
+        airItems.add((metric.$1, '${raw.round()}${metric.$3}', 'Air quality measurement'));
       }
     }
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth > 600 ? 4 : 2;
-        return GridView.count(
-          crossAxisCount: columns,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          childAspectRatio: 1.55,
-          children: [
-            for (final item in metrics)
-              _WeatherCard(
-                title: item.$1,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(item.$3, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 20),
-                    const Spacer(),
-                    Text(
-                      item.$2,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontSize: 19,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        );
-      },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        section('TEMPERATURE & COMFORT', Icons.thermostat_rounded, temperatureItems),
+        section('WIND & PRECIPITATION', Icons.air_rounded, windItems),
+        section('ATMOSPHERE', Icons.cloud_outlined, atmosphereItems),
+        if (airItems.isNotEmpty)
+          section('AIR QUALITY', Icons.eco_outlined, airItems)
+        else
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Text('Air-quality measurements are currently unavailable.',
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
+          ),
+      ],
     );
   }
 }
