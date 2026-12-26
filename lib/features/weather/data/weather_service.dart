@@ -82,7 +82,7 @@ class WeatherService {
       Map<String, dynamic>.from(data['current'] as Map),
     );
     final hourlyData = Map<String, dynamic>.from(data['hourly'] as Map);
-    final hourly = buildHourlyForecast(hourlyData, current.time);
+    final hourly = buildHourlyForecast(hourlyData, current);
 
     final dailyData = Map<String, dynamic>.from(data['daily'] as Map);
     final dailyTimes = (dailyData['time'] as List).cast<String>();
