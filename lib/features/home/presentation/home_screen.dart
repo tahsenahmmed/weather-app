@@ -2116,9 +2116,12 @@ class _HeroMorphLayoutDelegate extends MultiChildLayoutDelegate {
     // collapsed horizontal layout, creating a visible last-moment jump.
     final statusCenter = interpolatedStatusCenter;
 
+    // Keep the city name comfortably below the status-bar area in the
+    // expanded hero. It then lifts away as the temperature/status row forms
+    // the compact floating bar, rather than being clipped at the top edge.
     final locationCenter = Offset.lerp(
-      Offset(size.width / 2, 27),
-      Offset(size.width / 2, 8),
+      Offset(size.width / 2, 54),
+      Offset(size.width / 2, 14),
       p,
     )!;
     positionChild(
@@ -2176,20 +2179,25 @@ class _CurrentConditions extends StatelessWidget {
     )!;
     final letterSpacing = ui.lerpDouble(-7.2, -1.5, p)!;
 
-    final locationTitle = SizedBox(
-      width: ui.lerpDouble(screenWidth * 0.82, 92, p)!,
-      child: Text(
-        location.name,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          color: colors.onSurface,
-          fontFamily: 'sans-serif-medium',
-          fontSize: ui.lerpDouble(21, 11, p)!,
-          fontWeight: FontWeight.lerp(FontWeight.w600, FontWeight.w800, p),
-          letterSpacing: ui.lerpDouble(-0.5, 0.1, p)!,
-          height: 1,
+    final locationTitle = Opacity(
+      // The city belongs to the expanded hero. Let it recede before the
+      // compact temperature/status bar reaches its final position.
+      opacity: (1 - Curves.easeInCubic.transform(p)).clamp(0.0, 1.0),
+      child: SizedBox(
+        width: ui.lerpDouble(screenWidth * 0.82, 92, p)!,
+        child: Text(
+          location.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: colors.onSurface,
+            fontFamily: 'sans-serif-medium',
+            fontSize: ui.lerpDouble(21, 11, p)!,
+            fontWeight: FontWeight.lerp(FontWeight.w600, FontWeight.w800, p),
+            letterSpacing: ui.lerpDouble(-0.5, 0.1, p)!,
+            height: 1,
+          ),
         ),
       ),
     );
