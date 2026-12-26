@@ -2137,6 +2137,44 @@ class _CurrentConditionsHeaderDelegate extends SliverPersistentHeaderDelegate {
               ),
             ),
           ),
+          // A dedicated frosted strip guarantees that the blur reaches the
+          // transparent Android status-bar area instead of relying only on
+          // the larger hero-header blur below it.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: topInset + 52,
+            child: ClipRect(
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (bounds) => LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: const [
+                    Colors.white,
+                    Colors.white,
+                    Colors.transparent,
+                  ],
+                  stops: [
+                    0,
+                    (topInset + 12).clamp(0.0, bounds.height) / bounds.height,
+                    1,
+                  ],
+                ).createShader(bounds),
+                child: BackdropFilter(
+                  filter: ui.ImageFilter.blur(
+                    sigmaX: 26,
+                    sigmaY: 26,
+                    tileMode: TileMode.clamp,
+                  ),
+                  child: ColoredBox(
+                    color: glassColor.withValues(alpha: isDark ? 0.22 : 0.28),
+                  ),
+                ),
+              ),
+            ),
+          ),
           Positioned.fill(
             child: IgnorePointer(
               child: DecoratedBox(
