@@ -366,10 +366,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           right: wide ? 28 : 20,
                           child: IgnorePointer(
                             ignoring: morphProgress < 0.98,
-                            child: Opacity(
-                              opacity: morphProgress,
-                              child: Transform.translate(
-                                offset: Offset(0, ui.lerpDouble(-14, 0, morphProgress)!),
+                            child: Transform.translate(
+                              offset: Offset(0, ui.lerpDouble(-18, 0, morphProgress)!),
+                              child: Transform.scale(
+                                alignment: Alignment.topCenter,
+                                scale: ui.lerpDouble(0.42, 1, morphProgress)!,
                                 child: _FloatingWeatherHeader(
                                   current: snapshot.current,
                                 ),
@@ -2018,18 +2019,11 @@ class _CurrentConditions extends StatelessWidget {
           weightProgress,
         )!;
         final letterSpacing = ui.lerpDouble(-7.2, -1.5, sizeProgress)!;
-        final heroOpacity = 1 -
-            Curves.easeInOutCubic.transform(
-              ((rawProgress - 0.58) / 0.32).clamp(0.0, 1.0),
-            );
-
         return Padding(
           padding: EdgeInsets.symmetric(vertical: verticalSpace),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 5),
-            child: Opacity(
-              opacity: heroOpacity,
-              child: Column(
+            child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -2144,8 +2138,6 @@ class _CurrentConditions extends StatelessWidget {
                         ],
                       ),
                     ],
-              ),
-            ),
           ),
         );
       },
