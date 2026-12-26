@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/physics.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -129,19 +130,33 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with SingleTickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0);
+  late final AnimationController _scrollMotion;
 
   void _handleScroll() {
     if (!_scrollController.hasClients) return;
-    final progress = (_scrollController.offset / 300).clamp(0.0, 1.0);
-    _scrollProgress.value = progress;
+    final target = (_scrollController.offset / 360).clamp(0.0, 1.0);
+    _scrollMotion.animateWith(
+      SpringSimulation(
+        const SpringDescription(mass: 1, stiffness: 285, damping: 31),
+        _scrollMotion.value,
+        target,
+        _scrollMotion.velocity,
+      ),
+    );
   }
 
   @override
   void initState() {
     super.initState();
+    _scrollMotion = AnimationController(
+      vsync: this,
+      lowerBound: 0,
+      upperBound: 1,
+    )..addListener(() => _scrollProgress.value = _scrollMotion.value);
     _scrollController.addListener(_handleScroll);
   }
 
@@ -149,6 +164,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void dispose() {
     _scrollController.removeListener(_handleScroll);
     _scrollController.dispose();
+    _scrollMotion.dispose();
     _scrollProgress.dispose();
     super.dispose();
   }
@@ -234,7 +250,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         delay: const Duration(milliseconds: 125),
                         child: _WindHumidityRainCard(
                           current: snapshot.current,
-                          nextHour: snapshot.hourly.isEmpty ? null : snapshot.hourly.first,
+                          nextHour: snapshot.hourly.length > 1 ? snapshot.hourly[1] : null,
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -1990,10 +2006,8 @@ class _CurrentConditions extends StatelessWidget {
     return AnimatedBuilder(
       animation: scrollProgress,
       builder: (context, _) {
-        final progress = Curves.easeOutCubic.transform(
-          scrollProgress.value.clamp(0.0, 1.0),
-        );
-        final temperatureSize = ui.lerpDouble(250, 56, progress)!;
+        final progress = scrollProgress.value.clamp(0.0, 1.0);
+        final temperatureSize = ui.lerpDouble(300, 56, progress)!;
         final statusIconSize = ui.lerpDouble(34, 22, progress)!;
         final statusSize = ui.lerpDouble(19, 13, progress)!;
         final verticalSpace = ui.lerpDouble(20, 1, progress)!;
@@ -2105,7 +2119,7 @@ class _FloatingWeatherHeader extends StatelessWidget {
               '${current.temperature.round()}°',
               style: TextStyle(
                 color: colors.onSurface,
-                fontFamily: 'serif',
+                fontFamily: 'sans-serif',
                 fontSize: 27,
                 height: 1,
                 fontWeight: FontWeight.w600,
@@ -2396,17 +2410,22 @@ class _WeatherScenePainter extends CustomPainter {
 }
 
 String _pulsarWeatherSlug(int code, {required bool isDay}) {
-  if (code == 0 || code == 1) return isDay ? 'sun' : 'bright-moon';
-  if (code == 2) return isDay ? 'partly-cloudy-day' : 'partly-cloudy-night';
-  if (code == 3) return 'cloud';
-  if (code == 45 || code == 48) return 'fog-night';
-  if (code >= 51 && code <= 57) return 'light-rain';
-  if (code >= 61 && code <= 67) return 'rain';
-  if (code >= 71 && code <= 77) return 'snow';
-  if (code >= 80 && code <= 82) return 'intense-rain';
-  if (code == 85 || code == 86) return 'snow';
-  if (code >= 95 && code <= 99) return 'chance-of-storm';
-  return 'cloud';
+  return switch (code) {
+    0 || 1 => isDay ? 'sun' : 'moon-and-stars',
+    2 => isDay ? 'partly-cloudy-day' : 'clouds-night',
+    3 => 'cloud',
+    45 || 48 => 'fog',
+    51 || 53 || 55 => 'light-rain',
+    56 || 57 || 66 || 67 => 'sleet',
+    61 => 'light-rain',
+    63 || 80 || 81 => 'moderate-rain',
+    65 || 82 => 'heavy-rain',
+    71 || 73 || 77 || 85 => 'light-snow',
+    75 || 86 => 'snow-storm',
+    95 => 'storm',
+    96 || 99 => 'storm-with-heavy-rain',
+    _ => 'cloud',
+  };
 }
 
 class PulsarWeatherIcon extends StatelessWidget {
@@ -2433,8 +2452,32 @@ class PulsarWeatherIcon extends StatelessWidget {
       width: size,
       height: size,
       fit: BoxFit.contain,
+      filterQuality: FilterQuality.medium,
       cacheWidth: pixels,
       cacheHeight: pixels,
+      gaplessPlayback: true,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded) return child;
+        return AnimatedOpacity(
+          opacity: frame == null ? 0 : 1,
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          child: child,
+        );
+      },
+      loadingBuilder: (context, child, progress) => progress == null
+          ? child
+          : SizedBox(
+              width: size,
+              height: size,
+              child: Center(
+                child: Icon(
+                  _fallbackWeatherIcon(weatherCode, isDay: isDay),
+                  size: size * 0.82,
+                  color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
       errorBuilder: (context, error, stackTrace) => Icon(
         _fallbackWeatherIcon(weatherCode, isDay: isDay),
         size: size,
