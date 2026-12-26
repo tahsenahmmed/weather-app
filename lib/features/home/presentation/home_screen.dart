@@ -2387,17 +2387,17 @@ class _WeatherScenePainter extends CustomPainter {
 }
 
 String _pulsarWeatherSlug(int code, {required bool isDay}) {
-  if (code == 0 || code == 1) return isDay ? 'sun' : 'bright-moon';
+  if (code == 0 || code == 1) return isDay ? 'sun-symbol' : 'moon-symbol';
   if (code == 2) return isDay ? 'partly-cloudy-day' : 'partly-cloudy-night';
-  if (code == 3) return 'cloud';
-  if (code == 45 || code == 48) return 'fog-night';
+  if (code == 3) return 'clouds';
+  if (code == 45 || code == 48) return 'fog';
   if (code >= 51 && code <= 57) return 'light-rain';
   if (code >= 61 && code <= 67) return 'rain';
   if (code >= 71 && code <= 77) return 'snow';
   if (code == 80 || code == 81 || code == 82) return 'heavy-rain';
   if (code == 85 || code == 86) return 'light-snow';
-  if (code >= 95 && code <= 99) return 'cloud-lightning';
-  return 'cloud';
+  if (code >= 95 && code <= 99) return 'stormy-weather';
+  return 'clouds';
 }
 
 class PulsarWeatherIcon extends StatelessWidget {
@@ -2416,19 +2416,20 @@ class PulsarWeatherIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = color ?? Theme.of(context).colorScheme.onSurface;
     final slug = _pulsarWeatherSlug(weatherCode, isDay: isDay);
-    final hex = iconColor.toARGB32().toRadixString(16).substring(2).toUpperCase();
-    final url = 'https://img.icons8.com/pulsar-line/${size.ceil() * 2}/$hex/$slug.png';
+    final pixels = (size * 2).ceil().clamp(96, 256);
+    final url = 'https://img.icons8.com/pulsar-gradient/$pixels/$slug.jpg';
     return Image.network(
       url,
       width: size,
       height: size,
       fit: BoxFit.contain,
+      cacheWidth: pixels,
+      cacheHeight: pixels,
       errorBuilder: (context, error, stackTrace) => Icon(
         _fallbackWeatherIcon(weatherCode, isDay: isDay),
         size: size,
-        color: iconColor,
+        color: color ?? Theme.of(context).colorScheme.onSurface,
       ),
     );
   }
