@@ -3000,7 +3000,9 @@ class _HourlyCardState extends State<_HourlyCard> {
         children: [
           Text(
             'The next hours at a glance',
-            style: theme.textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 14),
           SizedBox(
@@ -3014,57 +3016,70 @@ class _HourlyCardState extends State<_HourlyCard> {
               ),
               itemBuilder: (context, index) {
                 final item = visibleItems[index];
-                final label = index == 0 ? 'Now' : DateFormat('ha').format(item.time);
+                final label =
+                    index == 0 ? 'Now' : DateFormat('ha').format(item.time);
                 return SizedBox(
                   width: 88,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: Material(
-                    color: index == 0
-                        ? theme.colorScheme.primaryContainer.withValues(alpha: 0.30)
-                        : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.42),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                      side: BorderSide(
-                        color: Colors.white.withValues(alpha: index == 0 ? 0.25 : 0.10),
+                      color: index == 0
+                          ? theme.colorScheme.primaryContainer
+                              .withValues(alpha: 0.30)
+                          : theme.colorScheme.surfaceContainerHighest
+                              .withValues(alpha: 0.42),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        side: BorderSide(
+                          color: Colors.white.withValues(
+                            alpha: index == 0 ? 0.25 : 0.10,
+                          ),
+                        ),
                       ),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(24),
-                      onTap: () => _showForecastPopup(
-                        context,
-                        item.weatherCode,
-                        _HourlyDetailsSheet(item: item, label: label),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              label,
-                              maxLines: 1,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(24),
+                        onTap: () => _showForecastPopup(
+                          context,
+                          item.weatherCode,
+                          _HourlyDetailsSheet(item: item, label: label),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 12,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                label,
+                                maxLines: 1,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.onSurface,
+                                ),
                               ),
-                            ),
-                            PulsarWeatherIcon(weatherCode: item.weatherCode, size: 28, color: theme.colorScheme.onSurface),
-                            Text(
-                              '${item.temperature.round()}°',
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                fontWeight: FontWeight.w600,
+                              PulsarWeatherIcon(
+                                weatherCode: item.weatherCode,
+                                size: 28,
+                                color: theme.colorScheme.onSurface,
                               ),
-                            ),
-                            Text(
-                              '${item.precipitationProbability}%',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: const Color(0xFF8FC9E4),
-                                fontWeight: FontWeight.w600,
+                              Text(
+                                '${item.temperature.round()}°',
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  color: theme.colorScheme.onSurface,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                            ),
-                          ],
+                              Text(
+                                '${item.precipitationProbability}%',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: const Color(0xFF8FC9E4),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -3076,11 +3091,17 @@ class _HourlyCardState extends State<_HourlyCard> {
           const SizedBox(height: 10),
           Row(
             children: [
-              Icon(Icons.touch_app_rounded, size: 15, color: theme.colorScheme.tertiary),
+              Icon(
+                Icons.touch_app_rounded,
+                size: 15,
+                color: theme.colorScheme.tertiary,
+              ),
               const SizedBox(width: 6),
               Text(
                 'Tap an hour for the full forecast',
-                style: theme.textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
