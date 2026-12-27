@@ -249,31 +249,26 @@ class _WeatherBackdrop extends StatelessWidget {
           top: 0,
           left: 0,
           right: 0,
-          height: 190,
+          height: MediaQuery.paddingOf(context).top + 104,
           child: IgnorePointer(
             child: ClipRect(
-              child: ShaderMask(
-                blendMode: BlendMode.dstIn,
-                shaderCallback: (bounds) => const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.white, Colors.white, Colors.transparent],
-                  stops: [0, 0.48, 1],
-                ).createShader(bounds),
-                child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 32, sigmaY: 32, tileMode: TileMode.clamp),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          (isDark ? const Color(0xFF07111D) : const Color(0xFFF7FBFF)).withValues(alpha: 0.28),
-                          (isDark ? const Color(0xFF07111D) : const Color(0xFFF7FBFF)).withValues(alpha: 0.13),
-                          Colors.transparent,
-                        ],
-                        stops: const [0, 0.58, 1],
-                      ),
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(
+                  sigmaX: 28,
+                  sigmaY: 28,
+                  tileMode: TileMode.clamp,
+                ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        (isDark ? const Color(0xFF07111D) : const Color(0xFFF7FBFF)).withValues(alpha: 0.48),
+                        (isDark ? const Color(0xFF07111D) : const Color(0xFFF7FBFF)).withValues(alpha: 0.30),
+                        (isDark ? const Color(0xFF07111D) : const Color(0xFFF7FBFF)).withValues(alpha: 0.04),
+                      ],
+                      stops: const [0, 0.62, 1],
                     ),
                   ),
                 ),
@@ -2305,7 +2300,7 @@ class _CurrentWeatherHero extends StatelessWidget {
     )!.withValues(alpha: opacity);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+      padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 8, 20, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -2335,20 +2330,20 @@ class _CurrentWeatherHero extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           SizedBox(
-            height: 194,
+            height: 210,
             width: double.infinity,
             child: Stack(
               alignment: Alignment.center,
               children: [
                 Positioned(
-                  right: 12,
-                  top: 17,
+                  right: 8,
+                  top: 20,
                   child: Opacity(
                     opacity: 0.76,
                     child: PulsarWeatherIcon(
                       weatherCode: current.weatherCode,
                       isDay: current.isDay,
-                      size: 94,
+                      size: 88,
                       color: dark ? Colors.white : palette.deep,
                     ),
                   ),
@@ -2366,10 +2361,10 @@ class _CurrentWeatherHero extends StatelessWidget {
                       '$temperature°',
                       style: GoogleFonts.fraunces(
                         color: temperatureColor,
-                        fontSize: 150,
-                        height: 0.98,
+                        fontSize: 174,
+                        height: 0.94,
                         fontWeight: FontWeight.w400,
-                        letterSpacing: -7.5,
+                        letterSpacing: -3.2,
                         fontFeatures: const [FontFeature.tabularFigures()],
                         shadows: [
                           Shadow(
