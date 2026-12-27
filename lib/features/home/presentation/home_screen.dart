@@ -2335,19 +2335,19 @@ class _SolarCardShadow extends StatelessWidget {
       longitude: location.longitude,
     );
     final elevation = sun.elevation;
-    final daylight = ((elevation + 2) / 18).clamp(0.0, 1.0);
-    final cloudCover = current.value('cloud_cover').clamp(0, 100) / 100;
+    final daylight = ((elevation + 2) / 18).clamp(0.0, 1.0).toDouble();
+    final cloudCover = current.value('cloud_cover').clamp(0, 100).toDouble() / 100;
     final weatherTransmission = 1 - cloudCover * 0.78;
     final strength = daylight * weatherTransmission *
-        (current.isDay ? 1 : 0);
+        (current.isDay ? 1.0 : 0.0);
     if (strength < 0.015) return const SizedBox.shrink();
 
     // A low sun casts a longer, softer shadow. Its horizontal direction is
     // opposite the sun's azimuth, and its length contracts near solar noon.
-    final lowSun = (1 - (elevation / 65).clamp(0.0, 1.0));
+    final lowSun = (1 - (elevation / 65).clamp(0.0, 1.0)).toDouble();
     final radians = sun.azimuth * math.pi / 180;
-    final horizontal = -math.sin(radians) * (12 + 40 * lowSun);
-    final vertical = 5 + 13 * lowSun;
+    final horizontal = (-math.sin(radians) * (12 + 40 * lowSun)).toDouble();
+    final vertical = (5 + 13 * lowSun).toDouble();
     return IgnorePointer(
       child: SizedBox(
         width: 250,
@@ -2355,7 +2355,7 @@ class _SolarCardShadow extends StatelessWidget {
         child: CustomPaint(
           painter: _SolarShadowPainter(
             offset: Offset(horizontal, vertical),
-            opacity: (strength * (dark ? 0.38 : 0.29)).clamp(0.0, 0.30),
+            opacity: (strength * (dark ? 0.38 : 0.29)).clamp(0.0, 0.30).toDouble(),
             blur: 9 + 13 * lowSun,
           ),
         ),
