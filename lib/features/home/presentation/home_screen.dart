@@ -307,7 +307,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (!_scrollController.hasClients) return;
     // Ignore tiny touch jitter, then give the hero-to-pill transition a
     // longer scroll runway so it feels deliberate rather than snapping in.
-    final progress = ((_scrollController.offset - 8) / 320).clamp(0.0, 1.0);
+    // Drive the hero directly from the finger's scroll position. No dead
+    // zone or delayed easing: the hero should move from the first pixel.
+    final progress = (_scrollController.offset / 260).clamp(0.0, 1.0);
     if ((_heroCollapse.value - progress).abs() > 0.001) {
       _heroCollapse.value = progress;
     }
@@ -2050,12 +2052,11 @@ class _FloatingWeatherBar extends StatelessWidget {
         // Keep the motion tied to the scroll position, but use one restrained
         // easing curve for every property so the text and capsule travel as a
         // single object instead of appearing to catch up with one another.
-        final t = Curves.easeInOutQuart.transform(rawProgress);
-        // Let the main temperature/condition settle first; the compact pill
-        // width and weather glyph follow with a softer, delayed response.
-        final settle = Curves.easeInOutQuart.transform(
-          ((rawProgress - 0.46) / 0.54).clamp(0.0, 1.0),
-        );
+        // Every property follows the same live scroll fraction. This keeps
+        // the temperature, condition and pill geometry physically connected
+        // to the gesture instead of waiting for separate animation stages.
+        final t = rawProgress.clamp(0.0, 1.0);
+        final settle = t;
         final width = ui.lerpDouble(
           screenWidth - 40,
           math.min(screenWidth - 88, 220),
@@ -2824,6 +2825,64 @@ Future<void> _showForecastPopup(
 }
 
 
+class _HourlyWeatherIcon extends StatelessWidget {
+  const _HourlyWeatherIcon({
+    required this.weatherCode,
+    required this.isDay,
+    required this.size,
+    required this.color,
+  });
+
+  final int weatherCode;
+  final bool isDay;
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    // The provider's is_day flag is hourly, not a property of the location's
+    // current conditions. Explicitly render lunar symbols for clear nights.
+    if (!isDay && (weatherCode == 0 || weatherCode == 1)) {
+      return Icon(Icons.nights_stay_rounded, size: size, color: color);
+    }
+    if (!isDay && weatherCode == 2) {
+      return SizedBox(
+        width: size,
+        height: size,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Positioned(
+              top: 0,
+              right: 1,
+              child: Icon(
+                Icons.nightlight_round,
+                size: size * 0.68,
+                color: color,
+              ),
+            ),
+            Positioned(
+              bottom: 0,
+              left: 0,
+              child: Icon(
+                Icons.cloud_rounded,
+                size: size * 0.66,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return PulsarWeatherIcon(
+      weatherCode: weatherCode,
+      isDay: isDay,
+      size: size,
+      color: color,
+    );
+  }
+}
+
 class _HourlyCard extends StatefulWidget {
   const _HourlyCard({required this.items});
 
@@ -3027,7 +3086,7 @@ class _HourlyCardState extends State<_HourlyCard> {
                 top: 31,
                 left: 0,
                 right: 0,
-                child: PulsarWeatherIcon(
+                child: _HourlyWeatherIcon(
                   weatherCode: item.weatherCode,
                   isDay: item.isDay,
                   size: 27,
