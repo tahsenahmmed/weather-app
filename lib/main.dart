@@ -1,9 +1,38 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import 'features/weather/data/geocoding_service.dart';
+import 'features/weather/data/weather_location.dart';
 
 import 'app.dart';
 import 'features/weather/application/weather_providers.dart';
+
+Future<WeatherLocation?> _detectStartupLocation() async {
+  try {
+    if (!await Geolocator.isLocationServiceEnabled()) return null;
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) return null;
+    final position = await Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.medium,
+        timeLimit: Duration(seconds: 15),
+      ),
+    );
+    return await GeocodingService().reverseGeocode(
+      latitude: position.latitude,
+      longitude: position.longitude,
+    );
+  } catch (_) {
+    return null;
+  }
+}
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +47,12 @@ Future<void> main() async {
   );
   SystemChrome.setSystemUIOverlayStyle(overlayStyle);
 
-  final initialLocation = await loadSelectedLocation();
+  // Load the saved choice first; otherwise resolve the device location before
+  // the first weather request so Dhaka is never shown as a startup placeholder.
+  final savedLocation = await loadSelectedLocation();
+  final initialLocation = savedLocation ?? await _detectStartupLocation();
+  // Load the display font before the first frame to prevent a fallback-font flash.
+  await GoogleFonts.pendingFonts();
   runApp(
     ProviderScope(
       overrides: [
