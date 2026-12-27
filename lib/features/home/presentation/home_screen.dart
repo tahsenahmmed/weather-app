@@ -161,12 +161,12 @@ ThemeData _weatherReactiveTheme(
     onTertiary: dark ? const Color(0xFF171321) : Colors.white,
     tertiaryContainer: tint(palette.tertiary, dark ? 0.24 : 0.15),
     onTertiaryContainer: dark ? Colors.white : palette.deep,
-    surface: tint(palette.deep, dark ? 0.34 : 0.055),
-    surfaceContainerLowest: tint(palette.deep, dark ? 0.25 : 0.025),
-    surfaceContainerLow: tint(palette.deep, dark ? 0.39 : 0.065),
-    surfaceContainer: tint(palette.deep, dark ? 0.47 : 0.085),
-    surfaceContainerHigh: tint(palette.deep, dark ? 0.56 : 0.11),
-    surfaceContainerHighest: tint(palette.deep, dark ? 0.64 : 0.15),
+    surface: tint(palette.deep, dark ? 0.46 : 0.105),
+    surfaceContainerLowest: tint(palette.deep, dark ? 0.30 : 0.055),
+    surfaceContainerLow: tint(palette.deep, dark ? 0.43 : 0.12),
+    surfaceContainer: tint(palette.deep, dark ? 0.53 : 0.17),
+    surfaceContainerHigh: tint(palette.deep, dark ? 0.62 : 0.22),
+    surfaceContainerHighest: tint(palette.deep, dark ? 0.70 : 0.28),
     outlineVariant: Color.lerp(original.outlineVariant, palette.secondary, 0.42)!,
   );
   return base.copyWith(
@@ -198,10 +198,10 @@ class _WeatherBackdrop extends StatelessWidget {
     // the actual condition instead of grouping every precipitation type.
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final atmosphere = _weatherPalette(weatherCode, isDay).primary;
-    final base = isDark ? const Color(0xFF07182B) : const Color(0xFFFFF4DF);
+    final base = isDark ? const Color(0xFF080F1D) : const Color(0xFFFFF8EC);
     final horizon = isDark
-        ? Color.lerp(base, atmosphere, 0.42)!
-        : Color.lerp(const Color(0xFFFFE5B7), atmosphere, 0.16)!;
+        ? Color.lerp(base, atmosphere, 0.54)!
+        : Color.lerp(const Color(0xFFFFE5B7), atmosphere, 0.34)!;
 
     return Stack(
       fit: StackFit.expand,
@@ -214,9 +214,9 @@ class _WeatherBackdrop extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                isDark ? Color.lerp(base, atmosphere, 0.54)! : const Color(0xFFFFEBD0),
-                isDark ? horizon : const Color(0xFFF5D5A0),
-                isDark ? base : const Color(0xFFF4DFC1),
+                isDark ? Color.lerp(base, atmosphere, 0.68)! : Color.lerp(const Color(0xFFFFF0D9), atmosphere, 0.30)!,
+                isDark ? horizon : Color.lerp(const Color(0xFFF5D5A0), atmosphere, 0.24)!,
+                isDark ? Color.lerp(base, _weatherPalette(weatherCode, isDay).deep, 0.38)! : Color.lerp(const Color(0xFFF4DFC1), _weatherPalette(weatherCode, isDay).deep, 0.10)!,
               ],
               stops: const [0, 0.48, 1],
             ),
