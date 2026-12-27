@@ -2066,7 +2066,6 @@ class _FloatingWeatherBar extends StatelessWidget {
         final height = ui.lerpDouble(210, 46, t)!;
         final radius = ui.lerpDouble(8, 21, t)!;
         final horizontalPadding = ui.lerpDouble(2, 9, t)!;
-        final textSize = ui.lerpDouble(174, 25, t)!;
         final blurProgress = Curves.easeInOutQuart.transform(
           ((rawProgress - 0.24) / 0.76).clamp(0.0, 1.0),
         );
@@ -2119,7 +2118,10 @@ class _FloatingWeatherBar extends StatelessWidget {
                         bottom: ui.lerpDouble(36, 0, t)!,
                         child: Align(
                           alignment: Alignment.center,
-                          child: AnimatedSwitcher(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.center,
+                            child: AnimatedSwitcher(
                             duration: const Duration(milliseconds: 620),
                             reverseDuration: const Duration(milliseconds: 420),
                             switchInCurve: Curves.easeOutCubic,
@@ -2144,7 +2146,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                               softWrap: false,
                               style: GoogleFonts.fraunces(
                                 color: colors.onSurface,
-                                fontSize: textSize,
+                                // Fixed glyph metrics prevent scroll-driven re-layout jitter.
+                                fontSize: 174,
                                 height: 0.98,
                                 fontWeight: FontWeight.lerp(
                                   FontWeight.w400,
