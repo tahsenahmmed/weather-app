@@ -564,14 +564,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     ],
                   ),
-                      Positioned(
-                        top: MediaQuery.paddingOf(context).top + 8,
-                        left: 18,
-                        right: 18,
-                        child: _FloatingWeatherBar(
-                          current: snapshot.current,
-                          progress: _heroCollapse,
-                        ),
+                      _FloatingWeatherBar(
+                        current: snapshot.current,
+                        progress: _heroCollapse,
                       ),
                     ],
                   ),
@@ -2109,81 +2104,104 @@ class _FloatingWeatherBar extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final palette = _weatherPalette(current.weatherCode, current.isDay);
     final temperature = formatTemperature(context, current.temperature, withUnit: false);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final statusTop = MediaQuery.paddingOf(context).top;
 
     return ValueListenableBuilder<double>(
       valueListenable: progress,
-      builder: (context, value, _) {
-        final opacity = Curves.easeOutCubic.transform(value);
-        if (opacity <= 0.001) return const SizedBox.shrink();
-        return IgnorePointer(
-          ignoring: value < 0.96,
-          child: Opacity(
-            opacity: opacity,
-            child: Transform.translate(
-              offset: Offset(0, (1 - opacity) * -10),
-              child: Transform.scale(
-                scale: ui.lerpDouble(0.97, 1, opacity)!,
-                alignment: Alignment.topCenter,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
-                  child: BackdropFilter(
-                    filter: ui.ImageFilter.blur(
-                      sigmaX: ui.lerpDouble(0, 16, opacity)!,
-                      sigmaY: ui.lerpDouble(0, 16, opacity)!,
+      builder: (context, rawProgress, _) {
+        final t = Curves.easeInOutCubic.transform(rawProgress);
+        final width = ui.lerpDouble(220, math.min(screenWidth - 36, 420), t)!;
+        final left = ui.lerpDouble((screenWidth - 220) / 2, (screenWidth - width) / 2, t)!;
+        final top = ui.lerpDouble(statusTop + 164, statusTop + 8, t)!;
+        final height = ui.lerpDouble(52, 58, t)!;
+        final shell = Curves.easeOutCubic.transform(
+          ((rawProgress - 0.12) / 0.78).clamp(0.0, 1.0),
+        );
+        final conditionOpacity = Curves.easeOutCubic.transform(
+          ((rawProgress - 0.56) / 0.38).clamp(0.0, 1.0),
+        );
+
+        return Positioned(
+          top: top,
+          left: left,
+          width: width,
+          height: height,
+          child: IgnorePointer(
+            ignoring: rawProgress < 0.96,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(ui.lerpDouble(30, 24, shell)!),
+              child: BackdropFilter(
+                filter: ui.ImageFilter.blur(
+                  sigmaX: ui.lerpDouble(0, 13, shell)!,
+                  sigmaY: ui.lerpDouble(0, 13, shell)!,
+                ),
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: ui.lerpDouble(8, 18, shell)!),
+                  decoration: BoxDecoration(
+                    color: (dark ? const Color(0xFF101A27) : const Color(0xFFFFF7E9))
+                        .withValues(alpha: 0.76 * shell),
+                    borderRadius: BorderRadius.circular(ui.lerpDouble(30, 24, shell)!),
+                    border: Border.all(
+                      color: colors.onSurface.withValues(alpha: 0.07 * shell),
                     ),
-                    child: Container(
-                      height: 58,
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      decoration: BoxDecoration(
-                        color: (dark ? const Color(0xFF101A27) : const Color(0xFFFFF7E9))
-                            .withValues(alpha: ui.lerpDouble(0, 0.76, opacity)!),
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(
-                          color: colors.onSurface.withValues(alpha: 0.07 * opacity),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        temperature,
+                        maxLines: 1,
+                        style: GoogleFonts.fraunces(
+                          color: colors.onSurface,
+                          fontSize: ui.lerpDouble(58, 29, t)!,
+                          height: 1,
+                          fontWeight: FontWeight.lerp(FontWeight.w400, FontWeight.w800, t),
+                          letterSpacing: ui.lerpDouble(-2.5, -1.1, t)!,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            temperature,
-                            style: GoogleFonts.fraunces(
-                              color: colors.onSurface,
-                              fontSize: 29,
-                              height: 1,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -1.1,
-                              fontFeatures: const [FontFeature.tabularFigures()],
+                      ClipRect(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          widthFactor: conditionOpacity,
+                          child: Opacity(
+                            opacity: conditionOpacity,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const SizedBox(width: 12),
+                                Container(
+                                  width: 1,
+                                  height: 22,
+                                  color: colors.onSurface.withValues(alpha: 0.16),
+                                ),
+                                const SizedBox(width: 12),
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(maxWidth: math.max(0, width - 150)),
+                                  child: Text(
+                                    weatherDescription(current.weatherCode),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: colors.onSurface.withValues(alpha: 0.92),
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Icon(
+                                  current.isDay ? Icons.wb_sunny_rounded : Icons.nightlight_round,
+                                  size: 17,
+                                  color: palette.primary,
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          Container(
-                            width: 1,
-                            height: 22,
-                            color: colors.onSurface.withValues(alpha: 0.16),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              weatherDescription(current.weatherCode),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: colors.onSurface.withValues(alpha: 0.92),
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Icon(
-                            current.isDay ? Icons.wb_sunny_rounded : Icons.nightlight_round,
-                            size: 17,
-                            color: palette.primary,
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
@@ -2304,7 +2322,9 @@ class _CurrentWeatherHero extends StatelessWidget {
                   },
                   child: ValueListenableBuilder<double>(
                     valueListenable: collapseProgress,
-                    builder: (context, progress, _) => FittedBox(
+                    builder: (context, progress, _) => Opacity(
+                      opacity: 1 - progress,
+                      child: FittedBox(
                       key: ValueKey(temperature),
                       fit: BoxFit.scaleDown,
                       child: Text(
@@ -2312,7 +2332,7 @@ class _CurrentWeatherHero extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: GoogleFonts.fraunces(
                           color: Color.lerp(temperatureColor, colors.onSurface, progress * 0.28),
-                          fontSize: ui.lerpDouble(174, 68, progress)!,
+                          fontSize: 174,
                           height: 0.94,
                           fontWeight: FontWeight.lerp(FontWeight.w400, FontWeight.w800, progress),
                           letterSpacing: ui.lerpDouble(-6.0, -2.2, progress)!,
@@ -2324,6 +2344,7 @@ class _CurrentWeatherHero extends StatelessWidget {
                             ),
                           ],
                         ),
+                      ),
                       ),
                     ),
                   ),
