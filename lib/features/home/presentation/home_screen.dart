@@ -7,15 +7,31 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../weather/data/weather_location.dart';
+import '../../weather/data/geocoding_service.dart';
 
 import '../../weather/application/weather_providers.dart';
 import '../../weather/data/weather_models.dart';
 import '../../radar/presentation/radar_screen.dart';
 
+
+
+Future<WeatherLocation> _resolveDeviceLocation() async {
+  final position = await Geolocator.getCurrentPosition(
+    locationSettings: const LocationSettings(
+      accuracy: LocationAccuracy.medium,
+      timeLimit: Duration(seconds: 15),
+    ),
+  );
+  return GeocodingService().reverseGeocode(
+    latitude: position.latitude,
+    longitude: position.longitude,
+  );
+}
 
 class _WeatherPalette {
   const _WeatherPalette({
@@ -33,7 +49,7 @@ class _WeatherPalette {
   final Color glow;
 }
 
-_WeatherPalette _weatherPalette(int code, bool isDay) {
+_WeatherPalette _baseWeatherPalette(int code, bool isDay) {
   // Saturated colors are sampled from the visual character of each sky:
   // golden sunlight, cyan cloud breaks, steel-blue overcast, teal rain,
   // glacial snow and electric violet storm light.
@@ -134,6 +150,28 @@ _WeatherPalette _weatherPalette(int code, bool isDay) {
   );
 }
 
+_WeatherPalette _weatherPalette(int code, bool isDay, {bool dark = false}) {
+  final base = _baseWeatherPalette(code, isDay);
+  // Keep each WMO condition recognizable while tuning contrast for the
+  // selected app appearance (independent of whether the sun is up).
+  if (dark) {
+    return _WeatherPalette(
+      primary: Color.lerp(base.primary, Colors.white, 0.14)!,
+      secondary: Color.lerp(base.secondary, Colors.white, 0.10)!,
+      tertiary: Color.lerp(base.tertiary, Colors.white, 0.12)!,
+      deep: Color.lerp(base.deep, const Color(0xFF070D18), 0.24)!,
+      glow: Color.lerp(base.glow, Colors.white, 0.18)!,
+    );
+  }
+  return _WeatherPalette(
+    primary: Color.lerp(base.primary, Colors.white, 0.08)!,
+    secondary: Color.lerp(base.secondary, Colors.white, 0.06)!,
+    tertiary: Color.lerp(base.tertiary, Colors.white, 0.06)!,
+    deep: Color.lerp(base.deep, Colors.black, 0.10)!,
+    glow: base.glow,
+  );
+}
+
 ThemeData _weatherReactiveTheme(
   ThemeData base,
   CurrentWeather? current, {
@@ -144,6 +182,7 @@ ThemeData _weatherReactiveTheme(
   final palette = _weatherPalette(
     current?.weatherCode ?? weatherCode!,
     current?.isDay ?? isDay,
+    dark: dark,
   );
   final dark = base.brightness == Brightness.dark;
   final original = base.colorScheme;
@@ -209,7 +248,7 @@ class _WeatherBackdrop extends StatelessWidget {
     // Open-Meteo uses WMO weather codes. Keep the palette specific to
     // the actual condition instead of grouping every precipitation type.
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final atmosphere = _weatherPalette(weatherCode, isDay).primary;
+    final atmosphere = _weatherPalette(weatherCode, isDay, dark: isDark).primary;
     final base = isDark ? const Color(0xFF080F1D) : const Color(0xFFFFF8EC);
     final horizon = isDark
         ? Color.lerp(base, atmosphere, 0.54)!
@@ -228,7 +267,7 @@ class _WeatherBackdrop extends StatelessWidget {
               colors: [
                 isDark ? Color.lerp(base, atmosphere, 0.68)! : Color.lerp(const Color(0xFFFFF0D9), atmosphere, 0.30)!,
                 isDark ? horizon : Color.lerp(const Color(0xFFF5D5A0), atmosphere, 0.24)!,
-                isDark ? Color.lerp(base, _weatherPalette(weatherCode, isDay).deep, 0.38)! : Color.lerp(const Color(0xFFF4DFC1), _weatherPalette(weatherCode, isDay).deep, 0.10)!,
+                isDark ? Color.lerp(base, _weatherPalette(weatherCode, isDay, dark: isDark).deep, 0.38)! : Color.lerp(const Color(0xFFF4DFC1), _weatherPalette(weatherCode, isDay).deep, 0.10)!,
               ],
               stops: const [0, 0.48, 1],
             ),
@@ -1993,7 +2032,7 @@ class _FloatingWeatherBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final palette = _weatherPalette(current.weatherCode, current.isDay);
+    final palette = _weatherPalette(current.weatherCode, current.isDay, dark: dark);
     final temperature = formatTemperature(context, current.temperature, withUnit: false);
     final screenWidth = MediaQuery.sizeOf(context).width;
     final statusTop = MediaQuery.paddingOf(context).top;
