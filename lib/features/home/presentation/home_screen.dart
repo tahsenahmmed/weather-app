@@ -249,41 +249,6 @@ class _WeatherBackdrop extends StatelessWidget {
             ),
           ),
         ),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: MediaQuery.paddingOf(context).top + 112,
-          child: IgnorePointer(
-            child: ClipRect(
-              child: ShaderMask(
-                blendMode: BlendMode.dstIn,
-                shaderCallback: (bounds) => LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.white,
-                    Colors.white.withValues(alpha: 0.72),
-                    Colors.white.withValues(alpha: 0.16),
-                    Colors.transparent,
-                  ],
-                  stops: [0.0, 0.34, 0.72, 1.0],
-                ).createShader(bounds),
-                child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(
-                    sigmaX: 18,
-                    sigmaY: 18,
-                    tileMode: TileMode.clamp,
-                  ),
-                  child: ColoredBox(
-                    color: (isDark ? const Color(0xFF07111D) : const Color(0xFFFFF8EC))
-                        .withValues(alpha: 0.14),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
         child,
       ],
     );
@@ -564,6 +529,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     ],
                   ),
+                      const _ProgressiveStatusBlur(),
                       _FloatingWeatherBar(
                         current: snapshot.current,
                         progress: _heroCollapse,
@@ -2090,6 +2056,80 @@ class _SolarShadowPainter extends CustomPainter {
       oldDelegate.offset != offset ||
       oldDelegate.opacity != opacity ||
       oldDelegate.blur != blur;
+}
+
+class _ProgressiveStatusBlur extends StatelessWidget {
+  const _ProgressiveStatusBlur();
+
+  @override
+  Widget build(BuildContext context) {
+    final topInset = MediaQuery.paddingOf(context).top;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final scrim = dark ? const Color(0xFF0D1A28) : const Color(0xFFF3F7FA);
+
+    // Each layer has a different blur strength and a shorter fade mask.
+    // Together they create a smooth blur falloff rather than one large,
+    // uniformly blurred slab across the hero.
+    const layers = <({double sigma, double from, double to})>[
+      (sigma: 1, from: 0.60, to: 1.00),
+      (sigma: 2, from: 0.45, to: 0.80),
+      (sigma: 4, from: 0.30, to: 0.65),
+      (sigma: 8, from: 0.15, to: 0.50),
+      (sigma: 16, from: 0.00, to: 0.35),
+    ];
+
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      height: topInset + 72,
+      child: IgnorePointer(
+        child: ClipRect(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              for (final layer in layers)
+                ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (bounds) => LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: const [
+                      Colors.white,
+                      Colors.white,
+                      Colors.transparent,
+                    ],
+                    stops: [0, layer.from, layer.to],
+                  ).createShader(bounds),
+                  child: BackdropFilter(
+                    filter: ui.ImageFilter.blur(
+                      sigmaX: layer.sigma,
+                      sigmaY: layer.sigma,
+                      tileMode: TileMode.clamp,
+                    ),
+                    child: const ColoredBox(color: Colors.white),
+                  ),
+                ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      scrim.withValues(alpha: 0.80),
+                      scrim.withValues(alpha: 0.34),
+                      scrim.withValues(alpha: 0),
+                    ],
+                    stops: const [0, 0.58, 1],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _FloatingWeatherBar extends StatelessWidget {
