@@ -72,7 +72,7 @@ class WeatherApp extends StatelessWidget {
       brightness: brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: dark ? const Color(0xFF0D1925) : const Color(0xFFEAF2F8),
-      fontFamily: GoogleFonts.googleSans().fontFamily,
+      fontFamily: GoogleFonts.manrope().fontFamily,
       visualDensity: VisualDensity.standard,
       splashFactory: InkSparkle.splashFactory,
       appBarTheme: AppBarTheme(
