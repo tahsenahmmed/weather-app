@@ -2107,7 +2107,11 @@ class _FloatingWeatherBar extends StatelessWidget {
                     alignment: Alignment.center,
                     children: [
                       Align(
-                        alignment: Alignment.center,
+                        alignment: Alignment.lerp(
+                          Alignment.center,
+                          const Alignment(-0.72, 0),
+                          t,
+                        )!,
                         child: Text(
                           temperature,
                           maxLines: 1,
