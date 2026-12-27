@@ -2252,14 +2252,28 @@ class _CurrentWeatherHero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 1),
-          Text(
-            weatherDescription(current.weatherCode),
-            style: TextStyle(
-              color: colors.onSurface,
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              letterSpacing: -0.2,
-            ),
+          ValueListenableBuilder<double>(
+            valueListenable: collapseProgress,
+            builder: (context, rawProgress, _) {
+              final pillLabelProgress = Curves.easeInOutCubic.transform(
+                ((rawProgress - 0.43) / 0.40).clamp(0.0, 1.0),
+              );
+              return Opacity(
+                opacity: 1 - pillLabelProgress,
+                child: Transform.translate(
+                  offset: Offset(0, -4 * pillLabelProgress),
+                  child: Text(
+                    weatherDescription(current.weatherCode),
+                    style: TextStyle(
+                      color: colors.onSurface,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
           const SizedBox(height: 6),
           Text(
