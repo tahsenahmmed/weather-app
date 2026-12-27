@@ -503,13 +503,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: _RainTimelineCard(items: snapshot.hourly),
                       ),
                       const SizedBox(height: 18),
-                      _EntranceMotion(
-                        delay: const Duration(milliseconds: 400),
-                        child: _DetailsEntryCard(
-                          current: snapshot.current,
-                          airQuality: snapshot.airQuality,
-                        ),
-                      ),
+
                           ]),
                         ),
                       ),
@@ -2146,20 +2140,22 @@ class _FloatingWeatherBar extends StatelessWidget {
                         ),
                       ),
                       Positioned(
-                        // The condition takes a rightward quadratic arc as the
-                        // hero collapses, rather than sliding diagonally left.
-                        top: _quadraticLerp(182, 78, 13, t),
-                        left: _quadraticLerp(0, width * 0.68, 78, t),
+                        top: _quadraticLerp(182, 112, 13, t),
+                        left: ui.lerpDouble(0, 76, t)!,
                         right: ui.lerpDouble(0, 42, t)!,
-                        height: ui.lerpDouble(24, 20, t)!,
+                        height: ui.lerpDouble(25, 20, t)!,
                         child: Align(
-                          alignment: Alignment.centerLeft,
+                          alignment: Alignment.lerp(
+                            Alignment.center,
+                            Alignment.centerLeft,
+                            t,
+                          )!,
                           child: Text(
                             weatherDescription(current.weatherCode),
                             maxLines: 1,
                             softWrap: false,
                             overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
+                            textAlign: t < 0.5 ? TextAlign.center : TextAlign.left,
                             style: TextStyle(
                               color: colors.onSurface.withValues(alpha: 0.90),
                               fontSize: ui.lerpDouble(17, 12, t)!,
@@ -2883,341 +2879,172 @@ class _HourlyWeatherIcon extends StatelessWidget {
   }
 }
 
-class _HourlyCard extends StatefulWidget {
+class _HourlyCard extends StatelessWidget {
   const _HourlyCard({required this.items});
 
   final List<HourForecast> items;
 
   @override
-  State<_HourlyCard> createState() => _HourlyCardState();
-}
-
-class _HourlyCardState extends State<_HourlyCard> {
-  late final ScrollController _hourlyScrollController = ScrollController();
-
-  @override
-  void dispose() {
-    _hourlyScrollController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final items = widget.items.take(24).toList();
-    if (items.isEmpty) {
-      return _WeatherCard(
-        title: 'HOURLY FORECAST',
-        child: Text(
-          'Hourly forecast is unavailable.',
-          style: TextStyle(color: colors.onSurfaceVariant),
-        ),
-      );
-    }
-
-    final temperatures = items.map((item) => item.temperature).toList();
-    final minTemp = temperatures.reduce(math.min);
-    final maxTemp = temperatures.reduce(math.max);
-    final range = math.max(1.0, maxTemp - minTemp);
+    final forecasts = items.take(24).toList();
 
     return _WeatherCard(
       title: 'HOURLY FORECAST',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                'TEMPERATURE THROUGH THE DAY',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.65,
+      child: forecasts.isEmpty
+          ? Text(
+              'Hourly forecast is unavailable.',
+              style: TextStyle(color: colors.onSurfaceVariant),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      'NEXT 24 HOURS',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                    const Spacer(),
+                    Icon(
+                      Icons.swipe_rounded,
+                      size: 13,
+                      color: colors.onSurfaceVariant.withValues(alpha: 0.65),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Swipe',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colors.onSurfaceVariant.withValues(alpha: 0.75),
+                        fontSize: 9,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const Spacer(),
-              Icon(
-                Icons.swipe_rounded,
-                size: 13,
-                color: colors.onSurfaceVariant.withValues(alpha: 0.65),
-              ),
-              const SizedBox(width: 4),
-              Text(
-                'Swipe',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colors.onSurfaceVariant.withValues(alpha: 0.75),
-                  fontSize: 9,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 184,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                const cellWidth = 72.0;
-                final contentWidth = math.max(
-                  constraints.maxWidth,
-                  cellWidth * items.length,
-                );
-                return SingleChildScrollView(
-                  controller: _hourlyScrollController,
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(
-                    decelerationRate: ScrollDecelerationRate.fast,
-                  ),
-                  child: SizedBox(
-                    width: contentWidth,
-                    height: 184,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned.fill(
-                          child: CustomPaint(
-                            painter: _HourlyTemperatureCurvePainter(
-                              values: temperatures,
-                              minValue: minTemp,
-                              range: range,
-                              color: colors.primary,
-                              markerColor: colors.onSurface,
+                const SizedBox(height: 13),
+                SizedBox(
+                  height: 126,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(
+                      decelerationRate: ScrollDecelerationRate.fast,
+                    ),
+                    itemCount: forecasts.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 7),
+                    itemBuilder: (context, index) {
+                      final item = forecasts[index];
+                      final isCurrent = index == 0;
+                      final label = isCurrent
+                          ? 'Now'
+                          : DateFormat('ha').format(item.time);
+                      final probability = item.precipitationProbability;
+
+                      return Material(
+                        color: isCurrent
+                            ? colors.primary.withValues(alpha: 0.11)
+                            : colors.surfaceContainerLow.withValues(alpha: 0.62),
+                        borderRadius: BorderRadius.circular(17),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(17),
+                          onTap: () => _showForecastPopup(
+                            context,
+                            item.weatherCode,
+                            _HourlyDetailsSheet(item: item, label: label),
+                          ),
+                          child: SizedBox(
+                            width: 61,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 10,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    label,
+                                    maxLines: 1,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: isCurrent
+                                          ? colors.primary
+                                          : colors.onSurfaceVariant,
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  _HourlyWeatherIcon(
+                                    weatherCode: item.weatherCode,
+                                    isDay: item.isDay,
+                                    size: 25,
+                                    color: isCurrent
+                                        ? colors.primary
+                                        : colors.onSurface,
+                                  ),
+                                  Text(
+                                    formatTemperature(
+                                      context,
+                                      item.temperature,
+                                      withUnit: false,
+                                    ),
+                                    style: theme.textTheme.titleMedium?.copyWith(
+                                      color: colors.onSurface,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.6,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    height: 12,
+                                    child: probability >= 20
+                                        ? Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Icon(
+                                                Icons.water_drop_rounded,
+                                                size: 9,
+                                                color: colors.secondary,
+                                              ),
+                                              const SizedBox(width: 2),
+                                              Text(
+                                                '$probability%',
+                                                style: theme.textTheme.labelSmall
+                                                    ?.copyWith(
+                                                  color: colors.secondary,
+                                                  fontSize: 8,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                              ),
+                                            ],
+                                          )
+                                        : const SizedBox.shrink(),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                        for (var index = 0; index < items.length; index++)
-                          _buildHourlyTimelineItem(
-                            context,
-                            items[index],
-                            index,
-                            cellWidth,
-                            minTemp,
-                            range,
-                          ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 2),
-          Row(
-            children: [
-              Container(
-                width: 7,
-                height: 7,
-                decoration: BoxDecoration(
-                  color: colors.primary,
-                  shape: BoxShape.circle,
                 ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                'Temperature trend',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                  fontSize: 9,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                'Tap an hour for details',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colors.onSurfaceVariant.withValues(alpha: 0.8),
-                  fontSize: 9,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHourlyTimelineItem(
-    BuildContext context,
-    HourForecast item,
-    int index,
-    double cellWidth,
-    double minTemp,
-    double range,
-  ) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final isCurrent = index == 0;
-    final normalized = ((item.temperature - minTemp) / range).clamp(0.0, 1.0);
-    final curveY = 126.0 - normalized * 38.0;
-    final label = isCurrent ? 'Now' : DateFormat('ha').format(item.time);
-    final probability = item.precipitationProbability;
-
-    return Positioned(
-      left: index * cellWidth,
-      top: 0,
-      width: cellWidth,
-      height: 184,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => _showForecastPopup(
-            context,
-            item.weatherCode,
-            _HourlyDetailsSheet(item: item, label: label),
-          ),
-          child: Stack(
-            children: [
-              Positioned(
-                top: 3,
-                left: 0,
-                right: 0,
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
+                const SizedBox(height: 9),
+                Text(
+                  'Tap an hour to see the full forecast',
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: isCurrent ? colors.primary : colors.onSurfaceVariant,
-                    fontSize: 10,
-                    fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w600,
+                    color: colors.onSurfaceVariant.withValues(alpha: 0.8),
+                    fontSize: 9,
                   ),
                 ),
-              ),
-              Positioned(
-                top: 31,
-                left: 0,
-                right: 0,
-                child: _HourlyWeatherIcon(
-                  weatherCode: item.weatherCode,
-                  isDay: item.isDay,
-                  size: 27,
-                  color: isCurrent ? colors.primary : colors.onSurface,
-                ),
-              ),
-              Positioned(
-                top: curveY - 17,
-                left: 0,
-                right: 0,
-                child: Text(
-                  formatTemperature(
-                    context,
-                    item.temperature,
-                    withUnit: false,
-                  ),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: colors.onSurface,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-              ),
-              if (probability >= 20)
-                Positioned(
-                  bottom: 5,
-                  left: 0,
-                  right: 0,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.water_drop_rounded,
-                        size: 9,
-                        color: colors.secondary,
-                      ),
-                      const SizedBox(width: 2),
-                      Text(
-                        '$probability%',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colors.secondary,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
+              ],
+            ),
     );
-  }
-}
-
-class _HourlyTemperatureCurvePainter extends CustomPainter {
-  const _HourlyTemperatureCurvePainter({
-    required this.values,
-    required this.minValue,
-    required this.range,
-    required this.color,
-    required this.markerColor,
-  });
-
-  final List<double> values;
-  final double minValue;
-  final double range;
-  final Color color;
-  final Color markerColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (values.isEmpty) return;
-    const cellWidth = 72.0;
-    final points = <Offset>[
-      for (var i = 0; i < values.length; i++)
-        Offset(
-          i * cellWidth + cellWidth / 2,
-          126 - ((values[i] - minValue) / range).clamp(0.0, 1.0) * 38,
-        ),
-    ];
-
-    final path = Path()..moveTo(points.first.dx, points.first.dy);
-    for (var i = 0; i < points.length - 1; i++) {
-      final current = points[i];
-      final next = points[i + 1];
-      final midpoint = (current.dx + next.dx) / 2;
-      path.cubicTo(midpoint, current.dy, midpoint, next.dy, next.dx, next.dy);
-    }
-
-    final glowPaint = Paint()
-      ..color = color.withValues(alpha: 0.12)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 9
-      ..strokeCap = StrokeCap.round
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
-    final linePaint = Paint()
-      ..color = color.withValues(alpha: 0.9)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    canvas.drawPath(path, glowPaint);
-    canvas.drawPath(path, linePaint);
-
-    for (var i = 0; i < points.length; i++) {
-      final point = points[i];
-      canvas.drawCircle(
-        point,
-        i == 0 ? 4.5 : 3,
-        Paint()..color = i == 0 ? color : markerColor.withValues(alpha: 0.9),
-      );
-      canvas.drawCircle(
-        point,
-        i == 0 ? 2 : 1.3,
-        Paint()..color = Colors.white.withValues(alpha: 0.95),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _HourlyTemperatureCurvePainter oldDelegate) {
-    return oldDelegate.values != values ||
-        oldDelegate.minValue != minValue ||
-        oldDelegate.range != range ||
-        oldDelegate.color != color ||
-        oldDelegate.markerColor != markerColor;
   }
 }
 
