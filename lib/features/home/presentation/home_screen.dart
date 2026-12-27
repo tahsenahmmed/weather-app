@@ -2288,9 +2288,10 @@ class _CurrentWeatherHero extends StatelessWidget {
     final palette = _weatherPalette(current.weatherCode, current.isDay);
     final date = DateFormat('EEEE, d MMMM').format(current.time);
     final temperature = current.temperature.round();
+    final foreground = colors.onSurface;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -2312,7 +2313,7 @@ class _CurrentWeatherHero extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: colors.onSurface,
+                          color: foreground,
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.55,
@@ -2335,183 +2336,77 @@ class _CurrentWeatherHero extends StatelessWidget {
               letterSpacing: 0.15,
             ),
           ),
-          const SizedBox(height: 22),
-          Container(
+          const SizedBox(height: 15),
+          SizedBox(
+            height: 190,
             width: double.infinity,
-            constraints: const BoxConstraints(minHeight: 310),
-            padding: const EdgeInsets.fromLTRB(25, 20, 25, 23),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(32),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: dark
-                    ? [
-                        Color.lerp(palette.deep, const Color(0xFF101522), 0.12)!,
-                        Color.lerp(palette.deep, palette.primary, 0.38)!,
-                        Color.lerp(palette.deep, const Color(0xFF090D19), 0.22)!,
-                      ]
-                    : [
-                        Color.lerp(palette.primary, Colors.white, 0.16)!,
-                        Color.lerp(palette.secondary, Colors.white, 0.50)!,
-                        Color.lerp(palette.tertiary, Colors.white, 0.62)!,
-                      ],
-              ),
-              border: Border.all(
-                color: palette.glow.withValues(alpha: dark ? 0.34 : 0.42),
-                width: 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: palette.deep.withValues(alpha: dark ? 0.34 : 0.16),
-                  blurRadius: 34,
-                  offset: const Offset(0, 18),
-                ),
-              ],
-            ),
             child: Stack(
+              alignment: Alignment.center,
               children: [
                 Positioned(
-                  right: -34,
-                  top: -52,
-                  child: Container(
-                    width: 190,
-                    height: 190,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [palette.glow.withValues(alpha: 0.30), Colors.transparent],
-                      ),
+                  right: 12,
+                  top: 17,
+                  child: Opacity(
+                    opacity: 0.78,
+                    child: PulsarWeatherIcon(
+                      weatherCode: current.weatherCode,
+                      isDay: current.isDay,
+                      size: 94,
+                      color: dark ? Colors.white : palette.deep,
                     ),
                   ),
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.circle, size: 7, color: palette.glow),
-                        const SizedBox(width: 7),
-                        Text(
-                          'CURRENT WEATHER',
-                          style: TextStyle(
-                            color: dark ? Colors.white.withValues(alpha: 0.72) : palette.deep.withValues(alpha: 0.72),
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 2.0,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    SizedBox(
-                      height: 178,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Positioned(
-                            right: 4,
-                            top: 10,
-                            child: Opacity(
-                              opacity: 0.92,
-                              child: PulsarWeatherIcon(
-                                weatherCode: current.weatherCode,
-                                isDay: current.isDay,
-                                size: 82,
-                                color: dark ? Colors.white : palette.deep,
-                              ),
-                            ),
-                          ),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 480),
-                              switchInCurve: Curves.easeOut,
-                              switchOutCurve: Curves.easeIn,
-                              transitionBuilder: (child, animation) =>
-                                  FadeTransition(opacity: animation, child: child),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  '$temperature°',
-                                  key: ValueKey(temperature),
-                                  style: TextStyle(
-                                    color: dark ? Colors.white : palette.deep,
-                                    fontSize: 142,
-                                    height: 0.92,
-                                    fontWeight: FontWeight.w300,
-                                    letterSpacing: -9,
-                                    fontFeatures: const [FontFeature.tabularFigures()],
-                                    shadows: [
-                                      Shadow(
-                                        color: palette.glow.withValues(alpha: 0.32),
-                                        blurRadius: 28,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
-                        decoration: BoxDecoration(
-                          color: (dark ? Colors.white : palette.deep).withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                            color: (dark ? Colors.white : palette.deep).withValues(alpha: 0.15),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              current.isDay ? Icons.wb_sunny_rounded : Icons.nightlight_round,
-                              size: 15,
-                              color: dark ? Colors.white : palette.deep,
-                            ),
-                            const SizedBox(width: 7),
-                            Text(
-                              weatherDescription(current.weatherCode),
-                              style: TextStyle(
-                                color: dark ? Colors.white : palette.deep,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
+                Align(
+                  alignment: Alignment.center,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 480),
+                    switchInCurve: Curves.easeOut,
+                    switchOutCurve: Curves.easeIn,
+                    transitionBuilder: (child, animation) =>
+                        FadeTransition(opacity: animation, child: child),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '$temperature°',
+                        key: ValueKey(temperature),
+                        style: TextStyle(
+                          color: foreground.withValues(alpha: dark ? 0.94 : 0.88),
+                          fontSize: 148,
+                          height: 0.94,
+                          fontWeight: FontWeight.w300,
+                          letterSpacing: -10,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          shadows: [
+                            Shadow(
+                              color: palette.glow.withValues(alpha: 0.28),
+                              blurRadius: 30,
                             ),
                           ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 17),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-                      decoration: BoxDecoration(
-                        color: (dark ? Colors.white : palette.deep).withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(
-                          color: (dark ? Colors.white : palette.deep).withValues(alpha: 0.13),
-                        ),
-                      ),
-                      child: Text(
-                        'Feels like ${current.apparentTemperature.round()}°',
-                        style: TextStyle(
-                          color: dark ? Colors.white : palette.deep,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            weatherDescription(current.weatherCode),
+            style: TextStyle(
+              color: foreground,
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.2,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Feels like ${current.apparentTemperature.round()}°',
+            style: TextStyle(
+              color: colors.onSurfaceVariant.withValues(alpha: 0.92),
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
