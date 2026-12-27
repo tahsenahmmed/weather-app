@@ -2058,8 +2058,11 @@ class _FloatingWeatherBar extends StatelessWidget {
         final radius = ui.lerpDouble(8, 23, settle)!;
         final horizontalPadding = ui.lerpDouble(2, 12, settle)!;
         final textSize = ui.lerpDouble(174, 28, t)!;
-        final conditionOpacity = Curves.easeInOutCubic.transform(
-          ((rawProgress - 0.43) / 0.40).clamp(0.0, 1.0),
+        // The condition label joins the temperature morph immediately;
+        // it expands into place instead of fading in as a separate element.
+        final conditionProgress = t;
+        final blurProgress = Curves.easeInOutCubic.transform(
+          ((rawProgress - 0.12) / 0.88).clamp(0.0, 1.0),
         );
 
         return Positioned(
@@ -2073,8 +2076,8 @@ class _FloatingWeatherBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(radius),
               child: BackdropFilter(
                 filter: ui.ImageFilter.blur(
-                  sigmaX: 18 * settle,
-                  sigmaY: 18 * settle,
+                  sigmaX: 14 * blurProgress,
+                  sigmaY: 14 * blurProgress,
                   tileMode: TileMode.clamp,
                 ),
                 child: DecoratedBox(
@@ -2084,17 +2087,17 @@ class _FloatingWeatherBar extends StatelessWidget {
                     color: (dark
                             ? const Color(0xFF111C2A)
                             : const Color(0xFFFFFAF1))
-                        .withValues(alpha: 0.34 * settle),
+                        .withValues(alpha: 0.20 * blurProgress),
                     borderRadius: BorderRadius.circular(radius),
                     border: Border.all(
-                      color: colors.onSurface.withValues(alpha: 0.11 * settle),
+                      color: colors.onSurface.withValues(alpha: 0.08 * blurProgress),
                       width: 0.8,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08 * settle),
-                        blurRadius: 16 * settle,
-                        offset: Offset(0, 4 * settle),
+                        color: Colors.black.withValues(alpha: 0.045 * blurProgress),
+                        blurRadius: 12 * blurProgress,
+                        offset: Offset(0, 3 * blurProgress),
                       ),
                     ],
                   ),
@@ -2133,9 +2136,9 @@ class _FloatingWeatherBar extends StatelessWidget {
                         ClipRect(
                           child: Align(
                             alignment: Alignment.centerLeft,
-                            widthFactor: conditionOpacity,
-                            child: Opacity(
-                              opacity: conditionOpacity,
+                            widthFactor: conditionProgress,
+                            child: Transform.translate(
+                              offset: Offset(7 * (1 - conditionProgress), 0),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -2252,28 +2255,14 @@ class _CurrentWeatherHero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 1),
-          ValueListenableBuilder<double>(
-            valueListenable: collapseProgress,
-            builder: (context, rawProgress, _) {
-              final pillLabelProgress = Curves.easeInOutCubic.transform(
-                ((rawProgress - 0.43) / 0.40).clamp(0.0, 1.0),
-              );
-              return Opacity(
-                opacity: 1 - pillLabelProgress,
-                child: Transform.translate(
-                  offset: Offset(0, -4 * pillLabelProgress),
-                  child: Text(
-                    weatherDescription(current.weatherCode),
-                    style: TextStyle(
-                      color: colors.onSurface,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                ),
-              );
-            },
+          Text(
+            weatherDescription(current.weatherCode),
+            style: TextStyle(
+              color: colors.onSurface,
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.2,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
