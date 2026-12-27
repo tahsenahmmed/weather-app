@@ -3011,6 +3011,7 @@ Future<void> _showForecastPopup(
     useSafeArea: true,
     backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
     barrierColor: Colors.black.withValues(alpha: 0.48),
+    showDragHandle: false,
     elevation: 0,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
