@@ -12,7 +12,9 @@ import 'features/weather/application/weather_providers.dart';
 
 Future<WeatherLocation?> _detectStartupLocation() async {
   try {
-    if (!await Geolocator.isLocationServiceEnabled()) return null;
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      return null;
+    }
     var permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
