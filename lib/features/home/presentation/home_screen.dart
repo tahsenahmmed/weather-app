@@ -309,7 +309,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // longer scroll runway so it feels deliberate rather than snapping in.
     // Drive the hero directly from the finger's scroll position. No dead
     // zone or delayed easing: the hero should move from the first pixel.
-    final progress = (_scrollController.offset / 260).clamp(0.0, 1.0);
+    // Keep negative overscroll in the same signal so the floating hero can
+    // follow a hard pull, while its morph calculations continue to clamp the
+    // collapse fraction to 0..1.
+    final progress = (_scrollController.offset / 260).clamp(-0.25, 1.0);
     if ((_heroCollapse.value - progress).abs() > 0.001) {
       _heroCollapse.value = progress;
     }
@@ -2057,7 +2060,9 @@ class _FloatingWeatherBar extends StatelessWidget {
           settle,
         )!;
         final left = (screenWidth - width) / 2;
-        final top = ui.lerpDouble(statusTop + 89, statusTop + 8, t)!;
+        final pullFollow = (-rawProgress * 260).clamp(0.0, 65.0);
+        final top = ui.lerpDouble(statusTop + 89, statusTop + 8, t)! +
+            pullFollow;
         final height = ui.lerpDouble(210, 46, t)!;
         final radius = ui.lerpDouble(8, 21, t)!;
         final horizontalPadding = ui.lerpDouble(2, 9, t)!;
