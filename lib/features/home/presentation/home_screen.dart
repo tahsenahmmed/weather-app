@@ -227,7 +227,7 @@ class _WeatherBackdrop extends StatelessWidget {
           child: IgnorePointer(
             child: RepaintBoundary(
               child: CustomPaint(
-                painter: _DuneLandscapePainter(
+                painter: _DesertLandscapePainter(
                 palette: _weatherPalette(weatherCode, isDay),
                 isDay: isDay,
                 ),
@@ -252,7 +252,7 @@ class _WeatherBackdrop extends StatelessWidget {
           top: 0,
           left: 0,
           right: 0,
-          height: MediaQuery.paddingOf(context).top + 116,
+          height: MediaQuery.paddingOf(context).top + 142,
           child: IgnorePointer(
             child: ClipRect(
               child: ShaderMask(
@@ -261,17 +261,17 @@ class _WeatherBackdrop extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [Colors.white, Colors.white, Colors.transparent],
-                  stops: [0.0, 0.30, 1.0],
+                  stops: [0.0, 0.34, 1.0],
                 ).createShader(bounds),
                 child: BackdropFilter(
                   filter: ui.ImageFilter.blur(
-                    sigmaX: 21,
-                    sigmaY: 21,
+                    sigmaX: 30,
+                    sigmaY: 30,
                     tileMode: TileMode.clamp,
                   ),
                   child: ColoredBox(
                     color: (isDark ? const Color(0xFF07111D) : const Color(0xFFFFF8EC))
-                        .withValues(alpha: 0.17),
+                        .withValues(alpha: 0.30),
                   ),
                 ),
               ),
@@ -2448,11 +2448,11 @@ class _CurrentWeatherHero extends StatelessWidget {
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
+            style: GoogleFonts.poppins(
               color: colors.onSurface,
-              fontSize: 23,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.65,
+              fontSize: 22,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.45,
             ),
           ),
           SizedBox(
@@ -2479,7 +2479,7 @@ class _CurrentWeatherHero extends StatelessWidget {
                     key: ValueKey(temperature),
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      '$temperature°',
+                      '$temperature',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.fraunces(
                         color: temperatureColor,
@@ -2526,72 +2526,91 @@ class _CurrentWeatherHero extends StatelessWidget {
   }
 }
 
-class _DuneLandscapePainter extends CustomPainter {
-  const _DuneLandscapePainter({required this.palette, required this.isDay});
+class _DesertLandscapePainter extends CustomPainter {
+  const _DesertLandscapePainter({required this.palette, required this.isDay});
 
   final _WeatherPalette palette;
   final bool isDay;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final glowPaint = Paint()
+    final atmosphere = Paint()
       ..shader = RadialGradient(
+        center: const Alignment(0.58, -0.55),
+        radius: 1.05,
         colors: [
-          palette.glow.withValues(alpha: isDay ? 0.23 : 0.16),
-          palette.glow.withValues(alpha: 0.0),
+          palette.glow.withValues(alpha: isDay ? 0.19 : 0.12),
+          Colors.transparent,
         ],
-      ).createShader(
-        Rect.fromCircle(
-          center: Offset(size.width * 0.78, size.height * 0.24),
-          radius: size.width * 0.58,
-        ),
-      );
-    canvas.drawRect(Offset.zero & size, glowPaint);
+      ).createShader(Offset.zero & size);
+    canvas.drawRect(Offset.zero & size, atmosphere);
 
-    void dune(List<Offset> points, Color color) {
+    Path mesa(List<Offset> points) {
       final path = Path()..moveTo(0, size.height);
       path.lineTo(points.first.dx * size.width, points.first.dy * size.height);
       for (var i = 1; i < points.length; i++) {
-        final previous = points[i - 1];
-        final point = points[i];
-        final mid = Offset(
-          (previous.dx + point.dx) * size.width / 2,
-          (previous.dy + point.dy) * size.height / 2,
-        );
-        path.quadraticBezierTo(
-          previous.dx * size.width,
-          previous.dy * size.height,
-          mid.dx,
-          mid.dy,
-        );
+        path.lineTo(points[i].dx * size.width, points[i].dy * size.height);
       }
-      path.lineTo(size.width, points.last.dy * size.height);
       path.lineTo(size.width, size.height);
       path.close();
-      canvas.drawPath(path, Paint()..color = color);
+      return path;
     }
 
-    final base = isDay ? const Color(0xFFE8A95D) : const Color(0xFF171D3A);
-    dune(
-      const [Offset(0, .72), Offset(.22, .65), Offset(.46, .73), Offset(.72, .62), Offset(1, .69)],
-      Color.lerp(base, palette.primary, isDay ? 0.22 : 0.28)!.withValues(alpha: isDay ? 0.20 : 0.28),
+    final rock = isDay ? const Color(0xFFB86D43) : const Color(0xFF202743);
+    final distant = Color.lerp(rock, palette.secondary, isDay ? 0.24 : 0.34)!;
+    final middle = Color.lerp(rock, palette.primary, isDay ? 0.16 : 0.20)!;
+    final foreground = Color.lerp(rock, palette.deep, isDay ? 0.26 : 0.38)!;
+
+    // Layered sandstone mesas and eroded buttes replace the abstract dune
+    // ribbons, giving the weather scene a recognizable desert horizon.
+    canvas.drawPath(
+      mesa(const [
+        Offset(0, .70), Offset(.10, .65), Offset(.18, .65),
+        Offset(.23, .57), Offset(.31, .57), Offset(.36, .62),
+        Offset(.48, .64), Offset(.56, .58), Offset(.66, .58),
+        Offset(.72, .63), Offset(.84, .61), Offset(.91, .54),
+        Offset(1, .56),
+      ]),
+      Paint()..color = distant.withValues(alpha: isDay ? .22 : .34),
     );
-    dune(
-      const [Offset(0, .82), Offset(.24, .74), Offset(.48, .81), Offset(.76, .70), Offset(1, .78)],
-      Color.lerp(base, palette.secondary, isDay ? 0.16 : 0.22)!.withValues(alpha: isDay ? 0.28 : 0.38),
+    canvas.drawPath(
+      mesa(const [
+        Offset(0, .78), Offset(.12, .75), Offset(.20, .69),
+        Offset(.28, .69), Offset(.34, .74), Offset(.47, .72),
+        Offset(.57, .67), Offset(.65, .67), Offset(.72, .74),
+        Offset(.82, .72), Offset(.91, .65), Offset(1, .68),
+      ]),
+      Paint()..color = middle.withValues(alpha: isDay ? .28 : .42),
     );
-    dune(
-      const [Offset(0, .91), Offset(.20, .82), Offset(.48, .88), Offset(.73, .80), Offset(1, .87)],
-      Color.lerp(base, palette.deep, isDay ? 0.12 : 0.12)!.withValues(alpha: isDay ? 0.34 : 0.54),
+    canvas.drawPath(
+      mesa(const [
+        Offset(0, .88), Offset(.13, .83), Offset(.25, .79),
+        Offset(.37, .82), Offset(.49, .77), Offset(.62, .80),
+        Offset(.75, .76), Offset(.87, .80), Offset(1, .76),
+      ]),
+      Paint()..color = foreground.withValues(alpha: isDay ? .35 : .55),
     );
-    dune(
-      const [Offset(0, .98), Offset(.28, .90), Offset(.55, .94), Offset(.78, .88), Offset(1, .94)],
-      Color.lerp(base, palette.deep, 0.42)!.withValues(alpha: isDay ? 0.24 : 0.68),
+
+    // A few restrained rock strata catch the changing sky light.
+    final strata = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1
+      ..strokeCap = StrokeCap.round
+      ..color = palette.glow.withValues(alpha: isDay ? .12 : .10);
+    canvas.drawLine(
+      Offset(size.width * .24, size.height * .70),
+      Offset(size.width * .31, size.height * .70),
+      strata,
+    );
+    canvas.drawLine(
+      Offset(size.width * .62, size.height * .69),
+      Offset(size.width * .69, size.height * .69),
+      strata,
     );
   }
 
   @override
-  bool shouldRepaint(covariant _DuneLandscapePainter oldDelegate) =>
+  bool shouldRepaint(covariant _DesertLandscapePainter oldDelegate) =>
       palette.primary != oldDelegate.palette.primary ||
       palette.secondary != oldDelegate.palette.secondary ||
       palette.deep != oldDelegate.palette.deep ||
@@ -3003,9 +3022,24 @@ Future<void> _showForecastPopup(
         child: ClipRRect(
           borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
           child: Material(
-            color: colors.surfaceContainerHigh,
-            child: Column(
-              children: [
+            color: Colors.transparent,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color.alphaBlend(colors.primary.withValues(alpha: 0.13), colors.surfaceContainerHigh),
+                    colors.surfaceContainerHigh,
+                    Color.alphaBlend(colors.secondary.withValues(alpha: 0.08), colors.surfaceContainerLow),
+                  ],
+                ),
+                border: Border(
+                  top: BorderSide(color: colors.primary.withValues(alpha: 0.28)),
+                ),
+              ),
+              child: Column(
+                children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                   child: Row(
@@ -3034,7 +3068,8 @@ Future<void> _showForecastPopup(
                     child: content,
                   ),
                 ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -3615,11 +3650,6 @@ class _HourlyDetailsSheet extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                ),
-                IconButton(
-                  tooltip: 'Close',
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: Icon(Icons.close_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
               ],
             ),
