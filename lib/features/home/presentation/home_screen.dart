@@ -2608,12 +2608,57 @@ Future<void> _showForecastPopup(
     builder: (sheetContext) {
       final colors = Theme.of(sheetContext).colorScheme;
       final baseTheme = Theme.of(sheetContext);
-      final roundedFont = GoogleFonts.nunito().fontFamily;
+      final roundedTextTheme = GoogleFonts.nunitoTextTheme(
+        baseTheme.textTheme,
+      );
       final roundedTheme = baseTheme.copyWith(
-        fontFamily: roundedFont,
-        textTheme: baseTheme.textTheme.apply(
-          fontFamily: roundedFont,
-          fontWeightDelta: 1,
+        fontFamily: GoogleFonts.nunito().fontFamily,
+        textTheme: roundedTextTheme.copyWith(
+          displayLarge: roundedTextTheme.displayLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          displayMedium: roundedTextTheme.displayMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          displaySmall: roundedTextTheme.displaySmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          headlineLarge: roundedTextTheme.headlineLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          headlineMedium: roundedTextTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          headlineSmall: roundedTextTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          titleLarge: roundedTextTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          titleMedium: roundedTextTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          titleSmall: roundedTextTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          bodyLarge: roundedTextTheme.bodyLarge?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+          bodyMedium: roundedTextTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+          bodySmall: roundedTextTheme.bodySmall?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+          labelLarge: roundedTextTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          labelMedium: roundedTextTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          labelSmall: roundedTextTheme.labelSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
         ),
       );
       return Theme(
