@@ -1486,9 +1486,9 @@ class _ConditionMetric extends StatelessWidget {
   }
 }
 
+
 class _AirPollutionCard extends StatelessWidget {
   const _AirPollutionCard({required this.airQuality});
-
   final AirQuality? airQuality;
 
   int? _aqi() => airQuality?.values['us_aqi']?.round();
@@ -1507,7 +1507,7 @@ class _AirPollutionCard extends StatelessWidget {
     if (value == null) return 'Unavailable';
     if (value <= 50) return 'Good';
     if (value <= 100) return 'Moderate';
-    if (value <= 150) return 'Unhealthy for sensitive groups';
+    if (value <= 150) return 'Sensitive groups';
     if (value <= 200) return 'Unhealthy';
     if (value <= 300) return 'Very unhealthy';
     return 'Hazardous';
@@ -1515,221 +1515,157 @@ class _AirPollutionCard extends StatelessWidget {
 
   String _advice(int? value) {
     if (value == null) return 'Air-quality data is temporarily unavailable.';
-    if (value <= 50) return 'Air quality is satisfactory. Enjoy outdoor activities.';
-    if (value <= 100) return 'Generally acceptable; unusually sensitive people may notice effects.';
-    if (value <= 150) return 'Sensitive groups should reduce prolonged or heavy outdoor exertion.';
-    if (value <= 200) return 'Limit prolonged outdoor exertion. Consider a well-fitted mask outside.';
-    if (value <= 300) return 'Avoid outdoor exertion where possible and keep windows closed.';
-    return 'Avoid outdoor activity. Stay indoors in filtered air if possible.';
+    if (value <= 50) return 'Air is clean. Outdoor activities are generally fine.';
+    if (value <= 100) return 'Air is acceptable for most people.';
+    if (value <= 150) return 'Sensitive groups should limit prolonged outdoor exertion.';
+    if (value <= 200) return 'Reduce prolonged outdoor activity.';
+    if (value <= 300) return 'Avoid outdoor exertion where possible.';
+    return 'Avoid outdoor activity and seek cleaner indoor air.';
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final aqi = _aqi();
-    final tint = _color(aqi);
+    final value = _aqi();
+    final tint = _color(value);
     final details = _AirPollutionDetails(
       airQuality: airQuality,
-      category: _category(aqi),
+      category: _category(value),
       color: tint,
-      advice: _advice(aqi),
+      advice: _advice(value),
     );
+    const pollutants = <(String, String)>[
+      ('PM2.5', 'pm2_5'),
+      ('PM10', 'pm10'),
+      ('O₃', 'ozone'),
+    ];
 
     return InkWell(
-      borderRadius: BorderRadius.circular(26),
+      borderRadius: BorderRadius.circular(27),
       onTap: () => _showForecastPopup(context, 0, details),
-      child: Card(
-        margin: EdgeInsets.zero,
-        elevation: 0,
-        color: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(26),
-          side: BorderSide(color: colors.primary.withValues(alpha: isDark ? 0.48 : 0.34), width: 1.2),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(26),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [colors.surfaceContainerHighest, colors.surfaceContainerHigh, colors.surfaceContainerLow],
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: _WeatherCard(
+        title: 'AIR QUALITY',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Row(
-                  children: [
-                    Icon(Icons.air_rounded, color: tint, size: 21),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Text(
-                        'AIR POLLUTION',
-                        style: TextStyle(
-                          color: colors.onSurfaceVariant,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.1,
-                        ),
-                      ),
-                    ),
-                    Icon(
-                      Icons.open_in_full_rounded,
-                      color: colors.onSurfaceVariant,
-                      size: 16,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Container(
-                      width: 82,
-                      height: 82,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: tint.withValues(alpha: 0.14),
-                        border: Border.all(color: tint, width: 3),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            aqi?.toString() ?? '—',
-                            style: TextStyle(
-                              color: colors.onSurface,
-                              fontSize: 29,
-                              fontWeight: FontWeight.w800,
-                              height: 1,
-                            ),
-                          ),
-                          Text(
-                            'US AQI',
-                            style: TextStyle(
-                              color: colors.onSurfaceVariant,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _category(aqi),
-                            style: TextStyle(
-                              color: tint,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            _advice(aqi),
-                            style: TextStyle(
-                              color: colors.onSurfaceVariant,
-                              fontSize: 12,
-                              height: 1.35,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 15),
-                Row(
-                  children: [
-                    for (final color in const [
-                      Color(0xFF36A66A),
-                      Color(0xFFE2B83F),
-                      Color(0xFFE58A36),
-                      Color(0xFFD9534F),
-                      Color(0xFF8B63B6),
-                      Color(0xFF795548),
-                    ])
-                      Expanded(
-                        child: Container(height: 7, color: color),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 7),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '0 · Good',
-                      style: TextStyle(
-                        color: colors.onSurfaceVariant,
-                        fontSize: 9,
-                      ),
-                    ),
-                    Text(
-                      '300+ · Hazardous',
-                      style: TextStyle(
-                        color: colors.onSurfaceVariant,
-                        fontSize: 9,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 15),
                 Text(
-                  'POLLUTANT LEVELS',
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.9,
+                  value?.toString() ?? '—',
+                  style: TextStyle(color: colors.onSurface, fontSize: 52, height: 0.98, fontWeight: FontWeight.w700, letterSpacing: -2.8),
+                ),
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(_category(value), style: TextStyle(color: tint, fontSize: 16, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 4),
+                      Text('US AQI', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 9),
-                _AirPollutantGrid(airQuality: airQuality),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.schedule_rounded,
-                      size: 13,
-                      color: colors.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 5),
-                    Expanded(
-                      child: Text(
-                        airQuality == null
-                            ? 'No recent reading available'
-                            : "Provider update · ${DateFormat('h:mm a').format(airQuality!.time)}",
-                        style: TextStyle(
-                          color: colors.onSurfaceVariant,
-                          fontSize: 10,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      'Tap for details',
-                      style: TextStyle(
-                        color: colors.primary,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(color: tint.withValues(alpha: 0.13), shape: BoxShape.circle),
+                  child: Icon(Icons.air_rounded, color: tint, size: 20),
                 ),
               ],
             ),
-          ),
-          ),
+            const SizedBox(height: 14),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final position = ((value ?? 0).clamp(0, 300) / 300) * constraints.maxWidth;
+                return SizedBox(
+                  height: 13,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Row(children: [
+                        for (final color in const [
+                          Color(0xFF36A66A), Color(0xFFE2B83F), Color(0xFFE58A36),
+                          Color(0xFFD9534F), Color(0xFF8B63B6), Color(0xFF795548),
+                        ]) Expanded(child: Container(color: color)),
+                      ]),
+                      Positioned(
+                        left: (position - 5).clamp(0, constraints.maxWidth - 10),
+                        top: -3,
+                        child: Container(
+                          width: 10,
+                          height: 19,
+                          decoration: BoxDecoration(
+                            color: colors.onSurface,
+                            borderRadius: BorderRadius.circular(5),
+                            border: Border.all(color: colors.surface, width: 2),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            Text(_advice(value), style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12, height: 1.4)),
+            const SizedBox(height: 17),
+            Row(
+              children: [
+                for (var i = 0; i < pollutants.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 9),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 11),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainerLow.withValues(alpha: 0.82),
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.3)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(pollutants[i].$1, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 5),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              airQuality?.values[pollutants[i].$2] == null
+                                  ? '—'
+                                  : airQuality!.values[pollutants[i].$2]!.toStringAsFixed(1),
+                              style: TextStyle(color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                          Text('µg/m³', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 13),
+            Row(
+              children: [
+                Icon(Icons.schedule_rounded, size: 13, color: colors.onSurfaceVariant),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    airQuality == null
+                        ? 'No recent reading available'
+                        : 'Updated ${DateFormat('h:mm a').format(airQuality!.time)}',
+                    style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10),
+                  ),
+                ),
+                Text('Full report', style: TextStyle(color: colors.primary, fontSize: 10, fontWeight: FontWeight.w700)),
+                const SizedBox(width: 3),
+                Icon(Icons.arrow_forward_rounded, color: colors.primary, size: 13),
+              ],
+            ),
+          ],
         ),
+      ),
     );
   }
 }
