@@ -305,9 +305,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _handleScroll() {
     if (!_scrollController.hasClients) return;
-    // Begin morphing on the very first scroll movement. A longer travel range
-    // keeps the collapse calm and proportional to the dashboard's layout.
-    final progress = (_scrollController.offset / 260).clamp(0.0, 1.0);
+    // Ignore tiny touch jitter, then give the hero-to-pill transition a
+    // longer scroll runway so it feels deliberate rather than snapping in.
+    final progress = ((_scrollController.offset - 8) / 320).clamp(0.0, 1.0);
     if ((_heroCollapse.value - progress).abs() > 0.001) {
       _heroCollapse.value = progress;
     }
@@ -2043,9 +2043,11 @@ class _FloatingWeatherBar extends StatelessWidget {
         // Keep the motion tied to the scroll position, but use one restrained
         // easing curve for every property so the text and capsule travel as a
         // single object instead of appearing to catch up with one another.
-        final t = Curves.easeInOutCubic.transform(rawProgress);
-        final settle = Curves.easeInOutCubic.transform(
-          ((rawProgress - 0.38) / 0.62).clamp(0.0, 1.0),
+        final t = Curves.easeInOutQuart.transform(rawProgress);
+        // Let the main temperature/condition settle first; the compact pill
+        // width and weather glyph follow with a softer, delayed response.
+        final settle = Curves.easeInOutQuart.transform(
+          ((rawProgress - 0.46) / 0.54).clamp(0.0, 1.0),
         );
         final width = ui.lerpDouble(
           screenWidth - 40,
@@ -2058,8 +2060,8 @@ class _FloatingWeatherBar extends StatelessWidget {
         final radius = ui.lerpDouble(8, 21, t)!;
         final horizontalPadding = ui.lerpDouble(2, 9, t)!;
         final textSize = ui.lerpDouble(174, 25, t)!;
-        final blurProgress = Curves.easeInOutCubic.transform(
-          ((rawProgress - 0.12) / 0.88).clamp(0.0, 1.0),
+        final blurProgress = Curves.easeInOutQuart.transform(
+          ((rawProgress - 0.24) / 0.76).clamp(0.0, 1.0),
         );
 
         return Positioned(
@@ -2258,13 +2260,27 @@ class _CurrentWeatherHero extends StatelessWidget {
           ),
           const SizedBox(height: 1),
           const SizedBox(height: 12),
-          Text(
-            'Feels like ${formatTemperature(context, current.apparentTemperature)}',
-            style: TextStyle(
-              color: colors.onSurfaceVariant.withValues(alpha: 0.92),
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
+          ValueListenableBuilder<double>(
+            valueListenable: collapseProgress,
+            builder: (context, progress, _) {
+              final fade = Curves.easeInOutCubic.transform(
+                (progress / 0.34).clamp(0.0, 1.0),
+              );
+              return Opacity(
+                opacity: 1 - fade,
+                child: Transform.translate(
+                  offset: Offset(0, -4 * fade),
+                  child: Text(
+                    'Feels like ${formatTemperature(context, current.apparentTemperature)}',
+                    style: TextStyle(
+                      color: colors.onSurfaceVariant.withValues(alpha: 0.92),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),
