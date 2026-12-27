@@ -253,7 +253,7 @@ class _WeatherBackdrop extends StatelessWidget {
           top: 0,
           left: 0,
           right: 0,
-          height: MediaQuery.paddingOf(context).top + 142,
+          height: MediaQuery.paddingOf(context).top + 112,
           child: IgnorePointer(
             child: ClipRect(
               child: ShaderMask(
@@ -263,21 +263,21 @@ class _WeatherBackdrop extends StatelessWidget {
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.white,
-                    Colors.white.withValues(alpha: 0.82),
-                    Colors.white.withValues(alpha: 0.24),
+                    Colors.white.withValues(alpha: 0.72),
+                    Colors.white.withValues(alpha: 0.16),
                     Colors.transparent,
                   ],
-                  stops: [0.0, 0.18, 0.62, 1.0],
+                  stops: [0.0, 0.34, 0.72, 1.0],
                 ).createShader(bounds),
                 child: BackdropFilter(
                   filter: ui.ImageFilter.blur(
-                    sigmaX: 24,
-                    sigmaY: 24,
+                    sigmaX: 18,
+                    sigmaY: 18,
                     tileMode: TileMode.clamp,
                   ),
                   child: ColoredBox(
                     color: (isDark ? const Color(0xFF07111D) : const Color(0xFFFFF8EC))
-                        .withValues(alpha: 0.22),
+                        .withValues(alpha: 0.14),
                   ),
                 ),
               ),
