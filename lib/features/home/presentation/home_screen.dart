@@ -1696,70 +1696,83 @@ class _AirPollutionDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final value = airQuality?.values['us_aqi']?.round();
+    const scaleColors = [
+      Color(0xFF36A66A),
+      Color(0xFFE2B83F),
+      Color(0xFFE58A36),
+      Color(0xFFD9534F),
+      Color(0xFF8B63B6),
+      Color(0xFF795548),
+    ];
+    final marker = (value ?? 0).clamp(0, 300) / 300;
+
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 26),
+        padding: const EdgeInsets.fromLTRB(22, 8, 22, 30),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Air pollution details',
-                    style: TextStyle(
-                      color: colors.onSurface,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Text(
-              category,
-              style: TextStyle(
-                color: color,
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
+            Text('AIR QUALITY REPORT', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
+            const SizedBox(height: 7),
+            Text('Air pollution', style: TextStyle(color: colors.onSurface, fontSize: 27, fontWeight: FontWeight.w700, letterSpacing: -0.8)),
+            const SizedBox(height: 20),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.35)),
               ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('CURRENT US AQI', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+                const SizedBox(height: 8),
+                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text(value?.toString() ?? '—', style: TextStyle(color: colors.onSurface, fontSize: 64, height: 0.95, fontWeight: FontWeight.w300, letterSpacing: -3)),
+                  const SizedBox(width: 13),
+                  Padding(padding: const EdgeInsets.only(bottom: 7), child: Text(category, style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w700))),
+                ]),
+                const SizedBox(height: 18),
+                LayoutBuilder(builder: (context, constraints) => SizedBox(
+                  height: 9,
+                  child: Stack(clipBehavior: Clip.none, children: [
+                    Row(children: [for (final segment in scaleColors) Expanded(child: ColoredBox(color: segment))]),
+                    Positioned(
+                      left: (constraints.maxWidth * marker - 5).clamp(0, constraints.maxWidth - 10),
+                      top: -4,
+                      child: Container(width: 10, height: 17, decoration: BoxDecoration(color: colors.onSurface, borderRadius: BorderRadius.circular(5), border: Border.all(color: colors.surface, width: 2))),
+                    ),
+                  ]),
+                )),
+                const SizedBox(height: 9),
+                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  Text('0 · Good', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9)),
+                  Text('300+ · Hazardous', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9)),
+                ]),
+                const SizedBox(height: 17),
+                Text(advice, style: TextStyle(color: colors.onSurface, fontSize: 13, height: 1.45)),
+              ]),
             ),
-            const SizedBox(height: 6),
-            Text(
-              advice,
-              style: TextStyle(color: colors.onSurfaceVariant, height: 1.4),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: _AirDetailValue(
-                    label: 'US AQI',
-                    value: airQuality?.values['us_aqi']?.round().toString() ?? '—',
-                    color: color,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _AirDetailValue(
-                    label: 'EU AQI',
-                    value: airQuality?.values['european_aqi']?.round().toString() ?? '—',
-                    color: colors.primary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 24),
+            Text('POLLUTANT LEVELS', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
+            const SizedBox(height: 12),
             _AirPollutantGrid(airQuality: airQuality),
-            const SizedBox(height: 14),
+            const SizedBox(height: 20),
+            Row(children: [
+              Expanded(child: _AirDetailValue(label: 'US AQI', value: value?.toString() ?? '—', color: color)),
+              const SizedBox(width: 10),
+              Expanded(child: _AirDetailValue(label: 'EU AQI', value: airQuality?.values['european_aqi']?.round().toString() ?? '—', color: colors.onSurface)),
+            ]),
+            const SizedBox(height: 18),
             Text(
               'AQI is an index, not a pollutant concentration. Pollutant concentrations are shown in µg/m³. These are provider model estimates and may differ from local monitoring stations.',
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-                fontSize: 11,
-                height: 1.4,
-              ),
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11, height: 1.5),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              airQuality == null ? 'No recent reading available' : 'Last updated ${DateFormat('h:mm a').format(airQuality!.time)}',
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10),
             ),
           ],
         ),
@@ -1767,7 +1780,6 @@ class _AirPollutionDetails extends StatelessWidget {
     );
   }
 }
-
 
 class _AirPollutantGrid extends StatelessWidget {
   const _AirPollutantGrid({required this.airQuality});
@@ -1794,53 +1806,33 @@ class _AirPollutantGrid extends StatelessWidget {
         style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
       );
     }
-    return Wrap(
-      spacing: 9,
-      runSpacing: 9,
-      children: [
-        for (final pollutant in available)
-          Container(
-            width: (MediaQuery.sizeOf(context).width - 69) / 2,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: colors.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(15),
-              border: Border.all(
-                color: colors.outlineVariant.withValues(alpha: 0.35),
+    return LayoutBuilder(builder: (context, constraints) {
+      final tileWidth = (constraints.maxWidth - 9) / 2;
+      return Wrap(
+        spacing: 9,
+        runSpacing: 9,
+        children: [
+          for (final pollutant in available)
+            SizedBox(
+              width: tileWidth,
+              child: Container(
+                padding: const EdgeInsets.all(13),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.35)),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(pollutant.$1, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  Text(airQuality!.values[pollutant.$2]!.toStringAsFixed(1), style: TextStyle(color: colors.onSurface, fontSize: 19, fontWeight: FontWeight.w700)),
+                  Text('µg/m³', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9)),
+                ]),
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  pollutant.$1,
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  airQuality!.values[pollutant.$2]!.toStringAsFixed(1),
-                  style: TextStyle(
-                    color: colors.onSurface,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  'µg/m³',
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                    fontSize: 9,
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
+        ],
+      );
+    });
   }
 }
 
@@ -3794,7 +3786,6 @@ class _WeatherCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final card = Container(
       decoration: BoxDecoration(
         color: colors.surfaceContainerHigh,
