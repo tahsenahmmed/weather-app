@@ -303,7 +303,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _handleScroll() {
     if (!_scrollController.hasClients) return;
-    final progress = ((_scrollController.offset - 28) / 195).clamp(0.0, 1.0);
+    // Begin morphing on the very first scroll movement. A longer travel range
+    // keeps the collapse calm and proportional to the dashboard's layout.
+    final progress = (_scrollController.offset / 260).clamp(0.0, 1.0);
     if ((_heroCollapse.value - progress).abs() > 0.001) {
       _heroCollapse.value = progress;
     }
@@ -2047,7 +2049,6 @@ class _FloatingWeatherBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final palette = _weatherPalette(current.weatherCode, current.isDay);
     final temperature = formatTemperature(context, current.temperature, withUnit: false);
     final screenWidth = MediaQuery.sizeOf(context).width;
@@ -2059,17 +2060,14 @@ class _FloatingWeatherBar extends StatelessWidget {
         // Keep the motion tied to the scroll position, but use one restrained
         // easing curve for every property so the text and capsule travel as a
         // single object instead of appearing to catch up with one another.
-        final t = Curves.easeInOutQuart.transform(rawProgress);
-        final settle = Curves.easeOutQuart.transform(
-          ((rawProgress - 0.48) / 0.48).clamp(0.0, 1.0),
-        );
+        final t = Curves.easeInOutCubic.transform(rawProgress);
+        final settle = Curves.easeInOutCubic.transform(rawProgress);
         final width = ui.lerpDouble(screenWidth - 40, math.min(screenWidth - 36, 420), t)!;
         final left = (screenWidth - width) / 2;
         final top = ui.lerpDouble(statusTop + 89, statusTop + 8, t)!;
         final height = ui.lerpDouble(210, 58, t)!;
         final radius = ui.lerpDouble(8, 23, settle)!;
         final horizontalPadding = ui.lerpDouble(2, 18, settle)!;
-        final surfaceOpacity = 0.92 * settle;
         final textSize = ui.lerpDouble(174, 28, t)!;
         final conditionOpacity = Curves.easeOutCubic.transform(
           ((rawProgress - 0.60) / 0.34).clamp(0.0, 1.0),
@@ -2086,23 +2084,10 @@ class _FloatingWeatherBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(radius),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: Color.lerp(
-                    Colors.transparent,
-                    dark ? const Color(0xFF111C2A) : const Color(0xFFFFFAF1),
-                    surfaceOpacity,
-                  ),
+                  // Keep the morph as floating typography, not an opaque
+                  // pill that hides the weather artwork underneath.
+                  color: Colors.transparent,
                   borderRadius: BorderRadius.circular(radius),
-                  border: Border.all(
-                    color: colors.onSurface.withValues(alpha: 0.075 * settle),
-                    width: 0.8,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: (dark ? 0.20 : 0.075) * settle),
-                      blurRadius: 22 * settle,
-                      offset: Offset(0, 7 * settle),
-                    ),
-                  ],
                 ),
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
