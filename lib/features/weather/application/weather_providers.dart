@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/weather_models.dart';
@@ -176,3 +177,27 @@ final temperatureUnitProvider =
     StateNotifierProvider<TemperatureUnitNotifier, TemperatureUnit>((ref) {
   return TemperatureUnitNotifier();
 });
+
+
+class TemperatureUnitScope extends InheritedWidget {
+  const TemperatureUnitScope({
+    required this.unit,
+    required super.child,
+    super.key,
+  });
+
+  final TemperatureUnit unit;
+
+  static TemperatureUnit of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<TemperatureUnitScope>()?.unit
+      ?? TemperatureUnit.celsius;
+
+  @override
+  bool updateShouldNotify(TemperatureUnitScope oldWidget) => unit != oldWidget.unit;
+}
+
+String formatTemperature(BuildContext context, num celsius, {bool withUnit = true}) {
+  final fahrenheit = TemperatureUnitScope.of(context) == TemperatureUnit.fahrenheit;
+  final value = fahrenheit ? (celsius * 9 / 5) + 32 : celsius.toDouble();
+  return '${value.round()}${withUnit ? (fahrenheit ? '°F' : '°C') : '°'}';
+}
