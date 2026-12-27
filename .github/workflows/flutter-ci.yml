@@ -103,38 +103,36 @@ jobs:
           EOF
           python3 - <<'PY'
           from pathlib import Path
-          import re
 
           path = Path("android/app/build.gradle.kts")
           source = path.read_text()
+          nl = chr(10)
 
           if "import java.util.Properties" not in source:
-              source = "import java.util.Properties\\n" + source
+              source = "import java.util.Properties" + nl + source
 
-          plugin_block = re.search(r"plugins\\s*\\{.*?\\n\\}", source, re.S)
-          if not plugin_block:
+          plugin_start = source.find("plugins {")
+          plugin_end = source.find(nl + "}", plugin_start)
+          if plugin_start < 0 or plugin_end < 0:
               raise SystemExit("Could not locate the Android Gradle plugins block.")
 
-          properties = """
-          val keystoreProperties = Properties()
-          val keystorePropertiesFile = rootProject.file("key.properties")
-          keystoreProperties.load(keystorePropertiesFile.inputStream())
-
-          """
           if "val keystoreProperties = Properties()" not in source:
-              source = source[:plugin_block.end()] + "\\n" + properties + source[plugin_block.end():]
+              properties = (
+                  nl + "val keystoreProperties = Properties()" +
+                  nl + "val keystorePropertiesFile = rootProject.file(\"key.properties\")" +
+                  nl + "keystoreProperties.load(keystorePropertiesFile.inputStream())" + nl
+              )
+              source = source[:plugin_end + 2] + properties + source[plugin_end + 2:]
 
           if 'applicationId = "com.example.weather_app"' not in source:
               source = source.replace(
                   "defaultConfig {",
-                  'defaultConfig {\\n        applicationId = "com.example.weather_app"',
+                  "defaultConfig {" + nl + '        applicationId = "com.example.weather_app"',
                   1,
               )
 
           if 'create("release")' not in source:
-              source = source.replace(
-                  "    buildTypes {",
-                  """    signingConfigs {
+              signing = """    signingConfigs {
                   create("release") {
                       keyAlias = keystoreProperties["keyAlias"] as String
                       keyPassword = keystoreProperties["keyPassword"] as String
@@ -143,9 +141,8 @@ jobs:
                   }
               }
 
-              buildTypes {""",
-                  1,
-              )
+          """
+              source = source.replace("    buildTypes {", signing + "    buildTypes {", 1)
 
           source = source.replace(
               'signingConfig = signingConfigs.getByName("debug")',
