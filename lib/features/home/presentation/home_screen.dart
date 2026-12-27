@@ -1732,27 +1732,27 @@ class _AirPollutionDetails extends StatelessWidget {
                   Text(value?.toString() ?? '—', style: TextStyle(color: colors.onSurface, fontSize: 64, height: 0.95, fontWeight: FontWeight.w300, letterSpacing: -3)),
                   const SizedBox(width: 13),
                   Padding(padding: const EdgeInsets.only(bottom: 7), child: Text(category, style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w700))),
-                ]),
+                ],),
                 const SizedBox(height: 18),
                 LayoutBuilder(builder: (context, constraints) => SizedBox(
                   height: 9,
                   child: Stack(clipBehavior: Clip.none, children: [
-                    Row(children: [for (final segment in scaleColors) Expanded(child: ColoredBox(color: segment))]),
+                    Row(children: [for (final segment in scaleColors) Expanded(child: ColoredBox(color: segment))],),
                     Positioned(
                       left: (constraints.maxWidth * marker - 5).clamp(0, constraints.maxWidth - 10),
                       top: -4,
                       child: Container(width: 10, height: 17, decoration: BoxDecoration(color: colors.onSurface, borderRadius: BorderRadius.circular(5), border: Border.all(color: colors.surface, width: 2))),
                     ),
-                  ]),
-                )),
+                  ],),
+                ),),
                 const SizedBox(height: 9),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   Text('0 · Good', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9)),
                   Text('300+ · Hazardous', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9)),
-                ]),
+                ],),
                 const SizedBox(height: 17),
                 Text(advice, style: TextStyle(color: colors.onSurface, fontSize: 13, height: 1.45)),
-              ]),
+              ],),
             ),
             const SizedBox(height: 24),
             Text('POLLUTANT LEVELS', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
@@ -1763,7 +1763,7 @@ class _AirPollutionDetails extends StatelessWidget {
               Expanded(child: _AirDetailValue(label: 'US AQI', value: value?.toString() ?? '—', color: color)),
               const SizedBox(width: 10),
               Expanded(child: _AirDetailValue(label: 'EU AQI', value: airQuality?.values['european_aqi']?.round().toString() ?? '—', color: colors.onSurface)),
-            ]),
+            ],),
             const SizedBox(height: 18),
             Text(
               'AQI is an index, not a pollutant concentration. Pollutant concentrations are shown in µg/m³. These are provider model estimates and may differ from local monitoring stations.',
@@ -1827,12 +1827,12 @@ class _AirPollutantGrid extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(airQuality!.values[pollutant.$2]!.toStringAsFixed(1), style: TextStyle(color: colors.onSurface, fontSize: 19, fontWeight: FontWeight.w700)),
                   Text('µg/m³', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9)),
-                ]),
+                ],),
               ),
             ),
         ],
       );
-    });
+    },);
   }
 }
 
@@ -3799,7 +3799,7 @@ class _WeatherCard extends StatelessWidget {
             Row(children: [
               Expanded(child: Text(title, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
               if (enablePopup) Icon(Icons.north_east_rounded, size: 14, color: colors.onSurfaceVariant.withValues(alpha: 0.55)),
-            ]),
+            ],),
             const SizedBox(height: 17),
             child,
           ],
