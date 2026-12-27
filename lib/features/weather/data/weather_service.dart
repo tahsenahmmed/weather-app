@@ -75,6 +75,9 @@ class WeatherService {
         'timezone': 'auto',
         'forecast_days': 2,
       },
+    ).then<Response<Map<String, dynamic>>?>(
+      (response) => response,
+      onError: (Object _) => null,
     );
     final response = await _requestForecast({
         'latitude': latitude,
@@ -121,7 +124,7 @@ class WeatherService {
     AirQuality? airQuality;
     try {
       final airResponse = await airQualityRequest;
-      final airData = airResponse.data;
+      final airData = airResponse?.data;
       if (airData != null && airData['current'] is Map) {
         final airHourly = <AirQualityHour>[];
         final rawHourly = airData['hourly'];
