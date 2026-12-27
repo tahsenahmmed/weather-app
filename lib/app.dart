@@ -72,7 +72,7 @@ class WeatherApp extends StatelessWidget {
       brightness: brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: dark ? const Color(0xFF0D1925) : const Color(0xFFEAF2F8),
-      fontFamily: GoogleFonts.manrope().fontFamily,
+      fontFamily: GoogleFonts.poppins().fontFamily,
       visualDensity: VisualDensity.standard,
       splashFactory: InkSparkle.splashFactory,
       appBarTheme: AppBarTheme(
@@ -164,7 +164,7 @@ class WeatherApp extends StatelessWidget {
           .apply(
             bodyColor: scheme.onSurface,
             displayColor: scheme.onSurface,
-            fontFamily: GoogleFonts.manrope().fontFamily,
+            fontFamily: GoogleFonts.poppins().fontFamily,
           )
           .copyWith(
             displayLarge: (dark
@@ -187,7 +187,7 @@ class WeatherApp extends StatelessWidget {
                     ? Typography.material2021().white.headlineLarge
                     : Typography.material2021().black.headlineLarge)
                 ?.copyWith(
-              fontFamily: GoogleFonts.manrope().fontFamily,
+              fontFamily: GoogleFonts.poppins().fontFamily,
               fontWeight: FontWeight.w600,
               letterSpacing: -0.5,
             ),
