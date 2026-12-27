@@ -2049,6 +2049,7 @@ class _FloatingWeatherBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final palette = _weatherPalette(current.weatherCode, current.isDay);
     final temperature = formatTemperature(context, current.temperature, withUnit: false);
     final screenWidth = MediaQuery.sizeOf(context).width;
