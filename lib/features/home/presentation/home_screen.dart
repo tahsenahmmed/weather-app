@@ -1082,96 +1082,6 @@ class _SunArcPainter extends CustomPainter {
       oldDelegate.sunColor != sunColor;
 }
 
-class _SunInformationSheet extends StatelessWidget {
-  const _SunInformationSheet({
-    required this.sunrise,
-    required this.sunset,
-    required this.current,
-    required this.isDay,
-    required this.progress,
-    required this.daylight,
-  });
-
-  final DateTime? sunrise;
-  final DateTime? sunset;
-  final DateTime current;
-  final bool isDay;
-  final double progress;
-  final Duration daylight;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    String time(DateTime? value) =>
-        value == null ? 'Unavailable' : DateFormat('h:mm a').format(value);
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 30),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Sun details', style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 8),
-            Text(
-              isDay ? 'Daylight is in progress.' : 'The sun is currently below the horizon.',
-              style: TextStyle(color: colors.onSurfaceVariant),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              height: 145,
-              child: CustomPaint(
-                size: const Size(double.infinity, 145),
-                painter: _SunArcPainter(
-                  progress: progress,
-                  trackColor: colors.outlineVariant,
-                  sunColor: const Color(0xFFFFC45C),
-                  glowColor: const Color(0xFFFFC45C).withValues(alpha: 0.18),
-                ),
-              ),
-            ),
-            _InfoLine(label: 'Sunrise', value: time(sunrise)),
-            _InfoLine(label: 'Sunset', value: time(sunset)),
-            _InfoLine(
-              label: 'Daylight duration',
-              value: daylight == Duration.zero
-                  ? 'Unavailable'
-                  : '${daylight.inHours}h ${daylight.inMinutes.remainder(60)}m',
-            ),
-            _InfoLine(label: 'Sun position', value: isDay ? 'Above horizon' : 'Below horizon'),
-            _InfoLine(label: 'Local time', value: DateFormat('h:mm a').format(current)),
-            const SizedBox(height: 10),
-            Text(
-              'Sunrise and sunset are calculated for the selected location.',
-              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _InfoLine extends StatelessWidget {
-  const _InfoLine({required this.label, required this.value});
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: TextStyle(color: colors.onSurfaceVariant))),
-          Text(value, style: TextStyle(color: colors.onSurface, fontWeight: FontWeight.w600)),
-        ],
-      ),
-    );
-  }
-}
-
 class _WeatherAlertCard extends StatelessWidget {
   const _WeatherAlertCard({required this.items, required this.current});
   final List<HourForecast> items;
@@ -2065,70 +1975,6 @@ class _MoonPhasePainter extends CustomPainter {
       oldDelegate.shadowColor != shadowColor;
 }
 
-class _MoonInformationSheet extends StatelessWidget {
-  const _MoonInformationSheet({
-    required this.phase,
-    required this.age,
-    required this.illumination,
-    required this.waxing,
-    required this.nextFull,
-    required this.nextNew,
-    required this.time,
-  });
-
-  final String phase;
-  final double age;
-  final double illumination;
-  final bool waxing;
-  final double nextFull;
-  final double nextNew;
-  final DateTime time;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 30),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Moon details', style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 18),
-            Center(
-              child: SizedBox(
-                width: 150,
-                height: 150,
-                child: CustomPaint(
-                  painter: _MoonPhasePainter(
-                    illumination: illumination,
-                    waxing: waxing,
-                    shadowColor: colors.surfaceContainerHighest,
-                    lightColor: const Color(0xFFF4E9C9),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            _InfoLine(label: 'Current phase', value: phase),
-            _InfoLine(label: 'Illuminated', value: '${(illumination * 100).round()}%'),
-            _InfoLine(label: 'Lunar age', value: '${age.toStringAsFixed(1)} days'),
-            _InfoLine(label: 'Next full moon', value: 'In ${nextFull.toStringAsFixed(1)} days'),
-            _InfoLine(label: 'Next new moon', value: 'In ${nextNew.toStringAsFixed(1)} days'),
-            _InfoLine(label: 'Date', value: DateFormat('EEE, d MMM yyyy').format(time)),
-            const SizedBox(height: 8),
-            Text(
-              'Phase and event timing are astronomical estimates based on the average lunar cycle.',
-              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 ({double elevation, double azimuth}) _solarPosition({
   required DateTime time,
   required double latitude,
@@ -2987,7 +2833,7 @@ class _HourlyCardState extends State<_HourlyCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            height: 132,
+            height: 142,
             child: ListView.builder(
               controller: _hourlyScrollController,
               itemCount: visibleItems.length,
@@ -3042,8 +2888,17 @@ class _HourlyCardState extends State<_HourlyCard> {
                               ),
                               PulsarWeatherIcon(
                                 weatherCode: item.weatherCode,
-                                size: 28,
+                                size: 26,
                                 color: theme.colorScheme.onSurface,
+                              ),
+                              Text(
+                                weatherDescription(item.weatherCode),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                  fontSize: 9,
+                                ),
                               ),
                               Text(
                                 '${item.temperature.round()}°',
@@ -3124,7 +2979,7 @@ class _TemperatureTrendCardState extends State<_TemperatureTrendCard> {
                   height: 1,
                   fontWeight: FontWeight.w500,
                   letterSpacing: -1.8,
-                  fontFamily: 'serif',
+                  fontFamily: GoogleFonts.poppins().fontFamily,
                 ),
               ),
               const SizedBox(width: 10),
