@@ -2840,6 +2840,7 @@ class _HourlyCardState extends State<_HourlyCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final visibleItems = widget.items.take(24).toList();
 
     return _WeatherCard(
@@ -2847,8 +2848,33 @@ class _HourlyCardState extends State<_HourlyCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Row(
+            children: [
+              Text(
+                'NEXT 24 HOURS',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                ),
+              ),
+              const Spacer(),
+              Icon(Icons.swipe_rounded,
+                  size: 13, color: colors.onSurfaceVariant.withValues(alpha: 0.65)),
+              const SizedBox(width: 4),
+              Text(
+                'Swipe',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colors.onSurfaceVariant.withValues(alpha: 0.75),
+                  fontSize: 9,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 13),
           SizedBox(
-            height: 142,
+            height: 154,
             child: ListView.builder(
               controller: _hourlyScrollController,
               itemCount: visibleItems.length,
@@ -2858,39 +2884,28 @@ class _HourlyCardState extends State<_HourlyCard> {
               ),
               itemBuilder: (context, index) {
                 final item = visibleItems[index];
+                final isCurrent = index == 0;
                 final label =
-                    index == 0 ? 'Now' : DateFormat('ha').format(item.time);
+                    isCurrent ? 'Now' : DateFormat('ha').format(item.time);
+                final probability = item.precipitationProbability;
                 return SizedBox(
-                  width: 88,
+                  width: 76,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
                     child: Material(
-                      color: index == 0
-                          ? theme.colorScheme.primaryContainer
-                              .withValues(alpha: 0.30)
-                          : theme.colorScheme.surfaceContainerHighest
-                              .withValues(alpha: 0.42),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
-                        side: BorderSide(
-                          color: Colors.white.withValues(
-                            alpha: index == 0 ? 0.25 : 0.10,
-                          ),
-                        ),
-                      ),
-                      clipBehavior: Clip.antiAlias,
+                      color: isCurrent
+                          ? colors.primaryContainer.withValues(alpha: 0.32)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(19),
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(19),
                         onTap: () => _showForecastPopup(
                           context,
                           item.weatherCode,
                           _HourlyDetailsSheet(item: item, label: label),
                         ),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 12,
-                          ),
+                          padding: const EdgeInsets.fromLTRB(3, 10, 3, 8),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -2898,29 +2913,71 @@ class _HourlyCardState extends State<_HourlyCard> {
                                 label,
                                 maxLines: 1,
                                 style: theme.textTheme.labelSmall?.copyWith(
-                                  color: theme.colorScheme.onSurface,
+                                  color: isCurrent
+                                      ? colors.primary
+                                      : colors.onSurfaceVariant,
+                                  fontSize: 10,
+                                  fontWeight: isCurrent
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
                                 ),
                               ),
                               PulsarWeatherIcon(
                                 weatherCode: item.weatherCode,
-                                size: 26,
-                                color: theme.colorScheme.onSurface,
+                                isDay: item.isDay,
+                                size: 29,
+                                color: isCurrent
+                                    ? colors.primary
+                                    : colors.onSurface,
                               ),
                               Text(
                                 weatherDescription(item.weatherCode),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.labelSmall?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                  fontSize: 9,
+                                  color: colors.onSurfaceVariant,
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                               Text(
-                                formatTemperature(context, item.temperature, withUnit: false),
-                                style: theme.textTheme.titleLarge?.copyWith(
-                                  color: theme.colorScheme.onSurface,
-                                  fontWeight: FontWeight.w600,
+                                formatTemperature(
+                                  context,
+                                  item.temperature,
+                                  withUnit: false,
                                 ),
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  color: colors.onSurface,
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.7,
+                                ),
+                              ),
+                              SizedBox(
+                                height: 13,
+                                child: probability >= 20
+                                    ? Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.water_drop_rounded,
+                                            size: 9,
+                                            color: colors.secondary,
+                                          ),
+                                          const SizedBox(width: 2),
+                                          Text(
+                                            '$probability%',
+                                            style: theme.textTheme.labelSmall
+                                                ?.copyWith(
+                                              color: colors.secondary,
+                                              fontSize: 9,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ],
+                                      )
+                                    : const SizedBox.shrink(),
                               ),
                             ],
                           ),
