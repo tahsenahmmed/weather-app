@@ -257,7 +257,7 @@ class _WeatherBackdrop extends StatelessWidget {
             child: ClipRect(
               child: ShaderMask(
                 blendMode: BlendMode.dstIn,
-                shaderCallback: (bounds) => const LinearGradient(
+                shaderCallback: (bounds) => LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
