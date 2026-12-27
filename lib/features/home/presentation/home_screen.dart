@@ -1495,8 +1495,8 @@ class _AirPollutionCard extends StatelessWidget {
 
   int? _aqi() => airQuality?.values['us_aqi']?.round();
 
-  Color _color(int? value) {
-    if (value == null) return Colors.grey;
+  Color _color(BuildContext context, int? value) {
+    if (value == null) return Theme.of(context).colorScheme.onSurfaceVariant;
     if (value <= 50) return const Color(0xFF36A66A);
     if (value <= 100) return const Color(0xFFE2B83F);
     if (value <= 150) return const Color(0xFFE58A36);
@@ -1529,7 +1529,7 @@ class _AirPollutionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final value = _aqi();
-    final tint = _color(value);
+    final tint = _color(context, value);
     final details = _AirPollutionDetails(
       airQuality: airQuality,
       category: _category(value),
@@ -1842,7 +1842,7 @@ class _AirDetailValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF090909) : const Color(0xFFF0F5F9), border: Border.all(color: colors.outlineVariant.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.22 : 0.72)), borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)), const SizedBox(height: 4), Text(value, style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w800))]));
+    return Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: colors.surfaceContainerLow, border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.35)), borderRadius: BorderRadius.circular(17)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w700)), const SizedBox(height: 5), Text(value, style: TextStyle(color: color, fontSize: 25, fontWeight: FontWeight.w700))]));
   }
 }
 class _MoonPhasePainter extends CustomPainter {
@@ -3718,7 +3718,7 @@ class _DetailsGrid extends StatelessWidget {
     };
 
     if (metrics.isEmpty) {
-      return Container(width: double.infinity, padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: dark ? const Color(0xFF101010) : Colors.white, borderRadius: BorderRadius.circular(21), border: Border.all(color: c.outlineVariant.withValues(alpha: 0.4))), child: Text('Air-quality measurements are not available right now.', style: TextStyle(color: c.onSurfaceVariant, fontSize: 12),),);
+      return Container(width: double.infinity, padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(18), border: Border.all(color: c.outlineVariant.withValues(alpha: 0.35))), child: Text('Air-quality measurements are not available right now.', style: TextStyle(color: c.onSurfaceVariant, fontSize: 12),),);
     }
 
     return LayoutBuilder(builder: (context, constraints) {
@@ -3728,7 +3728,7 @@ class _DetailsGrid extends StatelessWidget {
           SizedBox(width: width, child: Container(
             constraints: const BoxConstraints(minHeight: 116),
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: dark ? const Color(0xFF101010) : Colors.white, borderRadius: BorderRadius.circular(21), border: Border.all(color: c.outlineVariant.withValues(alpha: 0.38))),
+            decoration: BoxDecoration(color: c.surfaceContainerLow, borderRadius: BorderRadius.circular(18), border: Border.all(color: c.outlineVariant.withValues(alpha: 0.35))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [Icon(metric.$4, size: 17, color: c.primary), const Spacer(), Icon(Icons.more_horiz_rounded, size: 17, color: c.onSurfaceVariant.withValues(alpha: 0.55))]),
               const SizedBox(height: 12),
