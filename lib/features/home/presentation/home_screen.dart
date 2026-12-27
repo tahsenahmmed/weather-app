@@ -2111,10 +2111,10 @@ class _FloatingWeatherBar extends StatelessWidget {
       valueListenable: progress,
       builder: (context, rawProgress, _) {
         final t = Curves.easeInOutCubic.transform(rawProgress);
-        final width = ui.lerpDouble(220, math.min(screenWidth - 36, 420), t)!;
-        final left = ui.lerpDouble((screenWidth - 220) / 2, (screenWidth - width) / 2, t)!;
-        final top = ui.lerpDouble(statusTop + 164, statusTop + 8, t)!;
-        final height = ui.lerpDouble(52, 58, t)!;
+        final width = ui.lerpDouble(screenWidth - 40, math.min(screenWidth - 36, 420), t)!;
+        final left = (screenWidth - width) / 2;
+        final top = ui.lerpDouble(statusTop + 89, statusTop + 8, t)!;
+        final height = ui.lerpDouble(210, 58, t)!;
         final shell = Curves.easeOutCubic.transform(
           ((rawProgress - 0.12) / 0.78).clamp(0.0, 1.0),
         );
@@ -2130,35 +2130,43 @@ class _FloatingWeatherBar extends StatelessWidget {
           child: IgnorePointer(
             ignoring: rawProgress < 0.96,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(ui.lerpDouble(30, 24, shell)!),
+              borderRadius: BorderRadius.circular(ui.lerpDouble(0, 24, shell)!),
               child: BackdropFilter(
                 filter: ui.ImageFilter.blur(
                   sigmaX: ui.lerpDouble(0, 13, shell)!,
                   sigmaY: ui.lerpDouble(0, 13, shell)!,
                 ),
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: ui.lerpDouble(8, 18, shell)!),
+                  alignment: Alignment.center,
+                  padding: EdgeInsets.symmetric(horizontal: ui.lerpDouble(0, 18, shell)!),
                   decoration: BoxDecoration(
                     color: (dark ? const Color(0xFF101A27) : const Color(0xFFFFF7E9))
                         .withValues(alpha: 0.76 * shell),
-                    borderRadius: BorderRadius.circular(ui.lerpDouble(30, 24, shell)!),
+                    borderRadius: BorderRadius.circular(ui.lerpDouble(0, 24, shell)!),
                     border: Border.all(
                       color: colors.onSurface.withValues(alpha: 0.07 * shell),
                     ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         temperature,
                         maxLines: 1,
                         style: GoogleFonts.fraunces(
                           color: colors.onSurface,
-                          fontSize: ui.lerpDouble(58, 29, t)!,
-                          height: 1,
+                          fontSize: ui.lerpDouble(174, 29, t)!,
+                          height: 0.94,
                           fontWeight: FontWeight.lerp(FontWeight.w400, FontWeight.w800, t),
-                          letterSpacing: ui.lerpDouble(-2.5, -1.1, t)!,
+                          letterSpacing: ui.lerpDouble(-6, -1.1, t)!,
                           fontFeatures: const [FontFeature.tabularFigures()],
+                          shadows: [
+                            Shadow(
+                              color: palette.glow.withValues(alpha: 0.24 * (1 - t)),
+                              blurRadius: ui.lerpDouble(28, 5, t)!,
+                            ),
+                          ],
                         ),
                       ),
                       ClipRect(
@@ -2289,66 +2297,7 @@ class _CurrentWeatherHero extends StatelessWidget {
                     dark: dark,
                   ),
                 ),
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 680),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  layoutBuilder: (currentChild, previousChildren) => Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      ...previousChildren,
-                      if (currentChild != null) currentChild,
-                    ],
-                  ),
-                  transitionBuilder: (child, animation) {
-                    final eased = CurvedAnimation(
-                      parent: animation,
-                      curve: Curves.easeOutCubic,
-                      reverseCurve: Curves.easeInCubic,
-                    );
-                    return FadeTransition(
-                      opacity: eased,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0, 0.10),
-                          end: Offset.zero,
-                        ).animate(eased),
-                        child: ScaleTransition(
-                          scale: Tween<double>(begin: 0.97, end: 1).animate(eased),
-                          child: child,
-                        ),
-                      ),
-                    );
-                  },
-                  child: ValueListenableBuilder<double>(
-                    valueListenable: collapseProgress,
-                    builder: (context, progress, _) => Opacity(
-                      opacity: 1 - progress,
-                      child: FittedBox(
-                      key: ValueKey(temperature),
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        temperature,
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.fraunces(
-                          color: Color.lerp(temperatureColor, colors.onSurface, progress * 0.28),
-                          fontSize: 174,
-                          height: 0.94,
-                          fontWeight: FontWeight.lerp(FontWeight.w400, FontWeight.w800, progress),
-                          letterSpacing: ui.lerpDouble(-6.0, -2.2, progress)!,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                          shadows: [
-                            Shadow(
-                              color: palette.glow.withValues(alpha: 0.24 * (1 - progress)),
-                              blurRadius: ui.lerpDouble(28, 5, progress)!,
-                            ),
-                          ],
-                        ),
-                      ),
-                      ),
-                    ),
-                  ),
-                ),
+
               ],
             ),
           ),
