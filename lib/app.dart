@@ -190,20 +190,28 @@ class WeatherApp extends ConsumerWidget {
                     : Typography.material2021().black.headlineLarge)
                 ?.copyWith(
               fontFamily: GoogleFonts.poppins().fontFamily,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               letterSpacing: -0.5,
             ),
             titleLarge: (dark
                     ? Typography.material2021().white.titleLarge
                     : Typography.material2021().black.titleLarge)
                 ?.copyWith(
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               letterSpacing: -0.25,
             ),
+            titleMedium: (dark
+                    ? Typography.material2021().white.titleMedium
+                    : Typography.material2021().black.titleMedium)
+                ?.copyWith(fontWeight: FontWeight.w600),
+            labelLarge: (dark
+                    ? Typography.material2021().white.labelLarge
+                    : Typography.material2021().black.labelLarge)
+                ?.copyWith(fontWeight: FontWeight.w600),
             bodyLarge: (dark
                     ? Typography.material2021().white.bodyLarge
                     : Typography.material2021().black.bodyLarge)
-                ?.copyWith(height: 1.42),
+                ?.copyWith(height: 1.42, fontWeight: FontWeight.w500),
             bodyMedium: (dark
                     ? Typography.material2021().white.bodyMedium
                     : Typography.material2021().black.bodyMedium)
