@@ -2269,6 +2269,140 @@ class _MoonInformationSheet extends StatelessWidget {
   }
 }
 
+({double elevation, double azimuth}) _solarPosition({
+  required DateTime time,
+  required double latitude,
+  required double longitude,
+}) {
+  // NOAA's compact solar-position approximation. The API supplies local
+  // wall-clock time; longitude determines the local standard-time meridian.
+  final day = time.difference(DateTime(time.year, 1, 1)).inDays + 1;
+  final hour = time.hour + time.minute / 60 + time.second / 3600;
+  final timezone = time.timeZoneOffset.inMinutes / 60;
+  final gamma = 2 * math.pi / 365 *
+      (day - 1 + (hour - 12) / 24);
+  final equationOfTime = 229.18 *
+      (0.000075 +
+          0.001868 * math.cos(gamma) -
+          0.032077 * math.sin(gamma) -
+          0.014615 * math.cos(2 * gamma) -
+          0.040849 * math.sin(2 * gamma));
+  final declination = 0.006918 -
+      0.399912 * math.cos(gamma) +
+      0.070257 * math.sin(gamma) -
+      0.006758 * math.cos(2 * gamma) +
+      0.000907 * math.sin(2 * gamma) -
+      0.002697 * math.cos(3 * gamma) +
+      0.00148 * math.sin(3 * gamma);
+  final timeOffset = equationOfTime +
+      4 * (longitude - timezone * 15);
+  final trueSolarMinutes = (hour * 60 + timeOffset) % 1440;
+  final hourAngle = (trueSolarMinutes / 4 - 180) *
+      math.pi / 180;
+  final lat = latitude * math.pi / 180;
+  final cosZenith = (math.sin(lat) * math.sin(declination) +
+          math.cos(lat) * math.cos(declination) * math.cos(hourAngle))
+      .clamp(-1.0, 1.0);
+  final elevation = 90 - math.acos(cosZenith) * 180 / math.pi;
+  final azimuth = (math.atan2(
+            math.sin(hourAngle),
+            math.cos(hourAngle) * math.sin(lat) -
+                math.tan(declination) * math.cos(lat),
+          ) *
+          180 /
+          math.pi +
+      180) %
+      360;
+  return (elevation: elevation, azimuth: azimuth);
+}
+
+class _SolarCardShadow extends StatelessWidget {
+  const _SolarCardShadow({
+    required this.current,
+    required this.location,
+    required this.dark,
+  });
+
+  final CurrentWeather current;
+  final WeatherLocation location;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) {
+    final sun = _solarPosition(
+      time: current.time,
+      latitude: location.latitude,
+      longitude: location.longitude,
+    );
+    final elevation = sun.elevation;
+    final daylight = ((elevation + 2) / 18).clamp(0.0, 1.0);
+    final cloudCover = current.value('cloud_cover').clamp(0, 100) / 100;
+    final weatherTransmission = 1 - cloudCover * 0.78;
+    final strength = daylight * weatherTransmission *
+        (current.isDay ? 1 : 0);
+    if (strength < 0.015) return const SizedBox.shrink();
+
+    // A low sun casts a longer, softer shadow. Its horizontal direction is
+    // opposite the sun's azimuth, and its length contracts near solar noon.
+    final lowSun = (1 - (elevation / 65).clamp(0.0, 1.0));
+    final radians = sun.azimuth * math.pi / 180;
+    final horizontal = -math.sin(radians) * (12 + 40 * lowSun);
+    final vertical = 5 + 13 * lowSun;
+    return IgnorePointer(
+      child: SizedBox(
+        width: 250,
+        height: 30,
+        child: CustomPaint(
+          painter: _SolarShadowPainter(
+            offset: Offset(horizontal, vertical),
+            opacity: (strength * (dark ? 0.38 : 0.29)).clamp(0.0, 0.30),
+            blur: 9 + 13 * lowSun,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SolarShadowPainter extends CustomPainter {
+  const _SolarShadowPainter({
+    required this.offset,
+    required this.opacity,
+    required this.blur,
+  });
+
+  final Offset offset;
+  final double opacity;
+  final double blur;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2) + offset;
+    final rect = Rect.fromCenter(
+      center: center,
+      width: size.width * 0.62,
+      height: 10,
+    );
+    final paint = Paint()
+      ..maskFilter = ui.MaskFilter.blur(ui.BlurStyle.normal, blur)
+      ..shader = RadialGradient(
+        colors: [
+          Colors.black.withValues(alpha: opacity),
+          Colors.black.withValues(alpha: opacity * 0.55),
+          Colors.transparent,
+        ],
+        stops: const [0, 0.48, 1],
+      ).createShader(rect);
+    canvas.drawOval(rect, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SolarShadowPainter oldDelegate) =>
+      oldDelegate.offset != offset ||
+      oldDelegate.opacity != opacity ||
+      oldDelegate.blur != blur;
+}
+
 class _CurrentWeatherHero extends StatelessWidget {
   const _CurrentWeatherHero({required this.current, required this.location});
 
@@ -2334,6 +2468,14 @@ class _CurrentWeatherHero extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
+                Positioned(
+                  bottom: 5,
+                  child: _SolarCardShadow(
+                    current: current,
+                    location: location,
+                    dark: dark,
+                  ),
+                ),
                 Positioned(
                   right: 0,
                   top: 26,
