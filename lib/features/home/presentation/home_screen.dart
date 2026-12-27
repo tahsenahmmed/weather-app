@@ -2719,6 +2719,15 @@ class _WeatherScenePainter extends CustomPainter {
           39 + 3 * math.sin(progress * math.pi * 2),
           paint,
         );
+        // Sparse, slow-moving sand motes add life to clear desert skies
+        // without introducing a costly particle system.
+        paint.color = palette.glow.withValues(alpha: 0.20);
+        for (var i = 0; i < 7; i++) {
+          final x = (progress * size.width * 0.075 + i * size.width * 0.17) %
+              size.width;
+          final y = size.height * (0.70 + (i % 3) * 0.045);
+          canvas.drawCircle(Offset(x, y), i.isEven ? 1.35 : 0.9, paint);
+        }
       } else {
         paint.color = const Color(0xFFDCEBFF).withValues(alpha: opacity * 1.7);
         canvas.drawCircle(center, 23, paint);
@@ -3660,19 +3669,64 @@ class _HourlyDetailsSheet extends StatelessWidget {
               style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
             ),
             const SizedBox(height: 18),
-            Row(
-              children: [
-                const Icon(Icons.thermostat_rounded, color: Color(0xFFFFD98A), size: 30),
-                const SizedBox(width: 10),
-                Text(
-                  '${item.temperature.round()}°',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    fontSize: 42,
-                    fontWeight: FontWeight.w300,
-                  ),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.72),
+                    Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.48),
+                  ],
                 ),
-              ],
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.18),
+                ),
+              ),
+              child: Row(
+                children: [
+                  PulsarWeatherIcon(
+                    weatherCode: item.weatherCode,
+                    size: 54,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${item.temperature.round()}°',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurface,
+                            fontSize: 48,
+                            height: 1,
+                            fontWeight: FontWeight.w300,
+                            letterSpacing: -2,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          'Feels like ${item.value('apparent_temperature').round()}°',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    Icons.arrow_outward_rounded,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.65),
+                    size: 18,
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 18),
             GridView.count(
