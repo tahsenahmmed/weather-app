@@ -338,7 +338,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _handleScroll() {
     if (!_scrollController.hasClients) return;
-    final progress = ((_scrollController.offset - 28) / 150).clamp(0.0, 1.0);
+    final progress = ((_scrollController.offset - 28) / 195).clamp(0.0, 1.0);
     if ((_heroCollapse.value - progress).abs() > 0.001) {
       _heroCollapse.value = progress;
     }
@@ -2110,7 +2110,7 @@ class _FloatingWeatherBar extends StatelessWidget {
     return ValueListenableBuilder<double>(
       valueListenable: progress,
       builder: (context, rawProgress, _) {
-        final t = Curves.easeInOutCubic.transform(rawProgress);
+        final t = Curves.easeInOutQuart.transform(rawProgress);
         final width = ui.lerpDouble(screenWidth - 40, math.min(screenWidth - 36, 420), t)!;
         final left = (screenWidth - width) / 2;
         final top = ui.lerpDouble(statusTop + 89, statusTop + 8, t)!;
@@ -2131,12 +2131,7 @@ class _FloatingWeatherBar extends StatelessWidget {
             ignoring: rawProgress < 0.96,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(ui.lerpDouble(0, 24, shell)!),
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(
-                  sigmaX: ui.lerpDouble(0, 13, shell)!,
-                  sigmaY: ui.lerpDouble(0, 13, shell)!,
-                ),
-                child: Container(
+              child: Container(
                   alignment: Alignment.center,
                   padding: EdgeInsets.symmetric(horizontal: ui.lerpDouble(0, 18, shell)!),
                   decoration: BoxDecoration(
@@ -2211,7 +2206,6 @@ class _FloatingWeatherBar extends StatelessWidget {
                       ),
                     ],
                   ),
-                ),
               ),
             ),
           ),
