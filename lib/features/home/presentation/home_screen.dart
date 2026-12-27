@@ -425,23 +425,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           delegate: SliverChildListDelegate([
                       _EntranceMotion(
                         delay: const Duration(milliseconds: 95),
-                        child: _ComfortAirCard(
+                        child: _WeatherConditionsCard(
                           current: snapshot.current,
+                          nextHour: snapshot.hourly.length > 1 ? snapshot.hourly[1] : null,
                         ),
                       ),
-                      const SizedBox(height: 14),
                       _EntranceMotion(
                         delay: const Duration(milliseconds: 108),
                         child: _AirPollutionCard(
                           airQuality: snapshot.airQuality,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      _EntranceMotion(
-                        delay: const Duration(milliseconds: 125),
-                        child: _WindHumidityRainCard(
-                          current: snapshot.current,
-                          nextHour: snapshot.hourly.length > 1 ? snapshot.hourly[1] : null,
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -648,7 +640,7 @@ class _EntranceMotionState extends State<_EntranceMotion>
   }
 }
 
-enum _HeaderAction { useCurrentLocation, toggleSaved }
+enum _HeaderAction { useCurrentLocation, toggleSaved, settings }
 
 class _HeaderGlassSurface extends StatelessWidget {
   const _HeaderGlassSurface({required this.child});
@@ -728,6 +720,13 @@ class _LocationHeader extends ConsumerWidget {
                   _useCurrentLocation(context, ref);
                 } else if (selection == _HeaderAction.toggleSaved) {
                   ref.read(savedLocationsProvider.notifier).toggle(location);
+                } else if (selection == _HeaderAction.settings) {
+                  showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (_) => const _BlurredSheet(child: _SettingsSheet()),
+                  );
                 }
               },
               itemBuilder: (context) => <PopupMenuEntry<Object>>[
@@ -767,6 +766,17 @@ class _LocationHeader extends ConsumerWidget {
                       Icon(isSaved ? Icons.bookmark_remove_rounded : Icons.bookmark_add_outlined, size: 18),
                       const SizedBox(width: 10),
                       Text(isSaved ? 'Remove saved place' : 'Save this place'),
+                    ],
+                  ),
+                ),
+                const PopupMenuDivider(),
+                const PopupMenuItem<Object>(
+                  value: _HeaderAction.settings,
+                  child: Row(
+                    children: [
+                      Icon(Icons.tune_rounded, size: 18),
+                      SizedBox(width: 10),
+                      Text('Settings'),
                     ],
                   ),
                 ),
@@ -818,6 +828,59 @@ class _LocationHeader extends ConsumerWidget {
         SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
       );
     }
+  }
+}
+
+class _SettingsSheet extends ConsumerWidget {
+  const _SettingsSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = Theme.of(context).colorScheme;
+    final themeMode = ref.watch(themeModeProvider);
+    final unit = ref.watch(temperatureUnitProvider);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(22, 24, 22, 30),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text('Settings', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700))),
+                IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
+              ],
+            ),
+            const SizedBox(height: 22),
+            Text('APPEARANCE', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+            const SizedBox(height: 10),
+            SegmentedButton<ThemeMode>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: ThemeMode.system, label: Text('System'), icon: Icon(Icons.brightness_auto_rounded)),
+                ButtonSegment(value: ThemeMode.light, label: Text('Light'), icon: Icon(Icons.light_mode_outlined)),
+                ButtonSegment(value: ThemeMode.dark, label: Text('Dark'), icon: Icon(Icons.dark_mode_outlined)),
+              ],
+              selected: {themeMode},
+              onSelectionChanged: (value) => ref.read(themeModeProvider.notifier).setMode(value.first),
+            ),
+            const SizedBox(height: 25),
+            Text('TEMPERATURE UNIT', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+            const SizedBox(height: 10),
+            SegmentedButton<TemperatureUnit>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: TemperatureUnit.celsius, label: Text('Celsius  °C')),
+                ButtonSegment(value: TemperatureUnit.fahrenheit, label: Text('Fahrenheit  °F')),
+              ],
+              selected: {unit},
+              onSelectionChanged: (value) => ref.read(temperatureUnitProvider.notifier).setUnit(value.first),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -1296,111 +1359,128 @@ class _InfoLine extends StatelessWidget {
   }
 }
 
-class _ComfortAirCard extends StatelessWidget {
-  const _ComfortAirCard({required this.current});
+class _WeatherConditionsCard extends StatelessWidget {
+  const _WeatherConditionsCard({required this.current, required this.nextHour});
+
   final CurrentWeather current;
+  final HourForecast? nextHour;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final rain = nextHour?.precipitationProbability;
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Weather conditions', style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 8),
+        Text('The moisture, airflow and precipitation shaping conditions outside.', style: TextStyle(color: colors.onSurfaceVariant, height: 1.45)),
+        const SizedBox(height: 16),
+        _InfoLine(label: 'Dew point', value: formatTemperature(context, current.value('dew_point_2m'))),
+        _InfoLine(label: 'Wind speed', value: '${current.windSpeed.round()} km/h'),
+        _InfoLine(label: 'Wind direction', value: '${current.value('wind_direction_10m').round()}°'),
+        _InfoLine(label: 'Humidity', value: '${current.humidity}%'),
+        _InfoLine(label: 'Rain chance next hour', value: rain == null ? 'Unavailable' : '$rain%'),
+        _InfoLine(label: 'Precipitation', value: '${current.precipitation.toStringAsFixed(1)} mm'),
+        _InfoLine(label: 'Pressure', value: '${current.value('pressure_msl').round()} hPa'),
+      ],
+    );
+
     return InkWell(
       borderRadius: BorderRadius.circular(26),
-      onTap: () => _showForecastPopup(
-        context,
-        current.weatherCode,
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Thermal comfort', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text('How warm or cool the air feels on your body, combining air temperature and moisture.', style: TextStyle(color: colors.onSurfaceVariant, height: 1.45)),
-            const SizedBox(height: 18),
-            _InfoLine(label: 'Air temperature', value: '${current.temperature.round()}°'),
-            _InfoLine(label: 'Feels like', value: '${current.apparentTemperature.round()}°'),
-            _InfoLine(label: 'Dew point', value: '${current.value('dew_point_2m').round()}°'),
-            _InfoLine(label: 'Relative humidity', value: '${current.humidity}%'),
-            _InfoLine(label: 'Wind speed', value: '${current.windSpeed.round()} km/h'),
-            const SizedBox(height: 12),
-            Text('A higher dew point generally means the air feels more humid. Wind can make the perceived temperature feel cooler.', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12, height: 1.45)),
-          ],
-        ),
-      ),
-      child: Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      color: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(26),
-        side: BorderSide(color: colors.primary.withValues(alpha: isDark ? 0.48 : 0.34), width: 1.2),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Ink(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [colors.surfaceContainerHighest, colors.surfaceContainerHigh, colors.surfaceContainerLow],
-          ),
-        ),
-        child: Padding(
-        padding: const EdgeInsets.fromLTRB(19, 18, 19, 19),
+      onTap: () => _showForecastPopup(context, current.weatherCode, details),
+      child: _WeatherCard(
+        title: 'WEATHER CONDITIONS',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    color: colors.primary.withValues(alpha: isDark ? 0.22 : 0.13),
-                    borderRadius: BorderRadius.circular(10),
+                Expanded(
+                  child: _ConditionMetric(
+                    icon: Icons.water_drop_outlined,
+                    label: 'DEW POINT',
+                    value: formatTemperature(context, current.value('dew_point_2m')),
+                    tint: colors.secondary,
                   ),
-                  child: Icon(Icons.thermostat_rounded, color: colors.onSurface, size: 18),
                 ),
-                const SizedBox(width: 10),
-                Text(
-                  'THERMAL COMFORT',
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.05,
+                const SizedBox(width: 9),
+                Expanded(
+                  child: _ConditionMetric(
+                    icon: Icons.air_rounded,
+                    label: 'WIND',
+                    value: '${current.windSpeed.round()} km/h',
+                    tint: colors.primary,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 15),
+            const SizedBox(height: 9),
             Row(
               children: [
                 Expanded(
-                  child: _ComfortMetric(
-                    icon: Icons.device_thermostat_rounded,
-                    label: 'FEELS LIKE',
-                    value: '${current.apparentTemperature.round()}°',
-                    tint: colors.primary,
-                    footnote: 'Perceived temperature',
+                  child: _ConditionMetric(
+                    icon: Icons.water_outlined,
+                    label: 'HUMIDITY',
+                    value: '${current.humidity}%',
+                    tint: colors.tertiary,
                   ),
                 ),
-                const SizedBox(width: 11),
+                const SizedBox(width: 9),
                 Expanded(
-                  child: _ComfortMetric(
-                    icon: Icons.water_drop_outlined,
-                    label: 'DEW POINT',
-                    value: '${current.value('dew_point_2m').round()}°',
-                    tint: colors.secondary,
-                    footnote: 'Moisture in the air',
+                  child: _ConditionMetric(
+                    icon: Icons.umbrella_outlined,
+                    label: 'RAIN · NEXT HOUR',
+                    value: rain == null ? '—' : '$rain%',
+                    tint: const Color(0xFF55A8FF),
                   ),
                 ),
               ],
             ),
           ],
         ),
-        ),
       ),
+    );
+  }
+}
+
+class _ConditionMetric extends StatelessWidget {
+  const _ConditionMetric({required this.icon, required this.label, required this.value, required this.tint});
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow.withValues(alpha: 0.82),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.32)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: tint, size: 20),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.45)),
+                const SizedBox(height: 4),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(value, style: TextStyle(color: colors.onSurface, fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1833,118 +1913,6 @@ class _AirDetailValue extends StatelessWidget {
     return Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF090909) : const Color(0xFFF0F5F9), border: Border.all(color: colors.outlineVariant.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.22 : 0.72)), borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)), const SizedBox(height: 4), Text(value, style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w800))]));
   }
 }
-class _WindHumidityRainCard extends StatelessWidget {
-  const _WindHumidityRainCard({
-    required this.current,
-    required this.nextHour,
-  });
-
-  final CurrentWeather current;
-  final HourForecast? nextHour;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final rainChance = nextHour?.precipitationProbability;
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(24),
-      onTap: () => _showForecastPopup(
-        context,
-        current.weatherCode,
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Wind, humidity & rain', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 8),
-            Text('A closer look at the conditions shaping how the weather feels right now.', style: TextStyle(color: colors.onSurfaceVariant, height: 1.45)),
-            const SizedBox(height: 18),
-            _InfoLine(label: 'Wind speed', value: '${current.windSpeed.toStringAsFixed(1)} km/h'),
-            _InfoLine(label: 'Wind direction', value: '${current.value('wind_direction_10m').round()}°'),
-            _InfoLine(label: 'Humidity', value: '${current.humidity}%'),
-            _InfoLine(label: 'Rain chance next hour', value: rainChance == null ? 'Unavailable' : '$rainChance%'),
-            _InfoLine(label: 'Precipitation', value: '${current.value('precipitation').toStringAsFixed(1)} mm'),
-            _InfoLine(label: 'Pressure', value: '${current.value('pressure_msl').round()} hPa'),
-          ],
-        ),
-      ),
-      child: Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      color: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: colors.primary.withValues(alpha: isDark ? 0.48 : 0.34), width: 1.2),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Ink(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [colors.surfaceContainerHighest, colors.surfaceContainerHigh, colors.surfaceContainerLow],
-          ),
-        ),
-        child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 15, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'WIND, HUMIDITY & RAIN',
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.15,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _ComfortMetric(
-                    icon: Icons.air_rounded,
-                    label: 'WIND',
-                    value: '${current.windSpeed.round()} km/h',
-                    tint: colors.primary,
-                    footnote: 'Wind speed',
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _ComfortMetric(
-                    icon: Icons.water_drop_outlined,
-                    label: 'HUMIDITY',
-                    value: '${current.humidity}%',
-                    tint: colors.secondary,
-                    footnote: 'Relative humidity',
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _ComfortMetric(
-                    icon: Icons.umbrella_outlined,
-                    label: 'RAIN',
-                    value: rainChance == null ? '—' : '$rainChance%',
-                    tint: colors.tertiary,
-                    footnote: 'Next-hour chance',
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        ),
-      ),
-      ),
-    );
-  }
-}
-
 class _ComfortMetric extends StatelessWidget {
   const _ComfortMetric({
     required this.icon,
