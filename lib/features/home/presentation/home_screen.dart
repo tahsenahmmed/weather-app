@@ -2107,7 +2107,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                         left: ui.lerpDouble(0, 8, t)!,
                         right: ui.lerpDouble(0, 148, t)!,
                         top: 0,
-                        bottom: 0,
+                        bottom: ui.lerpDouble(36, 0, t)!,
                         child: Align(
                           alignment: Alignment.center,
                           child: Text(
@@ -2136,7 +2136,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                         ),
                       ),
                       Positioned(
-                        top: ui.lerpDouble(174, 0, t)!,
+                        top: ui.lerpDouble(182, 0, t)!,
                         left: ui.lerpDouble(0, 78, t)!,
                         right: ui.lerpDouble(0, 42, t)!,
                         height: ui.lerpDouble(24, 20, t)!,
@@ -2257,8 +2257,7 @@ class _CurrentWeatherHero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 1),
-          const SizedBox(height: 26),
-          const SizedBox(height: 6),
+          const SizedBox(height: 12),
           Text(
             'Feels like ${formatTemperature(context, current.apparentTemperature)}',
             style: TextStyle(
