@@ -20,7 +20,9 @@ Future<WeatherLocation?> _detectStartupLocation() async {
       permission = await Geolocator.requestPermission();
     }
     if (permission == LocationPermission.denied ||
-        permission == LocationPermission.deniedForever) return null;
+        permission == LocationPermission.deniedForever) {
+      return null;
+    }
     final position = await Geolocator.getCurrentPosition(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.medium,
