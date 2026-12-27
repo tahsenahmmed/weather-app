@@ -103,18 +103,38 @@ jobs:
           EOF
           python3 - <<'PY'
           from pathlib import Path
+          import re
+
           path = Path("android/app/build.gradle.kts")
           source = path.read_text()
+
+          if "import java.util.Properties" not in source:
+              source = "import java.util.Properties\\n" + source
+
+          plugin_block = re.search(r"plugins\\s*\\{.*?\\n\\}", source, re.S)
+          if not plugin_block:
+              raise SystemExit("Could not locate the Android Gradle plugins block.")
+
+          properties = """
+          val keystoreProperties = Properties()
+          val keystorePropertiesFile = rootProject.file("key.properties")
+          keystoreProperties.load(keystorePropertiesFile.inputStream())
+
+          """
+          if "val keystoreProperties = Properties()" not in source:
+              source = source[:plugin_block.end()] + "\\n" + properties + source[plugin_block.end():]
+
           if 'applicationId = "com.example.weather_app"' not in source:
               source = source.replace(
-                  'defaultConfig {',
+                  "defaultConfig {",
                   'defaultConfig {\\n        applicationId = "com.example.weather_app"',
                   1,
               )
+
           if 'create("release")' not in source:
               source = source.replace(
-                  '    buildTypes {',
-                  '''    signingConfigs {
+                  "    buildTypes {",
+                  """    signingConfigs {
                   create("release") {
                       keyAlias = keystoreProperties["keyAlias"] as String
                       keyPassword = keystoreProperties["keyPassword"] as String
@@ -123,29 +143,14 @@ jobs:
                   }
               }
 
-              buildTypes {''',
+              buildTypes {""",
                   1,
               )
+
           source = source.replace(
               'signingConfig = signingConfigs.getByName("debug")',
               'signingConfig = signingConfigs.getByName("release")',
           )
-          source = source.replace(
-              'import org.jetbrains.kotlin.gradle.dsl.JvmTarget',
-              'import org.jetbrains.kotlin.gradle.dsl.JvmTarget\\nimport java.util.Properties',
-          )
-          if 'val keystoreProperties = Properties()' not in source:
-              source = source.replace(
-                  'plugins {',
-                  '''import java.util.Properties
-
-          val keystoreProperties = Properties()
-          val keystorePropertiesFile = rootProject.file("key.properties")
-          keystoreProperties.load(keystorePropertiesFile.inputStream())
-
-          plugins {''',
-                  1,
-              )
           path.write_text(source)
           PY
 
