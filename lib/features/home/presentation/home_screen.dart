@@ -1585,12 +1585,19 @@ class _AirPollutionCard extends StatelessWidget {
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      Row(children: [
-                        for (final color in const [
-                          Color(0xFF36A66A), Color(0xFFE2B83F), Color(0xFFE58A36),
-                          Color(0xFFD9534F), Color(0xFF8B63B6), Color(0xFF795548),
-                        ]) Expanded(child: Container(color: color)),
-                      ]),
+                      Row(
+                        children: [
+                          for (final color in const [
+                            Color(0xFF36A66A),
+                            Color(0xFFE2B83F),
+                            Color(0xFFE58A36),
+                            Color(0xFFD9534F),
+                            Color(0xFF8B63B6),
+                            Color(0xFF795548),
+                          ])
+                            Expanded(child: Container(color: color)),
+                        ],
+                      ),
                       Positioned(
                         left: (position - 5).clamp(0, constraints.maxWidth - 10),
                         top: -3,
