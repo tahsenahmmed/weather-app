@@ -2103,7 +2103,6 @@ class _FloatingWeatherBar extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final palette = _weatherPalette(current.weatherCode, current.isDay);
-    final temperature = formatTemperature(context, current.temperature, withUnit: false);
     final screenWidth = MediaQuery.sizeOf(context).width;
     final statusTop = MediaQuery.paddingOf(context).top;
 
@@ -2244,11 +2243,6 @@ class _CurrentWeatherHero extends StatelessWidget {
                 : (code >= 51 && code <= 82) || code == 45 || code == 48
                     ? 0.58
                     : 0.70;
-    final temperatureColor = Color.lerp(
-      colors.onSurface,
-      palette.primary,
-      dark ? 0.38 : 0.30,
-    )!.withValues(alpha: opacity);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 2, 20, 12),
