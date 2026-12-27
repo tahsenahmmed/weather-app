@@ -225,18 +225,6 @@ class _WeatherBackdrop extends StatelessWidget {
         ),
         Positioned.fill(
           child: IgnorePointer(
-            child: RepaintBoundary(
-              child: CustomPaint(
-                painter: _DesertLandscapePainter(
-                palette: _weatherPalette(weatherCode, isDay),
-                isDay: isDay,
-                ),
-              ),
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: IgnorePointer(
             child: Opacity(
               opacity: isDay ? 0.40 : 0.31,
               child: RepaintBoundary(
@@ -465,16 +453,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                       const SizedBox(height: 18),
                       _EntranceMotion(
-                        delay: const Duration(milliseconds: 155),
-                        child: _TemperatureTrendCard(
-                          items: snapshot.hourly,
-                          current: snapshot.current,
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      _EntranceMotion(
                         delay: const Duration(milliseconds: 145),
-                        child: _WeatherAlertCard(
+                        child: _WeatherWarningLine(
                           items: snapshot.hourly,
                           current: snapshot.current,
                         ),
@@ -959,110 +939,145 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
 }
 
 
+
 class _DayNightCycleCard extends StatefulWidget {
   const _DayNightCycleCard({required this.current, required this.day});
+
   final CurrentWeather current;
   final DayForecast? day;
+
   @override
   State<_DayNightCycleCard> createState() => _DayNightCycleCardState();
 }
 
 class _DayNightCycleCardState extends State<_DayNightCycleCard> {
   bool _showMoon = false;
+
   void _handleSwipe(DragEndDetails details) {
     final velocity = details.primaryVelocity ?? 0;
-    if (velocity.abs() < 100) return;
-    setState(() => _showMoon = velocity < 0);
+    if (velocity.abs() < 80) return;
+    final next = velocity < 0;
+    if (next != _showMoon) setState(() => _showMoon = next);
   }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final time = widget.current.time;
     final referenceNewMoon = DateTime.utc(2000, 1, 6, 18, 14);
     const synodicMonthDays = 29.530588853;
-    final age = ((time.toUtc().difference(referenceNewMoon).inMilliseconds / Duration.millisecondsPerDay) % synodicMonthDays + synodicMonthDays) % synodicMonthDays;
+    final age = ((time.toUtc().difference(referenceNewMoon).inMilliseconds /
+                    Duration.millisecondsPerDay) %
+                synodicMonthDays +
+            synodicMonthDays) %
+        synodicMonthDays;
     final cycle = age / synodicMonthDays;
     final illumination = (1 - math.cos(2 * math.pi * cycle)) / 2;
     final waxing = age < synodicMonthDays / 2;
-    final phase = age < 1.85 ? 'New moon' : age < 5.54 ? 'Waxing crescent' : age < 9.23 ? 'First quarter' : age < 12.92 ? 'Waxing gibbous' : age < 16.61 ? 'Full moon' : age < 20.30 ? 'Waning gibbous' : age < 23.99 ? 'Last quarter' : age < 27.68 ? 'Waning crescent' : 'New moon';
+    final phase = age < 1.85
+        ? 'New moon'
+        : age < 5.54
+            ? 'Waxing crescent'
+            : age < 9.23
+                ? 'First quarter'
+                : age < 12.92
+                    ? 'Waxing gibbous'
+                    : age < 16.61
+                        ? 'Full moon'
+                        : age < 20.30
+                            ? 'Waning gibbous'
+                            : age < 23.99
+                                ? 'Last quarter'
+                                : age < 27.68
+                                    ? 'Waning crescent'
+                                    : 'New moon';
     final sunrise = widget.day?.sunrise == null ? null : DateTime.tryParse(widget.day!.sunrise!);
     final sunset = widget.day?.sunset == null ? null : DateTime.tryParse(widget.day!.sunset!);
     final valid = sunrise != null && sunset != null && sunset.isAfter(sunrise);
-    final progress = valid ? (time.difference(sunrise).inSeconds / sunset.difference(sunrise).inSeconds).clamp(0.0, 1.0).toDouble() : 0.5;
+    final progress = valid
+        ? (time.difference(sunrise).inSeconds / sunset.difference(sunrise).inSeconds)
+            .clamp(0.0, 1.0).toDouble()
+        : 0.5;
+
     return GestureDetector(
       onHorizontalDragEnd: _handleSwipe,
       child: _WeatherCard(
         title: _showMoon ? 'MOON PHASE' : 'SUN POSITION',
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 260),
-          switchInCurve: Curves.easeOut,
-          switchOutCurve: Curves.easeIn,
-          child: _showMoon
-              ? Row(
-                  key: const ValueKey('moon'),
-                  children: [
-                    SizedBox(width: 76, height: 76, child: CustomPaint(painter: _MoonPhasePainter(illumination: illumination, waxing: waxing, shadowColor: colors.surfaceContainerHighest, lightColor: const Color(0xFFF4E9C9))),),
-                    const SizedBox(width: 18),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
+        child: SizedBox(
+          height: 116,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 620),
+            reverseDuration: const Duration(milliseconds: 560),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) {
+              final slide = Tween<Offset>(
+                begin: Offset(_showMoon ? -0.10 : 0.10, 0),
+                end: Offset.zero,
+              ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(position: slide, child: child),
+              );
+            },
+            child: _showMoon
+                ? Row(
+                    key: const ValueKey('moon'),
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 82,
+                        height: 82,
+                        child: CustomPaint(
+                          painter: _MoonPhasePainter(
+                            illumination: illumination,
+                            waxing: waxing,
+                            shadowColor: colors.surfaceContainerHighest,
+                            lightColor: const Color(0xFFF4E9C9),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 18),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(phase, style: TextStyle(color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w600)),
+                            const SizedBox(height: 5),
+                            Text('${(illumination * 100).round()}% illuminated', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.chevron_left_rounded, color: colors.onSurfaceVariant, size: 22),
+                    ],
+                  )
+                : Column(
+                    key: const ValueKey('sun'),
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        height: 88,
+                        width: double.infinity,
+                        child: CustomPaint(
+                          painter: _SunArcPainter(
+                            progress: progress,
+                            trackColor: colors.outlineVariant.withValues(alpha: 0.72),
+                            sunColor: const Color(0xFFFFC45C),
+                            glowColor: const Color(0xFFFFC45C).withValues(alpha: 0.12),
+                          ),
+                        ),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            phase,
-                            style: TextStyle(
-                              color: colors.onSurface,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            '${(illumination * 100).round()}% illuminated',
-                            style: TextStyle(
-                              color: colors.onSurfaceVariant,
-                              fontSize: 12,
-                            ),
-                          ),
+                          Text(sunrise == null ? 'Sunrise —' : DateFormat('h:mm a').format(sunrise), style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)),
+                          Text(sunset == null ? 'Sunset —' : DateFormat('h:mm a').format(sunset), style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)),
                         ],
                       ),
-                    ),
-                    Icon(
-                      Icons.chevron_left_rounded,
-                      color: colors.onSurfaceVariant,
-                      size: 22,
-                    ),
-                  ],
-                )
-              : Column(
-                  key: const ValueKey('sun'),
-                  children: [
-                    SizedBox(height: 94, width: double.infinity, child: CustomPaint(painter: _SunArcPainter(progress: progress, trackColor: colors.outlineVariant.withValues(alpha: 0.72), sunColor: const Color(0xFFFFC45C), glowColor: const Color(0xFFFFC45C).withValues(alpha: 0.12))),),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          sunrise == null
-                              ? 'Sunrise —'
-                              : DateFormat('h:mm a').format(sunrise),
-                          style: TextStyle(
-                            color: colors.onSurfaceVariant,
-                            fontSize: 11,
-                          ),
-                        ),
-                        Text(
-                          sunset == null
-                              ? 'Sunset —'
-                              : DateFormat('h:mm a').format(sunset),
-                          style: TextStyle(
-                            color: colors.onSurfaceVariant,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+          ),
         ),
       ),
     );
@@ -1124,48 +1139,56 @@ class _SunArcPainter extends CustomPainter {
       oldDelegate.sunColor != sunColor;
 }
 
-class _WeatherAlertCard extends StatelessWidget {
-  const _WeatherAlertCard({required this.items, required this.current});
+
+class _WeatherWarningLine extends StatelessWidget {
+  const _WeatherWarningLine({required this.items, required this.current});
+
   final List<HourForecast> items;
   final CurrentWeather current;
 
   @override
   Widget build(BuildContext context) {
-    final storms = items.where((item) => item.weatherCode >= 95).toList();
-    final heavyRain = items.where((item) => item.precipitationProbability >= 80).toList();
-    final storm = storms.isEmpty ? null : storms.first;
-    final rain = heavyRain.isEmpty ? null : heavyRain.first;
-    final hot = current.temperature >= 38;
-    final title = storm != null ? 'Thunderstorm possible'
-        : rain != null ? 'Heavy rain possible'
-        : hot ? 'Extreme heat conditions' : null;
+    final storm = items.where((item) => item.weatherCode >= 95).firstOrNull;
+    final rain = items.where((item) => item.precipitationProbability >= 80).firstOrNull;
+    final title = storm != null
+        ? 'Thunderstorm possible'
+        : rain != null
+            ? 'Heavy rain possible'
+            : current.temperature >= 38
+                ? 'Extreme heat conditions'
+                : null;
     if (title == null) return const SizedBox.shrink();
+
     final eventTime = storm?.time ?? rain?.time;
+    final detail = eventTime == null
+        ? 'Current temperature is ${current.temperature.round()}°C'
+        : 'Expected around ${DateFormat('h a').format(eventTime)}';
+    final colors = Theme.of(context).colorScheme;
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: _WeatherCard(
-        title: 'FORECAST ALERT',
-        child: Row(children: [
-          const Icon(Icons.warning_amber_rounded, color: Color(0xFFFFD18A), size: 26),
-          const SizedBox(width: 12),
-          Expanded(child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 3),
-              Text(
-                eventTime == null ? 'Current temperature is ${current.temperature.round()}°C'
-                    : 'Forecast around ${DateFormat('h a').format(eventTime)}',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
+      padding: const EdgeInsets.only(top: 4, bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.warning_amber_rounded, color: Color(0xFFE6A33E), size: 19),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '$title  ',
+                    style: TextStyle(color: colors.onSurface, fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
+                  TextSpan(
+                    text: detail,
+                    style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
+                  ),
+                ],
               ),
-              const SizedBox(height: 3),
-              Text(
-                'Forecast-based notice, not an official warning.',
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10),
-              ),
-            ],
-          ),),
-        ],),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -2272,11 +2295,11 @@ class _CurrentWeatherHero extends StatelessWidget {
                     child: Text(
                       '$temperature',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.fraunces(
                         color: temperatureColor,
                         fontSize: 174,
                         height: 0.94,
-                        fontWeight: FontWeight.w300,
+                        fontWeight: FontWeight.w400,
                         letterSpacing: -6.0,
                         fontFeatures: const [FontFeature.tabularFigures()],
                         shadows: [
@@ -2315,98 +2338,6 @@ class _CurrentWeatherHero extends StatelessWidget {
       ),
     );
   }
-}
-
-class _DesertLandscapePainter extends CustomPainter {
-  const _DesertLandscapePainter({required this.palette, required this.isDay});
-
-  final _WeatherPalette palette;
-  final bool isDay;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final atmosphere = Paint()
-      ..shader = RadialGradient(
-        center: const Alignment(0.58, -0.55),
-        radius: 1.05,
-        colors: [
-          palette.glow.withValues(alpha: isDay ? 0.19 : 0.12),
-          Colors.transparent,
-        ],
-      ).createShader(Offset.zero & size);
-    canvas.drawRect(Offset.zero & size, atmosphere);
-
-    Path mesa(List<Offset> points) {
-      final path = Path()..moveTo(0, size.height);
-      path.lineTo(points.first.dx * size.width, points.first.dy * size.height);
-      for (var i = 1; i < points.length; i++) {
-        path.lineTo(points[i].dx * size.width, points[i].dy * size.height);
-      }
-      path.lineTo(size.width, size.height);
-      path.close();
-      return path;
-    }
-
-    final rock = isDay ? const Color(0xFFB86D43) : const Color(0xFF202743);
-    final distant = Color.lerp(rock, palette.secondary, isDay ? 0.24 : 0.34)!;
-    final middle = Color.lerp(rock, palette.primary, isDay ? 0.16 : 0.20)!;
-    final foreground = Color.lerp(rock, palette.deep, isDay ? 0.26 : 0.38)!;
-
-    // Layered sandstone mesas and eroded buttes replace the abstract dune
-    // ribbons, giving the weather scene a recognizable desert horizon.
-    canvas.drawPath(
-      mesa(const [
-        Offset(0, .70), Offset(.10, .65), Offset(.18, .65),
-        Offset(.23, .57), Offset(.31, .57), Offset(.36, .62),
-        Offset(.48, .64), Offset(.56, .58), Offset(.66, .58),
-        Offset(.72, .63), Offset(.84, .61), Offset(.91, .54),
-        Offset(1, .56),
-      ]),
-      Paint()..color = distant.withValues(alpha: isDay ? .22 : .34),
-    );
-    canvas.drawPath(
-      mesa(const [
-        Offset(0, .78), Offset(.12, .75), Offset(.20, .69),
-        Offset(.28, .69), Offset(.34, .74), Offset(.47, .72),
-        Offset(.57, .67), Offset(.65, .67), Offset(.72, .74),
-        Offset(.82, .72), Offset(.91, .65), Offset(1, .68),
-      ]),
-      Paint()..color = middle.withValues(alpha: isDay ? .28 : .42),
-    );
-    canvas.drawPath(
-      mesa(const [
-        Offset(0, .88), Offset(.13, .83), Offset(.25, .79),
-        Offset(.37, .82), Offset(.49, .77), Offset(.62, .80),
-        Offset(.75, .76), Offset(.87, .80), Offset(1, .76),
-      ]),
-      Paint()..color = foreground.withValues(alpha: isDay ? .35 : .55),
-    );
-
-    // A few restrained rock strata catch the changing sky light.
-    final strata = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
-      ..strokeCap = StrokeCap.round
-      ..color = palette.glow.withValues(alpha: isDay ? .12 : .10);
-    canvas.drawLine(
-      Offset(size.width * .24, size.height * .70),
-      Offset(size.width * .31, size.height * .70),
-      strata,
-    );
-    canvas.drawLine(
-      Offset(size.width * .62, size.height * .69),
-      Offset(size.width * .69, size.height * .69),
-      strata,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _DesertLandscapePainter oldDelegate) =>
-      palette.primary != oldDelegate.palette.primary ||
-      palette.secondary != oldDelegate.palette.secondary ||
-      palette.deep != oldDelegate.palette.deep ||
-      palette.glow != oldDelegate.palette.glow ||
-      isDay != oldDelegate.isDay;
 }
 
 class _WeatherScene extends StatefulWidget {
