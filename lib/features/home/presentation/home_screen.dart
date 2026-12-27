@@ -2058,9 +2058,6 @@ class _FloatingWeatherBar extends StatelessWidget {
         final radius = ui.lerpDouble(8, 21, settle)!;
         final horizontalPadding = ui.lerpDouble(2, 9, settle)!;
         final textSize = ui.lerpDouble(174, 25, t)!;
-        // The condition label joins the temperature morph immediately;
-        // it expands into place instead of fading in as a separate element.
-        final conditionProgress = t;
         final blurProgress = Curves.easeInOutCubic.transform(
           ((rawProgress - 0.12) / 0.88).clamp(0.0, 1.0),
         );
@@ -2138,8 +2135,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                       ),
                       Align(
                         alignment: Alignment.lerp(
-                          Alignment(0, 0.86),
-                          Alignment(0.72, 0),
+                          const Alignment(0, 0.86),
+                          const Alignment(0.72, 0),
                           t,
                         )!,
                         child: Padding(
@@ -2190,6 +2187,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                 ),
               ),
             ),
+          ),
           ),
         );
       },
