@@ -3,8 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'features/home/presentation/home_screen.dart';
+import 'features/weather/application/weather_providers.dart';
 
-class WeatherApp extends StatelessWidget {
+class WeatherApp extends ConsumerWidget {
   const WeatherApp({super.key});
 
   ThemeData _buildTheme(Brightness brightness) {
@@ -211,14 +212,45 @@ class WeatherApp extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeModeProvider);
+    final temperatureUnit = ref.watch(temperatureUnitProvider);
     return MaterialApp(
       title: 'Atmos Weather',
       debugShowCheckedModeBanner: false,
-      themeMode: ThemeMode.system,
+      themeMode: themeMode,
       theme: _buildTheme(Brightness.light),
       darkTheme: _buildTheme(Brightness.dark),
+      builder: (context, child) => TemperatureUnitScope(
+        unit: temperatureUnit,
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: const HomeScreen(),
     );
   }
+}
+
+
+class TemperatureUnitScope extends InheritedWidget {
+  const TemperatureUnitScope({
+    required this.unit,
+    required super.child,
+    super.key,
+  });
+
+  final TemperatureUnit unit;
+
+  static TemperatureUnit of(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType<TemperatureUnitScope>()?.unit
+        ?? TemperatureUnit.celsius;
+  }
+
+  @override
+  bool updateShouldNotify(TemperatureUnitScope oldWidget) => unit != oldWidget.unit;
+}
+
+String formatTemperature(BuildContext context, num celsius, {bool withUnit = true}) {
+  final fahrenheit = TemperatureUnitScope.of(context) == TemperatureUnit.fahrenheit;
+  final value = fahrenheit ? (celsius * 9 / 5) + 32 : celsius.toDouble();
+  return '${value.round()}${withUnit ? (fahrenheit ? '°F' : '°C') : '°'}';
 }
