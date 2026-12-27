@@ -2133,36 +2133,32 @@ class _FloatingWeatherBar extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Align(
-                        alignment: Alignment.lerp(
-                          const Alignment(0, 0.86),
-                          const Alignment(0.72, 0),
-                          t,
-                        )!,
-                        child: Padding(
-                          padding: EdgeInsets.only(
-                            left: ui.lerpDouble(0, 86, t)!,
-                            right: ui.lerpDouble(0, 10, t)!,
-                            top: ui.lerpDouble(0, 1, t)!,
-                          ),
-                          child: Transform.scale(
-                            scale: ui.lerpDouble(1, 0.82, t)!,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              weatherDescription(current.weatherCode),
-                              maxLines: 1,
-                              softWrap: false,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: colors.onSurface.withValues(alpha: 0.90),
-                                fontSize: ui.lerpDouble(17, 12, t)!,
-                                fontWeight: FontWeight.lerp(
-                                  FontWeight.w600,
-                                  FontWeight.w700,
-                                  t,
-                                ),
-                                letterSpacing: ui.lerpDouble(-0.2, 0, t)!,
+                      Positioned(
+                        top: ui.lerpDouble(164, 0, t)!,
+                        left: ui.lerpDouble(0, 82, t)!,
+                        right: ui.lerpDouble(0, 42, t)!,
+                        height: ui.lerpDouble(28, 20, t)!,
+                        child: Align(
+                          alignment: Alignment.lerp(
+                            Alignment.center,
+                            Alignment.centerLeft,
+                            t,
+                          )!,
+                          child: Text(
+                            weatherDescription(current.weatherCode),
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: colors.onSurface.withValues(alpha: 0.90),
+                              fontSize: ui.lerpDouble(17, 12, t)!,
+                              fontWeight: FontWeight.lerp(
+                                FontWeight.w600,
+                                FontWeight.w700,
+                                t,
                               ),
+                              letterSpacing: ui.lerpDouble(-0.2, 0, t)!,
                             ),
                           ),
                         ),
