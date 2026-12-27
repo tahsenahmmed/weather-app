@@ -2058,11 +2058,6 @@ class _FloatingWeatherBar extends StatelessWidget {
         final radius = ui.lerpDouble(8, 21, settle)!;
         final horizontalPadding = ui.lerpDouble(2, 9, settle)!;
         final textSize = ui.lerpDouble(174, 25, t)!;
-        // Keep the condition below the shrinking temperature until the
-        // temperature has enough room to sit beside it in the compact pill.
-        final conditionProgress = Curves.easeInOutCubic.transform(
-          ((rawProgress - 0.72) / 0.28).clamp(0.0, 1.0),
-        );
         final blurProgress = Curves.easeInOutCubic.transform(
           ((rawProgress - 0.12) / 0.88).clamp(0.0, 1.0),
         );
@@ -2108,13 +2103,14 @@ class _FloatingWeatherBar extends StatelessWidget {
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      Align(
-                        alignment: Alignment.lerp(
-                          const Alignment(0, -0.30),
-                          const Alignment(-0.82, 0),
-                          t,
-                        )!,
-                        child: Text(
+                      Positioned(
+                        left: ui.lerpDouble(0, 8, settle)!,
+                        right: ui.lerpDouble(0, 118, settle)!,
+                        top: 0,
+                        bottom: 0,
+                        child: Align(
+                          alignment: Alignment.center,
+                          child: Text(
                           temperature,
                           maxLines: 1,
                           softWrap: false,
@@ -2136,18 +2132,19 @@ class _FloatingWeatherBar extends StatelessWidget {
                               ),
                             ],
                           ),
+                          ),
                         ),
                       ),
                       Positioned(
-                        top: ui.lerpDouble(174, 0, conditionProgress)!,
-                        left: ui.lerpDouble(0, 78, conditionProgress)!,
-                        right: ui.lerpDouble(0, 42, conditionProgress)!,
-                        height: ui.lerpDouble(24, 20, conditionProgress)!,
+                        top: ui.lerpDouble(174, 0, settle)!,
+                        left: ui.lerpDouble(0, 78, settle)!,
+                        right: ui.lerpDouble(0, 42, settle)!,
+                        height: ui.lerpDouble(24, 20, settle)!,
                         child: Align(
                           alignment: Alignment.lerp(
                             Alignment.center,
                             Alignment.centerLeft,
-                            t,
+                            settle,
                           )!,
                           child: Text(
                             weatherDescription(current.weatherCode),
@@ -2157,13 +2154,13 @@ class _FloatingWeatherBar extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: colors.onSurface.withValues(alpha: 0.90),
-                              fontSize: ui.lerpDouble(17, 12, conditionProgress)!,
+                              fontSize: ui.lerpDouble(17, 12, settle)!,
                               fontWeight: FontWeight.lerp(
                                 FontWeight.w600,
                                 FontWeight.w700,
-                                conditionProgress,
+                                settle,
                               ),
-                              letterSpacing: ui.lerpDouble(-0.2, 0, conditionProgress)!,
+                              letterSpacing: ui.lerpDouble(-0.2, 0, settle)!,
                             ),
                           ),
                         ),
