@@ -156,16 +156,16 @@ _WeatherPalette _weatherPalette(int code, bool isDay, {bool dark = false}) {
   // selected app appearance (independent of whether the sun is up).
   if (dark) {
     return _WeatherPalette(
-      primary: Color.lerp(base.primary, Colors.white, 0.14)!,
-      secondary: Color.lerp(base.secondary, Colors.white, 0.10)!,
-      tertiary: Color.lerp(base.tertiary, Colors.white, 0.12)!,
+      primary: Color.lerp(base.primary, Colors.white, 0.07)!,
+      secondary: Color.lerp(base.secondary, Colors.white, 0.05)!,
+      tertiary: Color.lerp(base.tertiary, Colors.white, 0.02)!,
       deep: Color.lerp(base.deep, const Color(0xFF070D18), 0.24)!,
-      glow: Color.lerp(base.glow, Colors.white, 0.18)!,
+      glow: Color.lerp(base.glow, Colors.white, 0.10)!,
     );
   }
   return _WeatherPalette(
-    primary: Color.lerp(base.primary, Colors.white, 0.08)!,
-    secondary: Color.lerp(base.secondary, Colors.white, 0.06)!,
+    primary: Color.lerp(base.primary, Colors.white, 0.025)!,
+    secondary: Color.lerp(base.secondary, Colors.white, 0.02)!,
     tertiary: Color.lerp(base.tertiary, Colors.white, 0.06)!,
     deep: Color.lerp(base.deep, Colors.black, 0.10)!,
     glow: base.glow,
@@ -251,8 +251,8 @@ class _WeatherBackdrop extends StatelessWidget {
     final atmosphere = _weatherPalette(weatherCode, isDay, dark: isDark).primary;
     final base = isDark ? const Color(0xFF080F1D) : const Color(0xFFFFF8EC);
     final horizon = isDark
-        ? Color.lerp(base, atmosphere, 0.54)!
-        : Color.lerp(const Color(0xFFFFE5B7), atmosphere, 0.34)!;
+        ? Color.lerp(base, atmosphere, 0.66)!
+        : Color.lerp(const Color(0xFFFFE5B7), atmosphere, 0.44)!;
 
     return Stack(
       fit: StackFit.expand,
@@ -265,8 +265,8 @@ class _WeatherBackdrop extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                isDark ? Color.lerp(base, atmosphere, 0.68)! : Color.lerp(const Color(0xFFFFF0D9), atmosphere, 0.30)!,
-                isDark ? horizon : Color.lerp(const Color(0xFFF5D5A0), atmosphere, 0.24)!,
+                isDark ? Color.lerp(base, atmosphere, 0.78)! : Color.lerp(const Color(0xFFFFF0D9), atmosphere, 0.40)!,
+                isDark ? horizon : Color.lerp(const Color(0xFFF5D5A0), atmosphere, 0.32)!,
                 isDark ? Color.lerp(base, _weatherPalette(weatherCode, isDay, dark: isDark).deep, 0.38)! : Color.lerp(const Color(0xFFF4DFC1), _weatherPalette(weatherCode, isDay).deep, 0.10)!,
               ],
               stops: const [0, 0.48, 1],
@@ -276,7 +276,7 @@ class _WeatherBackdrop extends StatelessWidget {
         Positioned.fill(
           child: IgnorePointer(
             child: Opacity(
-              opacity: isDay ? 0.40 : 0.31,
+              opacity: isDay ? 0.46 : 0.38,
               child: RepaintBoundary(
                 child: _WeatherScene(
                   weatherCode: weatherCode,
@@ -2165,11 +2165,10 @@ class _FloatingWeatherBar extends StatelessWidget {
                                     ),
                                   ),
                                   const SizedBox(width: 8),
-                                  Icon(
-                                    current.isDay
-                                        ? Icons.wb_sunny_rounded
-                                        : Icons.nightlight_round,
-                                    size: 16,
+                                  PulsarWeatherIcon(
+                                    weatherCode: current.weatherCode,
+                                    isDay: current.isDay,
+                                    size: 23,
                                     color: palette.primary,
                                   ),
                                 ],
@@ -2541,11 +2540,13 @@ String _skeuomorphicWeatherSlug(int code, {required bool isDay}) {
   // WMO codes stay distinct so rain, snow, fog and storms never share a glyph.
   return switch (code) {
     0 || 1 => isDay ? 'sun' : 'night',
-    2 => isDay ? 'partly-cloudy-day' : 'night',
+    2 => isDay ? 'partly-cloudy-day' : 'partly-cloudy-night',
     3 => 'cloud',
     45 || 48 => 'fog',
-    51 || 53 || 55 || 56 || 57 || 61 => 'rain',
-    63 || 65 || 66 || 67 || 80 || 81 || 82 => 'heavy-rain',
+    51 || 53 || 55 || 56 || 57 => 'drizzle',
+    61 => 'rain',
+    63 || 66 || 80 || 81 => 'rain',
+    65 || 67 || 82 => 'heavy-rain',
     71 || 73 || 75 || 77 || 85 || 86 => 'snow',
     95 || 96 || 99 => 'stormy-weather',
     _ => 'cloud',
