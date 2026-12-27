@@ -2105,7 +2105,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                     children: [
                       Align(
                         alignment: Alignment.lerp(
-                          Alignment.center,
+                          const Alignment(0, -0.30),
                           const Alignment(-0.72, 0),
                           t,
                         )!,
@@ -2134,10 +2134,10 @@ class _FloatingWeatherBar extends StatelessWidget {
                         ),
                       ),
                       Positioned(
-                        top: ui.lerpDouble(164, 0, t)!,
+                        top: ui.lerpDouble(174, 0, t)!,
                         left: ui.lerpDouble(0, 82, t)!,
                         right: ui.lerpDouble(0, 42, t)!,
-                        height: ui.lerpDouble(28, 20, t)!,
+                        height: ui.lerpDouble(24, 20, t)!,
                         child: Align(
                           alignment: Alignment.lerp(
                             Alignment.center,
