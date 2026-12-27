@@ -3933,53 +3933,6 @@ class _SunTimeTile extends StatelessWidget {
   }
 }
 
-class _DetailsEntryCard extends StatelessWidget {
-  const _DetailsEntryCard({required this.current, required this.airQuality});
-
-  final CurrentWeather current;
-  final AirQuality? airQuality;
-
-  @override
-  Widget build(BuildContext context) {
-    final aqi = airQuality?.values['us_aqi'];
-    return InkWell(
-      borderRadius: BorderRadius.circular(22),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => _WeatherDetailsPage(
-            current: current,
-            airQuality: airQuality,
-          ),
-        ),
-      ),
-      child: _WeatherCard(
-        title: 'WEATHER DETAILS',
-        enablePopup: false,
-        child: Row(
-          children: [
-            Icon(Icons.tune_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 25),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Explore all conditions', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 15, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 4),
-                  Text(
-                    aqi == null ? 'Humidity, wind, UV and more' : 'Air quality index ${aqi.round()} · Humidity, wind and more',
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-            Icon(Icons.arrow_forward_ios_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 16),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _WeatherDetailsPage extends StatelessWidget {
   const _WeatherDetailsPage({required this.current, required this.airQuality});
   final CurrentWeather current;
