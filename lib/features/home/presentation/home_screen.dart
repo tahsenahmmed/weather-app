@@ -244,38 +244,37 @@ class _WeatherBackdrop extends StatelessWidget {
             ),
           ),
         ),
-        child,
         Positioned(
           top: 0,
           left: 0,
           right: 0,
-          height: MediaQuery.paddingOf(context).top + 104,
+          height: MediaQuery.paddingOf(context).top + 88,
           child: IgnorePointer(
             child: ClipRect(
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(
-                  sigmaX: 28,
-                  sigmaY: 28,
-                  tileMode: TileMode.clamp,
-                ),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        (isDark ? const Color(0xFF07111D) : const Color(0xFFF7FBFF)).withValues(alpha: 0.48),
-                        (isDark ? const Color(0xFF07111D) : const Color(0xFFF7FBFF)).withValues(alpha: 0.30),
-                        (isDark ? const Color(0xFF07111D) : const Color(0xFFF7FBFF)).withValues(alpha: 0.04),
-                      ],
-                      stops: const [0, 0.62, 1],
-                    ),
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (bounds) => const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.white, Colors.white, Colors.transparent],
+                  stops: [0.0, 0.42, 1.0],
+                ).createShader(bounds),
+                child: BackdropFilter(
+                  filter: ui.ImageFilter.blur(
+                    sigmaX: 13,
+                    sigmaY: 13,
+                    tileMode: TileMode.clamp,
+                  ),
+                  child: ColoredBox(
+                    color: (isDark ? const Color(0xFF07111D) : const Color(0xFFFFF8EC))
+                        .withValues(alpha: 0.10),
                   ),
                 ),
               ),
             ),
           ),
         ),
+        child,
       ],
     );
   }
@@ -407,7 +406,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onRefresh: () => ref.refresh(weatherProvider.future),
                   color: Theme.of(context).colorScheme.primary,
                   child: CustomScrollView(
-                    physics: const ClampingScrollPhysics(
+                    physics: const BouncingScrollPhysics(
                       parent: AlwaysScrollableScrollPhysics(),
                     ),
                     slivers: [
@@ -2336,14 +2335,14 @@ class _CurrentWeatherHero extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 Positioned(
-                  right: 8,
-                  top: 20,
+                  right: 0,
+                  top: 26,
                   child: Opacity(
                     opacity: 0.76,
                     child: PulsarWeatherIcon(
                       weatherCode: current.weatherCode,
                       isDay: current.isDay,
-                      size: 88,
+                      size: 76,
                       color: dark ? Colors.white : palette.deep,
                     ),
                   ),
@@ -2359,6 +2358,7 @@ class _CurrentWeatherHero extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     child: Text(
                       '$temperature°',
+                      textAlign: TextAlign.center,
                       style: GoogleFonts.fraunces(
                         color: temperatureColor,
                         fontSize: 174,
