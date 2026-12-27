@@ -725,10 +725,10 @@ class _LocationHeader extends ConsumerWidget {
         children: [
           _HeaderGlassSurface(
             child: PopupMenuButton<Object>(
-              tooltip: 'Settings and saved places',
+              tooltip: 'Menu',
               padding: EdgeInsets.zero,
               iconSize: 21,
-              icon: const Icon(Icons.settings_rounded),
+              icon: const Icon(Icons.menu_rounded),
               style: IconButton.styleFrom(
                 backgroundColor: Colors.transparent,
                 foregroundColor: colors.onSurface,
