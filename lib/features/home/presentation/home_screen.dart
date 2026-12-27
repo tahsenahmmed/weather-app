@@ -1007,7 +1007,7 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
                       Text(phase, style: TextStyle(color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 5),
                       Text('${(illumination * 100).round()}% illuminated', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
-                    ])),
+                    ],)),
                     Icon(Icons.chevron_left_rounded, color: colors.onSurfaceVariant, size: 22),
                   ],
                 )
@@ -1194,6 +1194,40 @@ class _RainTimelineCard extends StatelessWidget {
   }
 }
 
+
+class _InfoLine extends StatelessWidget {
+  const _InfoLine({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            value,
+            style: TextStyle(
+              color: colors.onSurface,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _ComfortAirCard extends StatelessWidget {
   const _ComfortAirCard({required this.current});
