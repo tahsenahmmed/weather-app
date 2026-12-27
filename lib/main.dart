@@ -55,7 +55,9 @@ Future<void> main() async {
   // the first weather request so Dhaka is never shown as a startup placeholder.
   final savedLocation = await loadSelectedLocation();
   final initialLocation = savedLocation ?? await _detectStartupLocation();
-  // Load the display font before the first frame to prevent a fallback-font flash.
+  // Register Fraunces before waiting for pending fonts. The hero is visible
+  // on the very first frame, so it must not briefly render in the fallback font.
+  GoogleFonts.fraunces();
   await GoogleFonts.pendingFonts();
   runApp(
     ProviderScope(
