@@ -1764,6 +1764,82 @@ class _AirPollutionDetails extends StatelessWidget {
   }
 }
 
+
+class _AirPollutantGrid extends StatelessWidget {
+  const _AirPollutantGrid({required this.airQuality});
+
+  final AirQuality? airQuality;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    const pollutants = <(String, String)>[
+      ('PM2.5', 'pm2_5'),
+      ('PM10', 'pm10'),
+      ('Ozone', 'ozone'),
+      ('Nitrogen dioxide', 'nitrogen_dioxide'),
+      ('Sulfur dioxide', 'sulphur_dioxide'),
+      ('Carbon monoxide', 'carbon_monoxide'),
+    ];
+    final available = pollutants
+        .where((item) => airQuality?.values[item.$2] != null)
+        .toList();
+    if (available.isEmpty) {
+      return Text(
+        'No pollutant measurements available.',
+        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
+      );
+    }
+    return Wrap(
+      spacing: 9,
+      runSpacing: 9,
+      children: [
+        for (final pollutant in available)
+          Container(
+            width: (MediaQuery.sizeOf(context).width - 69) / 2,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(
+                color: colors.outlineVariant.withValues(alpha: 0.35),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  pollutant.$1,
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  airQuality!.values[pollutant.$2]!.toStringAsFixed(1),
+                  style: TextStyle(
+                    color: colors.onSurface,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  'µg/m³',
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 9,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class _AirDetailValue extends StatelessWidget {
   const _AirDetailValue({required this.label, required this.value, required this.color});
   final String label; final String value; final Color color;
@@ -1773,85 +1849,6 @@ class _AirDetailValue extends StatelessWidget {
     return Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF090909) : const Color(0xFFF0F5F9), border: Border.all(color: colors.outlineVariant.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.22 : 0.72)), borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)), const SizedBox(height: 4), Text(value, style: TextStyle(color: color, fontSize: 24, fontWeight: FontWeight.w800))]));
   }
 }
-class _ComfortMetric extends StatelessWidget {
-  const _ComfortMetric({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.tint,
-    this.footnote,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final Color tint;
-  final String? footnote;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      constraints: const BoxConstraints(minHeight: 116),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: isDark ? 0.18 : 0.42),
-        ),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: tint, size: 22),
-          const SizedBox(height: 11),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: colors.onSurfaceVariant,
-              fontSize: 9.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.45,
-            ),
-          ),
-          const SizedBox(height: 3),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              style: TextStyle(
-                color: colors.onSurface,
-                fontSize: 24,
-                height: 1.05,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.7,
-              ),
-            ),
-          ),
-          if (footnote != null) ...[
-            const SizedBox(height: 3),
-            Text(
-              footnote!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: tint,
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 class _MoonPhasePainter extends CustomPainter {
   const _MoonPhasePainter({
     required this.illumination,
