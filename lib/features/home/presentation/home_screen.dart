@@ -1247,7 +1247,7 @@ class _WeatherWarningLine extends StatelessWidget {
                   ),
                   TextSpan(
                     text: detail,
-                    style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
+                    style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w500),
                   ),
                 ],
               ),
@@ -2106,11 +2106,36 @@ class _CurrentWeatherHero extends StatelessWidget {
                   ),
                 ),
                 AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 480),
-                  switchInCurve: Curves.easeOut,
-                  switchOutCurve: Curves.easeIn,
-                  transitionBuilder: (child, animation) =>
-                      FadeTransition(opacity: animation, child: child),
+                  duration: const Duration(milliseconds: 680),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  layoutBuilder: (currentChild, previousChildren) => Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      ...previousChildren,
+                      if (currentChild != null) currentChild,
+                    ],
+                  ),
+                  transitionBuilder: (child, animation) {
+                    final eased = CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutCubic,
+                      reverseCurve: Curves.easeInCubic,
+                    );
+                    return FadeTransition(
+                      opacity: eased,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.10),
+                          end: Offset.zero,
+                        ).animate(eased),
+                        child: ScaleTransition(
+                          scale: Tween<double>(begin: 0.97, end: 1).animate(eased),
+                          child: child,
+                        ),
+                      ),
+                    );
+                  },
                   child: FittedBox(
                     key: ValueKey(temperature),
                     fit: BoxFit.scaleDown,
@@ -2572,26 +2597,31 @@ Future<void> _showForecastPopup(
     builder: (sheetContext) {
       final colors = Theme.of(sheetContext).colorScheme;
       return FractionallySizedBox(
-        heightFactor: 0.84,
+        heightFactor: 0.86,
         child: ClipRRect(
           borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-          child: Material(
-            color: Colors.transparent,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color.alphaBlend(colors.primary.withValues(alpha: 0.13), colors.surfaceContainerHigh),
-                    colors.surfaceContainerHigh,
-                    Color.alphaBlend(colors.secondary.withValues(alpha: 0.08), colors.surfaceContainerLow),
-                  ],
+          child: Theme(
+            data: Theme.of(sheetContext).copyWith(
+              textTheme: GoogleFonts.poppinsTextTheme(Theme.of(sheetContext).textTheme),
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color.alphaBlend(colors.primary.withValues(alpha: 0.16), colors.surfaceContainerHigh),
+                      colors.surfaceContainerHigh,
+                      colors.surfaceContainerLow,
+                    ],
+                    stops: const [0, 0.38, 1],
+                  ),
+                  border: Border(
+                    top: BorderSide(color: colors.primary.withValues(alpha: 0.34), width: 1.2),
+                  ),
                 ),
-                border: Border(
-                  top: BorderSide(color: colors.primary.withValues(alpha: 0.28)),
-                ),
-              ),
               child: Column(
                 children: [
                 SizedBox(
@@ -2611,6 +2641,7 @@ Future<void> _showForecastPopup(
                   ),
                 ),
                 ],
+                ),
               ),
             ),
           ),
@@ -2794,7 +2825,7 @@ class _TemperatureTrendCardState extends State<_TemperatureTrendCard> {
                   color: colors.onSurface,
                   fontSize: 38,
                   height: 1,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: -1.8,
                   fontFamily: GoogleFonts.poppins().fontFamily,
                 ),
@@ -3809,11 +3840,11 @@ class _WeatherCard extends StatelessWidget {
           children: [
             Text(
               title,
-              style: TextStyle(
-                color: colors.onSurfaceVariant,
-                fontSize: 12,
-                letterSpacing: 0.8,
-                fontWeight: FontWeight.w700,
+              style: GoogleFonts.poppins(
+                color: colors.onSurface,
+                fontSize: 13,
+                letterSpacing: 0.65,
+                fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 18),
