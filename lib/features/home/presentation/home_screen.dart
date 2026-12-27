@@ -2119,28 +2119,48 @@ class _FloatingWeatherBar extends StatelessWidget {
                         bottom: ui.lerpDouble(36, 0, t)!,
                         child: Align(
                           alignment: Alignment.center,
-                          child: Text(
-                          temperature,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: GoogleFonts.fraunces(
-                            color: colors.onSurface,
-                            fontSize: textSize,
-                            height: 0.98,
-                            fontWeight: FontWeight.lerp(
-                              FontWeight.w400,
-                              FontWeight.w800,
-                              t,
-                            ),
-                            letterSpacing: ui.lerpDouble(-6, -1.0, t)!,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                            shadows: [
-                              Shadow(
-                                color: palette.glow.withValues(alpha: 0.16 * (1 - t)),
-                                blurRadius: ui.lerpDouble(20, 0, t)!,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 620),
+                            reverseDuration: const Duration(milliseconds: 420),
+                            switchInCurve: Curves.easeOutCubic,
+                            switchOutCurve: Curves.easeInCubic,
+                            transitionBuilder: (child, animation) {
+                              final slide = Tween<Offset>(
+                                begin: const Offset(0, 0.22),
+                                end: Offset.zero,
+                              ).animate(animation);
+                              return FadeTransition(
+                                opacity: animation,
+                                child: SlideTransition(
+                                  position: slide,
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: Text(
+                              temperature,
+                              key: ValueKey(temperature),
+                              maxLines: 1,
+                              softWrap: false,
+                              style: GoogleFonts.fraunces(
+                                color: colors.onSurface,
+                                fontSize: textSize,
+                                height: 0.98,
+                                fontWeight: FontWeight.lerp(
+                                  FontWeight.w400,
+                                  FontWeight.w800,
+                                  t,
+                                ),
+                                letterSpacing: ui.lerpDouble(-6, -1.0, t)!,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                                shadows: [
+                                  Shadow(
+                                    color: palette.glow.withValues(alpha: 0.16 * (1 - t)),
+                                    blurRadius: ui.lerpDouble(20, 0, t)!,
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                            ),
                           ),
                         ),
                       ),
