@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../weather/data/geocoding_service.dart';
 import '../../weather/data/weather_location.dart';
@@ -718,113 +719,112 @@ class _LocationHeader extends ConsumerWidget {
     final isSaved = ref.watch(savedLocationsProvider.notifier).contains(location);
     final savedLocations = ref.watch(savedLocationsProvider);
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _HeaderGlassSurface(
-          child: IconButton(
-          tooltip: 'Search city',
-          style: IconButton.styleFrom(
-            backgroundColor: Colors.transparent,
-            foregroundColor: colors.onSurface,
-            fixedSize: const Size(48, 48),
-          ),
-          onPressed: () => showModalBottomSheet<void>(
-            context: context,
-            isScrollControlled: true,
-            backgroundColor: Colors.transparent,
-            barrierColor: Colors.black.withValues(alpha: 0.32),
-            builder: (_) => const _BlurredSheet(child: _CitySearchSheet()),
-          ),
-          icon: const Icon(Icons.search_rounded),
-          ),
-        ),
-        const SizedBox(width: 8),
-        _HeaderGlassSurface(
-          child: PopupMenuButton<Object>(
-          tooltip: 'More location options',
-          icon: const Icon(Icons.more_horiz_rounded),
-          style: IconButton.styleFrom(
-            backgroundColor: Colors.transparent,
-            foregroundColor: colors.onSurface,
-            fixedSize: const Size(48, 48),
-          ),
-          color: colors.surfaceContainerHigh,
-          onSelected: (selection) {
-            if (selection is WeatherLocation) {
-              ref.read(selectedLocationProvider.notifier).state = selection;
-              ref.invalidate(weatherProvider);
-            } else if (selection == _HeaderAction.useCurrentLocation) {
-              _useCurrentLocation(context, ref);
-            } else if (selection == _HeaderAction.toggleSaved) {
-              ref.read(savedLocationsProvider.notifier).toggle(location);
-            }
-          },
-          itemBuilder: (context) => <PopupMenuEntry<Object>>[
-            if (savedLocations.isEmpty)
-              PopupMenuItem<Object>(
-                enabled: false,
-                child: Text(
-                  'No saved places yet',
-                  style: TextStyle(color: colors.onSurfaceVariant),
-                ),
-              )
-            else ...[
-              for (final city in savedLocations)
-                PopupMenuItem<Object>(
-                  value: city,
+    return SizedBox(
+      height: 48,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          _HeaderGlassSurface(
+            child: PopupMenuButton<Object>(
+              tooltip: 'Settings and saved places',
+              padding: EdgeInsets.zero,
+              iconSize: 21,
+              icon: const Icon(Icons.settings_rounded),
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: colors.onSurface,
+                fixedSize: const Size(48, 48),
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.padded,
+              ),
+              color: colors.surfaceContainerHigh,
+              onSelected: (selection) {
+                if (selection is WeatherLocation) {
+                  ref.read(selectedLocationProvider.notifier).state = selection;
+                  ref.invalidate(weatherProvider);
+                } else if (selection == _HeaderAction.useCurrentLocation) {
+                  _useCurrentLocation(context, ref);
+                } else if (selection == _HeaderAction.toggleSaved) {
+                  ref.read(savedLocationsProvider.notifier).toggle(location);
+                }
+              },
+              itemBuilder: (context) => <PopupMenuEntry<Object>>[
+                if (savedLocations.isEmpty)
+                  PopupMenuItem<Object>(
+                    enabled: false,
+                    child: Text('No saved places yet', style: TextStyle(color: colors.onSurfaceVariant)),
+                  )
+                else ...[
+                  for (final city in savedLocations)
+                    PopupMenuItem<Object>(
+                      value: city,
+                      child: Row(
+                        children: [
+                          const Icon(Icons.place_outlined, size: 18),
+                          const SizedBox(width: 10),
+                          Text(city.name),
+                        ],
+                      ),
+                    ),
+                ],
+                const PopupMenuDivider(),
+                const PopupMenuItem<Object>(
+                  value: _HeaderAction.useCurrentLocation,
                   child: Row(
                     children: [
-                      const Icon(Icons.place_outlined, size: 18),
-                      const SizedBox(width: 10),
-                      Text(city.name),
+                      Icon(Icons.my_location_rounded, size: 18),
+                      SizedBox(width: 10),
+                      Text('Use current location'),
                     ],
                   ),
                 ),
-            ],
-            const PopupMenuDivider(),
-            const PopupMenuItem<Object>(
-              value: _HeaderAction.useCurrentLocation,
-              child: Row(
-                children: [
-                  Icon(Icons.my_location_rounded, size: 18),
-                  SizedBox(width: 10),
-                  Text('Use current location'),
-                ],
-              ),
-            ),
-            PopupMenuItem<Object>(
-              value: _HeaderAction.toggleSaved,
-              child: Row(
-                children: [
-                  Icon(
-                    isSaved ? Icons.bookmark_remove_rounded : Icons.bookmark_add_outlined,
-                    size: 18,
+                PopupMenuItem<Object>(
+                  value: _HeaderAction.toggleSaved,
+                  child: Row(
+                    children: [
+                      Icon(isSaved ? Icons.bookmark_remove_rounded : Icons.bookmark_add_outlined, size: 18),
+                      const SizedBox(width: 10),
+                      Text(isSaved ? 'Remove saved place' : 'Save this place'),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  Text(isSaved ? 'Remove saved place' : 'Save this place'),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
           ),
-        ),
-      ],
+          _HeaderGlassSurface(
+            child: IconButton(
+              tooltip: 'Search city',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: colors.onSurface,
+                fixedSize: const Size(48, 48),
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.padded,
+              ),
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                barrierColor: Colors.black.withValues(alpha: 0.32),
+                builder: (_) => const _BlurredSheet(child: _CitySearchSheet()),
+              ),
+              icon: const Icon(Icons.search_rounded, size: 22),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Future<void> _useCurrentLocation(BuildContext context, WidgetRef ref) async {
     try {
       final enabled = await Geolocator.isLocationServiceEnabled();
-      if (!enabled) {
-        throw Exception('Turn on location services and try again.');
-      }
+      if (!enabled) throw Exception('Turn on location services and try again.');
       var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
+      if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
         throw Exception('Location permission was not granted.');
       }
       final location = await _resolveDeviceLocation();
@@ -2288,57 +2288,54 @@ class _CurrentWeatherHero extends StatelessWidget {
     final palette = _weatherPalette(current.weatherCode, current.isDay);
     final date = DateFormat('EEEE, d MMMM').format(current.time);
     final temperature = current.temperature.round();
-    final foreground = colors.onSurface;
+    final code = current.weatherCode;
+    final opacity = code == 0 || code == 1
+        ? (current.isDay ? 0.76 : 0.82)
+        : code == 2 || code == 3
+            ? 0.68
+            : (code >= 95 && code <= 99)
+                ? 0.62
+                : (code >= 51 && code <= 82) || code == 45 || code == 48
+                    ? 0.58
+                    : 0.70;
+    final temperatureColor = Color.lerp(
+      colors.onSurface,
+      palette.primary,
+      dark ? 0.38 : 0.30,
+    )!.withValues(alpha: opacity);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          SizedBox(
-            height: 50,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.location_on_rounded, size: 17, color: colors.primary),
-                    const SizedBox(width: 6),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 150),
-                      child: Text(
-                        location.name,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: foreground,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.55,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                Positioned(right: 0, child: _LocationHeader(location: location)),
-              ],
+          _LocationHeader(location: location),
+          const SizedBox(height: 13),
+          Text(
+            location.name,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: colors.onSurface,
+              fontSize: 23,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.65,
             ),
           ),
-          const SizedBox(height: 7),
+          const SizedBox(height: 3),
           Text(
             date,
             style: TextStyle(
-              color: colors.onSurfaceVariant.withValues(alpha: 0.9),
+              color: colors.onSurfaceVariant.withValues(alpha: 0.92),
               fontSize: 13,
               fontWeight: FontWeight.w500,
               letterSpacing: 0.15,
             ),
           ),
-          const SizedBox(height: 15),
+          const SizedBox(height: 2),
           SizedBox(
-            height: 190,
+            height: 194,
             width: double.infinity,
             child: Stack(
               alignment: Alignment.center,
@@ -2347,7 +2344,7 @@ class _CurrentWeatherHero extends StatelessWidget {
                   right: 12,
                   top: 17,
                   child: Opacity(
-                    opacity: 0.78,
+                    opacity: 0.76,
                     child: PulsarWeatherIcon(
                       weatherCode: current.weatherCode,
                       isDay: current.isDay,
@@ -2356,33 +2353,30 @@ class _CurrentWeatherHero extends StatelessWidget {
                     ),
                   ),
                 ),
-                Align(
-                  alignment: Alignment.center,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 480),
-                    switchInCurve: Curves.easeOut,
-                    switchOutCurve: Curves.easeIn,
-                    transitionBuilder: (child, animation) =>
-                        FadeTransition(opacity: animation, child: child),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '$temperature°',
-                        key: ValueKey(temperature),
-                        style: TextStyle(
-                          color: foreground.withValues(alpha: dark ? 0.94 : 0.88),
-                          fontSize: 148,
-                          height: 0.94,
-                          fontWeight: FontWeight.w300,
-                          letterSpacing: -10,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                          shadows: [
-                            Shadow(
-                              color: palette.glow.withValues(alpha: 0.28),
-                              blurRadius: 30,
-                            ),
-                          ],
-                        ),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 480),
+                  switchInCurve: Curves.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  transitionBuilder: (child, animation) =>
+                      FadeTransition(opacity: animation, child: child),
+                  child: FittedBox(
+                    key: ValueKey(temperature),
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '$temperature°',
+                      style: GoogleFonts.fraunces(
+                        color: temperatureColor,
+                        fontSize: 150,
+                        height: 0.98,
+                        fontWeight: FontWeight.w400,
+                        letterSpacing: -7.5,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        shadows: [
+                          Shadow(
+                            color: palette.glow.withValues(alpha: 0.24),
+                            blurRadius: 28,
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -2390,11 +2384,11 @@ class _CurrentWeatherHero extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 1),
           Text(
             weatherDescription(current.weatherCode),
             style: TextStyle(
-              color: foreground,
+              color: colors.onSurface,
               fontSize: 17,
               fontWeight: FontWeight.w600,
               letterSpacing: -0.2,
