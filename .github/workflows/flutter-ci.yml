@@ -68,6 +68,7 @@ jobs:
   build-android:
     name: Build Android APK
     runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
     needs: analyze-and-test
     steps:
       - name: Checkout
@@ -82,11 +83,77 @@ jobs:
       - name: Generate Android and Web platform scaffolding
         run: flutter create . --platforms=android,web
 
+      - name: Configure stable Android release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing GitHub Actions secret: ANDROID_KEYSTORE_BASE64" && exit 1)
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || (echo "Missing GitHub Actions secret: ANDROID_KEYSTORE_PASSWORD" && exit 1)
+          test -n "$ANDROID_KEY_ALIAS" || (echo "Missing GitHub Actions secret: ANDROID_KEY_ALIAS" && exit 1)
+          test -n "$ANDROID_KEY_PASSWORD" || (echo "Missing GitHub Actions secret: ANDROID_KEY_PASSWORD" && exit 1)
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/pasos-upload-key.jks
+          cat > android/key.properties <<EOF
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=app/pasos-upload-key.jks
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("android/app/build.gradle.kts")
+          source = path.read_text()
+          if 'applicationId = "com.example.weather_app"' not in source:
+              source = source.replace(
+                  'defaultConfig {',
+                  'defaultConfig {\\n        applicationId = "com.example.weather_app"',
+                  1,
+              )
+          if 'create("release")' not in source:
+              source = source.replace(
+                  '    buildTypes {',
+                  '''    signingConfigs {
+                  create("release") {
+                      keyAlias = keystoreProperties["keyAlias"] as String
+                      keyPassword = keystoreProperties["keyPassword"] as String
+                      storeFile = file(keystoreProperties["storeFile"] as String)
+                      storePassword = keystoreProperties["storePassword"] as String
+                  }
+              }
+
+              buildTypes {''',
+                  1,
+              )
+          source = source.replace(
+              'signingConfig = signingConfigs.getByName("debug")',
+              'signingConfig = signingConfigs.getByName("release")',
+          )
+          source = source.replace(
+              'import org.jetbrains.kotlin.gradle.dsl.JvmTarget',
+              'import org.jetbrains.kotlin.gradle.dsl.JvmTarget\\nimport java.util.Properties',
+          )
+          if 'val keystoreProperties = Properties()' not in source:
+              source = source.replace(
+                  'plugins {',
+                  '''import java.util.Properties
+
+          val keystoreProperties = Properties()
+          val keystorePropertiesFile = rootProject.file("key.properties")
+          keystoreProperties.load(keystorePropertiesFile.inputStream())
+
+          plugins {''',
+                  1,
+              )
+          path.write_text(source)
+          PY
+
       - name: Resolve dependencies
         run: flutter pub get
 
       - name: Build APK
-        run: flutter build apk --release --tree-shake-icons
+        run: flutter build apk --release --build-number "$GITHUB_RUN_NUMBER" --tree-shake-icons
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
