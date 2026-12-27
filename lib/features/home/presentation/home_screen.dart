@@ -260,18 +260,23 @@ class _WeatherBackdrop extends StatelessWidget {
                 shaderCallback: (bounds) => const LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Colors.white, Colors.white, Colors.transparent],
-                  stops: [0.0, 0.34, 1.0],
+                  colors: [
+                    Colors.white,
+                    Colors.white.withValues(alpha: 0.82),
+                    Colors.white.withValues(alpha: 0.24),
+                    Colors.transparent,
+                  ],
+                  stops: [0.0, 0.18, 0.62, 1.0],
                 ).createShader(bounds),
                 child: BackdropFilter(
                   filter: ui.ImageFilter.blur(
-                    sigmaX: 30,
-                    sigmaY: 30,
+                    sigmaX: 24,
+                    sigmaY: 24,
                     tileMode: TileMode.clamp,
                   ),
                   child: ColoredBox(
                     color: (isDark ? const Color(0xFF07111D) : const Color(0xFFFFF8EC))
-                        .withValues(alpha: 0.30),
+                        .withValues(alpha: 0.22),
                   ),
                 ),
               ),
@@ -411,7 +416,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   color: Theme.of(context).colorScheme.primary,
                   child: CustomScrollView(
                     physics: const BouncingScrollPhysics(
-                      decelerationRate: ScrollDecelerationRate.normal,
+                      decelerationRate: ScrollDecelerationRate.fast,
                       parent: AlwaysScrollableScrollPhysics(),
                     ),
                     slivers: [
@@ -737,6 +742,17 @@ class _LocationHeader extends ConsumerWidget {
                 tapTargetSize: MaterialTapTargetSize.padded,
               ),
               color: colors.surfaceContainerHigh,
+              surfaceTintColor: colors.surface,
+              elevation: 14,
+              shadowColor: Colors.black.withValues(alpha: 0.20),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+                side: BorderSide(
+                  color: colors.outlineVariant.withValues(alpha: 0.42),
+                  width: 0.7,
+                ),
+              ),
+              offset: const Offset(0, 10),
               onSelected: (selection) {
                 if (selection is WeatherLocation) {
                   ref.read(selectedLocationProvider.notifier).state = selection;
@@ -2443,17 +2459,31 @@ class _CurrentWeatherHero extends StatelessWidget {
         children: [
           _LocationHeader(location: location),
           const SizedBox(height: 6),
-          Text(
-            location.name,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.poppins(
-              color: colors.onSurface,
-              fontSize: 22,
-              fontWeight: FontWeight.w600,
-              letterSpacing: -0.45,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.location_on_rounded,
+                size: 19,
+                color: colors.onSurface.withValues(alpha: 0.78),
+              ),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  location.name,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    color: colors.onSurface,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.45,
+                  ),
+                ),
+              ),
+            ],
           ),
           SizedBox(
             height: 210,
