@@ -179,12 +179,12 @@ ThemeData _weatherReactiveTheme(
   bool isDay = true,
 }) {
   if (current == null && weatherCode == null) return base;
+  final dark = base.brightness == Brightness.dark;
   final palette = _weatherPalette(
     current?.weatherCode ?? weatherCode!,
     current?.isDay ?? isDay,
     dark: dark,
   );
-  final dark = base.brightness == Brightness.dark;
   final original = base.colorScheme;
   // Anchor every surface to the same weather-tinted horizon used by the
   // backdrop, then vary only its brightness. This keeps every card in one
