@@ -23,8 +23,8 @@ class WeatherService {
       : _dio = dio ?? Dio(
           BaseOptions(
             baseUrl: 'https://api.open-meteo.com/v1',
-            connectTimeout: const Duration(seconds: 30),
-            receiveTimeout: const Duration(seconds: 45),
+            connectTimeout: const Duration(seconds: 12),
+            receiveTimeout: const Duration(seconds: 20),
           ),
         );
 
@@ -49,7 +49,7 @@ class WeatherService {
             (status != null && status >= 500 && status <= 599);
         if (!retryable || attempt == 2) rethrow;
         // Back off between attempts to avoid hammering a slow or rate-limited API.
-        await Future<void>.delayed(Duration(seconds: attempt == 0 ? 2 : 4));
+        await Future<void>.delayed(Duration(milliseconds: attempt == 0 ? 450 : 1100));
       }
     }
     throw StateError('Weather request failed without a response.');
@@ -59,6 +59,23 @@ class WeatherService {
     required double latitude,
     required double longitude,
   }) async {
+    // Start the supplementary AQI request immediately so it overlaps the
+    // forecast request instead of adding its full latency afterward.
+    final airQualityRequest = _dio.get<Map<String, dynamic>>(
+      'https://air-quality-api.open-meteo.com/v1/air-quality',
+      options: Options(
+        connectTimeout: const Duration(seconds: 7),
+        receiveTimeout: const Duration(seconds: 7),
+      ),
+      queryParameters: {
+        'latitude': latitude,
+        'longitude': longitude,
+        'current': 'pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,european_aqi,us_aqi',
+        'hourly': 'pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,european_aqi,us_aqi',
+        'timezone': 'auto',
+        'forecast_days': 2,
+      },
+    );
     final response = await _requestForecast({
         'latitude': latitude,
         'longitude': longitude,
@@ -103,21 +120,7 @@ class WeatherService {
     // Air quality is supplementary and must never break the main forecast.
     AirQuality? airQuality;
     try {
-      final airResponse = await _dio.get<Map<String, dynamic>>(
-        'https://air-quality-api.open-meteo.com/v1/air-quality',
-        options: Options(
-          connectTimeout: const Duration(seconds: 8),
-          receiveTimeout: const Duration(seconds: 8),
-        ),
-        queryParameters: {
-          'latitude': latitude,
-          'longitude': longitude,
-          'current': 'pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,european_aqi,us_aqi',
-          'hourly': 'pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,european_aqi,us_aqi',
-          'timezone': 'auto',
-          'forecast_days': 5,
-        },
-      );
+      final airResponse = await airQualityRequest;
       final airData = airResponse.data;
       if (airData != null && airData['current'] is Map) {
         final airHourly = <AirQualityHour>[];
