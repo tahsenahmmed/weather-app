@@ -1226,7 +1226,7 @@ class _WeatherWarningLine extends StatelessWidget {
 
     final eventTime = storm?.time ?? rain?.time;
     final detail = eventTime == null
-        ? 'Current temperature is ${current.temperature.round()}°C'
+        ? 'Current temperature is ${formatTemperature(context, current.temperature)}'
         : 'Expected around ${DateFormat('h a').format(eventTime)}';
     final colors = Theme.of(context).colorScheme;
 
@@ -1670,84 +1670,6 @@ class _AirPollutionCard extends StatelessWidget {
   }
 }
 
-class _AirPollutantGrid extends StatelessWidget {
-  const _AirPollutantGrid({required this.airQuality});
-
-  final AirQuality? airQuality;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    const pollutants = <(String, String)>[
-      ('pm2_5', 'PM2.5'),
-      ('pm10', 'PM10'),
-      ('ozone', 'Ozone'),
-      ('nitrogen_dioxide', 'NO₂'),
-      ('sulphur_dioxide', 'SO₂'),
-      ('carbon_monoxide', 'CO'),
-    ];
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth < 360 ? 2 : 3;
-        return GridView.count(
-          crossAxisCount: columns,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 8,
-          mainAxisSpacing: 8,
-          childAspectRatio: 2.25,
-          children: [
-            for (final item in pollutants)
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: colors.surfaceContainerLow,
-                  border: Border.all(
-                    color: colors.outlineVariant.withValues(
-                      alpha: Theme.of(context).brightness == Brightness.dark ? 0.22 : 0.72,
-                    ),
-                  ),
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      item.$2,
-                      style: TextStyle(
-                        color: colors.onSurfaceVariant,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      airQuality?.values[item.$1] == null
-                          ? '—'
-                          : '${airQuality!.values[item.$1]!.toStringAsFixed(1)} µg/m³',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: colors.onSurface,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
 class _AirPollutionDetails extends StatelessWidget {
   const _AirPollutionDetails({
     required this.airQuality,
@@ -2125,7 +2047,7 @@ class _CurrentWeatherHero extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final palette = _weatherPalette(current.weatherCode, current.isDay);
-    final temperature = current.temperature.round();
+    final temperature = formatTemperature(context, current.temperature, withUnit: false);
     final code = current.weatherCode;
     final opacity = code == 0 || code == 1
         ? (current.isDay ? 0.76 : 0.82)
@@ -2233,7 +2155,7 @@ class _CurrentWeatherHero extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Feels like ${current.apparentTemperature.round()}°',
+            'Feels like ${formatTemperature(context, current.apparentTemperature)}',
             style: TextStyle(
               color: colors.onSurfaceVariant.withValues(alpha: 0.92),
               fontSize: 13,
@@ -2814,7 +2736,7 @@ class _HourlyCardState extends State<_HourlyCard> {
                                 ),
                               ),
                               Text(
-                                '${item.temperature.round()}°',
+                                formatTemperature(context, item.temperature, withUnit: false),
                                 style: theme.textTheme.titleLarge?.copyWith(
                                   color: theme.colorScheme.onSurface,
                                   fontWeight: FontWeight.w600,
@@ -3414,14 +3336,14 @@ class _DailyCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 14),
                     Text(
-                      '${items[i].minTemperature.round()}°',
+                      formatTemperature(context, items[i].minTemperature, withUnit: false),
                       style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                     const SizedBox(width: 12),
                     SizedBox(
                       width: 38,
                       child: Text(
-                        '${items[i].maxTemperature.round()}°',
+                        formatTemperature(context, items[i].maxTemperature, withUnit: false),
                         textAlign: TextAlign.end,
                         style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                       ),
@@ -3665,7 +3587,7 @@ class _WeatherDetailsPage extends StatelessWidget {
                     const SizedBox(height: 22),
                     Row(children: [
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${current.temperature.round()}°', style: TextStyle(color: c.onSurface, fontSize: 76, height: 0.95, fontWeight: FontWeight.w200, letterSpacing: -5)),
+                        Text(formatTemperature(context, current.temperature, withUnit: false), style: TextStyle(color: c.onSurface, fontSize: 76, height: 0.95, fontWeight: FontWeight.w200, letterSpacing: -5)),
                         const SizedBox(height: 8),
                         Text(weatherDescription(current.weatherCode), style: TextStyle(color: c.onSurface, fontSize: 17, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 4),
@@ -3677,7 +3599,7 @@ class _WeatherDetailsPage extends StatelessWidget {
                     Divider(color: c.outlineVariant.withValues(alpha: 0.5)),
                     const SizedBox(height: 12),
                     Row(children: [
-                      Expanded(child: _DetailsHeroStat(icon: Icons.thermostat_rounded, label: 'FEELS LIKE', value: '${current.apparentTemperature.round()}°')),
+                      Expanded(child: _DetailsHeroStat(icon: Icons.thermostat_rounded, label: 'FEELS LIKE', value: formatTemperature(context, current.apparentTemperature))),
                       Container(width: 1, height: 38, color: c.outlineVariant),
                       const SizedBox(width: 16),
                       Expanded(child: _DetailsHeroStat(icon: Icons.air_rounded, label: 'AIR QUALITY', value: aqi?.round().toString() ?? '—', subtitle: aqiLabel)),
@@ -3781,9 +3703,9 @@ class _DetailsGrid extends StatelessWidget {
 
     final metrics = switch (section) {
       _DetailsGroup.comfort => <(String, String, String, IconData)>[
-        ('Feels like', '${current.apparentTemperature.round()}°', 'Perceived temperature', Icons.thermostat_rounded),
+        ('Feels like', formatTemperature(context, current.apparentTemperature), 'Perceived temperature', Icons.thermostat_rounded),
         ('Humidity', '${current.humidity}%', 'Relative moisture in the air', Icons.water_drop_outlined),
-        ('Dew point', value('dew_point_2m', '°'), 'When air becomes saturated', Icons.grain_rounded),
+        ('Dew point', formatTemperature(context, current.value('dew_point_2m')), 'When air becomes saturated', Icons.grain_rounded),
         ('UV index', value('uv_index', '', decimals: 1), 'Ultraviolet radiation strength', Icons.wb_sunny_outlined),
       ],
       _DetailsGroup.wind => <(String, String, String, IconData)>[
