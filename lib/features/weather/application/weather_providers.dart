@@ -119,3 +119,60 @@ final weatherProvider = FutureProvider<WeatherSnapshot>((ref) {
         longitude: location.longitude,
       );
 });
+
+
+class ThemeModeNotifier extends StateNotifier<ThemeMode> {
+  ThemeModeNotifier() : super(ThemeMode.system) {
+    _load();
+  }
+
+  static const _key = 'pasos_theme_mode';
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final value = prefs.getString(_key);
+    state = ThemeMode.values.firstWhere(
+      (mode) => mode.name == value,
+      orElse: () => ThemeMode.system,
+    );
+  }
+
+  Future<void> setMode(ThemeMode mode) async {
+    state = mode;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_key, mode.name);
+  }
+}
+
+final themeModeProvider =
+    StateNotifierProvider<ThemeModeNotifier, ThemeMode>((ref) {
+  return ThemeModeNotifier();
+});
+
+enum TemperatureUnit { celsius, fahrenheit }
+
+class TemperatureUnitNotifier extends StateNotifier<TemperatureUnit> {
+  TemperatureUnitNotifier() : super(TemperatureUnit.celsius) {
+    _load();
+  }
+
+  static const _key = 'pasos_temperature_unit';
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    state = prefs.getString(_key) == 'fahrenheit'
+        ? TemperatureUnit.fahrenheit
+        : TemperatureUnit.celsius;
+  }
+
+  Future<void> setUnit(TemperatureUnit unit) async {
+    state = unit;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_key, unit.name);
+  }
+}
+
+final temperatureUnitProvider =
+    StateNotifierProvider<TemperatureUnitNotifier, TemperatureUnit>((ref) {
+  return TemperatureUnitNotifier();
+});
