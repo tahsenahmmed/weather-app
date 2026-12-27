@@ -2219,7 +2219,7 @@ class _FloatingWeatherBar extends StatelessWidget {
               ),
             ),
           ),
-          ),
+        ),
         );
       },
     );
