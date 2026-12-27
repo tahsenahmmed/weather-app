@@ -3229,7 +3229,7 @@ class _HourlyDetailsSheet extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${item.temperature.round()}°',
+                          formatTemperature(context, item.temperature, withUnit: false),
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontSize: 48,
@@ -3240,7 +3240,7 @@ class _HourlyDetailsSheet extends StatelessWidget {
                         ),
                         const SizedBox(height: 5),
                         Text(
-                          'Feels like ${item.value('apparent_temperature').round()}°',
+                          'Feels like ${formatTemperature(context, item.value('apparent_temperature'))}',
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
                             fontSize: 12,
@@ -3418,12 +3418,12 @@ class _DailyDetailsSheet extends StatelessWidget {
                 const Icon(Icons.thermostat_rounded, color: Color(0xFFFFD98A), size: 28),
                 const SizedBox(width: 9),
                 Text(
-                  '${item.minTemperature.round()}°',
+                  formatTemperature(context, item.minTemperature, withUnit: false),
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 27, fontWeight: FontWeight.w300),
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  '${item.maxTemperature.round()}°',
+                  formatTemperature(context, item.maxTemperature, withUnit: false),
                   style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 38, fontWeight: FontWeight.w300),
                 ),
               ],
