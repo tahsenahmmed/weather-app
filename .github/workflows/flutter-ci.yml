@@ -86,8 +86,20 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
-      - name: Build APK
-        run: flutter build apk --release --build-number "$GITHUB_RUN_NUMBER" --tree-shake-icons
+      - name: Build APK (retry transient dependency throttling)
+        shell: bash
+        run: |
+          for attempt in 1 2 3 4; do
+            if flutter build apk --release --build-number "$GITHUB_RUN_NUMBER" --tree-shake-icons; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              delay=$((attempt * 30))
+              echo "Android build failed; retrying in ${delay}s (attempt $((attempt + 1))/4)."
+              sleep "$delay"
+            fi
+          done
+          exit 1
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
