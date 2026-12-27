@@ -2607,8 +2607,14 @@ Future<void> _showForecastPopup(
     ),
     builder: (sheetContext) {
       final colors = Theme.of(sheetContext).colorScheme;
-      final roundedTheme = Theme.of(sheetContext).copyWith(
-        fontFamily: GoogleFonts.nunito().fontFamily,
+      final baseTheme = Theme.of(sheetContext);
+      final roundedFont = GoogleFonts.nunito().fontFamily;
+      final roundedTheme = baseTheme.copyWith(
+        fontFamily: roundedFont,
+        textTheme: baseTheme.textTheme.apply(
+          fontFamily: roundedFont,
+          fontWeightDelta: 1,
+        ),
       );
       return Theme(
         data: roundedTheme,
