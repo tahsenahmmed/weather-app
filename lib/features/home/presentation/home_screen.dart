@@ -2600,13 +2600,9 @@ Future<void> _showForecastPopup(
         heightFactor: 0.86,
         child: ClipRRect(
           borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-          child: Theme(
-            data: Theme.of(sheetContext).copyWith(
-              textTheme: GoogleFonts.poppinsTextTheme(Theme.of(sheetContext).textTheme),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: DecoratedBox(
+          child: Material(
+            color: Colors.transparent,
+            child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
@@ -2642,7 +2638,6 @@ Future<void> _showForecastPopup(
                 ),
                 ],
                 ),
-              ),
             ),
           ),
         ),
