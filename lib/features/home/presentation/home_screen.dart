@@ -1025,13 +1025,19 @@ class _DayNightCycleCard extends StatefulWidget {
 }
 
 class _DayNightCycleCardState extends State<_DayNightCycleCard> {
-  bool _showMoon = false;
+  late final PageController _pageController;
+  int _page = 0;
 
-  void _handleSwipe(DragEndDetails details) {
-    final velocity = details.primaryVelocity ?? 0;
-    if (velocity.abs() < 80) return;
-    final next = velocity < 0;
-    if (next != _showMoon) setState(() => _showMoon = next);
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
   }
 
   @override
@@ -1072,91 +1078,101 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
         ? (time.difference(sunrise).inSeconds / sunset.difference(sunrise).inSeconds)
             .clamp(0.0, 1.0).toDouble()
         : 0.5;
+    final uv = widget.current.values['uv_index'];
+    final uvLabel = uv == null
+        ? 'Unavailable'
+        : uv < 3
+            ? 'Low'
+            : uv < 6
+                ? 'Moderate'
+                : uv < 8
+                    ? 'High'
+                    : uv < 11
+                        ? 'Very high'
+                        : 'Extreme';
 
-    return GestureDetector(
-      onHorizontalDragEnd: _handleSwipe,
-      child: _WeatherCard(
-        title: _showMoon ? 'MOON PHASE' : 'SUN POSITION',
-        child: SizedBox(
-          height: 116,
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 620),
-            reverseDuration: const Duration(milliseconds: 560),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            transitionBuilder: (child, animation) {
-              final slide = Tween<Offset>(
-                begin: Offset(_showMoon ? -0.10 : 0.10, 0),
-                end: Offset.zero,
-              ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
-              return FadeTransition(
-                opacity: animation,
-                child: SlideTransition(position: slide, child: child),
-              );
-            },
-            child: _showMoon
-                ? Row(
-                    key: const ValueKey('moon'),
+    return _WeatherCard(
+      title: _page == 1 ? 'MOON PHASE' : 'SUN POSITION',
+      child: SizedBox(
+        height: 116,
+        child: PageView(
+          controller: _pageController,
+          physics: const PageScrollPhysics(),
+          onPageChanged: (page) => setState(() => _page = page),
+          children: [
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox(
+                  height: 78,
+                  width: double.infinity,
+                  child: CustomPaint(
+                    painter: _SunArcPainter(
+                      progress: progress,
+                      trackColor: colors.outlineVariant.withValues(alpha: 0.72),
+                      sunColor: const Color(0xFFFFC45C),
+                      glowColor: const Color(0xFFFFC45C).withValues(alpha: 0.12),
+                    ),
+                  ),
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(sunrise == null ? 'Sunrise —' : DateFormat('h:mm a').format(sunrise),
+                        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10)),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(uv?.toStringAsFixed(1) ?? '—',
+                            style: TextStyle(color: colors.onSurface, fontSize: 13, fontWeight: FontWeight.w800)),
+                        Text('UV $uvLabel',
+                            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                    Text(sunset == null ? 'Sunset —' : DateFormat('h:mm a').format(sunset),
+                        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10)),
+                  ],
+                ),
+              ],
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 82,
+                  height: 82,
+                  child: CustomPaint(
+                    painter: _MoonPhasePainter(
+                      illumination: illumination,
+                      waxing: waxing,
+                      shadowColor: colors.surfaceContainerHighest,
+                      lightColor: const Color(0xFFF4E9C9),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(
-                        width: 82,
-                        height: 82,
-                        child: CustomPaint(
-                          painter: _MoonPhasePainter(
-                            illumination: illumination,
-                            waxing: waxing,
-                            shadowColor: colors.surfaceContainerHighest,
-                            lightColor: const Color(0xFFF4E9C9),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 18),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(phase, style: TextStyle(color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w600)),
-                            const SizedBox(height: 5),
-                            Text('${(illumination * 100).round()}% illuminated', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
-                          ],
-                        ),
-                      ),
-                      Icon(Icons.chevron_left_rounded, color: colors.onSurfaceVariant, size: 22),
-                    ],
-                  )
-                : Column(
-                    key: const ValueKey('sun'),
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(
-                        height: 88,
-                        width: double.infinity,
-                        child: CustomPaint(
-                          painter: _SunArcPainter(
-                            progress: progress,
-                            trackColor: colors.outlineVariant.withValues(alpha: 0.72),
-                            sunColor: const Color(0xFFFFC45C),
-                            glowColor: const Color(0xFFFFC45C).withValues(alpha: 0.12),
-                          ),
-                        ),
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(sunrise == null ? 'Sunrise —' : DateFormat('h:mm a').format(sunrise), style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)),
-                          Text(sunset == null ? 'Sunset —' : DateFormat('h:mm a').format(sunset), style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)),
-                        ],
-                      ),
+                      Text(phase, style: TextStyle(color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 5),
+                      Text('${(illumination * 100).round()}% illuminated',
+                          style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
                     ],
                   ),
-          ),
+                ),
+                Icon(Icons.chevron_left_rounded, color: colors.onSurfaceVariant, size: 22),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 }
+
 class _SunArcPainter extends CustomPainter {
   const _SunArcPainter({
     required this.progress,
