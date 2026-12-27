@@ -8,10 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../weather/data/geocoding_service.dart';
 import '../../weather/data/weather_location.dart';
 
 import '../../weather/application/weather_providers.dart';
@@ -255,40 +253,6 @@ class _WeatherBackdrop extends StatelessWidget {
   }
 }
 
-Future<WeatherLocation> _resolveDeviceLocation() async {
-  var permission = await Geolocator.checkPermission();
-  if (permission == LocationPermission.denied) {
-    permission = await Geolocator.requestPermission();
-  }
-  if (permission == LocationPermission.denied ||
-      permission == LocationPermission.deniedForever) {
-    throw Exception('Location permission was not granted.');
-  }
-  if (!await Geolocator.isLocationServiceEnabled()) {
-    throw Exception('Turn on location services and try again.');
-  }
-
-  final position = await Geolocator.getCurrentPosition(
-    locationSettings: const LocationSettings(
-      accuracy: LocationAccuracy.medium,
-      timeLimit: Duration(seconds: 15),
-    ),
-  );
-  try {
-    return await GeocodingService().reverseGeocode(
-      latitude: position.latitude,
-      longitude: position.longitude,
-    );
-  } catch (_) {
-    return WeatherLocation(
-      name: 'Current area',
-      country: '',
-      latitude: position.latitude,
-      longitude: position.longitude,
-    );
-  }
-}
-
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -297,7 +261,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  bool _startupLocationRequested = false;
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<double> _heroCollapse = ValueNotifier<double>(0);
 
@@ -315,26 +278,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     _scrollController.addListener(_handleScroll);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _requestStartupLocation();
-    });
-  }
-
-  Future<void> _requestStartupLocation() async {
-    if (_startupLocationRequested || !mounted) return;
-    _startupLocationRequested = true;
-    final initialSelection = ref.read(selectedLocationProvider);
-    try {
-      final location = await _resolveDeviceLocation();
-      if (!mounted || !identical(ref.read(selectedLocationProvider), initialSelection)) {
-        return;
-      }
-      ref.read(selectedLocationProvider.notifier).state = location;
-      ref.invalidate(weatherProvider);
-    } catch (_) {
-      // A denied permission or disabled location service must not block
-      // access to the last selected city or the weather dashboard.
-    }
   }
 
   @override
@@ -2067,7 +2010,7 @@ class _FloatingWeatherBar extends StatelessWidget {
         );
         final width = ui.lerpDouble(
           screenWidth - 40,
-          math.min(screenWidth - 48, 340),
+          math.min(screenWidth - 64, 288),
           settle,
         )!;
         final left = (screenWidth - width) / 2;
