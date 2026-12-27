@@ -1003,22 +1003,64 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
                   children: [
                     SizedBox(width: 76, height: 76, child: CustomPaint(painter: _MoonPhasePainter(illumination: illumination, waxing: waxing, shadowColor: colors.surfaceContainerHighest, lightColor: const Color(0xFFF4E9C9))),),
                     const SizedBox(width: 18),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Text(phase, style: TextStyle(color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 5),
-                      Text('${(illumination * 100).round()}% illuminated', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
-                    ],)),
-                    Icon(Icons.chevron_left_rounded, color: colors.onSurfaceVariant, size: 22),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            phase,
+                            style: TextStyle(
+                              color: colors.onSurface,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            '${(illumination * 100).round()}% illuminated',
+                            style: TextStyle(
+                              color: colors.onSurfaceVariant,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_left_rounded,
+                      color: colors.onSurfaceVariant,
+                      size: 22,
+                    ),
                   ],
                 )
               : Column(
                   key: const ValueKey('sun'),
                   children: [
                     SizedBox(height: 94, width: double.infinity, child: CustomPaint(painter: _SunArcPainter(progress: progress, trackColor: colors.outlineVariant.withValues(alpha: 0.72), sunColor: const Color(0xFFFFC45C), glowColor: const Color(0xFFFFC45C).withValues(alpha: 0.12))),),
-                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      Text(sunrise == null ? 'Sunrise —' : DateFormat('h:mm a').format(sunrise), style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)),
-                      Text(sunset == null ? 'Sunset —' : DateFormat('h:mm a').format(sunset), style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)),
-                    ]),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          sunrise == null
+                              ? 'Sunrise —'
+                              : DateFormat('h:mm a').format(sunrise),
+                          style: TextStyle(
+                            color: colors.onSurfaceVariant,
+                            fontSize: 11,
+                          ),
+                        ),
+                        Text(
+                          sunset == null
+                              ? 'Sunset —'
+                              : DateFormat('h:mm a').format(sunset),
+                          style: TextStyle(
+                            color: colors.onSurfaceVariant,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
         ),
