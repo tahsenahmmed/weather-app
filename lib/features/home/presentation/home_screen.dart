@@ -2022,6 +2022,13 @@ class _SolarShadowPainter extends CustomPainter {
       oldDelegate.blur != blur;
 }
 
+double _quadraticLerp(double start, double control, double end, double t) {
+  final inverse = 1 - t;
+  return inverse * inverse * start +
+      2 * inverse * t * control +
+      t * t * end;
+}
+
 class _FloatingWeatherBar extends StatelessWidget {
   const _FloatingWeatherBar({required this.current, required this.progress});
 
@@ -2138,16 +2145,14 @@ class _FloatingWeatherBar extends StatelessWidget {
                         ),
                       ),
                       Positioned(
-                        top: ui.lerpDouble(182, 13, t)! ,
-                        left: ui.lerpDouble(0, 78, t)!,
+                        // The condition takes a rightward quadratic arc as the
+                        // hero collapses, rather than sliding diagonally left.
+                        top: _quadraticLerp(182, 78, 13, t),
+                        left: _quadraticLerp(0, width * 0.68, 78, t),
                         right: ui.lerpDouble(0, 42, t)!,
                         height: ui.lerpDouble(24, 20, t)!,
                         child: Align(
-                          alignment: Alignment.lerp(
-                            Alignment.center,
-                            Alignment.centerLeft,
-                            t,
-                          )!,
+                          alignment: Alignment.centerLeft,
                           child: Text(
                             weatherDescription(current.weatherCode),
                             maxLines: 1,
