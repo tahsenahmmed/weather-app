@@ -1390,6 +1390,7 @@ class _WeatherConditionsCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(26),
       onTap: () => _showForecastPopup(context, current.weatherCode, details),
       child: _WeatherCard(
+        enablePopup: false,
         title: 'WEATHER CONDITIONS',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1544,6 +1545,7 @@ class _AirPollutionCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(27),
       onTap: () => _showForecastPopup(context, 0, details),
       child: _WeatherCard(
+        enablePopup: false,
         title: 'AIR QUALITY',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2807,7 +2809,7 @@ class _TemperatureTrendCardState extends State<_TemperatureTrendCard> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '${selected.temperature.round()}°',
+                formatTemperature(context, selected.temperature, withUnit: false),
                 style: TextStyle(
                   color: colors.onSurface,
                   fontSize: 38,
@@ -2950,7 +2952,7 @@ class _TemperatureTrendCardState extends State<_TemperatureTrendCard> {
                 ),
               ),
               Text(
-                '${minTemp.round()}° — ${maxTemp.round()}°',
+                '${formatTemperature(context, minTemp, withUnit: false)} — ${formatTemperature(context, maxTemp, withUnit: false)}',
                 style: TextStyle(
                   color: colors.onSurfaceVariant,
                   fontSize: 10,
@@ -3162,7 +3164,7 @@ class _HourlyDetailsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final metrics = <(String, String, IconData)>[
-      ('Feels like', '${item.value('apparent_temperature').round()}°', Icons.thermostat_outlined),
+      ('Feels like', formatTemperature(context, item.value('apparent_temperature')), Icons.thermostat_outlined),
       ('Humidity', '${item.value('relative_humidity_2m').round()}%', Icons.water_drop_outlined),
       ('Rain chance', '${item.precipitationProbability}%', Icons.umbrella_outlined),
       ('Wind', '${item.value('wind_speed_10m').round()} km/h', Icons.air_rounded),
