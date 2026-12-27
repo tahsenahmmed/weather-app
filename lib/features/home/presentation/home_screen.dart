@@ -2110,16 +2110,23 @@ class _FloatingWeatherBar extends StatelessWidget {
     return ValueListenableBuilder<double>(
       valueListenable: progress,
       builder: (context, rawProgress, _) {
-        final t = Curves.easeInOutQuart.transform(rawProgress);
+        // Keep the motion tied to the scroll position, but use one restrained
+        // easing curve for every property so the text and capsule travel as a
+        // single object instead of appearing to catch up with one another.
+        final t = Curves.easeInOutCubic.transform(rawProgress);
+        final settle = Curves.easeOutCubic.transform(
+          ((rawProgress - 0.48) / 0.48).clamp(0.0, 1.0),
+        );
         final width = ui.lerpDouble(screenWidth - 40, math.min(screenWidth - 36, 420), t)!;
         final left = (screenWidth - width) / 2;
         final top = ui.lerpDouble(statusTop + 89, statusTop + 8, t)!;
         final height = ui.lerpDouble(210, 58, t)!;
-        final shell = Curves.easeOutCubic.transform(
-          ((rawProgress - 0.12) / 0.78).clamp(0.0, 1.0),
-        );
+        final radius = ui.lerpDouble(8, 23, settle)!;
+        final horizontalPadding = ui.lerpDouble(2, 18, settle)!;
+        final surfaceOpacity = 0.92 * settle;
+        final textSize = ui.lerpDouble(174, 28, t)!;
         final conditionOpacity = Curves.easeOutCubic.transform(
-          ((rawProgress - 0.56) / 0.38).clamp(0.0, 1.0),
+          ((rawProgress - 0.60) / 0.34).clamp(0.0, 1.0),
         );
 
         return Positioned(
@@ -2128,84 +2135,109 @@ class _FloatingWeatherBar extends StatelessWidget {
           width: width,
           height: height,
           child: IgnorePointer(
-            ignoring: rawProgress < 0.96,
+            ignoring: rawProgress < 0.98,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(ui.lerpDouble(0, 24, shell)!),
-              child: Container(
-                  alignment: Alignment.center,
-                  padding: EdgeInsets.symmetric(horizontal: ui.lerpDouble(0, 18, shell)!),
-                  decoration: BoxDecoration(
-                    color: (dark ? const Color(0xFF101A27) : const Color(0xFFFFF7E9))
-                        .withValues(alpha: 0.76 * shell),
-                    borderRadius: BorderRadius.circular(ui.lerpDouble(0, 24, shell)!),
-                    border: Border.all(
-                      color: colors.onSurface.withValues(alpha: 0.07 * shell),
-                    ),
+              borderRadius: BorderRadius.circular(radius),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Color.lerp(
+                    Colors.transparent,
+                    dark ? const Color(0xFF111C2A) : const Color(0xFFFFFAF1),
+                    surfaceOpacity,
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        temperature,
-                        maxLines: 1,
-                        style: GoogleFonts.fraunces(
-                          color: colors.onSurface,
-                          fontSize: ui.lerpDouble(174, 29, t)!,
-                          height: 0.94,
-                          fontWeight: FontWeight.lerp(FontWeight.w400, FontWeight.w800, t),
-                          letterSpacing: ui.lerpDouble(-6, -1.1, t)!,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                          shadows: [
-                            Shadow(
-                              color: palette.glow.withValues(alpha: 0.24 * (1 - t)),
-                              blurRadius: ui.lerpDouble(28, 5, t)!,
-                            ),
-                          ],
-                        ),
-                      ),
-                      ClipRect(
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          widthFactor: conditionOpacity,
-                          child: Opacity(
-                            opacity: conditionOpacity,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const SizedBox(width: 12),
-                                Container(
-                                  width: 1,
-                                  height: 22,
-                                  color: colors.onSurface.withValues(alpha: 0.16),
-                                ),
-                                const SizedBox(width: 12),
-                                ConstrainedBox(
-                                  constraints: BoxConstraints(maxWidth: math.max(0, width - 150)),
-                                  child: Text(
-                                    weatherDescription(current.weatherCode),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: colors.onSurface.withValues(alpha: 0.92),
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Icon(
-                                  current.isDay ? Icons.wb_sunny_rounded : Icons.nightlight_round,
-                                  size: 17,
-                                  color: palette.primary,
+                  borderRadius: BorderRadius.circular(radius),
+                  border: Border.all(
+                    color: colors.onSurface.withValues(alpha: 0.075 * settle),
+                    width: 0.8,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: (dark ? 0.20 : 0.075) * settle),
+                      blurRadius: 22 * settle,
+                      offset: Offset(0, 7 * settle),
+                    ),
+                  ],
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+                  child: Center(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            temperature,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: GoogleFonts.fraunces(
+                              color: colors.onSurface,
+                              fontSize: textSize,
+                              height: 0.98,
+                              fontWeight: FontWeight.lerp(
+                                FontWeight.w400,
+                                FontWeight.w800,
+                                t,
+                              ),
+                              letterSpacing: ui.lerpDouble(-6, -1.0, t)!,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                              shadows: [
+                                Shadow(
+                                  color: palette.glow.withValues(alpha: 0.16 * (1 - t)),
+                                  blurRadius: ui.lerpDouble(20, 0, t)!,
                                 ),
                               ],
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                        ClipRect(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            widthFactor: conditionOpacity,
+                            child: Opacity(
+                              opacity: conditionOpacity,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const SizedBox(width: 11),
+                                  Container(
+                                    width: 1,
+                                    height: 20,
+                                    color: colors.onSurface.withValues(alpha: 0.14),
+                                  ),
+                                  const SizedBox(width: 11),
+                                  ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      maxWidth: math.max(0, width - 160),
+                                    ),
+                                    child: Text(
+                                      weatherDescription(current.weatherCode),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: colors.onSurface.withValues(alpha: 0.90),
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Icon(
+                                    current.isDay
+                                        ? Icons.wb_sunny_rounded
+                                        : Icons.nightlight_round,
+                                    size: 16,
+                                    color: palette.primary,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                ),
               ),
             ),
           ),
