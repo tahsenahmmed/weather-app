@@ -2120,7 +2120,7 @@ class _CurrentWeatherHero extends StatelessWidget {
                     key: ValueKey(temperature),
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      '$temperature',
+                      temperature,
                       textAlign: TextAlign.center,
                       style: GoogleFonts.fraunces(
                         color: temperatureColor,
