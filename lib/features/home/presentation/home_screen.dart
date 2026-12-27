@@ -850,7 +850,6 @@ class _SettingsSheet extends ConsumerWidget {
             Row(
               children: [
                 Expanded(child: Text('Settings', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700))),
-                IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
               ],
             ),
             const SizedBox(height: 22),
@@ -2601,14 +2600,6 @@ Future<void> _showForecastPopup(
                     alignment: Alignment.center,
                     children: [
                       Container(width: 38, height: 4, decoration: BoxDecoration(color: colors.onSurfaceVariant.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(8))),
-                      Positioned(
-                        right: 10,
-                        child: IconButton(
-                          tooltip: 'Close details',
-                          onPressed: () => Navigator.of(sheetContext).pop(),
-                          icon: const Icon(Icons.close_rounded),
-                        ),
-                      ),
                     ],
                   ),
                 ),
