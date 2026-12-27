@@ -147,28 +147,39 @@ ThemeData _weatherReactiveTheme(
   );
   final dark = base.brightness == Brightness.dark;
   final original = base.colorScheme;
-  Color tint(Color color, double amount) =>
-      Color.lerp(dark ? const Color(0xFF101B2B) : Colors.white, color, amount)!;
+  // Anchor every surface to the same weather-tinted horizon used by the
+  // backdrop, then vary only its brightness. This keeps every card in one
+  // coherent color family as the live weather palette changes.
+  final backdropBase = dark
+      ? const Color(0xFF080F1D)
+      : const Color(0xFFFFE5B7);
+  final horizonSurface = Color.lerp(
+    backdropBase,
+    palette.primary,
+    dark ? 0.54 : 0.34,
+  )!;
+  Color surfaceTone(double amount) =>
+      Color.lerp(horizonSurface, palette.deep, amount)!;
   final scheme = original.copyWith(
     primary: palette.primary,
     onPrimary: dark ? const Color(0xFF101522) : Colors.white,
-    primaryContainer: tint(palette.primary, dark ? 0.34 : 0.19),
+    primaryContainer: Color.lerp(horizonSurface, palette.primary, dark ? 0.22 : 0.16)!,
     onPrimaryContainer: dark ? Colors.white : palette.deep,
     secondary: palette.secondary,
     onSecondary: dark ? const Color(0xFF071522) : Colors.white,
-    secondaryContainer: tint(palette.secondary, dark ? 0.27 : 0.16),
+    secondaryContainer: Color.lerp(horizonSurface, palette.secondary, dark ? 0.20 : 0.14)!,
     onSecondaryContainer: dark ? Colors.white : palette.deep,
     tertiary: palette.tertiary,
     onTertiary: dark ? const Color(0xFF171321) : Colors.white,
-    tertiaryContainer: tint(palette.tertiary, dark ? 0.24 : 0.15),
+    tertiaryContainer: Color.lerp(horizonSurface, palette.tertiary, dark ? 0.18 : 0.12)!,
     onTertiaryContainer: dark ? Colors.white : palette.deep,
-    surface: tint(palette.deep, dark ? 0.46 : 0.105),
-    surfaceContainerLowest: tint(palette.deep, dark ? 0.30 : 0.055),
-    surfaceContainerLow: tint(palette.deep, dark ? 0.43 : 0.12),
-    surfaceContainer: tint(palette.deep, dark ? 0.53 : 0.17),
-    surfaceContainerHigh: tint(palette.deep, dark ? 0.62 : 0.22),
-    surfaceContainerHighest: tint(palette.deep, dark ? 0.70 : 0.28),
-    outlineVariant: Color.lerp(original.outlineVariant, palette.secondary, 0.42)!,
+    surface: surfaceTone(dark ? 0.16 : 0.08),
+    surfaceContainerLowest: surfaceTone(dark ? 0.23 : 0.12),
+    surfaceContainerLow: surfaceTone(dark ? 0.11 : 0.055),
+    surfaceContainer: surfaceTone(dark ? 0.07 : 0.025),
+    surfaceContainerHigh: surfaceTone(dark ? 0.025 : 0.008),
+    surfaceContainerHighest: Color.lerp(horizonSurface, palette.primary, dark ? 0.16 : 0.11)!,
+    outlineVariant: Color.lerp(original.outlineVariant, palette.secondary, 0.34)!,
   );
   return base.copyWith(
     colorScheme: scheme,
@@ -1235,7 +1246,7 @@ class _WeatherWarningLine extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.warning_amber_rounded, color: Color(0xFFE6A33E), size: 19),
+          Icon(Icons.warning_amber_rounded, color: colors.tertiary, size: 19),
           const SizedBox(width: 9),
           Expanded(
             child: Text.rich(
@@ -1280,7 +1291,7 @@ class _RainTimelineCard extends StatelessWidget {
       title: 'RAIN OUTLOOK · NEXT 12 HOURS',
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.water_drop_outlined, color: Color(0xFF9EDBFF), size: 22),
+          Icon(Icons.water_drop_outlined, color: Theme.of(context).colorScheme.secondary, size: 22),
           const SizedBox(width: 9),
           Expanded(child: Text(
             firstRain == null ? 'No significant rain expected'
@@ -1289,7 +1300,7 @@ class _RainTimelineCard extends StatelessWidget {
           ),),
           Text(
             '$peak% peak',
-            style: const TextStyle(color: Color(0xFF9EDBFF), fontSize: 12),
+            style: TextStyle(color: Theme.of(context).colorScheme.secondary, fontSize: 12, fontWeight: FontWeight.w700),
           ),
         ],),
         const SizedBox(height: 14),
@@ -1303,7 +1314,7 @@ class _RainTimelineCard extends StatelessWidget {
                   curve: Curves.easeOutCubic,
                   height: 34 * item.precipitationProbability / 100 + 3,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF8FD5FF).withValues(
+                    color: Theme.of(context).colorScheme.secondary.withValues(
                       alpha: 0.18 + 0.72 * item.precipitationProbability / 100,
                     ),
                     borderRadius: BorderRadius.circular(5),
@@ -2596,13 +2607,18 @@ Future<void> _showForecastPopup(
     ),
     builder: (sheetContext) {
       final colors = Theme.of(sheetContext).colorScheme;
-      return FractionallySizedBox(
-        heightFactor: 0.86,
-        child: ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-          child: Material(
-            color: Colors.transparent,
-            child: DecoratedBox(
+      final roundedTheme = Theme.of(sheetContext).copyWith(
+        fontFamily: GoogleFonts.nunito().fontFamily,
+      );
+      return Theme(
+        data: roundedTheme,
+        child: FractionallySizedBox(
+          heightFactor: 0.86,
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+            child: Material(
+              color: Colors.transparent,
+              child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
@@ -2638,6 +2654,7 @@ Future<void> _showForecastPopup(
                 ),
                 ],
                 ),
+              ),
             ),
           ),
         ),
@@ -3277,7 +3294,7 @@ class _HourlyDetailsSheet extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: Theme.of(context).colorScheme.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(15),
                     ),
                     child: Row(
@@ -3319,7 +3336,7 @@ class _DailyCard extends StatelessWidget {
         children: [
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0)
-              Divider(color: Colors.white.withValues(alpha: 0.10), height: 16),
+              Divider(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.42), height: 16),
             InkWell(
               borderRadius: BorderRadius.circular(12),
               onTap: () => _showForecastPopup(
@@ -3416,16 +3433,16 @@ class _DailyDetailsSheet extends StatelessWidget {
             const SizedBox(height: 16),
             Row(
               children: [
-                const Icon(Icons.thermostat_rounded, color: Color(0xFFFFD98A), size: 28),
+                Icon(Icons.thermostat_rounded, color: Theme.of(context).colorScheme.tertiary, size: 28),
                 const SizedBox(width: 9),
                 Text(
                   formatTemperature(context, item.minTemperature, withUnit: false),
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 27, fontWeight: FontWeight.w300),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 27, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(width: 12),
                 Text(
                   formatTemperature(context, item.maxTemperature, withUnit: false),
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 38, fontWeight: FontWeight.w300),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 38, fontWeight: FontWeight.w700),
                 ),
               ],
             ),
@@ -3493,7 +3510,7 @@ class _SunTimeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, color: const Color(0xFFFFD98A), size: 20),
+        Icon(icon, color: Theme.of(context).colorScheme.tertiary, size: 20),
         const SizedBox(width: 8),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
