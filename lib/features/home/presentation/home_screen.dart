@@ -594,15 +594,11 @@ class _EntranceMotionState extends State<_EntranceMotion>
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (context, constraints) {
-            final screenWidth = MediaQuery.sizeOf(context).width;
-        final cardWidth = constraints.maxWidth.isFinite
-            ? constraints.maxWidth
-            : screenWidth;
+      builder: (context, _) {
         // Keep entrance motion consistent across cards: a restrained rise
         // and fade avoids the alternating sideways movement that felt abrupt.
-        final beginOffset = const Offset(0, 0.045);
-        final beginScale = 0.985;
+        const beginOffset = Offset(0, 0.045);
+        const beginScale = 0.985;
         final motion = CurvedAnimation(
           parent: _controller,
           curve: Curves.easeOutCubic,
