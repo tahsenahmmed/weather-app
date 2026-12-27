@@ -2754,8 +2754,12 @@ Future<void> _showForecastPopup(
       );
       return Theme(
         data: roundedTheme,
-        child: FractionallySizedBox(
-          heightFactor: 0.86,
+        child: ConstrainedBox(
+          // Short detail cards stay compact; longer reports grow naturally
+          // until they reach the viewport limit, then scroll internally.
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.88,
+          ),
           child: ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
             child: Material(
@@ -2776,25 +2780,34 @@ Future<void> _showForecastPopup(
                     top: BorderSide(color: colors.primary.withValues(alpha: 0.34), width: 1.2),
                   ),
                 ),
-              child: Column(
-                children: [
-                SizedBox(
-                  height: 48,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Container(width: 38, height: 4, decoration: BoxDecoration(color: colors.onSurfaceVariant.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(8))),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),
-                    child: content,
-                  ),
-                ),
-                ],
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      height: 48,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Container(
+                            width: 38,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: colors.onSurfaceVariant.withValues(alpha: 0.35),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Flexible(
+                      fit: FlexFit.loose,
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),
+                        child: content,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
