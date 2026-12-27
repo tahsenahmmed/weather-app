@@ -430,6 +430,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           nextHour: snapshot.hourly.length > 1 ? snapshot.hourly[1] : null,
                         ),
                       ),
+                      const SizedBox(height: 14),
                       _EntranceMotion(
                         delay: const Duration(milliseconds: 108),
                         child: _AirPollutionCard(
@@ -1714,10 +1715,6 @@ class _AirPollutionDetails extends StatelessWidget {
                     ),
                   ),
                 ),
-                IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded),
-                ),
               ],
             ),
             Text(
@@ -2606,23 +2603,19 @@ Future<void> _showForecastPopup(
               ),
               child: Column(
                 children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-                  child: Row(
+                SizedBox(
+                  height: 48,
+                  child: Stack(
+                    alignment: Alignment.center,
                     children: [
-                      Container(
-                        width: 38,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: colors.onSurfaceVariant.withValues(alpha: 0.35),
-                          borderRadius: BorderRadius.circular(8),
+                      Container(width: 38, height: 4, decoration: BoxDecoration(color: colors.onSurfaceVariant.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(8))),
+                      Positioned(
+                        right: 10,
+                        child: IconButton(
+                          tooltip: 'Close details',
+                          onPressed: () => Navigator.of(sheetContext).pop(),
+                          icon: const Icon(Icons.close_rounded),
                         ),
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        tooltip: 'Close details',
-                        onPressed: () => Navigator.of(sheetContext).pop(),
-                        icon: const Icon(Icons.close_rounded),
                       ),
                     ],
                   ),
@@ -3405,11 +3398,6 @@ class _DailyDetailsSheet extends StatelessWidget {
                     ),
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Close',
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: Icon(Icons.close_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                ),
               ],
             ),
             Text(
@@ -3809,92 +3797,21 @@ class _WeatherCard extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final card = Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(30),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(colors.primary.withValues(alpha: dark ? 0.13 : 0.075), colors.surfaceContainerHigh),
-            colors.surfaceContainerHigh.withValues(alpha: 0.96),
-            Color.alphaBlend(colors.secondary.withValues(alpha: dark ? 0.075 : 0.045), colors.surfaceContainerLow),
-          ],
-          stops: const [0, 0.52, 1],
-        ),
-        border: Border.all(
-          color: colors.primary.withValues(alpha: dark ? 0.25 : 0.20),
-          width: 0.9,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: colors.primary.withValues(alpha: dark ? 0.13 : 0.075),
-            blurRadius: 30,
-            spreadRadius: -4,
-            offset: const Offset(0, 14),
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: dark ? 0.16 : 0.035),
-            blurRadius: 18,
-            offset: const Offset(0, 7),
-          ),
-        ],
+        color: colors.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(25),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.34), width: 0.8),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(29),
-        child: Stack(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(19, 18, 19, 19),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Positioned(
-              top: -64,
-              right: -48,
-              child: IgnorePointer(
-                child: Container(
-                  width: 164,
-                  height: 164,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [colors.primary.withValues(alpha: dark ? 0.13 : 0.09), Colors.transparent],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(21, 20, 21, 21),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 5,
-                        height: 15,
-                        decoration: BoxDecoration(
-                          color: colors.primary,
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: [BoxShadow(color: colors.primary.withValues(alpha: 0.35), blurRadius: 9)],
-                        ),
-                      ),
-                      const SizedBox(width: 9),
-                      Expanded(
-                        child: Text(
-                          title,
-                          style: TextStyle(
-                            color: colors.onSurfaceVariant.withValues(alpha: 0.92),
-                            fontSize: 10,
-                            letterSpacing: 1.35,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      if (enablePopup)
-                        Icon(Icons.north_east_rounded, size: 14, color: colors.onSurfaceVariant.withValues(alpha: 0.55)),
-                    ],
-                  ),
-                  const SizedBox(height: 19),
-                  child,
-                ],
-              ),
-            ),
+            Row(children: [
+              Expanded(child: Text(title, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
+              if (enablePopup) Icon(Icons.north_east_rounded, size: 14, color: colors.onSurfaceVariant.withValues(alpha: 0.55)),
+            ]),
+            const SizedBox(height: 17),
+            child,
           ],
         ),
       ),
