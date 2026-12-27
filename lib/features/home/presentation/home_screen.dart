@@ -2058,6 +2058,11 @@ class _FloatingWeatherBar extends StatelessWidget {
         final radius = ui.lerpDouble(8, 21, settle)!;
         final horizontalPadding = ui.lerpDouble(2, 9, settle)!;
         final textSize = ui.lerpDouble(174, 25, t)!;
+        // Keep the condition below the shrinking temperature until the
+        // temperature has enough room to sit beside it in the compact pill.
+        final conditionProgress = Curves.easeInOutCubic.transform(
+          ((rawProgress - 0.72) / 0.28).clamp(0.0, 1.0),
+        );
         final blurProgress = Curves.easeInOutCubic.transform(
           ((rawProgress - 0.12) / 0.88).clamp(0.0, 1.0),
         );
@@ -2106,7 +2111,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                       Align(
                         alignment: Alignment.lerp(
                           const Alignment(0, -0.30),
-                          const Alignment(-0.72, 0),
+                          const Alignment(-0.82, 0),
                           t,
                         )!,
                         child: Text(
@@ -2134,10 +2139,10 @@ class _FloatingWeatherBar extends StatelessWidget {
                         ),
                       ),
                       Positioned(
-                        top: ui.lerpDouble(174, 0, t)!,
-                        left: ui.lerpDouble(0, 82, t)!,
-                        right: ui.lerpDouble(0, 42, t)!,
-                        height: ui.lerpDouble(24, 20, t)!,
+                        top: ui.lerpDouble(174, 0, conditionProgress)!,
+                        left: ui.lerpDouble(0, 78, conditionProgress)!,
+                        right: ui.lerpDouble(0, 42, conditionProgress)!,
+                        height: ui.lerpDouble(24, 20, conditionProgress)!,
                         child: Align(
                           alignment: Alignment.lerp(
                             Alignment.center,
@@ -2152,13 +2157,13 @@ class _FloatingWeatherBar extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: colors.onSurface.withValues(alpha: 0.90),
-                              fontSize: ui.lerpDouble(17, 12, t)!,
+                              fontSize: ui.lerpDouble(17, 12, conditionProgress)!,
                               fontWeight: FontWeight.lerp(
                                 FontWeight.w600,
                                 FontWeight.w700,
-                                t,
+                                conditionProgress,
                               ),
-                              letterSpacing: ui.lerpDouble(-0.2, 0, t)!,
+                              letterSpacing: ui.lerpDouble(-0.2, 0, conditionProgress)!,
                             ),
                           ),
                         ),
