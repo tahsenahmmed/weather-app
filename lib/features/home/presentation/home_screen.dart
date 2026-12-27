@@ -2836,24 +2836,23 @@ class _HourlyWeatherIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The provider's is_day flag is hourly, not a property of the location's
-    // current conditions. Explicitly render lunar symbols for clear nights.
+    // Every condition gets the same square viewport so different icon
+    // compositions cannot shift the visual center of an hourly column.
+    final Widget visual;
     if (!isDay && (weatherCode == 0 || weatherCode == 1)) {
-      return Icon(Icons.nights_stay_rounded, size: size, color: color);
-    }
-    if (!isDay && weatherCode == 2) {
-      return SizedBox(
-        width: size,
-        height: size,
+      visual = Icon(Icons.nights_stay_rounded, size: size, color: color);
+    } else if (!isDay && weatherCode == 2) {
+      visual = SizedBox.square(
+        dimension: size,
         child: Stack(
           alignment: Alignment.center,
           children: [
             Positioned(
               top: 0,
-              right: 1,
+              right: 0,
               child: Icon(
                 Icons.nightlight_round,
-                size: size * 0.68,
+                size: size * 0.66,
                 color: color,
               ),
             ),
@@ -2869,16 +2868,21 @@ class _HourlyWeatherIcon extends StatelessWidget {
           ],
         ),
       );
+    } else {
+      visual = PulsarWeatherIcon(
+        weatherCode: weatherCode,
+        isDay: isDay,
+        size: size,
+        color: color,
+      );
     }
-    return PulsarWeatherIcon(
-      weatherCode: weatherCode,
-      isDay: isDay,
-      size: size,
-      color: color,
+
+    return SizedBox.square(
+      dimension: size,
+      child: Center(child: visual),
     );
   }
 }
-
 class _HourlyCard extends StatelessWidget {
   const _HourlyCard({required this.items});
 
@@ -3046,14 +3050,19 @@ class _HourlyCard extends StatelessWidget {
                 ),
               ),
               Positioned(
-                top: 29,
+                top: 24,
                 left: 0,
                 right: 0,
-                child: _HourlyWeatherIcon(
-                  weatherCode: item.weatherCode,
-                  isDay: item.isDay,
-                  size: 25,
-                  color: isCurrent ? colors.primary : colors.onSurface,
+                child: SizedBox(
+                  height: 34,
+                  child: Center(
+                    child: _HourlyWeatherIcon(
+                      weatherCode: item.weatherCode,
+                      isDay: item.isDay,
+                      size: 28,
+                      color: isCurrent ? colors.primary : colors.onSurface,
+                    ),
+                  ),
                 ),
               ),
               Positioned(
