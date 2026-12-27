@@ -2049,15 +2049,15 @@ class _FloatingWeatherBar extends StatelessWidget {
         );
         final width = ui.lerpDouble(
           screenWidth - 40,
-          math.min(screenWidth - 80, 248),
+          math.min(screenWidth - 88, 220),
           settle,
         )!;
         final left = (screenWidth - width) / 2;
         final top = ui.lerpDouble(statusTop + 89, statusTop + 8, t)!;
-        final height = ui.lerpDouble(210, 50, settle)!;
-        final radius = ui.lerpDouble(8, 23, settle)!;
-        final horizontalPadding = ui.lerpDouble(2, 12, settle)!;
-        final textSize = ui.lerpDouble(174, 28, t)!;
+        final height = ui.lerpDouble(210, 46, settle)!;
+        final radius = ui.lerpDouble(8, 21, settle)!;
+        final horizontalPadding = ui.lerpDouble(2, 9, settle)!;
+        final textSize = ui.lerpDouble(174, 25, t)!;
         // The condition label joins the temperature morph immediately;
         // it expands into place instead of fading in as a separate element.
         final conditionProgress = t;
@@ -2103,83 +2103,86 @@ class _FloatingWeatherBar extends StatelessWidget {
                   ),
                   child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-                  child: Center(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            temperature,
-                            maxLines: 1,
-                            softWrap: false,
-                            style: GoogleFonts.fraunces(
-                              color: colors.onSurface,
-                              fontSize: textSize,
-                              height: 0.98,
-                              fontWeight: FontWeight.lerp(
-                                FontWeight.w400,
-                                FontWeight.w800,
-                                t,
-                              ),
-                              letterSpacing: ui.lerpDouble(-6, -1.0, t)!,
-                              fontFeatures: const [FontFeature.tabularFigures()],
-                              shadows: [
-                                Shadow(
-                                  color: palette.glow.withValues(alpha: 0.16 * (1 - t)),
-                                  blurRadius: ui.lerpDouble(20, 0, t)!,
-                                ),
-                              ],
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Align(
+                        alignment: Alignment.center,
+                        child: Text(
+                          temperature,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: GoogleFonts.fraunces(
+                            color: colors.onSurface,
+                            fontSize: textSize,
+                            height: 0.98,
+                            fontWeight: FontWeight.lerp(
+                              FontWeight.w400,
+                              FontWeight.w800,
+                              t,
                             ),
+                            letterSpacing: ui.lerpDouble(-6, -1.0, t)!,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            shadows: [
+                              Shadow(
+                                color: palette.glow.withValues(alpha: 0.16 * (1 - t)),
+                                blurRadius: ui.lerpDouble(20, 0, t)!,
+                              ),
+                            ],
                           ),
                         ),
-                        ClipRect(
-                          child: Align(
+                      ),
+                      Align(
+                        alignment: Alignment.lerp(
+                          Alignment(0, 0.86),
+                          Alignment(0.72, 0),
+                          t,
+                        )!,
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            left: ui.lerpDouble(0, 86, t)!,
+                            right: ui.lerpDouble(0, 10, t)!,
+                            top: ui.lerpDouble(0, 1, t)!,
+                          ),
+                          child: Transform.scale(
+                            scale: ui.lerpDouble(1, 0.82, t)!,
                             alignment: Alignment.centerLeft,
-                            widthFactor: conditionProgress,
-                            child: Transform.translate(
-                              offset: Offset(7 * (1 - conditionProgress), 0),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const SizedBox(width: 11),
-                                  Container(
-                                    width: 1,
-                                    height: 20,
-                                    color: colors.onSurface.withValues(alpha: 0.14),
-                                  ),
-                                  const SizedBox(width: 11),
-                                  ConstrainedBox(
-                                    constraints: BoxConstraints(
-                                      maxWidth: math.max(0, width - 160),
-                                    ),
-                                    child: Text(
-                                      weatherDescription(current.weatherCode),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: colors.onSurface.withValues(alpha: 0.90),
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  PulsarWeatherIcon(
-                                    weatherCode: current.weatherCode,
-                                    isDay: current.isDay,
-                                    size: 23,
-                                    color: palette.primary,
-                                  ),
-                                ],
+                            child: Text(
+                              weatherDescription(current.weatherCode),
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: colors.onSurface.withValues(alpha: 0.90),
+                                fontSize: ui.lerpDouble(17, 12, t)!,
+                                fontWeight: FontWeight.lerp(
+                                  FontWeight.w600,
+                                  FontWeight.w700,
+                                  t,
+                                ),
+                                letterSpacing: ui.lerpDouble(-0.2, 0, t)!,
                               ),
                             ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Opacity(
+                          opacity: settle,
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 12),
+                            child: PulsarWeatherIcon(
+                              weatherCode: current.weatherCode,
+                              isDay: current.isDay,
+                              size: 20,
+                              color: palette.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
                 ),
               ),
             ),
@@ -2254,15 +2257,7 @@ class _CurrentWeatherHero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 1),
-          Text(
-            weatherDescription(current.weatherCode),
-            style: TextStyle(
-              color: colors.onSurface,
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              letterSpacing: -0.2,
-            ),
-          ),
+          const SizedBox(height: 26),
           const SizedBox(height: 6),
           Text(
             'Feels like ${formatTemperature(context, current.apparentTemperature)}',
