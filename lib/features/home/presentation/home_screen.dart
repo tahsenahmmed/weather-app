@@ -1148,8 +1148,10 @@ class _WeatherWarningLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final storm = items.where((item) => item.weatherCode >= 95).firstOrNull;
-    final rain = items.where((item) => item.precipitationProbability >= 80).firstOrNull;
+    final storms = items.where((item) => item.weatherCode >= 95).toList();
+    final heavyRain = items.where((item) => item.precipitationProbability >= 80).toList();
+    final storm = storms.isEmpty ? null : storms.first;
+    final rain = heavyRain.isEmpty ? null : heavyRain.first;
     final title = storm != null
         ? 'Thunderstorm possible'
         : rain != null
