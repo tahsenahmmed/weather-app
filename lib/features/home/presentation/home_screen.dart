@@ -2721,7 +2721,7 @@ class _WeatherScenePainter extends CustomPainter {
         );
         // Sparse, slow-moving sand motes add life to clear desert skies
         // without introducing a costly particle system.
-        paint.color = palette.glow.withValues(alpha: 0.20);
+        paint.color = const Color(0xFFFFE4B5).withValues(alpha: 0.20);
         for (var i = 0; i < 7; i++) {
           final x = (progress * size.width * 0.075 + i * size.width * 0.17) %
               size.width;
