@@ -136,6 +136,19 @@ class WeatherApp extends StatelessWidget {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       ),
+      tabBarTheme: TabBarThemeData(
+        dividerColor: Colors.transparent,
+        indicatorSize: TabBarIndicatorSize.tab,
+        indicator: BoxDecoration(
+          color: scheme.primary.withValues(alpha: dark ? 0.24 : 0.15),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        labelPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+        splashBorderRadius: BorderRadius.circular(18),
+        overlayColor: WidgetStatePropertyAll(
+          scheme.primary.withValues(alpha: 0.08),
+        ),
+      ),
       dividerTheme: DividerThemeData(
         color: scheme.outlineVariant.withValues(alpha: 0.55),
         thickness: 1,
