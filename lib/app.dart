@@ -164,7 +164,7 @@ class WeatherApp extends StatelessWidget {
           .apply(
             bodyColor: scheme.onSurface,
             displayColor: scheme.onSurface,
-            fontFamily: GoogleFonts.googleSans().fontFamily,
+            fontFamily: GoogleFonts.manrope().fontFamily,
           )
           .copyWith(
             displayLarge: (dark
@@ -187,7 +187,7 @@ class WeatherApp extends StatelessWidget {
                     ? Typography.material2021().white.headlineLarge
                     : Typography.material2021().black.headlineLarge)
                 ?.copyWith(
-              fontFamily: GoogleFonts.googleSans().fontFamily,
+              fontFamily: GoogleFonts.manrope().fontFamily,
               fontWeight: FontWeight.w600,
               letterSpacing: -0.5,
             ),
