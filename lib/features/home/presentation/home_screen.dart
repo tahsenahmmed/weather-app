@@ -3680,7 +3680,6 @@ class _DetailsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     String value(String key, String unit, {int decimals = 0}) {
       final raw = current.values[key];
       if (raw == null) return '—';
