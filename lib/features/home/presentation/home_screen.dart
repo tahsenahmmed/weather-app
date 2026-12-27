@@ -225,10 +225,12 @@ class _WeatherBackdrop extends StatelessWidget {
         ),
         Positioned.fill(
           child: IgnorePointer(
-            child: CustomPaint(
-              painter: _DuneLandscapePainter(
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: _DuneLandscapePainter(
                 palette: _weatherPalette(weatherCode, isDay),
                 isDay: isDay,
+                ),
               ),
             ),
           ),
@@ -237,9 +239,11 @@ class _WeatherBackdrop extends StatelessWidget {
           child: IgnorePointer(
             child: Opacity(
               opacity: isDay ? 0.40 : 0.31,
-              child: _WeatherScene(
-                weatherCode: weatherCode,
-                isDay: isDay,
+              child: RepaintBoundary(
+                child: _WeatherScene(
+                  weatherCode: weatherCode,
+                  isDay: isDay,
+                ),
               ),
             ),
           ),
@@ -248,7 +252,7 @@ class _WeatherBackdrop extends StatelessWidget {
           top: 0,
           left: 0,
           right: 0,
-          height: MediaQuery.paddingOf(context).top + 88,
+          height: MediaQuery.paddingOf(context).top + 116,
           child: IgnorePointer(
             child: ClipRect(
               child: ShaderMask(
@@ -257,17 +261,17 @@ class _WeatherBackdrop extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [Colors.white, Colors.white, Colors.transparent],
-                  stops: [0.0, 0.42, 1.0],
+                  stops: [0.0, 0.30, 1.0],
                 ).createShader(bounds),
                 child: BackdropFilter(
                   filter: ui.ImageFilter.blur(
-                    sigmaX: 13,
-                    sigmaY: 13,
+                    sigmaX: 21,
+                    sigmaY: 21,
                     tileMode: TileMode.clamp,
                   ),
                   child: ColoredBox(
                     color: (isDark ? const Color(0xFF07111D) : const Color(0xFFFFF8EC))
-                        .withValues(alpha: 0.10),
+                        .withValues(alpha: 0.17),
                   ),
                 ),
               ),
@@ -407,6 +411,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   color: Theme.of(context).colorScheme.primary,
                   child: CustomScrollView(
                     physics: const BouncingScrollPhysics(
+                      decelerationRate: ScrollDecelerationRate.normal,
                       parent: AlwaysScrollableScrollPhysics(),
                     ),
                     slivers: [
@@ -2414,7 +2419,6 @@ class _CurrentWeatherHero extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final palette = _weatherPalette(current.weatherCode, current.isDay);
-    final date = DateFormat('EEEE, d MMMM').format(current.time);
     final temperature = current.temperature.round();
     final code = current.weatherCode;
     final opacity = code == 0 || code == 1
@@ -2433,12 +2437,12 @@ class _CurrentWeatherHero extends StatelessWidget {
     )!.withValues(alpha: opacity);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 8, 20, 12),
+      padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 2, 20, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           _LocationHeader(location: location),
-          const SizedBox(height: 13),
+          const SizedBox(height: 6),
           Text(
             location.name,
             textAlign: TextAlign.center,
@@ -2451,17 +2455,6 @@ class _CurrentWeatherHero extends StatelessWidget {
               letterSpacing: -0.65,
             ),
           ),
-          const SizedBox(height: 3),
-          Text(
-            date,
-            style: TextStyle(
-              color: colors.onSurfaceVariant.withValues(alpha: 0.92),
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              letterSpacing: 0.15,
-            ),
-          ),
-          const SizedBox(height: 2),
           SizedBox(
             height: 210,
             width: double.infinity,
@@ -2474,19 +2467,6 @@ class _CurrentWeatherHero extends StatelessWidget {
                     current: current,
                     location: location,
                     dark: dark,
-                  ),
-                ),
-                Positioned(
-                  right: 0,
-                  top: 26,
-                  child: Opacity(
-                    opacity: 0.76,
-                    child: PulsarWeatherIcon(
-                      weatherCode: current.weatherCode,
-                      isDay: current.isDay,
-                      size: 76,
-                      color: dark ? Colors.white : palette.deep,
-                    ),
                   ),
                 ),
                 AnimatedSwitcher(
