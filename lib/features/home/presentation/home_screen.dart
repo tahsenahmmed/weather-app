@@ -221,7 +221,7 @@ class _WeatherBackdrop extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         AnimatedContainer(
-          duration: const Duration(milliseconds: 1400),
+          duration: const Duration(milliseconds: 1100),
           curve: Curves.easeInOutCubic,
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -400,7 +400,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       CustomScrollView(
                     controller: _scrollController,
                     physics: const BouncingScrollPhysics(
-                      decelerationRate: ScrollDecelerationRate.fast,
+                      decelerationRate: ScrollDecelerationRate.normal,
                       parent: AlwaysScrollableScrollPhysics(),
                     ),
                     slivers: [
@@ -529,7 +529,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     ],
                   ),
-                      const _ProgressiveStatusBlur(),
                       _FloatingWeatherBar(
                         current: snapshot.current,
                         progress: _heroCollapse,
@@ -571,7 +570,7 @@ class _EntranceMotionState extends State<_EntranceMotion>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 640),
+      duration: const Duration(milliseconds: 720),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -600,25 +599,10 @@ class _EntranceMotionState extends State<_EntranceMotion>
         final cardWidth = constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : screenWidth;
-        final isCompactCard = cardWidth < screenWidth * 0.72;
-        final direction = isCompactCard
-            ? (widget.delay.inMilliseconds ~/ 40).isEven
-                ? -1.0
-                : 1.0
-            : 0.0;
-        final travel = (cardWidth * 0.022).clamp(7.0, 13.0).toDouble();
-
-        // SlideTransition offsets are fractions of the child's own size.
-        // Dividing a vertical offset by the card width made full-width cards
-        // move only 1–3 px because their height is much smaller than width.
-        // Use a height-relative fraction vertically and a width-relative
-        // distance horizontally so both directions remain perceptible.
-        final beginOffset = isCompactCard
-            ? Offset(direction * travel / math.max(cardWidth, 1), 0)
-            : const Offset(0, 0.085);
-        final beginScale = (1 - (cardWidth / screenWidth) * 0.028)
-            .clamp(0.965, 0.982)
-            .toDouble();
+        // Keep entrance motion consistent across cards: a restrained rise
+        // and fade avoids the alternating sideways movement that felt abrupt.
+        final beginOffset = const Offset(0, 0.045);
+        final beginScale = 0.985;
         final motion = CurvedAnimation(
           parent: _controller,
           curve: Curves.easeOutCubic,
@@ -2058,80 +2042,6 @@ class _SolarShadowPainter extends CustomPainter {
       oldDelegate.blur != blur;
 }
 
-class _ProgressiveStatusBlur extends StatelessWidget {
-  const _ProgressiveStatusBlur();
-
-  @override
-  Widget build(BuildContext context) {
-    final topInset = MediaQuery.paddingOf(context).top;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final scrim = dark ? const Color(0xFF0D1A28) : const Color(0xFFF3F7FA);
-
-    // Each layer has a different blur strength and a shorter fade mask.
-    // Together they create a smooth blur falloff rather than one large,
-    // uniformly blurred slab across the hero.
-    const layers = <({double sigma, double from, double to})>[
-      (sigma: 1, from: 0.60, to: 1.00),
-      (sigma: 2, from: 0.45, to: 0.80),
-      (sigma: 4, from: 0.30, to: 0.65),
-      (sigma: 8, from: 0.15, to: 0.50),
-      (sigma: 16, from: 0.00, to: 0.35),
-    ];
-
-    return Positioned(
-      top: 0,
-      left: 0,
-      right: 0,
-      height: topInset + 72,
-      child: IgnorePointer(
-        child: ClipRect(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              for (final layer in layers)
-                ShaderMask(
-                  blendMode: BlendMode.dstIn,
-                  shaderCallback: (bounds) => LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: const [
-                      Colors.white,
-                      Colors.white,
-                      Colors.transparent,
-                    ],
-                    stops: [0, layer.from, layer.to],
-                  ).createShader(bounds),
-                  child: BackdropFilter(
-                    filter: ui.ImageFilter.blur(
-                      sigmaX: layer.sigma,
-                      sigmaY: layer.sigma,
-                      tileMode: TileMode.clamp,
-                    ),
-                    child: const ColoredBox(color: Colors.white),
-                  ),
-                ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      scrim.withValues(alpha: 0.80),
-                      scrim.withValues(alpha: 0.34),
-                      scrim.withValues(alpha: 0),
-                    ],
-                    stops: const [0, 0.58, 1],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _FloatingWeatherBar extends StatelessWidget {
   const _FloatingWeatherBar({required this.current, required this.progress});
 
@@ -2153,8 +2063,8 @@ class _FloatingWeatherBar extends StatelessWidget {
         // Keep the motion tied to the scroll position, but use one restrained
         // easing curve for every property so the text and capsule travel as a
         // single object instead of appearing to catch up with one another.
-        final t = Curves.easeInOutCubic.transform(rawProgress);
-        final settle = Curves.easeOutCubic.transform(
+        final t = Curves.easeInOutQuart.transform(rawProgress);
+        final settle = Curves.easeOutQuart.transform(
           ((rawProgress - 0.48) / 0.48).clamp(0.0, 1.0),
         );
         final width = ui.lerpDouble(screenWidth - 40, math.min(screenWidth - 36, 420), t)!;
