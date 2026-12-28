@@ -304,7 +304,7 @@ class _WeatherBackdrop extends StatelessWidget {
     final twilight = math.max(
       _twilightStrength(weatherTime, sunrise),
       _twilightStrength(weatherTime, sunset),
-    );
+    ).toDouble();
     final atmosphere = Color.lerp(
       rawAtmosphere,
       const Color(0xFFFFA45B),
@@ -1883,7 +1883,9 @@ class _AirPollutionCard extends StatelessWidget {
             const SizedBox(height: 14),
             LayoutBuilder(
               builder: (context, constraints) {
-                final position = ((value ?? 0).clamp(0, 350) / 350) * constraints.maxWidth;
+                final position =
+                    ((value ?? 0).clamp(0, 350) / 350).toDouble() *
+                    constraints.maxWidth;
                 return SizedBox(
                   height: 13,
                   child: Stack(
@@ -1906,10 +1908,9 @@ class _AirPollutionCard extends StatelessWidget {
                             : const Duration(milliseconds: 800),
                         curve: Curves.easeOutCubic,
                         builder: (context, x, marker) => Positioned(
-                          left: (x - 5).clamp(
-                            0.0,
-                            constraints.maxWidth - 10,
-                          ),
+                          left: (x - 5)
+                              .clamp(0.0, constraints.maxWidth - 10)
+                              .toDouble(),
                           top: -3,
                           child: marker!,
                         ),
@@ -2017,7 +2018,7 @@ class _AirPollutionDetails extends StatelessWidget {
       Color(0xFF795548),
     ];
 
-    const scaleWidths = [1, 1, 1, 1, 2, 1];    final marker = (value ?? 0).clamp(0, 350) / 350;
+    const scaleWidths = [1, 1, 1, 1, 2, 1];    final marker = ((value ?? 0).clamp(0, 350) / 350).toDouble();
 
     return SafeArea(
       child: Padding(
@@ -2069,10 +2070,9 @@ class _AirPollutionDetails extends StatelessWidget {
                           : const Duration(milliseconds: 800),
                       curve: Curves.easeOutCubic,
                       builder: (context, x, child) => Positioned(
-                        left: (x - 5).clamp(
-                          0.0,
-                          constraints.maxWidth - 10,
-                        ),
+                        left: (x - 5)
+                            .clamp(0.0, constraints.maxWidth - 10)
+                            .toDouble(),
                         top: -4,
                         child: child!,
                       ),
@@ -2700,13 +2700,13 @@ class _WeatherScenePainter extends CustomPainter {
       return;
     }
 
-    final windFactor = (windSpeed / 60).clamp(0.0, 1.0);
+    final windFactor = (windSpeed / 60).clamp(0.0, 1.0).toDouble();
     // Meteorological direction is where wind comes from, so negate its
     // horizontal component to move the cloud and precipitation downwind.
     final windSideways =
-        -math.sin(windDirection * math.pi / 180) * windFactor;
-    final drift = math.sin(progress * math.pi * 2) *
-        (3 + (windSpeed / 5).clamp(0.0, 8.0));
+        (-math.sin(windDirection * math.pi / 180) * windFactor).toDouble();
+    final drift = (math.sin(progress * math.pi * 2) *
+        (3 + (windSpeed / 5).clamp(0.0, 8.0))).toDouble();
     final cloudCenter = Offset(
       size.width * 0.79 + drift + windSideways * 8,
       size.height * 0.27,
@@ -2781,10 +2781,10 @@ class _WeatherScenePainter extends CustomPainter {
     }
 
     double pulse(double at) =>
-        (1 - (progress - at).abs() / 0.012).clamp(0.0, 1.0);
-    final flash = isStorm
+        (1 - (progress - at).abs() / 0.012).clamp(0.0, 1.0).toDouble();
+    final flash = (isStorm
         ? math.max(pulse(0.50), pulse(0.54) * 0.6)
-        : 0.0;
+        : 0.0).toDouble();
 
     paint.color = Colors.white.withValues(alpha: isDay ? 0.24 : 0.18);
     canvas.drawShadow(cloud, Colors.black.withValues(alpha: 0.08), 10, false);
