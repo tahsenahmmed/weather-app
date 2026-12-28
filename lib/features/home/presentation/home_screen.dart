@@ -2169,7 +2169,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                         ),
                       ),
                       Positioned(
-                        top: _quadraticLerp(182, 112, 13, t),
+                        top: _quadraticLerp(182, 112, 13, t) +
+                            ui.lerpDouble(0, 4, Curves.easeInOutCubic.transform(t))!,
                         left: ui.lerpDouble(0, 76, t)!,
                         right: ui.lerpDouble(0, 42, t)!,
                         height: ui.lerpDouble(25, 20, t)!,
