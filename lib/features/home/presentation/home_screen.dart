@@ -3913,119 +3913,298 @@ class _DailyCard extends StatelessWidget {
 
 class _DailyDetailsSheet extends StatelessWidget {
   const _DailyDetailsSheet({required this.item, required this.isToday});
+
   final DayForecast item;
   final bool isToday;
 
   @override
   Widget build(BuildContext context) {
-    DateTime? parse(String? value) => value == null ? null : DateTime.tryParse(value);
+    DateTime? parse(String? value) =>
+        value == null ? null : DateTime.tryParse(value);
+
     final sunrise = parse(item.sunrise);
     final sunset = parse(item.sunset);
     final colors = Theme.of(context).colorScheme;
     final metrics = <(String, String, IconData)>[
-      ('Rain chance', '${item.value('precipitation_probability_max').round()}%', Icons.umbrella_rounded),
-      ('Rain amount', '${item.value('precipitation_sum').toStringAsFixed(1)} mm', Icons.water_drop_rounded),
-      ('Max wind', '${item.value('wind_speed_10m_max').round()} km/h', Icons.air_rounded),
-      ('UV index', item.value('uv_index_max').toStringAsFixed(1), Icons.wb_sunny_rounded),
+      (
+        'Rain chance',
+        '${item.value('precipitation_probability_max').round()}%',
+        Icons.umbrella_rounded,
+      ),
+      (
+        'Rain amount',
+        '${item.value('precipitation_sum').toStringAsFixed(1)} mm',
+        Icons.water_drop_rounded,
+      ),
+      (
+        'Max wind',
+        '${item.value('wind_speed_10m_max').round()} km/h',
+        Icons.air_rounded,
+      ),
+      (
+        'UV index',
+        item.value('uv_index_max').toStringAsFixed(1),
+        Icons.wb_sunny_rounded,
+      ),
     ];
+
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 30),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(isToday ? 'DAILY OUTLOOK · TODAY' : 'DAILY OUTLOOK',
-            style: GoogleFonts.poppins(color: colors.primary, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.5),),
-          const SizedBox(height: 5),
-          Text(isToday ? 'Today' : DateFormat('EEEE, MMMM d').format(item.date),
-            style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 28, height: 1.1, fontWeight: FontWeight.w700, letterSpacing: -0.9),),
-          const SizedBox(height: 4),
-          Text(weatherDescription(item.weatherCode), style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w500)),
-          const SizedBox(height: 20),
-          Container(
-            width: double.infinity, padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(26),
-              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-                colors: [colors.primaryContainer.withValues(alpha: 0.82), colors.secondaryContainer.withValues(alpha: 0.48)],),
-              border: Border.all(color: colors.primary.withValues(alpha: 0.20)),),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                PulsarWeatherIcon(weatherCode: item.weatherCode, size: 50, color: colors.onSurface),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerRight,
-                      child: Text(formatTemperature(context, item.maxTemperature, withUnit: false),
-                        style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 54, height: 0.98, fontWeight: FontWeight.w600, letterSpacing: -2.5, fontFeatures: const [FontFeature.tabularFigures()]),),
-                    ),
-                    Text('DAYTIME HIGH', style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 0.8)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              isToday ? 'DAILY OUTLOOK · TODAY' : 'DAILY OUTLOOK',
+              style: GoogleFonts.poppins(
+                color: colors.primary,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.5,
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              isToday ? 'Today' : DateFormat('EEEE, MMMM d').format(item.date),
+              style: GoogleFonts.spaceGrotesk(
+                color: colors.onSurface,
+                fontSize: 28,
+                height: 1.1,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.9,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              weatherDescription(item.weatherCode),
+              style: GoogleFonts.poppins(
+                color: colors.onSurfaceVariant,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(26),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    colors.primaryContainer.withValues(alpha: 0.82),
+                    colors.secondaryContainer.withValues(alpha: 0.48),
                   ],
-                  ),
                 ),
-              ],),
-              const SizedBox(height: 18),
-              Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('LOW', style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1)),
-                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
-                      child: Text(formatTemperature(context, item.minTemperature),
-                        style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 20, fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()]),
-                      ),
-                    ),
-                  ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Text('HIGH', style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1)),
-                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerRight,
-                      child: Text(formatTemperature(context, item.maxTemperature),
-                        style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 20, fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()]),
-                      ),
-                    ),
-                  ],
-                  ),
-                ),
-              ],),
-              const SizedBox(height: 9),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Container(
-                  width: double.infinity,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [
-                      colors.secondary.withValues(alpha: 0.55),
-                      colors.primary,
-                      colors.tertiary,
-                    ],
-                  ),
+                border: Border.all(
+                  color: colors.primary.withValues(alpha: 0.20),
                 ),
               ),
-            ],),
-          ),
-          if (sunrise != null || sunset != null) ...[
-            const SizedBox(height: 14),
-            Container(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
-              decoration: BoxDecoration(color: colors.surfaceContainerLow, borderRadius: BorderRadius.circular(19),
-                border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.30)),),
-              child: Row(children: [
-                if (sunrise != null) Expanded(child: _SunTimeTile(label: 'Sunrise', time: sunrise, icon: Icons.wb_twilight_rounded)),
-                if (sunset != null) Expanded(child: _SunTimeTile(label: 'Sunset', time: sunset, icon: Icons.nights_stay_outlined)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      PulsarWeatherIcon(
+                        weatherCode: item.weatherCode,
+                        size: 50,
+                        color: colors.onSurface,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerRight,
+                              child: Text(
+                                formatTemperature(
+                                  context,
+                                  item.maxTemperature,
+                                  withUnit: false,
+                                ),
+                                style: GoogleFonts.spaceGrotesk(
+                                  color: colors.onSurface,
+                                  fontSize: 54,
+                                  height: 0.98,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: -2.5,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'DAYTIME HIGH',
+                              style: GoogleFonts.poppins(
+                                color: colors.onSurfaceVariant,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'LOW',
+                              style: GoogleFonts.poppins(
+                                color: colors.onSurfaceVariant,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1,
+                              ),
+                            ),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                formatTemperature(context, item.minTemperature),
+                                style: GoogleFonts.spaceGrotesk(
+                                  color: colors.onSurface,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w600,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              'HIGH',
+                              style: GoogleFonts.poppins(
+                                color: colors.onSurfaceVariant,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1,
+                              ),
+                            ),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerRight,
+                              child: Text(
+                                formatTemperature(context, item.maxTemperature),
+                                style: GoogleFonts.spaceGrotesk(
+                                  color: colors.onSurface,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w600,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 9),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      width: double.infinity,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            colors.secondary.withValues(alpha: 0.55),
+                            colors.primary,
+                            colors.tertiary,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (sunrise != null || sunset != null) ...[
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 14,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(19),
+                  border: Border.all(
+                    color: colors.outlineVariant.withValues(alpha: 0.30),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    if (sunrise != null)
+                      Expanded(
+                        child: _SunTimeTile(
+                          label: 'Sunrise',
+                          time: sunrise,
+                          icon: Icons.wb_twilight_rounded,
+                        ),
+                      ),
+                    if (sunset != null)
+                      Expanded(
+                        child: _SunTimeTile(
+                          label: 'Sunset',
+                          time: sunset,
+                          icon: Icons.nights_stay_outlined,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 22),
+            Text(
+              'DAY AT A GLANCE',
+              style: GoogleFonts.poppins(
+                color: colors.onSurfaceVariant,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.35,
+              ),
+            ),
+            const SizedBox(height: 11),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: 1.55,
+              children: [
+                for (final metric in metrics)
+                  _ForecastMetricTile(
+                    label: metric.$1,
+                    value: metric.$2,
+                    icon: metric.$3,
+                  ),
               ],
             ),
-          ),
           ],
-          const SizedBox(height: 22),
-          Text('DAY AT A GLANCE', style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.35)),
-          const SizedBox(height: 11),
-          GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1.55,
-            children: [for (final metric in metrics) _ForecastMetricTile(label: metric.$1, value: metric.$2, icon: metric.$3)],),
-        ],),
+        ),
       ),
     );
   }
