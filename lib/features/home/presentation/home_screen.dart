@@ -1,3 +1,5 @@
+// ignore_for_file: require_trailing_commas, prefer_const_constructors
+
 
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -888,8 +890,6 @@ class _EntranceMotionState extends State<_EntranceMotion>
   }
 }
 
-enum _HeaderAction { useCurrentLocation, toggleSaved, settings }
-
 class _HeaderGlassSurface extends StatelessWidget {
   const _HeaderGlassSurface({required this.child});
 
@@ -1453,7 +1453,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
               switchInCurve: Curves.easeOutCubic,
               transitionBuilder: (child, animation) => SizeTransition(
                 sizeFactor: animation,
-                axisAlignment: -1,
+                alignment: Alignment.topCenter,
                 child: FadeTransition(opacity: animation, child: child),
               ),
               child: _loading && _results.isEmpty
@@ -2024,7 +2024,7 @@ class _WeatherConditionsCard extends StatelessWidget {
           metric(
             icon: Icons.umbrella_outlined,
             label: 'RAIN · NEXT HOUR',
-            value: '${rain}%',
+            value: '$rain%',
             tint: const Color(0xFF55A8FF),
           ),
         ]),
@@ -2211,7 +2211,7 @@ class _WeatherAlertStrip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                chance == null ? '—' : '${chance}%',
+                chance == null ? '—' : '$chance%',
                 style: TextStyle(
                   color: colors.onSurface,
                   fontSize: 17,
