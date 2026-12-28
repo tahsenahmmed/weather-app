@@ -1238,7 +1238,7 @@ class _WeatherWarningLine extends StatelessWidget {
                   ),
                   TextSpan(
                     text: detail,
-                    style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w500),
+                    style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -2314,7 +2314,7 @@ class _CurrentWeatherHero extends StatelessWidget {
                     style: TextStyle(
                       color: colors.onSurfaceVariant.withValues(alpha: 0.92),
                       fontSize: 13,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -2974,7 +2974,7 @@ class _HourlyCard extends StatelessWidget {
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colors.onSurfaceVariant.withValues(alpha: 0.8),
                   fontSize: 10,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
@@ -3599,7 +3599,7 @@ class _WeatherPulsePainter extends CustomPainter {
             style: TextStyle(
               color: textColor,
               fontSize: 9,
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
             ),
           ),
           textDirection: ui.TextDirection.ltr,
