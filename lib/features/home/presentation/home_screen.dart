@@ -1250,7 +1250,8 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
             if (_results.isNotEmpty)
               SizedBox(
                 height: (MediaQuery.sizeOf(context).height - bottom - 260)
-                    .clamp(120.0, 280.0),
+                    .clamp(120.0, 280.0)
+                    .toDouble(),
                 child: ListView.builder(
                   shrinkWrap: true,
                   itemCount: _results.length,
@@ -1359,10 +1360,13 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
     return _WeatherCard(
       enablePopup: false,
       title: _page == 1 ? 'MOON PHASE' : 'SUN POSITION',
-      child: SizedBox(
-        height: 116,
-        child: PageView(
-          controller: _pageController,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: 116,
+            child: PageView(
+              controller: _pageController,
           physics: const PageScrollPhysics(),
           onPageChanged: (page) => setState(() => _page = page),
           children: [
@@ -1441,7 +1445,38 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
               ],
             ),
           ],
-        ),
+            ),
+          ),
+          const SizedBox(height: 5),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var page = 0; page < 2; page++)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () => _pageController.animateToPage(
+                      page,
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutCubic,
+                    ),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      width: _page == page ? 14 : 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: _page == page
+                            ? colors.primary
+                            : colors.onSurfaceVariant.withValues(alpha: 0.42),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
