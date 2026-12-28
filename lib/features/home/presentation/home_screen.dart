@@ -744,6 +744,7 @@ class _HeaderGlassSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return ClipRRect(
       borderRadius: BorderRadius.circular(100),
       child: BackdropFilter(
@@ -772,6 +773,7 @@ class _HeaderGlassPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
@@ -1737,13 +1739,13 @@ class _WeatherConditionsCard extends StatelessWidget {
     }) {
       return TweenAnimationBuilder<double>(
         key: ValueKey('weather-condition-metric-$index'),
-        tween: Tween<double>(begin: 0.86, end: 1),
-        duration: Duration(milliseconds: 520 + index * 65),
+        tween: Tween<double>(begin: 0.96, end: 1),
+        duration: Duration(milliseconds: 300 + index * 28),
         curve: Curves.easeOutCubic,
         builder: (context, progress, child) => Opacity(
           opacity: progress,
           child: Transform.translate(
-            offset: Offset(0, (1 - progress) * 18),
+            offset: Offset(0, (1 - progress) * 8),
             child: Transform.scale(
               scale: progress,
               alignment: Alignment.center,
@@ -1835,17 +1837,44 @@ class _WeatherConditionsCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        _InfoLine(
-          label: 'Wind direction',
-          value: '${current.value('wind_direction_10m').round()}°',
-        ),
-        _InfoLine(
-          label: 'Precipitation',
-          value: '${current.precipitation.toStringAsFixed(1)} mm',
-        ),
-        _InfoLine(
-          label: 'Pressure',
-          value: '${current.value('pressure_msl').round()} hPa',
+        LayoutBuilder(
+          builder: (context, constraints) {
+            const gap = 9.0;
+            final itemWidth = (constraints.maxWidth - gap) / 2;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                SizedBox(
+                  width: itemWidth,
+                  child: _ConditionMetric(
+                    icon: Icons.explore_outlined,
+                    label: 'WIND DIRECTION',
+                    value: '${current.value('wind_direction_10m').round()}°',
+                    tint: colors.secondary,
+                  ),
+                ),
+                SizedBox(
+                  width: itemWidth,
+                  child: _ConditionMetric(
+                    icon: Icons.grain_rounded,
+                    label: 'PRECIPITATION',
+                    value: '${current.precipitation.toStringAsFixed(1)} mm',
+                    tint: colors.primary,
+                  ),
+                ),
+                SizedBox(
+                  width: itemWidth,
+                  child: _ConditionMetric(
+                    icon: Icons.speed_rounded,
+                    label: 'PRESSURE',
+                    value: '${current.value('pressure_msl').round()} hPa',
+                    tint: colors.tertiary,
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ],
     );
@@ -3381,13 +3410,13 @@ Future<void> _showForecastPopup(
     opaque: false,
     barrierDismissible: true,
     barrierLabel: 'Close forecast details',
-    barrierColor: Colors.black.withValues(alpha: 0.48),
+    barrierColor: Colors.black.withValues(alpha: 0.32),
     transitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 500),
+        : const Duration(milliseconds: 320),
     reverseTransitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 380),
+        : const Duration(milliseconds: 260),
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
       final colors = roundedTheme.colorScheme;
       return Theme(
@@ -3456,8 +3485,8 @@ Future<void> _showForecastPopup(
         builder: (context, child) {
           final t = motion.value;
           final rect = Rect.lerp(origin, Offset.zero & size, t)!;
-          final pageMix = ((t - 0.30) / 0.50).clamp(0.0, 1.0).toDouble();
-          final cardMix = (1 - t / 0.35).clamp(0.0, 1.0).toDouble();
+          final pageMix = ((t - 0.18) / 0.42).clamp(0.0, 1.0).toDouble();
+          final cardMix = (1 - t / 0.30).clamp(0.0, 1.0).toDouble();
           final pageScale = (rect.width / size.width).clamp(0.01, 1.0);
           return Stack(
             children: [
@@ -4429,22 +4458,18 @@ class _BlurredSheet extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0.94, end: 1),
-          duration: const Duration(milliseconds: 360),
+      child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0.985, end: 1),
+          duration: const Duration(milliseconds: 320),
           curve: Curves.easeOutCubic,
           builder: (context, value, content) => Transform.translate(
-            offset: Offset((1 - value) * 18, (1 - value) * 26),
+            offset: Offset(0, (1 - value) * 8),
             child: Transform.scale(scale: value, alignment: Alignment.bottomCenter, child: content),
           ),
           child: ColoredBox(
             color: colors.surfaceContainerHigh,
             child: child,
           ),
-        ),
-      ),
     );
   }
 }
