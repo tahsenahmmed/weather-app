@@ -1938,7 +1938,7 @@ class _MoonPhasePainter extends CustomPainter {
     // A dark lunar disc underneath the illuminated portion keeps the phase
     // readable against both light and dark weather-card surfaces.
     canvas.drawPath(disc, Paint()..color = shadowColor);
-    final litWidth = (illumination * radius * 2).clamp(0.0, radius * 2);
+    final litWidth = (illumination * radius * 2).clamp(0.0, radius * 2).toDouble();
     if (litWidth > 0.5) {
       canvas.save();
       canvas.clipPath(disc);
