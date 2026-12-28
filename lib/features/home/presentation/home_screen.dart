@@ -1030,6 +1030,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                 if (savedLocations.isEmpty)
                   _MenuEntrance(
                     animation: _menuEntrance,
+                    start: 0,
                     child: MenuItemButton(
                       onPressed: null,
                       child: Text('No saved places yet', style: TextStyle(color: colors.onSurfaceVariant)),
