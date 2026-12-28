@@ -2608,11 +2608,11 @@ class _FloatingWeatherBar extends StatelessWidget {
                     ),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: Color.lerp(
-                          Colors.transparent,
-                          Theme.of(context).colorScheme.surfaceContainerHigh,
-                          glass,
-                        )!,
+                        // Keep the floating capsule visibly glass-like at
+                        // full collapse while leaving every other card opaque.
+                        color: Theme.of(context).colorScheme.surface.withValues(
+                          alpha: 0.38 * glass,
+                        ),
                         borderRadius: BorderRadius.circular(radius),
                         border: Border.all(
                           color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12 * glass),
