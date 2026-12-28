@@ -546,6 +546,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           nextHour: snapshot.hourly.length > 1 ? snapshot.hourly[1] : null,
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      _EntranceMotion(
+                        delay: const Duration(milliseconds: 125),
+                        child: _WeatherAlertStrip(
+                          items: snapshot.hourly,
+                          current: snapshot.current,
+                        ),
+                      ),
                       const SizedBox(height: 14),
                       _EntranceMotion(
                         delay: const Duration(milliseconds: 108),
@@ -1783,104 +1791,81 @@ class _WeatherConditionsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final rain = nextHour?.precipitationProbability;
-    Widget morphMetric({
+    final rain = nextHour?.precipitationProbability ??
+        current.value('precipitation_probability').round();
+
+    Widget metric({
       required IconData icon,
       required String label,
       required String value,
       required Color tint,
       double? directionDegrees,
-      required int index,
-    }) {
-      return TweenAnimationBuilder<double>(
-        key: ValueKey('weather-condition-metric-$index'),
-        tween: Tween<double>(begin: 0.96, end: 1),
-        duration: Duration(milliseconds: 300 + index * 28),
-        curve: Curves.easeOutCubic,
-        builder: (context, progress, child) => Opacity(
-          opacity: progress,
-          child: Transform.translate(
-            offset: Offset(0, (1 - progress) * 8),
-            child: Transform.scale(
-              scale: progress,
-              alignment: Alignment.center,
-              child: child,
-            ),
-          ),
-        ),
-        child: _ConditionMetric(
-          icon: icon,
-          label: label,
-          value: value,
-          tint: tint,
-          directionDegrees: directionDegrees,
-        ),
-      );
-    }
+    }) => _ConditionMetric(
+      icon: icon,
+      label: label,
+      value: value,
+      tint: tint,
+      directionDegrees: directionDegrees,
+    );
+
+    Widget metricGrid(List<Widget> children) => LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = 10.0;
+        final columns = constraints.maxWidth >= 340 ? 2 : 1;
+        final itemWidth = columns == 1
+            ? constraints.maxWidth
+            : (constraints.maxWidth - gap) / 2;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final child in children)
+              SizedBox(width: itemWidth, child: child),
+          ],
+        );
+      },
+    );
 
     final details = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Weather conditions', style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 8),
+        Text(
+          'Weather conditions',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 7),
         Text(
           'The moisture, airflow and precipitation shaping conditions outside.',
           style: TextStyle(color: colors.onSurfaceVariant, height: 1.45),
         ),
         const SizedBox(height: 18),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            const gap = 9.0;
-            final itemWidth = (constraints.maxWidth - gap) / 2;
-            return Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: [
-                SizedBox(
-                  width: itemWidth,
-                  child: morphMetric(
-                    icon: Icons.water_drop_outlined,
-                    label: 'DEW POINT',
-                    value: formatTemperature(context, current.value('dew_point_2m')),
-                    tint: colors.secondary,
-                    index: 0,
-                  ),
-                ),
-                SizedBox(
-                  width: itemWidth,
-                  child: morphMetric(
-                    icon: Icons.air_rounded,
-                    label: 'WIND',
-                    value: '${current.windSpeed.round()} km/h',
-                    tint: colors.primary,
-                    directionDegrees: current.value('wind_direction_10m'),
-                    index: 1,
-                  ),
-                ),
-                SizedBox(
-                  width: itemWidth,
-                  child: morphMetric(
-                    icon: Icons.water_outlined,
-                    label: 'HUMIDITY',
-                    value: '${current.humidity}%',
-                    tint: colors.tertiary,
-                    index: 2,
-                  ),
-                ),
-                SizedBox(
-                  width: itemWidth,
-                  child: morphMetric(
-                    icon: Icons.umbrella_outlined,
-                    label: 'RAIN · NEXT HOUR',
-                    value: rain == null ? '—' : '$rain%',
-                    tint: const Color(0xFF55A8FF),
-                    index: 3,
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
+        metricGrid([
+          metric(
+            icon: Icons.water_drop_outlined,
+            label: 'DEW POINT',
+            value: formatTemperature(context, current.value('dew_point_2m')),
+            tint: colors.secondary,
+          ),
+          metric(
+            icon: Icons.air_rounded,
+            label: 'WIND',
+            value: '${current.windSpeed.round()} km/h',
+            tint: colors.primary,
+            directionDegrees: current.value('wind_direction_10m'),
+          ),
+          metric(
+            icon: Icons.water_outlined,
+            label: 'HUMIDITY',
+            value: '${current.humidity}%',
+            tint: colors.tertiary,
+          ),
+          metric(
+            icon: Icons.umbrella_outlined,
+            label: 'RAIN · NEXT HOUR',
+            value: '${rain}%',
+            tint: const Color(0xFF55A8FF),
+          ),
+        ]),
         const SizedBox(height: 22),
         Text(
           'ADDITIONAL DETAILS',
@@ -1891,46 +1876,27 @@ class _WeatherConditionsCard extends StatelessWidget {
             letterSpacing: 1.1,
           ),
         ),
-        const SizedBox(height: 8),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            const gap = 9.0;
-            final itemWidth = (constraints.maxWidth - gap) / 2;
-            return Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: [
-                SizedBox(
-                  width: itemWidth,
-                  child: _ConditionMetric(
-                    icon: Icons.explore_outlined,
-                    label: 'WIND DIRECTION',
-                    value: '${current.value('wind_direction_10m').round()}°',
-                    tint: colors.secondary,
-                  ),
-                ),
-                SizedBox(
-                  width: itemWidth,
-                  child: _ConditionMetric(
-                    icon: Icons.grain_rounded,
-                    label: 'PRECIPITATION',
-                    value: '${current.precipitation.toStringAsFixed(1)} mm',
-                    tint: colors.primary,
-                  ),
-                ),
-                SizedBox(
-                  width: itemWidth,
-                  child: _ConditionMetric(
-                    icon: Icons.speed_rounded,
-                    label: 'PRESSURE',
-                    value: '${current.value('pressure_msl').round()} hPa',
-                    tint: colors.tertiary,
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
+        const SizedBox(height: 9),
+        metricGrid([
+          metric(
+            icon: Icons.explore_outlined,
+            label: 'WIND DIRECTION',
+            value: '${current.value('wind_direction_10m').round()}°',
+            tint: colors.secondary,
+          ),
+          metric(
+            icon: Icons.grain_rounded,
+            label: 'PRECIPITATION',
+            value: '${current.precipitation.toStringAsFixed(1)} mm',
+            tint: colors.primary,
+          ),
+          metric(
+            icon: Icons.speed_rounded,
+            label: 'PRESSURE',
+            value: '${current.value('pressure_msl').round()} hPa',
+            tint: colors.tertiary,
+          ),
+        ]),
       ],
     );
 
@@ -1938,56 +1904,172 @@ class _WeatherConditionsCard extends StatelessWidget {
       onTap: (sourceContext) =>
           _showForecastPopup(sourceContext, current.weatherCode, details),
       enablePopup: false,
-        title: 'WEATHER CONDITIONS',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: _ConditionMetric(
-                    icon: Icons.water_drop_outlined,
-                    label: 'DEW POINT',
-                    value: formatTemperature(context, current.value('dew_point_2m')),
-                    tint: colors.secondary,
+      title: 'WEATHER CONDITIONS',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const gap = 9.0;
+              final itemWidth = (constraints.maxWidth - gap) / 2;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  SizedBox(
+                    width: itemWidth,
+                    child: metric(
+                      icon: Icons.water_drop_outlined,
+                      label: 'DEW POINT',
+                      value: formatTemperature(
+                        context,
+                        current.value('dew_point_2m'),
+                      ),
+                      tint: colors.secondary,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: _ConditionMetric(
-                    icon: Icons.air_rounded,
-                    label: 'WIND',
-                    value: '${current.windSpeed.round()} km/h',
-                    tint: colors.primary,
-                    directionDegrees: current.value('wind_direction_10m'),
+                  SizedBox(
+                    width: itemWidth,
+                    child: metric(
+                      icon: Icons.air_rounded,
+                      label: 'WIND',
+                      value: '${current.windSpeed.round()} km/h',
+                      tint: colors.primary,
+                      directionDegrees: current.value('wind_direction_10m'),
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 9),
-            Row(
-              children: [
-                Expanded(
-                  child: _ConditionMetric(
-                    icon: Icons.water_outlined,
-                    label: 'HUMIDITY',
-                    value: '${current.humidity}%',
-                    tint: colors.tertiary,
+                  SizedBox(
+                    width: itemWidth,
+                    child: metric(
+                      icon: Icons.water_outlined,
+                      label: 'HUMIDITY',
+                      value: '${current.humidity}%',
+                      tint: colors.tertiary,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: _ConditionMetric(
-                    icon: Icons.umbrella_outlined,
-                    label: 'RAIN · NEXT HOUR',
-                    value: rain == null ? '—' : '$rain%',
-                    tint: const Color(0xFF55A8FF),
+                  SizedBox(
+                    width: itemWidth,
+                    child: metric(
+                      icon: Icons.umbrella_outlined,
+                      label: 'RAIN · NEXT HOUR',
+                      value: '${rain}%',
+                      tint: const Color(0xFF55A8FF),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WeatherAlertStrip extends StatelessWidget {
+  const _WeatherAlertStrip({required this.items, required this.current});
+
+  final List<HourForecast> items;
+  final CurrentWeather current;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final upcoming = items.where((item) => item.time.isAfter(current.time)).take(6);
+    final next = upcoming.isNotEmpty
+        ? upcoming.first
+        : (items.isNotEmpty ? items.first : null);
+    final hasNextHourChance =
+        next?.values.containsKey('precipitation_probability') ?? false;
+    final chance = hasNextHourChance
+        ? next!.precipitationProbability
+        : current.values.containsKey('precipitation_probability')
+            ? current.value('precipitation_probability').round()
+            : null;
+    final laterMax = upcoming.fold<int>(
+      chance ?? 0,
+      (highest, item) => math.max(highest, item.precipitationProbability),
+    );
+    final isStorm = current.weatherCode >= 95;
+    final isWetNow = current.weatherCode >= 51 &&
+        current.weatherCode <= 67 ||
+        current.weatherCode >= 80 && current.weatherCode <= 82;
+    final message = isStorm
+        ? 'Thunderstorm conditions are active.'
+        : isWetNow
+            ? 'Wet conditions are being reported now.'
+            : laterMax >= 60
+                ? 'Rain is likely within the next few hours.'
+                : laterMax >= 30
+                    ? 'A chance of showers is developing.'
+                    : 'No significant rain is expected soon.';
+    final tint = isStorm || laterMax >= 60
+        ? const Color(0xFFE6A34A)
+        : const Color(0xFF55A8FF);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(
+          tint.withValues(alpha: 0.075),
+          colors.surface,
         ),
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(
+          color: tint.withValues(alpha: 0.20),
+          width: 0.8,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Icon(
+            isStorm ? Icons.thunderstorm_rounded : Icons.info_outline_rounded,
+            size: 18,
+            color: tint,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                fontSize: 11,
+                height: 1.35,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                chance == null ? '—' : '${chance}%',
+                style: TextStyle(
+                  color: colors.onSurface,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              Text(
+                'RAIN · 1H',
+                style: TextStyle(
+                  color: colors.onSurfaceVariant,
+                  fontSize: 8,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.55,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
