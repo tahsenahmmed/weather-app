@@ -237,18 +237,14 @@ ThemeData _weatherReactiveTheme(
     onTertiary: dark ? const Color(0xFF171321) : Colors.white,
     tertiaryContainer: Color.lerp(horizonSurface, palette.tertiary, dark ? 0.18 : 0.12)!,
     onTertiaryContainer: dark ? Colors.white : palette.deep,
-    surface: dark ? surfaceTone(0.16) : lightSurface,
-    surfaceContainerLowest: dark
-        ? surfaceTone(0.23)
-        : const Color(0xFFFFFEFA),
-    surfaceContainerLow: dark ? surfaceTone(0.11) : lightSurfaceLow,
-    surfaceContainer: dark
-        ? surfaceTone(0.07)
-        : Color.lerp(lightSurface, palette.primary, 0.025)!,
-    surfaceContainerHigh: dark ? surfaceTone(0.025) : lightSurfaceHigh,
-    surfaceContainerHighest: dark
-        ? Color.lerp(horizonSurface, palette.primary, 0.16)!
-        : lightSurfaceHighest,
+    // Every card and panel uses a strict monochrome surface: true AMOLED
+    // black in dark mode and clean white in light mode.
+    surface: dark ? Colors.black : Colors.white,
+    surfaceContainerLowest: dark ? Colors.black : Colors.white,
+    surfaceContainerLow: dark ? Colors.black : Colors.white,
+    surfaceContainer: dark ? Colors.black : Colors.white,
+    surfaceContainerHigh: dark ? Colors.black : Colors.white,
+    surfaceContainerHighest: dark ? Colors.black : Colors.white,
     outlineVariant: dark
         ? Color.lerp(original.outlineVariant, palette.secondary, 0.34)!
         : Color.lerp(const Color(0xFFD8C8B1), palette.secondary, 0.12)!,
@@ -2621,23 +2617,14 @@ class _FloatingWeatherBar extends StatelessWidget {
                     ),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            Color.alphaBlend(
-                              palette.primary.withValues(alpha: 0.30 * glass),
-                              Theme.of(context).colorScheme.surfaceContainerHigh,
-                            ),
-                            Color.alphaBlend(
-                              palette.secondary.withValues(alpha: 0.22 * glass),
-                              Theme.of(context).colorScheme.surfaceContainerHigh,
-                            ),
-                          ],
-                        ),
+                        color: Color.lerp(
+                          Colors.transparent,
+                          Theme.of(context).colorScheme.surfaceContainerHigh,
+                          glass,
+                        )!,
                         borderRadius: BorderRadius.circular(radius),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.20 * glass),
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12 * glass),
                           width: 0.8,
                         ),
                         boxShadow: [
@@ -4332,15 +4319,7 @@ class _ForecastHeroPanel extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            colors.primaryContainer,
-            colors.secondaryContainer,
-            colors.surfaceContainerHigh,
-          ],
-        ),
+        color: colors.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(25),
         border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.42)),
       ),
