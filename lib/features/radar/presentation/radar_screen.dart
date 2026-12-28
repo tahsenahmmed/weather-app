@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,15 +64,15 @@ class RadarEntryCard extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
       child: InkWell(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => Theme(
-                data: Theme.of(context),
-                child: RadarScreen(location: location),
-              ),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => Theme(
+              data: Theme.of(context),
+              child: RadarScreen(location: location),
             ),
           ),
-          child: Padding(
+        ),
+        child: Padding(
           padding: const EdgeInsets.all(18),
           child: Row(
             children: [
@@ -129,7 +128,6 @@ class RadarEntryCard extends StatelessWidget {
                 color: colors.onSurfaceVariant,
               ),
             ],
-          ),
           ),
         ),
       ),
