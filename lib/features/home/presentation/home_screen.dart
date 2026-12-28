@@ -2338,46 +2338,53 @@ class _FloatingWeatherBar extends StatelessWidget {
                         right: 0,
                         top: ui.lerpDouble(182, 13, settle)!,
                         height: ui.lerpDouble(25, 20, settle)!,
-                        child: Center(
+                        child: Align(
+                          alignment: Alignment.lerp(
+                            Alignment.center,
+                            Alignment.centerRight,
+                            settle,
+                          )!,
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 38),
-                            child: Text(
-                            weatherDescription(current.weatherCode),
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: heroForeground,
-                              fontSize: ui.lerpDouble(17, 12, settle)!,
-                              fontWeight: FontWeight.lerp(
-                                FontWeight.w600,
-                                FontWeight.w700,
-                                settle,
-                              ),
-                              letterSpacing: ui.lerpDouble(-0.2, 0, settle)!,
+                            padding: EdgeInsets.only(
+                              left: 38,
+                              right: ui.lerpDouble(38, 12, settle)!,
                             ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Opacity(
-                          opacity: settle,
-                          child: Padding(
-                            padding: const EdgeInsets.only(right: 12),
-                            child: ColorFiltered(
-                              colorFilter: ColorFilter.mode(
-                                heroForeground,
-                                BlendMode.srcIn,
-                              ),
-                              child: PulsarWeatherIcon(
-                                weatherCode: current.weatherCode,
-                                isDay: current.isDay,
-                                size: 20,
-                                color: heroForeground,
-                              ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    weatherDescription(current.weatherCode),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.end,
+                                    style: TextStyle(
+                                      color: heroForeground,
+                                      fontSize: ui.lerpDouble(17, 12, settle)!,
+                                      fontWeight: FontWeight.lerp(
+                                        FontWeight.w600,
+                                        FontWeight.w700,
+                                        settle,
+                                      ),
+                                      letterSpacing: ui.lerpDouble(-0.2, 0, settle)!,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: ui.lerpDouble(7, 5, settle)!),
+                                ColorFiltered(
+                                  colorFilter: ColorFilter.mode(
+                                    heroForeground,
+                                    BlendMode.srcIn,
+                                  ),
+                                  child: PulsarWeatherIcon(
+                                    weatherCode: current.weatherCode,
+                                    isDay: current.isDay,
+                                    size: ui.lerpDouble(25, 19, settle)!,
+                                    color: heroForeground,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -2411,7 +2418,7 @@ class _CurrentWeatherHero extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           _LocationHeader(location: location),
-          const SizedBox(height: 210),
+          const SizedBox(height: 240),
           const SizedBox(height: 1),
           const SizedBox(height: 12),
           ValueListenableBuilder<double>(
