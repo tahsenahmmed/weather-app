@@ -2849,133 +2849,128 @@ Future<void> _showForecastPopup(
   int weatherCode,
   Widget content,
 ) async {
-  await showModalBottomSheet<void>(
+  final screenSize = MediaQuery.sizeOf(context);
+  final renderObject = context.findRenderObject();
+  final originRect = renderObject is RenderBox && renderObject.hasSize
+      ? renderObject.localToGlobal(Offset.zero) & renderObject.size
+      : Rect.fromCenter(
+          center: screenSize.center(Offset.zero),
+          width: 1,
+          height: 1,
+        );
+
+  await showGeneralDialog<void>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+    useRootNavigator: true,
+    barrierDismissible: true,
+    barrierLabel: 'Close forecast details',
     barrierColor: Colors.black.withValues(alpha: 0.48),
-    showDragHandle: false,
-    elevation: 0,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-    ),
-    builder: (sheetContext) {
-      final colors = Theme.of(sheetContext).colorScheme;
-      final baseTheme = Theme.of(sheetContext);
+    transitionDuration: const Duration(milliseconds: 430),
+    reverseTransitionDuration: const Duration(milliseconds: 340),
+    pageBuilder: (dialogContext, animation, secondaryAnimation) {
+      final colors = Theme.of(dialogContext).colorScheme;
+      final baseTheme = Theme.of(dialogContext);
       final roundedTextTheme = baseTheme.textTheme
           .apply(fontFamily: GoogleFonts.nunito().fontFamily)
           .copyWith(
-            displayLarge: baseTheme.textTheme.displayLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-            displayMedium: baseTheme.textTheme.displayMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-            displaySmall: baseTheme.textTheme.displaySmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-            headlineLarge: baseTheme.textTheme.headlineLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-            headlineMedium: baseTheme.textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-            headlineSmall: baseTheme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-            titleLarge: baseTheme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-            titleMedium: baseTheme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-            titleSmall: baseTheme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-            bodyLarge: baseTheme.textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-            bodyMedium: baseTheme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-            bodySmall: baseTheme.textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-            labelLarge: baseTheme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-            labelMedium: baseTheme.textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-            labelSmall: baseTheme.textTheme.labelSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            displayLarge: baseTheme.textTheme.displayLarge?.copyWith(fontWeight: FontWeight.w700),
+            displayMedium: baseTheme.textTheme.displayMedium?.copyWith(fontWeight: FontWeight.w700),
+            displaySmall: baseTheme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w700),
+            headlineLarge: baseTheme.textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w700),
+            headlineMedium: baseTheme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
+            headlineSmall: baseTheme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+            titleLarge: baseTheme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            titleMedium: baseTheme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            titleSmall: baseTheme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            bodyLarge: baseTheme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+            bodyMedium: baseTheme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            bodySmall: baseTheme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+            labelLarge: baseTheme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+            labelMedium: baseTheme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+            labelSmall: baseTheme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
           );
-      final roundedTheme = baseTheme.copyWith(
-        textTheme: roundedTextTheme,
-      );
+      final roundedTheme = baseTheme.copyWith(textTheme: roundedTextTheme);
+
       return Theme(
         data: roundedTheme,
-        child: ConstrainedBox(
-          // Short detail cards stay compact; longer reports grow naturally
-          // until they reach the viewport limit, then scroll internally.
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.88,
-          ),
-          child: ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-            child: Material(
-              color: Colors.transparent,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color.alphaBlend(colors.primary.withValues(alpha: 0.16), colors.surfaceContainerHigh),
-                      colors.surfaceContainerHigh,
-                      colors.surfaceContainerLow,
-                    ],
-                    stops: const [0, 0.38, 1],
+        child: Material(
+          color: colors.surfaceContainerHigh,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color.alphaBlend(
+                    colors.primary.withValues(alpha: 0.16),
+                    colors.surfaceContainerHigh,
                   ),
-                  border: Border(
-                    top: BorderSide(color: colors.primary.withValues(alpha: 0.34), width: 1.2),
-                  ),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      height: 48,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Container(
-                            width: 38,
-                            height: 4,
-                            decoration: BoxDecoration(
-                              color: colors.onSurfaceVariant.withValues(alpha: 0.35),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                        ],
+                  colors.surfaceContainerHigh,
+                  colors.surfaceContainerLow,
+                ],
+                stops: const [0, 0.38, 1],
+              ),
+            ),
+            child: SafeArea(
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: 52,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: IconButton(
+                        tooltip: 'Close forecast details',
+                        onPressed: () => Navigator.of(dialogContext).pop(),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
                     ),
-                    Flexible(
-                      fit: FlexFit.loose,
-                      child: SingleChildScrollView(
-                        physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),
-                        child: content,
-                      ),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),
+                      child: content,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
         ),
+      );
+    },
+    transitionBuilder: (dialogContext, animation, secondaryAnimation, child) {
+      final viewport = Offset.zero & MediaQuery.sizeOf(dialogContext);
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeInOutCubicEmphasized,
+        reverseCurve: Curves.easeInOutCubic,
+      );
+      final rectAnimation = RectTween(
+        begin: originRect,
+        end: viewport,
+      ).animate(curved);
+      return AnimatedBuilder(
+        animation: rectAnimation,
+        builder: (context, _) {
+          final rect = rectAnimation.value ?? viewport;
+          final progress = curved.value;
+          return Positioned.fromRect(
+            rect: rect,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(
+                ui.lerpDouble(27, 0, progress)!,
+              ),
+              child: FadeTransition(
+                opacity: curved,
+                child: child,
+              ),
+            ),
+          );
+        },
       );
     },
   );
