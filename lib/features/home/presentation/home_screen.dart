@@ -1097,8 +1097,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
       _loading = true;
       _error = null;
     });
-    try {
-      // Debounce city lookup and ignore stale responses from earlier queries.
+    try {      // Debounce city lookup and ignore stale responses from earlier queries.
       await Future<void>.delayed(const Duration(milliseconds: 350));
       if (!mounted || generation != _searchGeneration) return;
       final results = await _service.searchCities(query);
@@ -2197,8 +2196,7 @@ class _FloatingWeatherBar extends StatelessWidget {
         // to the gesture instead of waiting for separate animation stages.
         final t = rawProgress.clamp(0.0, 1.0);
         // Ease out from the very first scroll pixel: the hero responds
-        // immediately, then settles progressively as it reaches the pill.
-        final typeMorph = Curves.easeOutCubic.transform(t);
+        // immediately, then settles progressively as it reaches the pill.        final typeMorph = Curves.easeOutCubic.transform(t);
         final settle = Curves.easeOutCubic.transform(t);
         final isDark = Theme.of(context).brightness == Brightness.dark;
         final heroForeground = isDark ? Colors.white : palette.deep;
@@ -3297,7 +3295,6 @@ class _HourlyTemperatureCurvePainter extends CustomPainter {
   final double range;
   final Color color;
   final Color markerColor;
-
   @override
   void paint(Canvas canvas, Size size) {
     if (values.isEmpty) return;
@@ -3833,7 +3830,7 @@ class _HourlyDetailsSheet extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 22),
-        _ForecastSectionLabel(label: 'WEATHER DETAILS'),
+        const _ForecastSectionLabel(label: 'WEATHER DETAILS'),
         const SizedBox(height: 11),
         _ForecastMetricGrid(metrics: metrics),
       ],
@@ -4033,7 +4030,7 @@ class _DailyDetailsSheet extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 22),
-        _ForecastSectionLabel(label: 'DAY AT A GLANCE'),
+        const _ForecastSectionLabel(label: 'DAY AT A GLANCE'),
         const SizedBox(height: 11),
         _ForecastMetricGrid(metrics: metrics),
       ],
