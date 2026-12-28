@@ -3975,6 +3975,7 @@ class _DailyDetailsSheet extends StatelessWidget {
                       ),
                     ),
                   ],
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -3986,9 +3987,10 @@ class _DailyDetailsSheet extends StatelessWidget {
                       ),
                     ),
                   ],
+                  ),
                 ),
               ],),
-              const SizedBox(height: 9)
+              const SizedBox(height: 9),
               ClipRRect(
                 borderRadius: BorderRadius.circular(20),
                 child: Container(
