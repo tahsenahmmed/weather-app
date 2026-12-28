@@ -3865,17 +3865,17 @@ class _DailyCard extends StatelessWidget {
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0)
               Divider(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.42), height: 16),
-            Builder(
-              builder: (tapContext) => InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => _showForecastPopup(
-                  tapContext,
-                  items[i].weatherCode,
-                  _DailyDetailsSheet(item: items[i], isToday: i == 0),
-                ),
-                child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 5),
-                child: Row(
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Builder(
+                builder: (tapContext) => InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => _showForecastPopup(
+                    tapContext,
+                    items[i].weatherCode,
+                    _DailyDetailsSheet(item: items[i], isToday: i == 0),
+                  ),
+                  child: Row(
                   children: [
                     Expanded(
                       child: Text(
