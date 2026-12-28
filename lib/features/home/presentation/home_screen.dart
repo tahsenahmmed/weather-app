@@ -996,41 +996,63 @@ class _LocationHeader extends ConsumerWidget {
               ),
               menuChildren: [
                 if (savedLocations.isEmpty)
-                  MenuItemButton(
-                    onPressed: null,
-                    child: Text('No saved places yet', style: TextStyle(color: colors.onSurfaceVariant)),
+                  _MenuEntrance(
+                    delay: Duration.zero,
+                    child: MenuItemButton(
+                      onPressed: null,
+                      child: Text('No saved places yet', style: TextStyle(color: colors.onSurfaceVariant)),
+                    ),
                   )
                 else
-                  for (final city in savedLocations)
-                    MenuItemButton(
-                      leadingIcon: const Icon(Icons.place_outlined, size: 18),
-                      onPressed: () {
-                        ref.read(selectedLocationProvider.notifier).state = city;
-                        ref.invalidate(weatherProvider);
-                      },
-                      child: Text(city.name),
+                  for (var i = 0; i < savedLocations.length; i++)
+                    _MenuEntrance(
+                      delay: Duration(milliseconds: i * 32),
+                      child: MenuItemButton(
+                        leadingIcon: const Icon(Icons.place_outlined, size: 18),
+                        onPressed: () {
+                          final city = savedLocations[i];
+                          ref.read(selectedLocationProvider.notifier).state = city;
+                          ref.invalidate(weatherProvider);
+                        },
+                        child: Text(savedLocations[i].name),
+                      ),
                     ),
-                const Divider(height: 8),
-                MenuItemButton(
-                  leadingIcon: const Icon(Icons.my_location_rounded, size: 18),
-                  onPressed: () => _useCurrentLocation(context, ref),
-                  child: const Text('Use current location'),
+                _MenuEntrance(
+                  delay: Duration(milliseconds: savedLocations.length * 32),
+                  child: const Divider(height: 8),
                 ),
-                MenuItemButton(
-                  leadingIcon: Icon(isSaved ? Icons.bookmark_remove_rounded : Icons.bookmark_add_outlined, size: 18),
-                  onPressed: () => ref.read(savedLocationsProvider.notifier).toggle(location),
-                  child: Text(isSaved ? 'Remove saved place' : 'Save this place'),
-                ),
-                const Divider(height: 8),
-                MenuItemButton(
-                  leadingIcon: const Icon(Icons.tune_rounded, size: 18),
-                  onPressed: () => showModalBottomSheet<void>(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (_) => const _BlurredSheet(child: _SettingsSheet()),
+                _MenuEntrance(
+                  delay: Duration(milliseconds: (savedLocations.length + 1) * 32),
+                  child: MenuItemButton(
+                    leadingIcon: const Icon(Icons.my_location_rounded, size: 18),
+                    onPressed: () => _useCurrentLocation(context, ref),
+                    child: const Text('Use current location'),
                   ),
-                  child: const Text('Settings'),
+                ),
+                _MenuEntrance(
+                  delay: Duration(milliseconds: (savedLocations.length + 2) * 32),
+                  child: MenuItemButton(
+                    leadingIcon: Icon(isSaved ? Icons.bookmark_remove_rounded : Icons.bookmark_add_outlined, size: 18),
+                    onPressed: () => ref.read(savedLocationsProvider.notifier).toggle(location),
+                    child: Text(isSaved ? 'Remove saved place' : 'Save this place'),
+                  ),
+                ),
+                _MenuEntrance(
+                  delay: Duration(milliseconds: (savedLocations.length + 3) * 32),
+                  child: const Divider(height: 8),
+                ),
+                _MenuEntrance(
+                  delay: Duration(milliseconds: (savedLocations.length + 4) * 32),
+                  child: MenuItemButton(
+                    leadingIcon: const Icon(Icons.tune_rounded, size: 18),
+                    onPressed: () => showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (_) => const _BlurredSheet(child: _SettingsSheet()),
+                    ),
+                    child: const Text('Settings'),
+                  ),
                 ),
               ],
             ),
@@ -1154,13 +1176,20 @@ class _LocationHeader extends ConsumerWidget {
                 transitionDuration: const Duration(milliseconds: 360),
                 pageBuilder: (dialogContext, animation, secondaryAnimation) {
                   final keyboardInset = MediaQuery.viewInsetsOf(dialogContext).bottom;
+                  final availableHeight =
+                      MediaQuery.sizeOf(dialogContext).height - keyboardInset - 24;
                   return SafeArea(
-                    child: Align(
-                      alignment: Alignment.bottomCenter,
-                      child: Padding(
-                        padding: EdgeInsets.only(bottom: keyboardInset),
+                    child: AnimatedPadding(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      padding: EdgeInsets.only(bottom: keyboardInset),
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
                         child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 620),
+                          constraints: BoxConstraints(
+                            maxWidth: 620,
+                            maxHeight: availableHeight.clamp(180.0, 900.0),
+                          ),
                           child: const _BlurredSheet(child: _CitySearchSheet()),
                         ),
                       ),
@@ -1250,6 +1279,65 @@ class _LocationHeader extends ConsumerWidget {
   }
 }
 
+
+class _MenuEntrance extends StatefulWidget {
+  const _MenuEntrance({required this.child, required this.delay});
+
+  final Widget child;
+  final Duration delay;
+
+  @override
+  State<_MenuEntrance> createState() => _MenuEntranceState();
+}
+
+class _MenuEntranceState extends State<_MenuEntrance>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 260),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      if (MediaQuery.of(context).disableAnimations) {
+        _controller.value = 1;
+        return;
+      }
+      if (widget.delay > Duration.zero) {
+        await Future<void>.delayed(widget.delay);
+      }
+      if (mounted) _controller.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final motion = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutCubic,
+    );
+    return FadeTransition(
+      opacity: motion,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.12),
+          end: Offset.zero,
+        ).animate(motion),
+        child: widget.child,
+      ),
+    );
+  }
+}
 
 class _SettingsGlassPanel extends StatelessWidget {
   const _SettingsGlassPanel({required this.child});
@@ -1410,11 +1498,19 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 22, 20, bottom + 20),
-      child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    final colors = Theme.of(context).colorScheme;
+    final resultHeight =
+        (MediaQuery.sizeOf(context).height - bottom - 300)
+            .clamp(100.0, 300.0)
+            .toDouble();
+    return SizedBox(
+      width: double.infinity,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Find a city', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 21, fontWeight: FontWeight.w600)),
@@ -1456,15 +1552,24 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                 alignment: Alignment.topCenter,
                 child: FadeTransition(opacity: animation, child: child),
               ),
-              child: _loading && _results.isEmpty
+              child: _loading
                   ? const _CitySearchResultsSkeleton(key: ValueKey('city-search-skeleton'))
                   : _error != null
-                      ? Text(_error!, key: const ValueKey('city-search-error'),
-                          style: const TextStyle(color: Color(0xFFFFC4C4)))
+                      ? Column(
+                          key: const ValueKey('city-search-error'),
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(_error!, style: TextStyle(color: colors.error)),
+                            TextButton(
+                              onPressed: () => _search(_controller.text),
+                              child: const Text('Try again'),
+                            ),
+                          ],
+                        )
                       : _results.isNotEmpty
                           ? SizedBox(
                               key: ValueKey('city-search-results-${_controller.text}'),
-                              height: (MediaQuery.sizeOf(context).height - bottom - 260).clamp(120.0, 280.0).toDouble(),
+                              height: resultHeight,
                               child: ListView.builder(
                                 shrinkWrap: true,
                                 itemCount: _results.length,
@@ -1484,16 +1589,26 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                                 },
                               ),
                             )
-                          : !_loading && _controller.text.trim().length >= 2
+                          : _controller.text.trim().length >= 2
                               ? Padding(
                                   key: const ValueKey('city-search-empty'),
-                                  padding: const EdgeInsets.all(12),
-                                  child: Text('No matching cities found.',
-                                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  child: Text(
+                                    'No matching cities found. Try another spelling.',
+                                    style: TextStyle(color: colors.onSurfaceVariant),
+                                  ),
                                 )
-                              : const SizedBox.shrink(key: ValueKey('city-search-idle')),
+                              : Padding(
+                                  key: const ValueKey('city-search-idle'),
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  child: Text(
+                                    'Type at least 2 letters to search for a city.',
+                                    style: TextStyle(color: colors.onSurfaceVariant),
+                                  ),
+                                ),
             ),
           ],
+          ),
         ),
       ),
     );
@@ -3852,7 +3967,7 @@ Future<void> _showForecastPopup(
     transitionsBuilder: (dialogContext, animation, secondaryAnimation, page) {
       if (reduceMotion) return page;
       final size = MediaQuery.sizeOf(dialogContext);
-      const curve = Cubic(0.2, 0.0, 0.0, 1.0);
+      const curve = Cubic(0.16, 1.0, 0.3, 1.0);
       final motion = CurvedAnimation(
         parent: animation,
         curve: curve,
@@ -3864,8 +3979,8 @@ Future<void> _showForecastPopup(
         builder: (context, child) {
           final t = motion.value;
           final rect = Rect.lerp(origin, Offset.zero & size, t)!;
-          final pageMix = ((t - 0.18) / 0.42).clamp(0.0, 1.0).toDouble();
-          final cardMix = (1 - t / 0.30).clamp(0.0, 1.0).toDouble();
+          final pageMix = ((t - 0.12) / 0.50).clamp(0.0, 1.0).toDouble();
+          final cardMix = (1 - t / 0.42).clamp(0.0, 1.0).toDouble();
           final pageScale = (rect.width / size.width).clamp(0.01, 1.0);
           return Stack(
             children: [
