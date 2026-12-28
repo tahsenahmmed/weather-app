@@ -2271,9 +2271,9 @@ class _FloatingWeatherBar extends StatelessWidget {
                     children: [
                       Positioned(
                         left: ui.lerpDouble(0, 8, settle)!,
-                        right: ui.lerpDouble(0, 148, settle)!,
+                        right: ui.lerpDouble(0, 154, settle)!,
                         top: 0,
-                        bottom: ui.lerpDouble(36, 0, settle)!,
+                        bottom: ui.lerpDouble(50, 0, settle)!,
                         child: Align(
                           alignment: Alignment.center,
                           child: FittedBox(
@@ -2338,10 +2338,10 @@ class _FloatingWeatherBar extends StatelessWidget {
                         ),
                       ),
                       Positioned(
-                        left: 0,
-                        right: 0,
-                        top: ui.lerpDouble(182, 13, settle)!,
-                        height: ui.lerpDouble(25, 20, settle)!,
+                        left: ui.lerpDouble(0, 76, settle)!,
+                        right: ui.lerpDouble(0, 38, settle)!,
+                        top: ui.lerpDouble(182, 0, settle)!,
+                        height: ui.lerpDouble(25, 46, settle)!,
                         child: Center(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 38),
