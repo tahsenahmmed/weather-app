@@ -737,7 +737,7 @@ class _HeaderGlassSurface extends StatelessWidget {
         filter: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 7, tileMode: TileMode.clamp),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: colors.surfaceContainerHigh,
+            color: colors.surface.withValues(alpha: 0.38),
             shape: BoxShape.circle,
             border: Border.all(
               color: colors.onSurface.withValues(alpha: dark ? 0.12 : 0.09),
@@ -766,7 +766,7 @@ class _HeaderGlassPill extends StatelessWidget {
         filter: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 7, tileMode: TileMode.clamp),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: colors.surfaceContainerHigh,
+            color: colors.surface.withValues(alpha: 0.38),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: colors.onSurface.withValues(alpha: dark ? 0.12 : 0.09),
@@ -1061,10 +1061,10 @@ class _SettingsGlassPanel extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: colors.surfaceContainerHigh,
+            color: colors.surface.withValues(alpha: 0.38),
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
-              color: colors.outlineVariant.withValues(alpha: 0.38),
+              color: colors.onSurface.withValues(alpha: 0.12),
               width: 0.8,
             ),
           ),
@@ -4568,18 +4568,13 @@ class _WeatherCard extends StatelessWidget {
       ),
     );
 
+    // Weather cards are intentionally solid; glass effects are reserved
+    // for the floating bar and header/search/settings controls.
     final glassCard = ClipRRect(
       borderRadius: BorderRadius.circular(25),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(
-          sigmaX: 7,
-          sigmaY: 7,
-          tileMode: TileMode.clamp,
-        ),
-        child: Ink(
-          decoration: decoration,
-          child: cardContent,
-        ),
+      child: Ink(
+        decoration: decoration,
+        child: cardContent,
       ),
     );
 
