@@ -11,6 +11,7 @@ class RainParticleBridge {
     required double nearSpeed,
     required double farSpeed,
     required double stormMultiplier,
+    required int particleCount,
   }) => null;
 
   void dispose() {}
