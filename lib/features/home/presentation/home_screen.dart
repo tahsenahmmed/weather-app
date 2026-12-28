@@ -4419,23 +4419,29 @@ class _SunTimeTile extends StatelessWidget {
 class _BlurredSheet extends StatelessWidget {
   const _BlurredSheet({required this.child});
   final Widget child;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
       child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0.985, end: 1),
-          duration: const Duration(milliseconds: 320),
-          curve: Curves.easeOutCubic,
-          builder: (context, value, content) => Transform.translate(
-            offset: Offset(0, (1 - value) * 8),
-            child: Transform.scale(scale: value, alignment: Alignment.bottomCenter, child: content),
+        tween: Tween(begin: 0.985, end: 1),
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+        builder: (context, value, content) => Transform.translate(
+          offset: Offset(0, (1 - value) * 8),
+          child: Transform.scale(
+            scale: value,
+            alignment: Alignment.bottomCenter,
+            child: content,
           ),
-          child: ColoredBox(
-            color: colors.surfaceContainerHigh,
-            child: child,
-          ),
+        ),
+        child: ColoredBox(
+          color: colors.surfaceContainerHigh,
+          child: child,
+        ),
+      ),
     );
   }
 }
