@@ -86,19 +86,28 @@ impl RainSimulation {
         }
         let dt = delta_seconds.min(0.05);
         for index in 0..self.particles.len() {
-            let particle = &mut self.particles[index];
-            particle.x += self.wind_x * dt;
-            particle.y += particle.speed * dt;
+            let recycle = {
+                let particle = &mut self.particles[index];
+                particle.x += self.wind_x * dt;
+                particle.y += particle.speed * dt;
 
-            if particle.x < 0.0 {
-                particle.x += self.width;
-            } else if particle.x >= self.width {
-                particle.x -= self.width;
-            }
+                if particle.x < 0.0 {
+                    particle.x += self.width;
+                } else if particle.x >= self.width {
+                    particle.x -= self.width;
+                }
 
-            if particle.y > self.height + particle.length {
-                particle.y = -particle.length;
-                particle.x = self.next_random_unit() * self.width;
+                if particle.y > self.height + particle.length {
+                    particle.y = -particle.length;
+                    true
+                } else {
+                    false
+                }
+            };
+
+            if recycle {
+                let x = self.next_random_unit() * self.width;
+                self.particles[index].x = x;
             }
         }
     }
