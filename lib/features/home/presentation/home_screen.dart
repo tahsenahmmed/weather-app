@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -1719,37 +1720,6 @@ class _InfoLine extends StatelessWidget {
   }
 }
 
-class _Pressable extends StatefulWidget {
-  const _Pressable({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_Pressable> createState() => _PressableState();
-}
-
-class _PressableState extends State<_Pressable> {
-  bool _down = false;
-
-  void _set(bool value) {
-    if (_down == value) return;
-    setState(() => _down = value);
-  }
-
-  @override
-  Widget build(BuildContext context) => Listener(
-        onPointerDown: (_) => _set(true),
-        onPointerUp: (_) => _set(false),
-        onPointerCancel: (_) => _set(false),
-        child: AnimatedScale(
-          scale: _down ? 0.975 : 1,
-          duration: const Duration(milliseconds: 140),
-          curve: Curves.easeOut,
-          child: widget.child,
-        ),
-      );
-}
-
 class _WeatherConditionsCard extends StatelessWidget {
   const _WeatherConditionsCard({required this.current, required this.nextHour});
 
@@ -1777,10 +1747,10 @@ class _WeatherConditionsCard extends StatelessWidget {
       ],
     );
 
-    return _Pressable(
-      child: InkWell(
+    return _OpenSource(
+      builder: (sourceContext) => InkWell(
       borderRadius: BorderRadius.circular(26),
-      onTap: () => _showForecastPopup(context, current.weatherCode, details),
+      onTap: () => _showForecastPopup(sourceContext, current.weatherCode, details),
       child: _WeatherCard(
         enablePopup: false,
         title: 'WEATHER CONDITIONS',
@@ -2011,10 +1981,10 @@ class _AirPollutionCard extends StatelessWidget {
     ];
     const scaleWidths = [1, 1, 1, 1, 2, 1];
 
-    return _Pressable(
-      child: InkWell(
+    return _OpenSource(
+      builder: (sourceContext) => InkWell(
       borderRadius: BorderRadius.circular(27),
-      onTap: () => _showForecastPopup(context, 0, details),
+      onTap: () => _showForecastPopup(sourceContext, 0, details),
       child: _WeatherCard(
         enablePopup: false,
         title: 'AIR QUALITY',
@@ -2736,7 +2706,7 @@ class _WeatherSceneState extends State<_WeatherScene>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 12),
+    duration: const Duration(seconds: 8),
   );
 
   @override
@@ -2804,6 +2774,9 @@ class _WeatherScenePainter extends CustomPainter {
     final opacity = isDay ? 0.40 : 0.32;
     final paint = Paint()..style = PaintingStyle.fill;
     final center = Offset(size.width * 0.80, size.height * 0.22);
+
+    // Add subtle full-scene movement behind the main weather illustration.
+    _paintAmbient(canvas, size);
 
     // One coherent weather illustration: never tile or scatter duplicate
     // suns, moons, or clouds across the background.
@@ -3042,6 +3015,86 @@ class _WeatherScenePainter extends CustomPainter {
     }
   }
 
+  void _paintAmbient(Canvas canvas, Size size) {
+    final code = weatherCode;
+    final snow = (code >= 71 && code <= 77) || code == 85 || code == 86;
+    final drizzle = code >= 51 && code <= 57;
+    final rain = drizzle ||
+        (code >= 61 && code <= 67) ||
+        (code >= 80 && code <= 82) ||
+        (code >= 95 && code <= 99);
+    final fog = code == 45 || code == 48;
+    final cloudy = code >= 2 && !fog;
+
+    final paint = Paint()..style = PaintingStyle.fill;
+    if (cloudy) {
+      paint.color = Colors.white.withValues(alpha: isDay ? 0.075 : 0.045);
+      for (var i = 0; i < 3; i++) {
+        final phase = (progress * (0.20 + i * 0.035) + i * 0.37) % 1.0;
+        final cloudCenter = Offset(
+          -105 + phase * (size.width + 210),
+          size.height * (0.12 + i * 0.105),
+        );
+        final cloud = Path()
+          ..addOval(Rect.fromCenter(
+            center: cloudCenter,
+            width: 138,
+            height: 31,
+          ))
+          ..addOval(Rect.fromCircle(
+            center: cloudCenter + const Offset(-24, -9),
+            radius: 23,
+          ))
+          ..addOval(Rect.fromCircle(
+            center: cloudCenter + const Offset(17, -12),
+            radius: 27,
+          ));
+        canvas.drawPath(cloud, paint);
+      }
+    }
+
+    if ((!rain && !snow) || fog) return;
+    final random = math.Random(11);
+    final wind = -math.sin(windDirection * math.pi / 180) *
+        (windSpeed / 60).clamp(0.0, 1.0);
+    paint
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..color = (isDay ? const Color(0xFF52779B) : Colors.white)
+          .withValues(alpha: 0.28);
+    for (var i = 0; i < 48; i++) {
+      final x0 = random.nextDouble() * size.width;
+      final phase = (progress * (snow ? 0.22 : drizzle ? 0.72 : 1.0) +
+              random.nextDouble()) %
+          1.0;
+      final y = phase * (size.height + 48) - 24;
+      final sway = snow ? math.sin(progress * math.pi * 4 + i) * 11 : 0.0;
+      final x = x0 + sway + wind * phase * 76;
+      if (snow) {
+        paint
+          ..style = PaintingStyle.fill
+          ..color = Colors.white.withValues(alpha: 0.38);
+        canvas.drawCircle(
+          Offset(x, y),
+          1.1 + (i % 3) * 0.45,
+          paint,
+        );
+      } else {
+        final length = drizzle ? 7.0 : 13.0;
+        paint
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = drizzle ? 1.0 : 1.35
+          ..color = (isDay ? const Color(0xFF52779B) : Colors.white)
+              .withValues(alpha: drizzle ? 0.22 : 0.30);
+        canvas.drawLine(
+          Offset(x, y),
+          Offset(x + wind * length * 0.7, y + length),
+          paint,
+        );
+      }
+    }
+  }
+
   @override
   bool shouldRepaint(covariant _WeatherScenePainter oldDelegate) =>
       oldDelegate.progress != progress ||
@@ -3139,53 +3192,114 @@ IconData _fallbackWeatherIcon(int code, {required bool isDay}) {
   return Icons.cloud_outlined;
 }
 
+class _OpenSource extends StatefulWidget {
+  const _OpenSource({required this.builder, this.radius = 25});
+
+  final WidgetBuilder builder;
+  final double radius;
+
+  @override
+  State<_OpenSource> createState() => _OpenSourceState();
+}
+
+class _OpenSourceState extends State<_OpenSource> {
+  final _boundaryKey = GlobalKey();
+  bool _hidden = false;
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed == value) return;
+    setState(() => _pressed = value);
+  }
+
+  void _hide(bool value) {
+    if (!mounted || _hidden == value) return;
+    setState(() => _hidden = value);
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+        onPointerDown: (_) => _setPressed(true),
+        onPointerUp: (_) => _setPressed(false),
+        onPointerCancel: (_) => _setPressed(false),
+        child: AnimatedScale(
+          scale: _pressed ? 0.975 : 1,
+          duration: const Duration(milliseconds: 120),
+          curve: Curves.easeOut,
+          child: Visibility(
+            visible: !_hidden,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: RepaintBoundary(
+              key: _boundaryKey,
+              child: Builder(builder: widget.builder),
+            ),
+          ),
+        ),
+      );
+}
+
 Future<void> _showForecastPopup(
   BuildContext context,
   int weatherCode,
   Widget content,
 ) async {
-  final pageTheme = Theme.of(context);
-  final screenSize = MediaQuery.sizeOf(context);
-  final renderObject = context.findRenderObject();
-  final originRect = renderObject is RenderBox && renderObject.hasSize
-      ? renderObject.localToGlobal(Offset.zero) & renderObject.size
-      : Rect.fromCenter(
-          center: screenSize.center(Offset.zero),
-          width: 1,
-          height: 1,
-        );
+  final source = context.findAncestorStateOfType<_OpenSourceState>();
+  if (source == null || !source.mounted || source._hidden) return;
 
-  await showGeneralDialog<void>(
-    context: context,
-    useRootNavigator: true,
+  final boundaryContext = source._boundaryKey.currentContext;
+  final renderObject = boundaryContext?.findRenderObject();
+  if (renderObject is! RenderRepaintBoundary || !renderObject.hasSize) return;
+
+  final box = renderObject;
+  final origin = box.localToGlobal(Offset.zero) & box.size;
+  final theme = Theme.of(context);
+  final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
+  final reduceMotion = MediaQuery.of(context).disableAnimations;
+
+  // Capture asynchronously so the tap does not synchronously block a frame.
+  final snapshot = await box.toImage(pixelRatio: devicePixelRatio);
+  if (!source.mounted || !context.mounted) {
+    snapshot.dispose();
+    return;
+  }
+
+  final baseTheme = theme;
+  final roundedTextTheme = baseTheme.textTheme
+      .apply(fontFamily: GoogleFonts.poppins().fontFamily)
+      .copyWith(
+        displayLarge: baseTheme.textTheme.displayLarge?.copyWith(fontWeight: FontWeight.w700),
+        displayMedium: baseTheme.textTheme.displayMedium?.copyWith(fontWeight: FontWeight.w700),
+        displaySmall: baseTheme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w700),
+        headlineLarge: baseTheme.textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w700),
+        headlineMedium: baseTheme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
+        headlineSmall: baseTheme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+        titleLarge: baseTheme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+        titleMedium: baseTheme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        titleSmall: baseTheme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+        bodyLarge: baseTheme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+        bodyMedium: baseTheme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+        bodySmall: baseTheme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+        labelLarge: baseTheme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+        labelMedium: baseTheme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+        labelSmall: baseTheme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
+      );
+  final roundedTheme = baseTheme.copyWith(textTheme: roundedTextTheme);
+
+  final route = PageRouteBuilder<void>(
+    opaque: false,
     barrierDismissible: true,
     barrierLabel: 'Close forecast details',
     barrierColor: Colors.black.withValues(alpha: 0.48),
-    transitionDuration: const Duration(milliseconds: 500),
+    transitionDuration: reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 480),
+    reverseTransitionDuration: reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 400),
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
-      final colors = pageTheme.colorScheme;
-      final baseTheme = pageTheme;
-      final roundedTextTheme = baseTheme.textTheme
-          .apply(fontFamily: GoogleFonts.poppins().fontFamily)
-          .copyWith(
-            displayLarge: baseTheme.textTheme.displayLarge?.copyWith(fontWeight: FontWeight.w700),
-            displayMedium: baseTheme.textTheme.displayMedium?.copyWith(fontWeight: FontWeight.w700),
-            displaySmall: baseTheme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w700),
-            headlineLarge: baseTheme.textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w700),
-            headlineMedium: baseTheme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
-            headlineSmall: baseTheme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-            titleLarge: baseTheme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-            titleMedium: baseTheme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-            titleSmall: baseTheme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-            bodyLarge: baseTheme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-            bodyMedium: baseTheme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-            bodySmall: baseTheme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
-            labelLarge: baseTheme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-            labelMedium: baseTheme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
-            labelSmall: baseTheme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
-          );
-      final roundedTheme = baseTheme.copyWith(textTheme: roundedTextTheme);
-
+      final colors = roundedTheme.colorScheme;
       return Theme(
         data: roundedTheme,
         child: Material(
@@ -3237,10 +3351,8 @@ Future<void> _showForecastPopup(
         ),
       );
     },
-    transitionBuilder: (dialogContext, animation, secondaryAnimation, child) {
-      if (MediaQuery.of(dialogContext).disableAnimations) {
-        return FadeTransition(opacity: animation, child: child);
-      }
+    transitionsBuilder: (dialogContext, animation, secondaryAnimation, page) {
+      if (reduceMotion) return page;
       final size = MediaQuery.sizeOf(dialogContext);
       final motion = CurvedAnimation(
         parent: animation,
@@ -3249,36 +3361,55 @@ Future<void> _showForecastPopup(
       );
       return AnimatedBuilder(
         animation: motion,
-        child: child,
-        builder: (context, page) {
+        child: RepaintBoundary(child: page),
+        builder: (context, child) {
           final t = motion.value;
-          final rect = Rect.lerp(originRect, Offset.zero & size, t)!;
-          final reveal = const Interval(0.25, 0.85, curve: Curves.easeOut)
-              .transform(animation.value);
+          final rect = Rect.lerp(origin, Offset.zero & size, t)!;
+          final pageMix = ((t - 0.10) / 0.48).clamp(0.0, 1.0).toDouble();
+          final pageScale = (rect.width / size.width).clamp(0.01, 1.0);
           return Stack(
             children: [
               Positioned.fromRect(
                 rect: rect,
-                child: Opacity(
-                  opacity: (animation.value / 0.2).clamp(0.0, 1.0).toDouble(),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(26 * (1 - t)),
-                    child: ColoredBox(
-                      color: pageTheme.colorScheme.surfaceContainerHigh,
-                      child: OverflowBox(
-                        alignment: Alignment.topCenter,
-                        minWidth: size.width,
-                        maxWidth: size.width,
-                        minHeight: size.height,
-                        maxHeight: size.height,
-                        child: Opacity(
-                          opacity: reveal,
-                          child: Transform.translate(
-                            offset: Offset(0, 24 * (1 - reveal)),
-                            child: page,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(
+                    source.widget.radius * (1 - t),
+                  ),
+                  child: ColoredBox(
+                    color: theme.colorScheme.surfaceContainerHigh,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        OverflowBox(
+                          alignment: Alignment.topLeft,
+                          minWidth: size.width,
+                          maxWidth: size.width,
+                          minHeight: size.height,
+                          maxHeight: size.height,
+                          child: Transform.scale(
+                            alignment: Alignment.topLeft,
+                            scale: pageScale,
+                            child: SizedBox(
+                              width: size.width,
+                              height: size.height,
+                              child: Opacity(
+                                opacity: pageMix,
+                                child: child,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                        if (pageMix < 1)
+                          IgnorePointer(
+                            child: Opacity(
+                              opacity: 1 - pageMix,
+                              child: RawImage(
+                                image: snapshot,
+                                fit: BoxFit.fill,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
@@ -3289,8 +3420,16 @@ Future<void> _showForecastPopup(
       );
     },
   );
-}
 
+  source._hide(true);
+  try {
+    await Navigator.of(context, rootNavigator: true).push(route);
+    await route.completed;
+  } finally {
+    if (source.mounted) source._hide(false);
+    snapshot.dispose();
+  }
+}
 
 class _HourlyWeatherIcon extends StatelessWidget {
   const _HourlyWeatherIcon({
@@ -3495,10 +3634,11 @@ class _HourlyCard extends StatelessWidget {
       top: 0,
       width: cellWidth,
       height: 174,
-      child: Material(
-        color: Colors.transparent,
-        child: Builder(
-          builder: (tapContext) => InkWell(
+      child: _OpenSource(
+        radius: 15,
+        builder: (tapContext) => Material(
+          color: Colors.transparent,
+          child: InkWell(
             borderRadius: BorderRadius.circular(15),
             onTap: () => _showForecastPopup(
               tapContext,
@@ -3779,7 +3919,8 @@ class _DailyCard extends StatelessWidget {
               Divider(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.42), height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
-              child: Builder(
+              child: _OpenSource(
+                radius: 12,
                 builder: (tapContext) => Material(
                   color: Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
@@ -4275,13 +4416,14 @@ class _WeatherCard extends StatelessWidget {
       );
     }
 
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(25),
-      child: InkWell(
+    return _OpenSource(
+      builder: (sourceContext) => Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(25),
+        child: InkWell(
         borderRadius: BorderRadius.circular(25),
         onTap: () => _showForecastPopup(
-          context,
+          sourceContext,
           0,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -4304,6 +4446,7 @@ class _WeatherCard extends StatelessWidget {
           decoration: decoration,
           child: cardContent,
         ),
+      ),
       ),
     );
   }
