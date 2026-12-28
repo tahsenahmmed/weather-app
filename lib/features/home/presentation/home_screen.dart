@@ -1081,7 +1081,7 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(uv?.toStringAsFixed(1) ?? '—',
-                            style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800),
+                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800),
                         ),
                         Text('UV $uvLabel',
                             style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w600),
@@ -2019,13 +2019,6 @@ class _SolarShadowPainter extends CustomPainter {
       oldDelegate.offset != offset ||
       oldDelegate.opacity != opacity ||
       oldDelegate.blur != blur;
-}
-
-double _quadraticLerp(double start, double control, double end, double t) {
-  final inverse = 1 - t;
-  return inverse * inverse * start +
-      2 * inverse * t * control +
-      t * t * end;
 }
 
 class _FloatingWeatherBar extends StatelessWidget {
