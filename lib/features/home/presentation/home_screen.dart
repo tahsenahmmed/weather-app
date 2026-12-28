@@ -3207,12 +3207,6 @@ class _OpenSource extends StatefulWidget {
 class _OpenSourceState extends State<_OpenSource> {
   final _boundaryKey = GlobalKey();
   bool _hidden = false;
-  bool _pressed = false;
-
-  void _setPressed(bool value) {
-    if (_pressed == value) return;
-    setState(() => _pressed = value);
-  }
 
   void _hide(bool value) {
     if (!mounted || _hidden == value) return;
@@ -3220,24 +3214,14 @@ class _OpenSourceState extends State<_OpenSource> {
   }
 
   @override
-  Widget build(BuildContext context) => Listener(
-        onPointerDown: (_) => _setPressed(true),
-        onPointerUp: (_) => _setPressed(false),
-        onPointerCancel: (_) => _setPressed(false),
-        child: AnimatedScale(
-          scale: _pressed ? 0.975 : 1,
-          duration: const Duration(milliseconds: 120),
-          curve: Curves.easeOut,
-          child: Visibility(
-            visible: !_hidden,
-            maintainSize: true,
-            maintainAnimation: true,
-            maintainState: true,
-            child: RepaintBoundary(
-              key: _boundaryKey,
-              child: Builder(builder: widget.builder),
-            ),
-          ),
+  Widget build(BuildContext context) => Visibility(
+        visible: !_hidden,
+        maintainSize: true,
+        maintainAnimation: true,
+        maintainState: true,
+        child: RepaintBoundary(
+          key: _boundaryKey,
+          child: Builder(builder: widget.builder),
         ),
       );
 }
@@ -3255,8 +3239,9 @@ Future<void> _showForecastPopup(
   if (renderObject is! RenderRepaintBoundary || !renderObject.hasSize) return;
 
   final box = renderObject;
-  final outer = source.context.findRenderObject()! as RenderBox;
-  final origin = outer.localToGlobal(Offset.zero) & outer.size;
+  // The snapshot is captured from this boundary, so use its exact global
+  // bounds. Avoid measuring an outer transform that can differ by a frame.
+  final origin = box.localToGlobal(Offset.zero) & box.size;
   final theme = Theme.of(context);
   final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
   final reduceMotion = MediaQuery.of(context).disableAnimations;
