@@ -283,8 +283,7 @@ pub unsafe extern "C" fn pasos_rain_particles(
             output[cursor] = x;
             output[cursor + 1] = y;
             output[cursor + 2] = length;
-            output[cursor + 3] =
-                (base_alpha * storm_multiplier * fade).clamp(0.0, 1.0);
+            output[cursor + 3] = (base_alpha * storm_multiplier * fade).clamp(0.0, 1.0);
             output[cursor + 4] = wind_sideways * 10.0;
             cursor += STRIDE;
         }
@@ -328,8 +327,17 @@ mod ffi_tests {
         // SAFETY: pointer is valid, but the supplied capacity is deliberately too small.
         let short = unsafe {
             pasos_rain_particles(
-                0.4, 160.0, 220.0, 0.3, 0.4, 30.0, 20.0, 1.0,
-                output.as_mut_ptr(), output.len(),
+                0.4,
+                160.0,
+                220.0,
+                0.3,
+                0.4,
+                30.0,
+                20.0,
+                1.0,
+                30,
+                output.as_mut_ptr(),
+                output.len(),
             )
         };
         assert_eq!(short, 0);
