@@ -1686,40 +1686,6 @@ class _RainTimelineCard extends StatelessWidget {
 }
 
 
-class _InfoLine extends StatelessWidget {
-  const _InfoLine({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 7),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            value,
-            style: TextStyle(
-              color: colors.onSurface,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _WeatherConditionsCard extends StatelessWidget {
   const _WeatherConditionsCard({required this.current, required this.nextHour});
 
@@ -1776,7 +1742,7 @@ class _WeatherConditionsCard extends StatelessWidget {
         const SizedBox(height: 18),
         LayoutBuilder(
           builder: (context, constraints) {
-            final gap = 9.0;
+            const gap = 9.0;
             final itemWidth = (constraints.maxWidth - gap) / 2;
             return Wrap(
               spacing: gap,
