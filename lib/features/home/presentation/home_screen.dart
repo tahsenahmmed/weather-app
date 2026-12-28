@@ -1358,6 +1358,7 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
                         : 'Extreme';
 
     return _WeatherCard(
+      enablePopup: false,
       title: _page == 1 ? 'MOON PHASE' : 'SUN POSITION',
       child: SizedBox(
         height: 116,
@@ -1627,6 +1628,7 @@ class _RainTimelineCard extends StatelessWidget {
     final rainHours = next.where((item) => item.precipitationProbability >= 30).toList();
     final firstRain = rainHours.isEmpty ? null : rainHours.first;
     return _WeatherCard(
+      enablePopup: false,
       title: 'RAIN OUTLOOK · NEXT 12 HOURS',
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -1717,6 +1719,37 @@ class _InfoLine extends StatelessWidget {
   }
 }
 
+class _Pressable extends StatefulWidget {
+  const _Pressable({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<_Pressable> {
+  bool _down = false;
+
+  void _set(bool value) {
+    if (_down == value) return;
+    setState(() => _down = value);
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+        onPointerDown: (_) => _set(true),
+        onPointerUp: (_) => _set(false),
+        onPointerCancel: (_) => _set(false),
+        child: AnimatedScale(
+          scale: _down ? 0.975 : 1,
+          duration: const Duration(milliseconds: 140),
+          curve: Curves.easeOut,
+          child: widget.child,
+        ),
+      );
+}
+
 class _WeatherConditionsCard extends StatelessWidget {
   const _WeatherConditionsCard({required this.current, required this.nextHour});
 
@@ -1744,7 +1777,8 @@ class _WeatherConditionsCard extends StatelessWidget {
       ],
     );
 
-    return InkWell(
+    return _Pressable(
+      child: InkWell(
       borderRadius: BorderRadius.circular(26),
       onTap: () => _showForecastPopup(context, current.weatherCode, details),
       child: _WeatherCard(
@@ -1799,6 +1833,7 @@ class _WeatherConditionsCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -1976,7 +2011,8 @@ class _AirPollutionCard extends StatelessWidget {
     ];
     const scaleWidths = [1, 1, 1, 1, 2, 1];
 
-    return InkWell(
+    return _Pressable(
+      child: InkWell(
       borderRadius: BorderRadius.circular(27),
       onTap: () => _showForecastPopup(context, 0, details),
       child: _WeatherCard(
@@ -2118,6 +2154,7 @@ class _AirPollutionCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -3115,7 +3152,7 @@ Future<void> _showForecastPopup(
     barrierDismissible: true,
     barrierLabel: 'Close forecast details',
     barrierColor: Colors.black.withValues(alpha: 0.48),
-    transitionDuration: const Duration(milliseconds: 620),
+    transitionDuration: const Duration(milliseconds: 500),
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
       final colors = pageTheme.colorScheme;
       final baseTheme = pageTheme;
@@ -3192,34 +3229,48 @@ Future<void> _showForecastPopup(
       );
     },
     transitionBuilder: (dialogContext, animation, secondaryAnimation, child) {
-      final viewport = Offset.zero & MediaQuery.sizeOf(dialogContext);
-      final curved = CurvedAnimation(
+      if (MediaQuery.of(dialogContext).disableAnimations) {
+        return FadeTransition(opacity: animation, child: child);
+      }
+      final size = MediaQuery.sizeOf(dialogContext);
+      final motion = CurvedAnimation(
         parent: animation,
-        curve: Curves.easeInOutSine,
-        reverseCurve: Curves.easeInOutSine,
+        curve: Curves.easeInOutCubicEmphasized,
+        reverseCurve: Curves.easeInOutCubicEmphasized.flipped,
       );
-      final rectAnimation = RectTween(
-        begin: originRect,
-        end: viewport,
-      ).animate(curved);
       return AnimatedBuilder(
-        animation: rectAnimation,
-        builder: (context, _) {
-          final rect = rectAnimation.value ?? viewport;
-          final progress = curved.value;
+        animation: motion,
+        child: child,
+        builder: (context, page) {
+          final t = motion.value;
+          final rect = Rect.lerp(originRect, Offset.zero & size, t)!;
+          final reveal = const Interval(0.25, 0.85, curve: Curves.easeOut)
+              .transform(animation.value);
           return Stack(
-            fit: StackFit.expand,
-            clipBehavior: Clip.none,
             children: [
               Positioned.fromRect(
                 rect: rect,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(
-                    ui.lerpDouble(27, 0, progress)!,
-                  ),
-                  child: FadeTransition(
-                    opacity: curved,
-                    child: child,
+                child: Opacity(
+                  opacity: (animation.value / 0.2).clamp(0.0, 1.0).toDouble(),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(26 * (1 - t)),
+                    child: ColoredBox(
+                      color: pageTheme.colorScheme.surfaceContainerHigh,
+                      child: OverflowBox(
+                        alignment: Alignment.topCenter,
+                        minWidth: size.width,
+                        maxWidth: size.width,
+                        minHeight: size.height,
+                        maxHeight: size.height,
+                        child: Opacity(
+                          opacity: reveal,
+                          child: Transform.translate(
+                            offset: Offset(0, 24 * (1 - reveal)),
+                            child: page,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -3307,6 +3358,7 @@ class _HourlyCard extends StatelessWidget {
 
     if (forecasts.isEmpty) {
       return _WeatherCard(
+      enablePopup: false,
         title: 'HOURLY FORECAST',
         child: Text(
           'Hourly forecast is unavailable.',
@@ -3709,6 +3761,7 @@ class _DailyCard extends StatelessWidget {
     final weekMax = highs.reduce(math.max);
     final weekRange = math.max(1.0, weekMax - weekMin);
     return _WeatherCard(
+      enablePopup: false,
       title: '7-DAY FORECAST',
       child: Column(
         children: [
