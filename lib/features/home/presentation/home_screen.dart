@@ -2866,7 +2866,6 @@ Future<void> _showForecastPopup(
     barrierLabel: 'Close forecast details',
     barrierColor: Colors.black.withValues(alpha: 0.48),
     transitionDuration: const Duration(milliseconds: 430),
-    reverseTransitionDuration: const Duration(milliseconds: 340),
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
       final colors = Theme.of(dialogContext).colorScheme;
       final baseTheme = Theme.of(dialogContext);
