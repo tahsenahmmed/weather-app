@@ -198,32 +198,6 @@ ThemeData _weatherReactiveTheme(
     palette.primary,
     dark ? 0.54 : 0.34,
   )!;
-  Color surfaceTone(double amount) =>
-      Color.lerp(horizonSurface, palette.deep, amount)!;
-
-  // Light mode gets a warmer, brighter dune-paper treatment instead of
-  // inheriting the heavier, more saturated surfaces used by dark mode.
-  // The weather color is only a quiet tint, so cards stay clean and readable.
-  final lightSurface = Color.lerp(
-    const Color(0xFFFFFBF4),
-    palette.primary,
-    0.045,
-  )!;
-  final lightSurfaceLow = Color.lerp(
-    const Color(0xFFFFF7EC),
-    palette.secondary,
-    0.035,
-  )!;
-  final lightSurfaceHigh = Color.lerp(
-    const Color(0xFFFFFDF8),
-    palette.primary,
-    0.055,
-  )!;
-  final lightSurfaceHighest = Color.lerp(
-    const Color(0xFFF4E9D8),
-    palette.primary,
-    0.075,
-  )!;
   final scheme = original.copyWith(
     primary: palette.primary,
     onPrimary: dark ? const Color(0xFF101522) : Colors.white,
