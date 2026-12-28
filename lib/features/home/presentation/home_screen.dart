@@ -964,6 +964,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
     with SingleTickerProviderStateMixin {
   final GlobalKey _searchButtonKey = GlobalKey();
   late final AnimationController _menuEntrance;
+  bool _searchPopupOpen = false;
 
   Alignment _searchOriginAlignment() {
     final renderObject =
@@ -1226,6 +1227,8 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                 tapTargetSize: MaterialTapTargetSize.padded,
               ),
               onPressed: () {
+                if (_searchPopupOpen) return;
+                _searchPopupOpen = true;
                 final origin = _searchOriginAlignment();
                 showGeneralDialog<void>(
                 context: context,
@@ -1275,7 +1278,9 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                     ),
                   );
                 },
-              );
+              ).whenComplete(() {
+                _searchPopupOpen = false;
+              });
               },
               icon: const Icon(Icons.search_rounded, size: 22),
             ),
