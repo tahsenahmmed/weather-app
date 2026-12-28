@@ -1190,31 +1190,73 @@ class _SunArcPainter extends CustomPainter {
     final path = Path()
       ..moveTo(left.dx, left.dy)
       ..quadraticBezierTo(control.dx, control.dy, right.dx, right.dy);
+    final trackPaint = Paint()
+      ..color = trackColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(path, trackPaint);
+    final t = progress.clamp(0.0, 1.0);
+    final traveled = Path();
+    // Sample the same quadratic curve so the elapsed arc stays perfectly
+    // aligned with the sun marker instead of approximating it with a line.
+    for (var i = 0; i <= 48; i++) {
+      final p = i / 48 * t;
+      final x = math.pow(1 - p, 2) * left.dx +
+          2 * (1 - p) * p * control.dx + math.pow(p, 2) * right.dx;
+      final y = math.pow(1 - p, 2) * left.dy +
+          2 * (1 - p) * p * control.dy + math.pow(p, 2) * right.dy;
+      if (i == 0) {
+        traveled.moveTo(x.toDouble(), y.toDouble());
+      } else {
+        traveled.lineTo(x.toDouble(), y.toDouble());
+      }
+    }
     canvas.drawPath(
-      path,
+      traveled,
       Paint()
-        ..color = trackColor
+        ..color = sunColor.withValues(alpha: 0.62)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 4
+        ..strokeWidth = 3
         ..strokeCap = StrokeCap.round,
     );
-    final t = progress.clamp(0.0, 1.0);
     final x = math.pow(1 - t, 2) * left.dx +
-        2 * (1 - t) * t * control.dx +
-        math.pow(t, 2) * right.dx;
+        2 * (1 - t) * t * control.dx + math.pow(t, 2) * right.dx;
     final y = math.pow(1 - t, 2) * left.dy +
-        2 * (1 - t) * t * control.dy +
-        math.pow(t, 2) * right.dy;
+        2 * (1 - t) * t * control.dy + math.pow(t, 2) * right.dy;
     final center = Offset(x.toDouble(), y.toDouble());
-    canvas.drawCircle(center, 15, Paint()..color = glowColor);
-    canvas.drawCircle(center, 8, Paint()..color = sunColor);
+    // Soft halo, crisp corona, and eight short rays give the sun a
+    // consistent silhouette at every point along the arc.
+    canvas.drawCircle(center, 19, Paint()..color = glowColor);
     canvas.drawCircle(
       center,
-      10,
+      12,
       Paint()
-        ..color = sunColor.withValues(alpha: 0.35)
+        ..color = sunColor.withValues(alpha: 0.20)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
+        ..strokeWidth = 1.2,
+    );
+    final rayPaint = Paint()
+      ..color = sunColor.withValues(alpha: 0.88)
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 8; i++) {
+      final angle = i * math.pi / 4;
+      final inner = Offset(
+        center.dx + math.cos(angle) * 10,
+        center.dy + math.sin(angle) * 10,
+      );
+      final outer = Offset(
+        center.dx + math.cos(angle) * 13,
+        center.dy + math.sin(angle) * 13,
+      );
+      canvas.drawLine(inner, outer, rayPaint);
+    }
+    canvas.drawCircle(center, 7.5, Paint()..color = sunColor);
+    canvas.drawCircle(
+      Offset(center.dx - 2.2, center.dy - 2.2),
+      2,
+      Paint()..color = Colors.white.withValues(alpha: 0.42),
     );
   }
 
@@ -1222,7 +1264,8 @@ class _SunArcPainter extends CustomPainter {
   bool shouldRepaint(covariant _SunArcPainter oldDelegate) =>
       oldDelegate.progress != progress ||
       oldDelegate.trackColor != trackColor ||
-      oldDelegate.sunColor != sunColor;
+      oldDelegate.sunColor != sunColor ||
+      oldDelegate.glowColor != glowColor;
 }
 
 
@@ -1884,31 +1927,53 @@ class _MoonPhasePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final radius = math.min(size.width, size.height) / 2 - 5;
     final center = Offset(size.width / 2, size.height / 2);
+    final disc = Path()..addOval(Rect.fromCircle(center: center, radius: radius));
     canvas.drawCircle(
       center,
-      radius + 4,
-      Paint()..color = lightColor.withValues(alpha: 0.12),
+      radius + 5,
+      Paint()
+        ..color = lightColor.withValues(alpha: 0.10)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
     );
-    canvas.drawCircle(center, radius, Paint()..color = lightColor);
-    final shadowOffset = (illumination * 2 * radius) *
-        (waxing ? -1.0 : 1.0);
-    canvas.save();
-    canvas.clipPath(
-      Path()..addOval(Rect.fromCircle(center: center, radius: radius)),
-    );
-    canvas.drawCircle(
-      Offset(center.dx + shadowOffset, center.dy),
-      radius,
-      Paint()..color = shadowColor,
-    );
-    canvas.restore();
+    // A dark lunar disc underneath the illuminated portion keeps the phase
+    // readable against both light and dark weather-card surfaces.
+    canvas.drawPath(disc, Paint()..color = shadowColor);
+    final litWidth = (illumination * radius * 2).clamp(0.0, radius * 2);
+    if (litWidth > 0.5) {
+      canvas.save();
+      canvas.clipPath(disc);
+      final litCenterX = waxing
+          ? center.dx - radius + litWidth / 2
+          : center.dx + radius - litWidth / 2;
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(litCenterX, center.dy),
+          width: litWidth,
+          height: radius * 2,
+        ),
+        Paint()..color = lightColor,
+      );
+      // A fine highlight along the terminator adds depth without changing
+      // the actual illuminated fraction.
+      final terminatorX = waxing
+          ? center.dx - radius + litWidth
+          : center.dx + radius - litWidth;
+      canvas.drawLine(
+        Offset(terminatorX, center.dy - radius * 0.82),
+        Offset(terminatorX, center.dy + radius * 0.82),
+        Paint()
+          ..color = lightColor.withValues(alpha: 0.22)
+          ..strokeWidth = 1,
+      );
+      canvas.restore();
+    }
     canvas.drawCircle(
       center,
       radius,
       Paint()
-        ..color = lightColor.withValues(alpha: 0.38)
+        ..color = lightColor.withValues(alpha: 0.52)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1,
+        ..strokeWidth = 1.15,
     );
   }
 
@@ -1916,7 +1981,8 @@ class _MoonPhasePainter extends CustomPainter {
   bool shouldRepaint(covariant _MoonPhasePainter oldDelegate) =>
       oldDelegate.illumination != illumination ||
       oldDelegate.waxing != waxing ||
-      oldDelegate.shadowColor != shadowColor;
+      oldDelegate.shadowColor != shadowColor ||
+      oldDelegate.lightColor != lightColor;
 }
 
 class _FloatingWeatherBar extends StatelessWidget {
