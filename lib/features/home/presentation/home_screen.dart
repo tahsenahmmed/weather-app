@@ -2564,7 +2564,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                       style: GoogleFonts.fraunces(
                                         color: foreground,
                                         fontSize: ui.lerpDouble(
-                                            174, 174 * compactScale, settle)!,
+                                            174, 174 * compactScale, settle,)!,
                                         height: 0.98,
                                         letterSpacing:
                                             ui.lerpDouble(-6, -1, settle)!,
@@ -2574,7 +2574,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                         shadows: [
                                           Shadow(
                                             color: foreground.withValues(
-                                                alpha: 0.10 * (1 - t)),
+                                                alpha: 0.10 * (1 - t),),
                                             blurRadius:
                                                 ui.lerpDouble(16, 0, settle)!,
                                           ),
@@ -2615,14 +2615,14 @@ class _FloatingWeatherBar extends StatelessWidget {
                                       Flexible(
                                         child: Text(
                                           weatherDescription(
-                                              current.weatherCode),
+                                              current.weatherCode,),
                                           maxLines: 1,
                                           softWrap: false,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
                                             color: foreground,
                                             fontSize: ui.lerpDouble(
-                                                17, 12, settle)!,
+                                                17, 12, settle,)!,
                                             fontWeight: FontWeight.lerp(
                                               FontWeight.w600,
                                               FontWeight.w700,
@@ -2632,7 +2632,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                         ),
                                       ),
                                       SizedBox(
-                                          width: ui.lerpDouble(7, 5, settle)!),
+                                          width: ui.lerpDouble(7, 5, settle,)!,
                                       PulsarWeatherIcon(
                                         weatherCode: current.weatherCode,
                                         isDay: current.isDay,
