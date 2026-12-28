@@ -2601,7 +2601,9 @@ class _FloatingWeatherBar extends StatelessWidget {
         formatTemperature(context, current.temperature, withUnit: false);
     final digits = RegExp(r'\d').allMatches(temperature).length;
     final compactScale = digits == 1 ? 0.78 : 1.0;
-    final screenWidth = MediaQuery.sizeOf(context).width;
+    // The home content is capped at 1050 px; position the floating bar
+    // against that same centered canvas instead of the physical tablet width.
+    final screenWidth = math.min(MediaQuery.sizeOf(context).width, 1050.0);
     final statusTop = MediaQuery.paddingOf(context).top;
 
     return ValueListenableBuilder<double>(
