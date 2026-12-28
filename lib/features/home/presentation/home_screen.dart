@@ -3905,7 +3905,7 @@ class _DailyCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 18),
                   ],
-                ),
+                  ),
                 ),
               ),
             ),
