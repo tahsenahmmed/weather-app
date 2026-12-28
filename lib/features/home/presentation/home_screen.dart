@@ -1686,6 +1686,40 @@ class _RainTimelineCard extends StatelessWidget {
 }
 
 
+class _InfoLine extends StatelessWidget {
+  const _InfoLine({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            value,
+            style: TextStyle(
+              color: colors.onSurface,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _WeatherConditionsCard extends StatelessWidget {
   const _WeatherConditionsCard({required this.current, required this.nextHour});
 
@@ -1792,6 +1826,29 @@ class _WeatherConditionsCard extends StatelessWidget {
               ],
             );
           },
+        ),
+        const SizedBox(height: 22),
+        Text(
+          'ADDITIONAL DETAILS',
+          style: TextStyle(
+            color: colors.onSurfaceVariant,
+            fontSize: 10,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.1,
+          ),
+        ),
+        const SizedBox(height: 8),
+        _InfoLine(
+          label: 'Wind direction',
+          value: '${current.value('wind_direction_10m').round()}°',
+        ),
+        _InfoLine(
+          label: 'Precipitation',
+          value: '${current.precipitation.toStringAsFixed(1)} mm',
+        ),
+        _InfoLine(
+          label: 'Pressure',
+          value: '${current.value('pressure_msl').round()} hPa',
         ),
       ],
     );
@@ -3463,11 +3520,10 @@ Future<void> _showForecastPopup(
   source._hide(true);
   try {
     await Navigator.of(context, rootNavigator: true).push(route);
-    // The push future resolves as soon as the reverse transition finishes,
-    // while route.completed waits for the overlay entries to be removed.
-    // Restore the original card in that handoff window so the final snapshot
-    // frame transitions directly into the live card instead of a blank frame.
-    if (source.mounted) source._hide(false);
+    // Keep the source card hidden until the route overlay is fully removed.
+    // Restoring it as soon as reverse animation completes briefly composites
+    // the live hourly curve with the shrinking card snapshot, creating a
+    // doubled/overlapping curve during the closing handoff.
     await route.completed;
   } finally {
     if (source.mounted) source._hide(false);
