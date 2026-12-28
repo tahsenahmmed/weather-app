@@ -3919,7 +3919,7 @@ Future<void> _showForecastPopup(
   // path. A capped pixel ratio avoids oversized snapshots on high-density
   // phones while keeping this small source card visually crisp.
   final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
-  final snapshotPixelRatio = math.min(devicePixelRatio, 2.0);
+  final snapshotPixelRatio = math.min(devicePixelRatio, 2.0).toDouble();
   final ui.Image snapshot;
   try {
     snapshot = await box.toImage(pixelRatio: snapshotPixelRatio);
