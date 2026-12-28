@@ -1964,7 +1964,8 @@ class _AirPollutionDetails extends StatelessWidget {
       Color(0xFF8B63B6),
       Color(0xFF795548),
     ];
-    final marker = (value ?? 0).clamp(0, 350) / 350;
+
+    const scaleWidths = [1, 1, 1, 1, 2, 1];    final marker = (value ?? 0).clamp(0, 350) / 350;
 
     return SafeArea(
       child: Padding(
