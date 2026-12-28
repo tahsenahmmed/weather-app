@@ -3414,6 +3414,11 @@ Future<void> _showForecastPopup(
   source._hide(true);
   try {
     await Navigator.of(context, rootNavigator: true).push(route);
+    // The push future resolves as soon as the reverse transition finishes,
+    // while route.completed waits for the overlay entries to be removed.
+    // Restore the original card in that handoff window so the final snapshot
+    // frame transitions directly into the live card instead of a blank frame.
+    if (source.mounted) source._hide(false);
     await route.completed;
   } finally {
     if (source.mounted) source._hide(false);
