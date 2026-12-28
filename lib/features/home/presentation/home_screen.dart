@@ -783,27 +783,97 @@ class _LocationHeader extends ConsumerWidget {
               ],
             ),
           ),
-          _HeaderGlassSurface(
-            child: IconButton(
-              tooltip: 'Search city',
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-              style: IconButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                foregroundColor: colors.onSurface,
-                fixedSize: const Size(48, 48),
-                padding: EdgeInsets.zero,
-                tapTargetSize: MaterialTapTargetSize.padded,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (savedLocations.length > 1) ...[
+                _HeaderGlassSurface(
+                  child: PopupMenuButton<WeatherLocation>(
+                    tooltip: 'Switch location',
+                    padding: EdgeInsets.zero,
+                    iconSize: 21,
+                    icon: const Icon(Icons.location_city_rounded),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.transparent,
+                      foregroundColor: colors.onSurface,
+                      fixedSize: const Size(48, 48),
+                      padding: EdgeInsets.zero,
+                      tapTargetSize: MaterialTapTargetSize.padded,
+                    ),
+                    color: colors.surfaceContainerHigh,
+                    surfaceTintColor: colors.surface,
+                    elevation: 14,
+                    shadowColor: Colors.black.withValues(alpha: 0.20),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(22),
+                      side: BorderSide(
+                        color: colors.outlineVariant.withValues(alpha: 0.42),
+                        width: 0.7,
+                      ),
+                    ),
+                    offset: const Offset(0, 10),
+                    onSelected: (selection) {
+                      ref.read(selectedLocationProvider.notifier).state = selection;
+                      ref.invalidate(weatherProvider);
+                    },
+                    itemBuilder: (context) => [
+                      for (final city in savedLocations)
+                        PopupMenuItem<WeatherLocation>(
+                          value: city,
+                          child: Row(
+                            children: [
+                              Icon(
+                                city.latitude == location.latitude &&
+                                        city.longitude == location.longitude
+                                    ? Icons.radio_button_checked_rounded
+                                    : Icons.place_outlined,
+                                size: 18,
+                                color: city.latitude == location.latitude &&
+                                        city.longitude == location.longitude
+                                    ? colors.primary
+                                    : colors.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(child: Text(city.name)),
+                              if (city.admin1 != null && city.admin1!.isNotEmpty)
+                                Text(
+                                  city.admin1!,
+                                  style: TextStyle(
+                                    color: colors.onSurfaceVariant,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+              _HeaderGlassSurface(
+                child: IconButton(
+                  tooltip: 'Search city',
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    foregroundColor: colors.onSurface,
+                    fixedSize: const Size(48, 48),
+                    padding: EdgeInsets.zero,
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                  ),
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    barrierColor: Colors.black.withValues(alpha: 0.32),
+                    builder: (_) => const _BlurredSheet(child: _CitySearchSheet()),
+                  ),
+                  icon: const Icon(Icons.search_rounded, size: 22),
+                ),
               ),
-              onPressed: () => showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: Colors.transparent,
-                barrierColor: Colors.black.withValues(alpha: 0.32),
-                builder: (_) => const _BlurredSheet(child: _CitySearchSheet()),
-              ),
-              icon: const Icon(Icons.search_rounded, size: 22),
-            ),
+            ],
           ),
         ],
       ),
