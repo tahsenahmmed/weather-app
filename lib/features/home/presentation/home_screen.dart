@@ -1,6 +1,10 @@
 
 import 'dart:math' as math;
 import 'dart:ui' as ui;
+import 'dart:typed_data';
+
+import '../data/rain_particle_bridge_stub.dart'
+    if (dart.library.io) '../data/rain_particle_bridge_native.dart';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
@@ -669,6 +673,7 @@ class _EntranceMotionState extends State<_EntranceMotion>
   @override
   void dispose() {
     _controller.dispose();
+    _rainBridge.dispose();
     super.dispose();
   }
 
@@ -1890,6 +1895,8 @@ class _WindDirectionIcon extends StatefulWidget {
 
 class _WindDirectionIconState extends State<_WindDirectionIcon>
     with SingleTickerProviderStateMixin {
+  late final RainParticleBridge _rainBridge = RainParticleBridge();
+
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 700),
@@ -2854,6 +2861,7 @@ class _WeatherSceneState extends State<_WeatherScene>
         builder: (context, _) => CustomPaint(
           painter: _WeatherScenePainter(
             progress: _controller.value,
+            rainBridge: _rainBridge,
             weatherCode: widget.weatherCode,
             isDay: widget.isDay,
             windSpeed: widget.windSpeed,
@@ -2868,6 +2876,7 @@ class _WeatherSceneState extends State<_WeatherScene>
 class _WeatherScenePainter extends CustomPainter {
   const _WeatherScenePainter({
     required this.progress,
+    this.rainBridge,
     required this.weatherCode,
     required this.isDay,
     required this.windSpeed,
@@ -2875,6 +2884,7 @@ class _WeatherScenePainter extends CustomPainter {
   });
 
   final double progress;
+  final RainParticleBridge? rainBridge;
   final int weatherCode;
   final bool isDay;
   final double windSpeed;
@@ -3079,43 +3089,75 @@ class _WeatherScenePainter extends CustomPainter {
       final count = isSnow ? 28 : isDrizzle ? 24 : 30;
       final nearSpeed = isSnow ? 3 : isDrizzle ? 18 : 30;
       final farSpeed = isSnow ? 2 : isDrizzle ? 12 : 20;
-      // Draw the slower, fainter layer first so nearer drops read as depth.
-      for (var layer = 1; layer >= 0; layer--) {
-        final near = layer == 0;
-        for (var i = 0; i < count; i++) {
-          final x = cloudCenter.dx - 42 + (i % 6) * 17;
-          final fall = near ? nearSpeed : farSpeed;
-          final phase = (progress * fall + i * 0.37) % 1.0;
-          final y = cloudCenter.dy + 27 + phase * 80;
-          final length = near ? 13.0 : 7.0;
-          final fade = math.sin(phase * math.pi);
-          if (isSnow) {
-            paint
-              ..style = PaintingStyle.fill
-              ..color = Colors.white.withValues(
-                alpha: (near ? 0.38 : 0.22) * fade,
-              );
-            canvas.drawCircle(
-              Offset(x + windSideways * 4, y),
-              near ? 1.8 : 1.2,
-              paint,
+      // Android computes the rain streak positions in Rust in one FFI batch.
+      // Snow and unsupported platforms retain the original Dart implementation.
+      final rustParticles = isSnow
+          ? null
+          : rainBridge?.compute(
+              progress: progress,
+              centerX: cloudCenter.dx,
+              centerY: cloudCenter.dy,
+              windSideways: windSideways,
+              opacity: opacity,
+              nearSpeed: nearSpeed.toDouble(),
+              farSpeed: farSpeed.toDouble(),
+              stormMultiplier: isStorm ? 1.15 : 1.0,
             );
-          } else {
-            paint
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = near ? 1.8 : 1.15
-              ..strokeCap = StrokeCap.round
-              ..color = Colors.white.withValues(
-                alpha: (near ? opacity * 2.05 : opacity * 1.25) *
-                    (isStorm ? 1.15 : 1.0) *
-                    fade,
+      if (rustParticles != null) {
+        for (var i = 0; i < 60; i++) {
+          final offset = i * 5;
+          paint
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = i < 30 ? 1.15 : 1.8
+            ..strokeCap = StrokeCap.round
+            ..color = Colors.white.withValues(alpha: rustParticles[offset + 3]);
+          canvas.drawLine(
+            Offset(rustParticles[offset], rustParticles[offset + 1]),
+            Offset(
+              rustParticles[offset] + rustParticles[offset + 4],
+              rustParticles[offset + 1] + rustParticles[offset + 2],
+            ),
+            paint,
+          );
+        }
+      } else {
+        // Original renderer remains the Web / fallback implementation.
+        for (var layer = 1; layer >= 0; layer--) {
+          final near = layer == 0;
+          for (var i = 0; i < count; i++) {
+            final x = cloudCenter.dx - 42 + (i % 6) * 17;
+            final fall = near ? nearSpeed : farSpeed;
+            final phase = (progress * fall + i * 0.37) % 1.0;
+            final y = cloudCenter.dy + 27 + phase * 80;
+            final length = near ? 13.0 : 7.0;
+            final fade = math.sin(phase * math.pi);
+            if (isSnow) {
+              paint
+                ..style = PaintingStyle.fill
+                ..color = Colors.white.withValues(
+                  alpha: (near ? 0.38 : 0.22) * fade,
+                );
+              canvas.drawCircle(
+                Offset(x + windSideways * 4, y),
+                near ? 1.8 : 1.2,
+                paint,
               );
-            final slant = windSideways * 10;
-            canvas.drawLine(
-              Offset(x, y),
-              Offset(x + slant, y + length),
-              paint,
-            );
+            } else {
+              paint
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = near ? 1.8 : 1.15
+                ..strokeCap = StrokeCap.round
+                ..color = Colors.white.withValues(
+                  alpha: (near ? opacity * 2.05 : opacity * 1.25) *
+                      (isStorm ? 1.15 : 1.0) * fade,
+                );
+              final slant = windSideways * 10;
+              canvas.drawLine(
+                Offset(x, y),
+                Offset(x + slant, y + length),
+                paint,
+              );
+            }
           }
         }
       }
