@@ -3278,6 +3278,7 @@ class _HourlyCard extends StatelessWidget {
             ],
           ),
         ),
+          ),
       ),
     );
   }
@@ -3906,6 +3907,7 @@ class _DailyCard extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
             ),
           ],
         ],
