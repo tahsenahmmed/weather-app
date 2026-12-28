@@ -314,10 +314,6 @@ class _WeatherBackdrop extends StatelessWidget {
       twilight * 0.4,
     )!;
     final base = isDark ? const Color(0xFF080F1D) : const Color(0xFFFFF8EC);
-    final horizon = isDark
-        ? Color.lerp(base, atmosphere, 0.66)!
-        : Color.lerp(const Color(0xFFFFE5B7), atmosphere, 0.44)!;
-
     return Stack(
       fit: StackFit.expand,
       children: [
