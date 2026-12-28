@@ -1927,6 +1927,12 @@ class _FloatingWeatherBar extends StatelessWidget {
         final height = ui.lerpDouble(210, 46, settle)!;
         final radius = ui.lerpDouble(8, 21, settle)!;
         final horizontalPadding = ui.lerpDouble(2, 9, settle)!;
+        // Keep the expanded hero completely clear. Let the glass surface
+        // emerge only as the hero collapses, with a long, eased fade so it
+        // never appears as a sudden background behind the temperature.
+        final glassProgress = Curves.easeInOutQuart.transform(
+          ((rawProgress - 0.08) / 0.82).clamp(0.0, 1.0),
+        );
         final blurProgress = Curves.easeInOutQuart.transform(
           ((rawProgress - 0.24) / 0.76).clamp(0.0, 1.0),
         );
@@ -1956,18 +1962,18 @@ class _FloatingWeatherBar extends StatelessWidget {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        palette.primary.withValues(alpha: 0.17),
-                        palette.secondary.withValues(alpha: 0.11),
+                        palette.primary.withValues(alpha: 0.17 * glassProgress),
+                        palette.secondary.withValues(alpha: 0.11 * glassProgress),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(radius),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.20 * blurProgress),
+                      color: Colors.white.withValues(alpha: 0.20 * glassProgress),
                       width: 0.8,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.045 * blurProgress),
+                        color: Colors.black.withValues(alpha: 0.045 * glassProgress),
                         blurRadius: 12 * blurProgress,
                         offset: Offset(0, 3 * blurProgress),
                       ),
