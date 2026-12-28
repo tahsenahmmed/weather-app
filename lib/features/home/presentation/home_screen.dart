@@ -2712,9 +2712,11 @@ class _WeatherSceneState extends State<_WeatherScene>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.of(context).disableAnimations) {
+    final still = MediaQuery.of(context).disableAnimations;
+    final covered = !(ModalRoute.of(context)?.isCurrent ?? true);
+    if (still || covered) {
       _controller.stop();
-      _controller.value = 0.35;
+      if (still) _controller.value = 0.35;
     } else if (!_controller.isAnimating) {
       _controller.repeat();
     }
@@ -3253,13 +3255,13 @@ Future<void> _showForecastPopup(
   if (renderObject is! RenderRepaintBoundary || !renderObject.hasSize) return;
 
   final box = renderObject;
-  final origin = box.localToGlobal(Offset.zero) & box.size;
+  final outer = source.context.findRenderObject()! as RenderBox;
+  final origin = outer.localToGlobal(Offset.zero) & outer.size;
   final theme = Theme.of(context);
   final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
   final reduceMotion = MediaQuery.of(context).disableAnimations;
 
-  // Capture asynchronously so the tap does not synchronously block a frame.
-  final snapshot = await box.toImage(pixelRatio: devicePixelRatio);
+  final snapshot = box.toImageSync(pixelRatio: devicePixelRatio);
   if (!source.mounted || !context.mounted) {
     snapshot.dispose();
     return;
@@ -3294,10 +3296,10 @@ Future<void> _showForecastPopup(
     barrierColor: Colors.black.withValues(alpha: 0.48),
     transitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 480),
+        : const Duration(milliseconds: 500),
     reverseTransitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 400),
+        : const Duration(milliseconds: 380),
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
       final colors = roundedTheme.colorScheme;
       return Theme(
@@ -3354,10 +3356,11 @@ Future<void> _showForecastPopup(
     transitionsBuilder: (dialogContext, animation, secondaryAnimation, page) {
       if (reduceMotion) return page;
       final size = MediaQuery.sizeOf(dialogContext);
+      const curve = Cubic(0.2, 0.0, 0.0, 1.0);
       final motion = CurvedAnimation(
         parent: animation,
-        curve: Curves.easeInOutCubicEmphasized,
-        reverseCurve: Curves.easeInOutCubicEmphasized.flipped,
+        curve: curve,
+        reverseCurve: curve.flipped,
       );
       return AnimatedBuilder(
         animation: motion,
@@ -3365,7 +3368,8 @@ Future<void> _showForecastPopup(
         builder: (context, child) {
           final t = motion.value;
           final rect = Rect.lerp(origin, Offset.zero & size, t)!;
-          final pageMix = ((t - 0.10) / 0.48).clamp(0.0, 1.0).toDouble();
+          final pageMix = ((t - 0.30) / 0.50).clamp(0.0, 1.0).toDouble();
+          final cardMix = (1 - t / 0.35).clamp(0.0, 1.0).toDouble();
           final pageScale = (rect.width / size.width).clamp(0.01, 1.0);
           return Stack(
             children: [
@@ -3373,7 +3377,7 @@ Future<void> _showForecastPopup(
                 rect: rect,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(
-                    source.widget.radius * (1 - t),
+                    source.widget.radius * (1 - t * t),
                   ),
                   child: ColoredBox(
                     color: theme.colorScheme.surfaceContainerHigh,
@@ -3399,13 +3403,14 @@ Future<void> _showForecastPopup(
                             ),
                           ),
                         ),
-                        if (pageMix < 1)
+                        if (cardMix > 0)
                           IgnorePointer(
                             child: Opacity(
-                              opacity: 1 - pageMix,
+                              opacity: cardMix,
                               child: RawImage(
                                 image: snapshot,
-                                fit: BoxFit.fill,
+                                fit: BoxFit.fitWidth,
+                                alignment: Alignment.topCenter,
                               ),
                             ),
                           ),
@@ -3521,6 +3526,7 @@ class _HourlyCard extends StatelessWidget {
     final range = math.max(1.0, maxTemp - minTemp);
 
     return _WeatherCard(
+      enablePopup: false,
       title: 'HOURLY FORECAST',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
