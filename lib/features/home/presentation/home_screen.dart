@@ -3276,9 +3276,9 @@ class _HourlyCard extends StatelessWidget {
                   ),
                 ),
             ],
+            ),
           ),
         ),
-          ),
       ),
     );
   }
@@ -3906,8 +3906,8 @@ class _DailyCard extends StatelessWidget {
                     Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 18),
                   ],
                 ),
+                ),
               ),
-            ),
             ),
           ],
         ],
