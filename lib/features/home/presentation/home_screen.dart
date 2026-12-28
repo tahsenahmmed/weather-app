@@ -312,7 +312,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // Keep negative overscroll in the same signal so the floating hero can
     // follow a hard pull, while its morph calculations continue to clamp the
     // collapse fraction to 0..1.
-    final progress = (_scrollController.offset / 260).clamp(-0.25, 1.0);
+    final progress = (_scrollController.offset / 340).clamp(-0.25, 1.0);
     if ((_heroCollapse.value - progress).abs() > 0.001) {
       _heroCollapse.value = progress;
     }
@@ -2037,8 +2037,8 @@ class _FloatingWeatherBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final palette = _weatherPalette(current.weatherCode, current.isDay, dark: dark);
+    // The capsule uses the condition's base palette, never the app theme.
+    final palette = _baseWeatherPalette(current.weatherCode, current.isDay);
     final temperature = formatTemperature(context, current.temperature, withUnit: false);
     final screenWidth = MediaQuery.sizeOf(context).width;
     final statusTop = MediaQuery.paddingOf(context).top;
@@ -2056,7 +2056,7 @@ class _FloatingWeatherBar extends StatelessWidget {
         // Ease typography independently from the capsule geometry so the
         // weight transition feels gradual without making the hero lag behind.
         final typeMorph = Curves.easeInOutCubic.transform(t);
-        final settle = t;
+        final settle = Curves.easeInOutCubic.transform(t);
         final width = ui.lerpDouble(
           screenWidth - 40,
           math.min(screenWidth - 88, 220),
@@ -2090,15 +2090,19 @@ class _FloatingWeatherBar extends StatelessWidget {
                 ),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    // A compact translucent glass pill keeps the scene visible
-                    // while giving the small floating text enough contrast.
-                    color: (dark
-                            ? const Color(0xFF111C2A)
-                            : const Color(0xFFFFFAF1))
-                        .withValues(alpha: 0.20 * blurProgress),
+                    // Keep the pill locked to the weather palette in both
+                    // app themes; only its blur and geometry respond to scroll.
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color.lerp(palette.deep, palette.primary, 0.48)!,
+                        Color.lerp(palette.deep, palette.secondary, 0.32)!,
+                      ],
+                    ),
                     borderRadius: BorderRadius.circular(radius),
                     border: Border.all(
-                      color: colors.onSurface.withValues(alpha: 0.08 * blurProgress),
+                      color: Colors.white.withValues(alpha: 0.20 * blurProgress),
                       width: 0.8,
                     ),
                     boxShadow: [
@@ -2178,23 +2182,21 @@ class _FloatingWeatherBar extends StatelessWidget {
                       Positioned(
                         top: _quadraticLerp(182, 112, 13, t) +
                             ui.lerpDouble(0, 4, Curves.easeInOutCubic.transform(t))!,
-                        left: ui.lerpDouble(0, 76, t)!,
-                        right: ui.lerpDouble(0, 42, t)!,
+                        left: 0,
+                        right: 0,
+                        top: ui.lerpDouble(182, 13, t)!,
                         height: ui.lerpDouble(25, 20, t)!,
-                        child: Align(
-                          alignment: Alignment.lerp(
-                            Alignment.center,
-                            Alignment.centerLeft,
-                            t,
-                          )!,
-                          child: Text(
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 38),
+                            child: Text(
                             weatherDescription(current.weatherCode),
                             maxLines: 1,
                             softWrap: false,
                             overflow: TextOverflow.ellipsis,
-                            textAlign: t < 0.5 ? TextAlign.center : TextAlign.left,
+                            textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: colors.onSurface.withValues(alpha: 0.90),
+                              color: Colors.white,
                               fontSize: ui.lerpDouble(17, 12, t)!,
                               fontWeight: FontWeight.lerp(
                                 FontWeight.w600,
@@ -2202,6 +2204,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                 t,
                               ),
                               letterSpacing: ui.lerpDouble(-0.2, 0, t)!,
+                            ),
                             ),
                           ),
                         ),
