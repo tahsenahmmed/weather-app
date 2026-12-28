@@ -600,7 +600,7 @@ class _RadarScreenState extends State<RadarScreen> {
                       top: 12,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: colors.surface.withValues(alpha: 0.92),
+                          color: colors.surfaceContainerHigh,
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Padding(
@@ -638,14 +638,14 @@ class _RadarScreenState extends State<RadarScreen> {
                     ),
                     if (_loading)
                       ColoredBox(
-                        color: colors.surface.withValues(alpha: 0.55),
+                        color: colors.surfaceContainerHigh,
                         child: const Center(
                           child: CircularProgressIndicator(),
                         ),
                       ),
                     if (_error != null)
                       ColoredBox(
-                        color: colors.surface.withValues(alpha: 0.9),
+                        color: colors.surfaceContainerHigh,
                         child: Center(
                           child: Padding(
                             padding: const EdgeInsets.all(24),
