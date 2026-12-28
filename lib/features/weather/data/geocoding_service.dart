@@ -7,7 +7,7 @@ class GeocodingService {
       : _dio = dio ??
             Dio(
               BaseOptions(
-                baseUrl: 'https://geocoding-api.open-meteo.com/v1',
+                baseUrl: 'https://geocoding-api.open-meteo.com/v1/',
                 connectTimeout: const Duration(seconds: 10),
                 receiveTimeout: const Duration(seconds: 10),
               ),
