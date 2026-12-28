@@ -1520,7 +1520,6 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
             Text(
               'Find a city',
               style: TextStyle(
-                fontFamily: 'Roboto',
                 color: colors.onSurface,
                 fontSize: 21,
                 fontWeight: FontWeight.w600,
@@ -1532,7 +1531,6 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
               controller: _controller,
               autofocus: true,
               style: TextStyle(
-                fontFamily: 'Roboto',
                 color: colors.onSurface,
                 fontSize: 16,
                 fontWeight: FontWeight.w400,
@@ -1598,8 +1596,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                                     title: Text(
                                       city.name,
                                       style: TextStyle(
-                                        fontFamily: 'Roboto',
-                                        color: colors.onSurface,
+                                                                color: colors.onSurface,
                                         fontSize: 15,
                                         letterSpacing: 0,
                                       ),
@@ -1607,8 +1604,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                                     subtitle: Text(
                                       city.subtitle,
                                       style: TextStyle(
-                                        fontFamily: 'Roboto',
-                                        color: colors.onSurfaceVariant,
+                                                                color: colors.onSurfaceVariant,
                                         fontSize: 13,
                                         letterSpacing: 0,
                                       ),
