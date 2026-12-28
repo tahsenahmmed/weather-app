@@ -199,6 +199,30 @@ ThemeData _weatherReactiveTheme(
   )!;
   Color surfaceTone(double amount) =>
       Color.lerp(horizonSurface, palette.deep, amount)!;
+
+  // Light mode gets a warmer, brighter dune-paper treatment instead of
+  // inheriting the heavier, more saturated surfaces used by dark mode.
+  // The weather color is only a quiet tint, so cards stay clean and readable.
+  final lightSurface = Color.lerp(
+    const Color(0xFFFFFBF4),
+    palette.primary,
+    0.045,
+  )!;
+  final lightSurfaceLow = Color.lerp(
+    const Color(0xFFFFF7EC),
+    palette.secondary,
+    0.035,
+  )!;
+  final lightSurfaceHigh = Color.lerp(
+    const Color(0xFFFFFDF8),
+    palette.primary,
+    0.055,
+  )!;
+  final lightSurfaceHighest = Color.lerp(
+    const Color(0xFFF4E9D8),
+    palette.primary,
+    0.075,
+  )!;
   final scheme = original.copyWith(
     primary: palette.primary,
     onPrimary: dark ? const Color(0xFF101522) : Colors.white,
@@ -212,20 +236,28 @@ ThemeData _weatherReactiveTheme(
     onTertiary: dark ? const Color(0xFF171321) : Colors.white,
     tertiaryContainer: Color.lerp(horizonSurface, palette.tertiary, dark ? 0.18 : 0.12)!,
     onTertiaryContainer: dark ? Colors.white : palette.deep,
-    surface: surfaceTone(dark ? 0.16 : 0.08),
-    surfaceContainerLowest: surfaceTone(dark ? 0.23 : 0.12),
-    surfaceContainerLow: surfaceTone(dark ? 0.11 : 0.055),
-    surfaceContainer: surfaceTone(dark ? 0.07 : 0.025),
-    surfaceContainerHigh: surfaceTone(dark ? 0.025 : 0.008),
-    surfaceContainerHighest: Color.lerp(horizonSurface, palette.primary, dark ? 0.16 : 0.11)!,
-    outlineVariant: Color.lerp(original.outlineVariant, palette.secondary, 0.34)!,
+    surface: dark ? surfaceTone(0.16) : lightSurface,
+    surfaceContainerLowest: dark
+        ? surfaceTone(0.23)
+        : const Color(0xFFFFFEFA),
+    surfaceContainerLow: dark ? surfaceTone(0.11) : lightSurfaceLow,
+    surfaceContainer: dark
+        ? surfaceTone(0.07)
+        : Color.lerp(lightSurface, palette.primary, 0.025)!,
+    surfaceContainerHigh: dark ? surfaceTone(0.025) : lightSurfaceHigh,
+    surfaceContainerHighest: dark
+        ? Color.lerp(horizonSurface, palette.primary, 0.16)!
+        : lightSurfaceHighest,
+    outlineVariant: dark
+        ? Color.lerp(original.outlineVariant, palette.secondary, 0.34)!
+        : Color.lerp(const Color(0xFFD8C8B1), palette.secondary, 0.12)!,
   );
   return base.copyWith(
     colorScheme: scheme,
     scaffoldBackgroundColor: scheme.surface,
     cardTheme: base.cardTheme.copyWith(
       color: scheme.surfaceContainerHigh,
-      shadowColor: palette.deep.withValues(alpha: dark ? 0.48 : 0.22),
+      shadowColor: palette.deep.withValues(alpha: dark ? 0.48 : 0.10),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: palette.primary),
   );
