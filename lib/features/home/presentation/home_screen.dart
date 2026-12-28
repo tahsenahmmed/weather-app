@@ -1943,10 +1943,11 @@ class _FloatingWeatherBar extends StatelessWidget {
         // the temperature, condition and pill geometry physically connected
         // to the gesture instead of waiting for separate animation stages.
         final t = rawProgress.clamp(0.0, 1.0);
-        // Ease typography independently from the capsule geometry so the
-        // weight transition feels gradual without making the hero lag behind.
-        final typeMorph = Curves.easeInOutCubic.transform(t);
-        final settle = Curves.easeInOutCubic.transform(t);
+        // Ease out from the very first scroll pixel: the hero responds
+        // immediately, then settles progressively as it reaches the pill.
+        final typeMorph = Curves.easeOutCubic.transform(t);
+        final settle = Curves.easeOutCubic.transform(t);
+        const heroForeground = Colors.white;
         final width = ui.lerpDouble(
           screenWidth - 40,
           math.min(screenWidth - 88, 220),
@@ -2053,7 +2054,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                 // Semi-transparent white naturally mixes
                                 // with the blurred weather backdrop, so the
                                 // glyphs pick up its changing hue and luminance.
-                                color: Colors.white.withValues(alpha: 0.70),
+                                color: heroForeground,
                                 // Fixed glyph metrics prevent scroll-driven re-layout jitter.
                                 fontSize: 174,
                                 height: 0.98,
@@ -2061,8 +2062,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                                 fontFeatures: const [FontFeature.tabularFigures()],
                                 shadows: [
                                   Shadow(
-                                    color: palette.glow.withValues(alpha: 0.16 * (1 - t)),
-                                    blurRadius: ui.lerpDouble(20, 0, typeMorph)!,
+                                    color: heroForeground.withValues(alpha: 0.10 * (1 - t)),
+                                    blurRadius: ui.lerpDouble(16, 0, typeMorph)!,
                                   ),
                                 ],
                               ).copyWith(
@@ -2095,7 +2096,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: Colors.white,
+                              color: heroForeground,
                               fontSize: ui.lerpDouble(17, 12, settle)!,
                               fontWeight: FontWeight.lerp(
                                 FontWeight.w600,
@@ -2114,11 +2115,17 @@ class _FloatingWeatherBar extends StatelessWidget {
                           opacity: settle,
                           child: Padding(
                             padding: const EdgeInsets.only(right: 12),
-                            child: PulsarWeatherIcon(
-                              weatherCode: current.weatherCode,
-                              isDay: current.isDay,
-                              size: 20,
-                              color: Colors.white,
+                            child: ColorFiltered(
+                              colorFilter: const ColorFilter.mode(
+                                heroForeground,
+                                BlendMode.srcIn,
+                              ),
+                              child: PulsarWeatherIcon(
+                                weatherCode: current.weatherCode,
+                                isDay: current.isDay,
+                                size: 20,
+                                color: heroForeground,
+                              ),
                             ),
                           ),
                         ),
@@ -2185,7 +2192,7 @@ class _CurrentWeatherHero extends StatelessWidget {
           ValueListenableBuilder<double>(
             valueListenable: collapseProgress,
             builder: (context, progress, _) {
-              final fade = Curves.easeInOutCubic.transform(
+              final fade = Curves.easeOutCubic.transform(
                 (progress / 0.34).clamp(0.0, 1.0),
               );
               return Opacity(
