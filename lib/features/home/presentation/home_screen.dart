@@ -2063,7 +2063,7 @@ class _FloatingWeatherBar extends StatelessWidget {
         )!;
         final left = (screenWidth - width) / 2;
         final pullFollow = (-rawProgress * 260).clamp(0.0, 65.0);
-        final top = ui.lerpDouble(statusTop + 89, statusTop + 8, t)! +
+        final top = ui.lerpDouble(statusTop + 89, statusTop + 8, settle)! +
             pullFollow;
         final height = ui.lerpDouble(210, 46, settle)!;
         final radius = ui.lerpDouble(8, 21, settle)!;
@@ -2151,7 +2151,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                               maxLines: 1,
                               softWrap: false,
                               style: GoogleFonts.fraunces(
-                                color: colors.onSurface,
+                                color: Colors.white,
                                 // Fixed glyph metrics prevent scroll-driven re-layout jitter.
                                 fontSize: 174,
                                 height: 0.98,
