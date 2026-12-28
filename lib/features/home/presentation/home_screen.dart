@@ -3834,6 +3834,7 @@ class _HourlyDetailsSheet extends StatelessWidget {
           ),
         ],
       ),
+      ),
     );
   }
 }
