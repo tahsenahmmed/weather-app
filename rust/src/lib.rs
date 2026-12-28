@@ -215,7 +215,6 @@ mod tests {
     }
 }
 
-
 /// Batch-computes the precipitation streaks used by the Flutter weather painter.
 ///
 /// Each particle is packed as x, y, length, opacity, and horizontal slant.
@@ -300,8 +299,16 @@ mod ffi_tests {
         // SAFETY: output is a writable 300-float buffer.
         let written = unsafe {
             pasos_rain_particles(
-                0.4, 160.0, 220.0, 0.3, 0.4, 30.0, 20.0, 1.0,
-                output.as_mut_ptr(), output.len(),
+                0.4,
+                160.0,
+                220.0,
+                0.3,
+                0.4,
+                30.0,
+                20.0,
+                1.0,
+                output.as_mut_ptr(),
+                output.len(),
             )
         };
         assert_eq!(written, 60);
@@ -326,8 +333,16 @@ mod ffi_tests {
         // SAFETY: full is a writable 300-float buffer.
         let invalid = unsafe {
             pasos_rain_particles(
-                f32::NAN, 160.0, 220.0, 0.3, 0.4, 30.0, 20.0, 1.0,
-                full.as_mut_ptr(), full.len(),
+                f32::NAN,
+                160.0,
+                220.0,
+                0.3,
+                0.4,
+                30.0,
+                20.0,
+                1.0,
+                full.as_mut_ptr(),
+                full.len(),
             )
         };
         assert_eq!(invalid, 0);
