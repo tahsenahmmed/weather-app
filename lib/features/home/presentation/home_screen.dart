@@ -214,14 +214,19 @@ ThemeData _weatherReactiveTheme(
     onTertiary: dark ? const Color(0xFF171321) : Colors.white,
     tertiaryContainer: Color.lerp(horizonSurface, palette.tertiary, dark ? 0.18 : 0.12)!,
     onTertiaryContainer: dark ? Colors.white : palette.deep,
-    // Every card and panel uses a strict monochrome surface: true AMOLED
-    // black in dark mode and clean white in light mode.
+    // Keep the monochrome black/white material identity, but let the
+    // weather scene show subtly through every card and panel.
     surface: dark ? Colors.black : Colors.white,
-    surfaceContainerLowest: dark ? Colors.black : Colors.white,
-    surfaceContainerLow: dark ? Colors.black : Colors.white,
-    surfaceContainer: dark ? Colors.black : Colors.white,
-    surfaceContainerHigh: dark ? Colors.black : Colors.white,
-    surfaceContainerHighest: dark ? Colors.black : Colors.white,
+    surfaceContainerLowest: (dark ? Colors.black : Colors.white)
+        .withValues(alpha: 0.66),
+    surfaceContainerLow: (dark ? Colors.black : Colors.white)
+        .withValues(alpha: 0.72),
+    surfaceContainer: (dark ? Colors.black : Colors.white)
+        .withValues(alpha: 0.76),
+    surfaceContainerHigh: (dark ? Colors.black : Colors.white)
+        .withValues(alpha: 0.82),
+    surfaceContainerHighest: (dark ? Colors.black : Colors.white)
+        .withValues(alpha: 0.88),
     outlineVariant: dark
         ? Color.lerp(original.outlineVariant, palette.secondary, 0.34)!
         : Color.lerp(const Color(0xFFD8C8B1), palette.secondary, 0.12)!,
