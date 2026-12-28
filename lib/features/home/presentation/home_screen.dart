@@ -3040,15 +3040,15 @@ class _WeatherScenePainter extends CustomPainter {
             center: cloudCenter,
             width: 138,
             height: 31,
-          ))
+          ),)
           ..addOval(Rect.fromCircle(
             center: cloudCenter + const Offset(-24, -9),
             radius: 23,
-          ))
+          ),)
           ..addOval(Rect.fromCircle(
             center: cloudCenter + const Offset(17, -12),
             radius: 27,
-          ));
+          ),);
         canvas.drawPath(cloud, paint);
       }
     }
