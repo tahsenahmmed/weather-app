@@ -4526,7 +4526,7 @@ class _BlurredSheet extends StatelessWidget {
           color: colors.surfaceContainerHigh,
           child: child,
         ),
-        ),
+      ),
     );
   }
 }
