@@ -1081,7 +1081,7 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(uv?.toStringAsFixed(1) ?? '—',
-                            style: TextStyle(color: colors.onSurface, fontSize: 13, fontWeight: FontWeight.w800),
+                            style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800),
                         ),
                         Text('UV $uvLabel',
                             style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w600),
@@ -2036,7 +2036,6 @@ class _FloatingWeatherBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     // The capsule uses the condition's base palette, never the app theme.
     final palette = _baseWeatherPalette(current.weatherCode, current.isDay);
     final temperature = formatTemperature(context, current.temperature, withUnit: false);
@@ -2066,9 +2065,9 @@ class _FloatingWeatherBar extends StatelessWidget {
         final pullFollow = (-rawProgress * 260).clamp(0.0, 65.0);
         final top = ui.lerpDouble(statusTop + 89, statusTop + 8, t)! +
             pullFollow;
-        final height = ui.lerpDouble(210, 46, t)!;
-        final radius = ui.lerpDouble(8, 21, t)!;
-        final horizontalPadding = ui.lerpDouble(2, 9, t)!;
+        final height = ui.lerpDouble(210, 46, settle)!;
+        final radius = ui.lerpDouble(8, 21, settle)!;
+        final horizontalPadding = ui.lerpDouble(2, 9, settle)!;
         final blurProgress = Curves.easeInOutQuart.transform(
           ((rawProgress - 0.24) / 0.76).clamp(0.0, 1.0),
         );
@@ -2119,10 +2118,10 @@ class _FloatingWeatherBar extends StatelessWidget {
                     alignment: Alignment.center,
                     children: [
                       Positioned(
-                        left: ui.lerpDouble(0, 8, t)!,
-                        right: ui.lerpDouble(0, 148, t)!,
+                        left: ui.lerpDouble(0, 8, settle)!,
+                        right: ui.lerpDouble(0, 148, settle)!,
                         top: 0,
-                        bottom: ui.lerpDouble(36, 0, t)!,
+                        bottom: ui.lerpDouble(36, 0, settle)!,
                         child: Align(
                           alignment: Alignment.center,
                           child: FittedBox(
@@ -2180,12 +2179,10 @@ class _FloatingWeatherBar extends StatelessWidget {
                         ),
                       ),
                       Positioned(
-                        top: _quadraticLerp(182, 112, 13, t) +
-                            ui.lerpDouble(0, 4, Curves.easeInOutCubic.transform(t))!,
                         left: 0,
                         right: 0,
-                        top: ui.lerpDouble(182, 13, t)!,
-                        height: ui.lerpDouble(25, 20, t)!,
+                        top: ui.lerpDouble(182, 13, settle)!,
+                        height: ui.lerpDouble(25, 20, settle)!,
                         child: Center(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 38),
@@ -2197,13 +2194,13 @@ class _FloatingWeatherBar extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: ui.lerpDouble(17, 12, t)!,
+                              fontSize: ui.lerpDouble(17, 12, settle)!,
                               fontWeight: FontWeight.lerp(
                                 FontWeight.w600,
                                 FontWeight.w700,
-                                t,
+                                settle,
                               ),
-                              letterSpacing: ui.lerpDouble(-0.2, 0, t)!,
+                              letterSpacing: ui.lerpDouble(-0.2, 0, settle)!,
                             ),
                             ),
                           ),
@@ -2219,7 +2216,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                               weatherCode: current.weatherCode,
                               isDay: current.isDay,
                               size: 20,
-                              color: palette.primary,
+                              color: Colors.white,
                             ),
                           ),
                         ),
