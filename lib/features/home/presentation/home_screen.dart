@@ -751,7 +751,7 @@ class _HeaderGlassSurface extends StatelessWidget {
         filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14, tileMode: TileMode.clamp),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: (dark ? Colors.white : Colors.black).withValues(alpha: 0.075),
+            color: colors.surfaceContainerHigh,
             shape: BoxShape.circle,
             border: Border.all(
               color: colors.onSurface.withValues(alpha: dark ? 0.12 : 0.09),
@@ -780,7 +780,7 @@ class _HeaderGlassPill extends StatelessWidget {
         filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14, tileMode: TileMode.clamp),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: (dark ? Colors.white : Colors.black).withValues(alpha: 0.075),
+            color: colors.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: colors.onSurface.withValues(alpha: dark ? 0.12 : 0.09),
@@ -1076,7 +1076,7 @@ class _SettingsGlassPanel extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: colors.surfaceContainerHigh.withValues(alpha: dark ? 0.58 : 0.68),
+            color: colors.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
               color: colors.outlineVariant.withValues(alpha: 0.38),
@@ -1993,7 +1993,7 @@ class _ConditionMetric extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerLow.withValues(alpha: 0.82),
+        color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.32)),
       ),
@@ -2183,7 +2183,7 @@ class _AirPollutionCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 11),
                       decoration: BoxDecoration(
-                        color: colors.surfaceContainerLow.withValues(alpha: 0.82),
+                        color: colors.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(15),
                         border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.3)),
                       ),
@@ -4285,8 +4285,8 @@ class _ForecastHeroPanel extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            colors.primaryContainer.withValues(alpha: 0.72),
-            colors.secondaryContainer.withValues(alpha: 0.42),
+            colors.primaryContainer,
+            colors.secondaryContainer,
             colors.surfaceContainerHigh,
           ],
         ),
@@ -4443,7 +4443,7 @@ class _BlurredSheet extends StatelessWidget {
             child: Transform.scale(scale: value, alignment: Alignment.bottomCenter, child: content),
           ),
           child: ColoredBox(
-            color: colors.surfaceContainerHigh.withValues(alpha: 0.88),
+            color: colors.surfaceContainerHigh,
             child: child,
           ),
         ),
