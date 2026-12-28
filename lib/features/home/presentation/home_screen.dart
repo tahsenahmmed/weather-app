@@ -404,6 +404,32 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.dispose();
   }
 
+  void _snapHero() {
+    if (!_scrollController.hasClients) return;
+    if (MediaQuery.of(context).disableAnimations) return;
+    final offset = _scrollController.offset;
+    final end = math.min(340.0, _scrollController.position.maxScrollExtent);
+    if (offset <= 0 || offset >= end) return;
+    _scrollController.animateTo(
+      offset < end / 2 ? 0 : end,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  void _scrollToTop() {
+    if (!_scrollController.hasClients) return;
+    if (MediaQuery.of(context).disableAnimations) {
+      _scrollController.jumpTo(0);
+      return;
+    }
+    _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ref = this.ref;
@@ -471,7 +497,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      CustomScrollView(
+                      NotificationListener<ScrollEndNotification>(
+                        onNotification: (notification) {
+                          if (notification.depth == 0) {
+                            Future.microtask(() {
+                              if (mounted) _snapHero();
+                            });
+                          }
+                          return false;
+                        },
+                        child: CustomScrollView(
                     controller: _scrollController,
                     physics: const BouncingScrollPhysics(
                       decelerationRate: ScrollDecelerationRate.normal,
@@ -597,9 +632,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     ],
                   ),
+                      ), // closes NotificationListener
                       _FloatingWeatherBar(
                         current: snapshot.current,
                         progress: _heroCollapse,
+                        onTap: _scrollToTop,
                       ),
                     ],
                   ),
@@ -2354,226 +2391,231 @@ class _MoonPhasePainter extends CustomPainter {
 }
 
 class _FloatingWeatherBar extends StatelessWidget {
-  const _FloatingWeatherBar({required this.current, required this.progress});
+  const _FloatingWeatherBar({
+    required this.current,
+    required this.progress,
+    required this.onTap,
+  });
 
   final CurrentWeather current;
   final ValueListenable<double> progress;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     // The capsule uses the condition's base palette, never the app theme.
     final palette = _baseWeatherPalette(current.weatherCode, current.isDay);
-    final temperature = formatTemperature(context, current.temperature, withUnit: false);
-    final temperatureDigits = RegExp(r'\d').allMatches(temperature).length;
-    final compactTemperatureScale = temperatureDigits == 1 ? 0.78 : 1.0;
+    final temperature =
+        formatTemperature(context, current.temperature, withUnit: false);
+    final digits = RegExp(r'\d').allMatches(temperature).length;
+    final compactScale = digits == 1 ? 0.78 : 1.0;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final statusTop = MediaQuery.paddingOf(context).top;
 
     return ValueListenableBuilder<double>(
       valueListenable: progress,
       builder: (context, rawProgress, _) {
-        // Keep the motion tied to the scroll position, but use one restrained
-        // easing curve for every property so the text and capsule travel as a
-        // single object instead of appearing to catch up with one another.
-        // Every property follows the same live scroll fraction. This keeps
-        // the temperature, condition and pill geometry physically connected
-        // to the gesture instead of waiting for separate animation stages.
-        final t = rawProgress.clamp(0.0, 1.0);
-        // Ease out from the very first scroll pixel: the hero responds
-        // immediately, then settles progressively as it reaches the pill.
-        final typeMorph = Curves.easeOutCubic.transform(t);
-        final settle = Curves.easeOutCubic.transform(t);        final isDark = Theme.of(context).brightness == Brightness.dark;
-        final heroForeground = isDark ? Colors.white : palette.deep;
+        final t = rawProgress.clamp(0.0, 1.0).toDouble();
+        final settle = Curves.easeOutCubic.transform(t);
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final foreground = isDark ? Colors.white : palette.deep;
+
         final width = ui.lerpDouble(
           screenWidth - 40,
           math.min(screenWidth - 88, 220),
           settle,
         )!;
-        final left = (screenWidth - width) / 2;
         final pullFollow = (-rawProgress * 260).clamp(0.0, 65.0);
-        final top = ui.lerpDouble(statusTop + 89, statusTop + 8, settle)! +
-            pullFollow;
+        final top =
+            ui.lerpDouble(statusTop + 89, statusTop + 8, settle)! + pullFollow;
         final height = ui.lerpDouble(210, 46, settle)!;
         final radius = ui.lerpDouble(8, 21, settle)!;
-        final horizontalPadding = ui.lerpDouble(2, 9, settle)!;
-        // Keep the expanded hero completely clear. Let the glass surface
-        // emerge only as the hero collapses, with a long, eased fade so it
-        // never appears as a sudden background behind the temperature.
-        final glassProgress = Curves.easeInOutQuart.transform(
-          ((rawProgress - 0.08) / 0.82).clamp(0.0, 1.0),
+
+        // Glass fades in first, then blur, as the hero collapses.
+        final glass = Curves.easeInOutQuart.transform(
+          ((rawProgress - 0.08) / 0.82).clamp(0.0, 1.0).toDouble(),
         );
-        final blurProgress = Curves.easeInOutQuart.transform(
-          ((rawProgress - 0.24) / 0.76).clamp(0.0, 1.0),
+        final blur = Curves.easeInOutQuart.transform(
+          ((rawProgress - 0.24) / 0.76).clamp(0.0, 1.0).toDouble(),
         );
 
         return Positioned(
           top: top,
-          left: left,
+          left: (screenWidth - width) / 2,
           width: width,
           height: height,
           child: IgnorePointer(
             ignoring: rawProgress < 0.98,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(radius),
-              child: BackdropFilter(
-                filter: ui.ImageFilter.blur(
-                  sigmaX: 14 * blurProgress,
-                  sigmaY: 14 * blurProgress,
-                  tileMode: TileMode.clamp,
-                ),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    // Keep the pill locked to the weather palette in both
-                    // app themes; only its blur and geometry respond to scroll.
-                    // A light weather-tinted glass wash lets the live
-                    // backdrop remain visible through the floating capsule.
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        palette.primary.withValues(alpha: 0.17 * glassProgress),
-                        palette.secondary.withValues(alpha: 0.11 * glassProgress),
-                      ],
+            child: Semantics(
+              button: rawProgress >= 0.98,
+              hint: 'Scroll to top',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onTap,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(radius),
+                  child: BackdropFilter(
+                    enabled: blur > 0,
+                    filter: ui.ImageFilter.blur(
+                      sigmaX: 14 * blur,
+                      sigmaY: 14 * blur,
+                      tileMode: TileMode.clamp,
                     ),
-                    borderRadius: BorderRadius.circular(radius),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.20 * glassProgress),
-                      width: 0.8,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.045 * glassProgress),
-                        blurRadius: 12 * blurProgress,
-                        offset: Offset(0, 3 * blurProgress),
-                      ),
-                    ],
-                  ),
-                  child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Positioned(
-                        left: ui.lerpDouble(0, 8, settle)!,
-                        right: ui.lerpDouble(0, 148, settle)!,
-                        top: 0,
-                        bottom: ui.lerpDouble(36, 0, settle)!,
-                        child: Align(
-                          alignment: Alignment.center,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.center,
-                            child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 620),
-                            reverseDuration: const Duration(milliseconds: 420),
-                            switchInCurve: Curves.easeOutCubic,
-                            switchOutCurve: Curves.easeInCubic,
-                            transitionBuilder: (child, animation) {
-                              final slide = Tween<Offset>(
-                                begin: const Offset(0, 0.22),
-                                end: Offset.zero,
-                              ).animate(animation);
-                              return FadeTransition(
-                                opacity: animation,
-                                child: SlideTransition(
-                                  position: slide,
-                                  child: child,
-                                ),
-                              );
-                            },
-                            child: Text(
-                              temperature,
-                              key: ValueKey(temperature),
-                              maxLines: 1,
-                              softWrap: false,
-                              style: GoogleFonts.fraunces(
-                                // Semi-transparent white naturally mixes
-                                // with the blurred weather backdrop, so the
-                                // glyphs pick up its changing hue and luminance.
-                                color: heroForeground,
-                                // Fixed glyph metrics prevent scroll-driven re-layout jitter.
-                                fontSize: ui.lerpDouble(174, 174 * compactTemperatureScale, settle)!,
-                                height: 0.98,
-                                letterSpacing: ui.lerpDouble(-6, -1.0, typeMorph)!,
-                                fontFeatures: const [FontFeature.tabularFigures()],
-                                shadows: [
-                                  Shadow(
-                                    color: heroForeground.withValues(alpha: 0.10 * (1 - t)),
-                                    blurRadius: ui.lerpDouble(16, 0, typeMorph)!,
-                                  ),
-                                ],
-                              ).copyWith(
-                                // Apply Fraunces' variable weight axis through
-                                // TextStyle.copyWith, not the GoogleFonts factory.
-                                fontVariations: [
-                                  FontVariation(
-                                    'wght',
-                                    ui.lerpDouble(400, 800, typeMorph)!,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            ),
-                          ),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            palette.primary.withValues(alpha: 0.30 * glass),
+                            palette.secondary.withValues(alpha: 0.22 * glass),
+                          ],
                         ),
+                        borderRadius: BorderRadius.circular(radius),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.20 * glass),
+                          width: 0.8,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color:
+                                Colors.black.withValues(alpha: 0.045 * glass),
+                            blurRadius: 12 * blur,
+                            offset: Offset(0, 3 * blur),
+                          ),
+                        ],
                       ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        top: ui.lerpDouble(182, 13, settle)!,
-                        height: ui.lerpDouble(25, 20, settle)!,
-                        child: Align(
-                          alignment: Alignment.lerp(
-                            Alignment.center,
-                            Alignment.centerRight,
-                            settle,
-                          )!,
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                              left: ui.lerpDouble(38, 0, settle)!,
-                              right: ui.lerpDouble(38, 12, settle)!,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    weatherDescription(current.weatherCode),
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    overflow: TextOverflow.ellipsis,
-                                    textAlign: TextAlign.end,
-                                    style: TextStyle(
-                                      color: heroForeground,
-                                      fontSize: ui.lerpDouble(17, 12, settle)!,
-                                      fontWeight: FontWeight.lerp(
-                                        FontWeight.w600,
-                                        FontWeight.w700,
-                                        settle,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: ui.lerpDouble(2, 9, settle)!,
+                        ),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            // Temperature
+                            Positioned(
+                              left: ui.lerpDouble(0, 8, settle)!,
+                              right: ui.lerpDouble(0, 148, settle)!,
+                              top: 0,
+                              bottom: ui.lerpDouble(36, 0, settle)!,
+                              child: Center(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: AnimatedSwitcher(
+                                    duration:
+                                        const Duration(milliseconds: 620),
+                                    reverseDuration:
+                                        const Duration(milliseconds: 420),
+                                    switchInCurve: Curves.easeOutCubic,
+                                    switchOutCurve: Curves.easeInCubic,
+                                    transitionBuilder: (child, animation) =>
+                                        FadeTransition(
+                                      opacity: animation,
+                                      child: SlideTransition(
+                                        position: Tween<Offset>(
+                                          begin: const Offset(0, 0.22),
+                                          end: Offset.zero,
+                                        ).animate(animation),
+                                        child: child,
                                       ),
-                                      letterSpacing: ui.lerpDouble(-0.2, 0, settle)!,
+                                    ),
+                                    child: Text(
+                                      temperature,
+                                      key: ValueKey(temperature),
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      style: GoogleFonts.fraunces(
+                                        color: foreground,
+                                        fontSize: ui.lerpDouble(
+                                            174, 174 * compactScale, settle)!,
+                                        height: 0.98,
+                                        letterSpacing:
+                                            ui.lerpDouble(-6, -1, settle)!,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                        shadows: [
+                                          Shadow(
+                                            color: foreground.withValues(
+                                                alpha: 0.10 * (1 - t)),
+                                            blurRadius:
+                                                ui.lerpDouble(16, 0, settle)!,
+                                          ),
+                                        ],
+                                      ).copyWith(
+                                        fontVariations: [
+                                          FontVariation(
+                                            'wght',
+                                            ui.lerpDouble(400, 800, settle)!,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
-                                SizedBox(width: ui.lerpDouble(7, 5, settle)!),
-                                PulsarWeatherIcon(
-                                  weatherCode: current.weatherCode,
-                                  isDay: current.isDay,
-                                  size: ui.lerpDouble(25, 19, settle)!,
-                                  color: heroForeground,
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
+                            // Condition and icon
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: ui.lerpDouble(182, 13, settle)!,
+                              height: ui.lerpDouble(25, 20, settle)!,
+                              child: Align(
+                                alignment: Alignment.lerp(
+                                  Alignment.center,
+                                  Alignment.centerRight,
+                                  settle,
+                                )!,
+                                child: Padding(
+                                  padding: EdgeInsets.only(
+                                    left: ui.lerpDouble(38, 72, settle)!,
+                                    right: ui.lerpDouble(38, 12, settle)!,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          weatherDescription(
+                                              current.weatherCode),
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            color: foreground,
+                                            fontSize: ui.lerpDouble(
+                                                17, 12, settle)!,
+                                            fontWeight: FontWeight.lerp(
+                                              FontWeight.w600,
+                                              FontWeight.w700,
+                                              settle,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                          width: ui.lerpDouble(7, 5, settle)!),
+                                      PulsarWeatherIcon(
+                                        weatherCode: current.weatherCode,
+                                        isDay: current.isDay,
+                                        size: ui.lerpDouble(25, 19, settle)!,
+                                        color: foreground,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
         );
       },
     );
