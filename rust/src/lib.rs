@@ -217,43 +217,119 @@ mod tests {
 
 
 /// Batch-computes the precipitation streaks used by the Flutter weather painter.
-/// Each particle is packed as x, y, length, opacity, horizontal slant.
+///
+/// Each particle is packed as x, y, length, opacity, and horizontal slant.
+///
+/// # Safety
+/// `output` must point to a writable buffer containing at least 300 floats.
 #[no_mangle]
 pub unsafe extern "C" fn pasos_rain_particles(
-    progress: f32, center_x: f32, center_y: f32, wind_sideways: f32,
-    opacity: f32, near_speed: f32, far_speed: f32, storm_multiplier: f32,
-    output: *mut f32, capacity: usize,
+    progress: f32,
+    center_x: f32,
+    center_y: f32,
+    wind_sideways: f32,
+    opacity: f32,
+    near_speed: f32,
+    far_speed: f32,
+    storm_multiplier: f32,
+    output: *mut f32,
+    capacity: usize,
 ) -> usize {
     const PER_LAYER: usize = 30;
     const STRIDE: usize = 5;
     const COUNT: usize = PER_LAYER * 2;
-    if output.is_null() || capacity < COUNT * STRIDE { return 0; }
-    let inputs = [progress, center_x, center_y, wind_sideways, opacity,
-        near_speed, far_speed, storm_multiplier];
-    if inputs.iter().any(|v| !v.is_finite()) { return 0; }
+
+    if output.is_null() || capacity < COUNT * STRIDE {
+        return 0;
+    }
+
+    let inputs = [
+        progress,
+        center_x,
+        center_y,
+        wind_sideways,
+        opacity,
+        near_speed,
+        far_speed,
+        storm_multiplier,
+    ];
+    if inputs.iter().any(|value| !value.is_finite()) {
+        return 0;
+    }
+
     let progress = progress.clamp(0.0, 1.0);
     let opacity = opacity.clamp(0.0, 1.0);
     let storm_multiplier = storm_multiplier.clamp(0.0, 2.0);
-    // SAFETY: caller guarantees a writable buffer of at least COUNT * STRIDE floats.
-    let out = unsafe { std::slice::from_raw_parts_mut(output, COUNT * STRIDE) };
+
+    // SAFETY: the caller guarantees a writable buffer of at least 300 floats.
+    let output = unsafe { std::slice::from_raw_parts_mut(output, COUNT * STRIDE) };
     let mut cursor = 0;
+
     for layer in (0..=1).rev() {
         let near = layer == 0;
         let speed = (if near { near_speed } else { far_speed }).clamp(0.0, 120.0);
         let length = if near { 13.0 } else { 7.0 };
         let base_alpha = if near { opacity * 2.05 } else { opacity * 1.25 };
+
         for index in 0..PER_LAYER {
             let x = center_x - 42.0 + (index % 6) as f32 * 17.0;
             let phase = (progress * speed + index as f32 * 0.37).rem_euclid(1.0);
             let y = center_y + 27.0 + phase * 80.0;
             let fade = (phase * std::f32::consts::PI).sin().max(0.0);
-            out[cursor] = x;
-            out[cursor + 1] = y;
-            out[cursor + 2] = length;
-            out[cursor + 3] = (base_alpha * storm_multiplier * fade).clamp(0.0, 1.0);
-            out[cursor + 4] = wind_sideways * 10.0;
+
+            output[cursor] = x;
+            output[cursor + 1] = y;
+            output[cursor + 2] = length;
+            output[cursor + 3] =
+                (base_alpha * storm_multiplier * fade).clamp(0.0, 1.0);
+            output[cursor + 4] = wind_sideways * 10.0;
             cursor += STRIDE;
         }
     }
+
     COUNT
+}
+
+#[cfg(test)]
+mod ffi_tests {
+    use super::*;
+
+    #[test]
+    fn ffi_batch_writes_sixty_finite_particles() {
+        let mut output = [0.0_f32; 300];
+        // SAFETY: output is a writable 300-float buffer.
+        let written = unsafe {
+            pasos_rain_particles(
+                0.4, 160.0, 220.0, 0.3, 0.4, 30.0, 20.0, 1.0,
+                output.as_mut_ptr(), output.len(),
+            )
+        };
+        assert_eq!(written, 60);
+        assert!(output.iter().all(|value| value.is_finite()));
+        assert_eq!(output[2], 7.0);
+        assert_eq!(output[152], 13.0);
+    }
+
+    #[test]
+    fn ffi_batch_rejects_invalid_buffers_and_inputs() {
+        let mut output = [0.0_f32; 299];
+        // SAFETY: pointer is valid, but the supplied capacity is deliberately too small.
+        let short = unsafe {
+            pasos_rain_particles(
+                0.4, 160.0, 220.0, 0.3, 0.4, 30.0, 20.0, 1.0,
+                output.as_mut_ptr(), output.len(),
+            )
+        };
+        assert_eq!(short, 0);
+
+        let mut full = [0.0_f32; 300];
+        // SAFETY: full is a writable 300-float buffer.
+        let invalid = unsafe {
+            pasos_rain_particles(
+                f32::NAN, 160.0, 220.0, 0.3, 0.4, 30.0, 20.0, 1.0,
+                full.as_mut_ptr(), full.len(),
+            )
+        };
+        assert_eq!(invalid, 0);
+    }
 }
