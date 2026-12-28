@@ -2013,7 +2013,8 @@ class _FloatingWeatherBar extends StatelessWidget {
         // immediately, then settles progressively as it reaches the pill.
         final typeMorph = Curves.easeOutCubic.transform(t);
         final settle = Curves.easeOutCubic.transform(t);
-        const heroForeground = Colors.white;
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final heroForeground = isDark ? Colors.white : palette.deep;
         final width = ui.lerpDouble(
           screenWidth - 40,
           math.min(screenWidth - 88, 220),
