@@ -48,6 +48,7 @@ class RainParticleBridge {
     required double nearSpeed,
     required double farSpeed,
     required double stormMultiplier,
+    required int particleCount,
   }) {
     final compute = _compute;
     final buffer = _buffer;
@@ -55,9 +56,10 @@ class RainParticleBridge {
     if (compute == null || buffer == null || view == null) return null;
     final written = compute(
       progress, centerX, centerY, windSideways, opacity,
-      nearSpeed, farSpeed, stormMultiplier, buffer, _floatCapacity,
+      nearSpeed, farSpeed, stormMultiplier, particleCount, buffer, _floatCapacity,
     );
-    return written == _particleCount ? view : null;
+    if (written != particleCount * 2) return null;
+    return view.buffer.asFloat32List(view.offsetInBytes, written * _stride);
   }
 
   void dispose() {
@@ -68,9 +70,9 @@ class RainParticleBridge {
 
 typedef _NativeCompute = IntPtr Function(
   Float, Float, Float, Float, Float, Float, Float, Float,
-  Pointer<Float>, IntPtr,
+  IntPtr, Pointer<Float>, IntPtr,
 );
 typedef _DartCompute = int Function(
   double, double, double, double, double, double, double, double,
-  Pointer<Float>, int,
+  int, Pointer<Float>, int,
 );
