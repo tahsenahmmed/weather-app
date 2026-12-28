@@ -69,20 +69,9 @@ class WeatherApp extends ConsumerWidget {
             onErrorContainer: Color(0xFF111111),
           );
 
-    // Translucent tonal containers are shared by cards, buttons, sheets,
-    // inputs, and floating surfaces throughout the app.
-    final scheme = baseScheme.copyWith(
-      surfaceContainerLowest:
-          baseScheme.surfaceContainerLowest.withValues(alpha: 0.66),
-      surfaceContainerLow:
-          baseScheme.surfaceContainerLow.withValues(alpha: 0.72),
-      surfaceContainer:
-          baseScheme.surfaceContainer.withValues(alpha: 0.76),
-      surfaceContainerHigh:
-          baseScheme.surfaceContainerHigh.withValues(alpha: 0.82),
-      surfaceContainerHighest:
-          baseScheme.surfaceContainerHighest.withValues(alpha: 0.88),
-    );
+    // Keep theme surfaces fully opaque. Glass effects are applied only by
+    // dedicated floating controls and overlay sheets.
+    final scheme = baseScheme;
 
     return ThemeData(
       useMaterial3: true,
