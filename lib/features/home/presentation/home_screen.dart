@@ -3187,14 +3187,15 @@ class _HourlyCard extends StatelessWidget {
       height: 174,
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(15),
-          onTap: () => _showForecastPopup(
-            context,
-            item.weatherCode,
-            _HourlyDetailsSheet(item: item, label: label),
-          ),
-          child: Stack(
+        child: Builder(
+          builder: (tapContext) => InkWell(
+            borderRadius: BorderRadius.circular(15),
+            onTap: () => _showForecastPopup(
+              tapContext,
+              item.weatherCode,
+              _HourlyDetailsSheet(item: item, label: label),
+            ),
+            child: Stack(
             children: [
               Positioned(
                 top: 2,
@@ -3863,14 +3864,15 @@ class _DailyCard extends StatelessWidget {
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0)
               Divider(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.42), height: 16),
-            InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => _showForecastPopup(
-                context,
-                items[i].weatherCode,
-                _DailyDetailsSheet(item: items[i], isToday: i == 0),
-              ),
-              child: Padding(
+            Builder(
+              builder: (tapContext) => InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => _showForecastPopup(
+                  tapContext,
+                  items[i].weatherCode,
+                  _DailyDetailsSheet(item: items[i], isToday: i == 0),
+                ),
+                child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 5),
                 child: Row(
                   children: [
