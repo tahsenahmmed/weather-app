@@ -417,6 +417,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  void _handleCitySwipe(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    if (velocity.abs() < 450) return;
+    final locations = ref.read(savedLocationsProvider);
+    if (locations.length < 2) return;
+
+    final selected = ref.read(selectedLocationProvider);
+    final currentIndex = locations.indexWhere(
+      (city) =>
+          city.latitude == selected.latitude &&
+          city.longitude == selected.longitude,
+    );
+    final direction = velocity < 0 ? 1 : -1;
+    final nextIndex = currentIndex < 0
+        ? (direction > 0 ? 0 : locations.length - 1)
+        : (currentIndex + direction + locations.length) % locations.length;
+    ref.read(selectedLocationProvider.notifier).state = locations[nextIndex];
+    ref.invalidate(weatherProvider);
+  }
+
   @override
   Widget build(BuildContext context) {
     final ref = this.ref;
@@ -493,7 +513,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           }
                           return false;
                         },
-                        child: CustomScrollView(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.translucent,
+                          onHorizontalDragEnd: _handleCitySwipe,
+                          child: CustomScrollView(
                     controller: _scrollController,
                     physics: const BouncingScrollPhysics(
                       decelerationRate: ScrollDecelerationRate.normal,
@@ -566,23 +589,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ],
                         ),
                         const SizedBox(height: 18),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: _EntranceMotion(
-                                delay: const Duration(milliseconds: 280),
-                                child: _DayNightCycleCard(
-                                  current: snapshot.current,
-                                  day: snapshot.daily.isEmpty
-                                      ? null
-                                      : snapshot.daily.first,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 18),
-
-                          ],
+                        _EntranceMotion(
+                          delay: const Duration(milliseconds: 280),
+                          child: _DayNightCycleCard(
+                            current: snapshot.current,
+                            day: snapshot.daily.isEmpty
+                                ? null
+                                : snapshot.daily.first,
+                          ),
                         ),
                       ] else ...[
                         const SizedBox(height: 18),
@@ -619,6 +633,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     ],
                   ),
+                          ),
                       ), // closes NotificationListener
                       _FloatingWeatherBar(
                         current: snapshot.current,
@@ -1919,12 +1934,10 @@ class _WeatherConditionsCard extends StatelessWidget {
       ],
     );
 
-    return _OpenSource(
-      builder: (sourceContext) => InkWell(
-      borderRadius: BorderRadius.circular(26),
-      onTap: () => _showForecastPopup(sourceContext, current.weatherCode, details),
-      child: _WeatherCard(
-        enablePopup: false,
+    return _WeatherCard(
+      onTap: (sourceContext) =>
+          _showForecastPopup(sourceContext, current.weatherCode, details),
+      enablePopup: false,
         title: 'WEATHER CONDITIONS',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1975,8 +1988,6 @@ class _WeatherConditionsCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-      ),
     );
   }
 }
@@ -2203,12 +2214,9 @@ class _AirPollutionCard extends StatelessWidget {
     ];
     const scaleWidths = [1, 1, 1, 1, 2, 1];
 
-    return _OpenSource(
-      builder: (sourceContext) => InkWell(
-      borderRadius: BorderRadius.circular(27),
-      onTap: () => _showForecastPopup(sourceContext, 0, details),
-      child: _WeatherCard(
-        enablePopup: false,
+    return _WeatherCard(
+      onTap: (sourceContext) => _showForecastPopup(sourceContext, 0, details),
+      enablePopup: false,
         title: 'AIR QUALITY',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2346,8 +2354,6 @@ class _AirPollutionCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-      ),
     );
   }
 }
@@ -4610,11 +4616,13 @@ class _WeatherCard extends StatelessWidget {
     required this.title,
     required this.child,
     this.enablePopup = true,
+    this.onTap,
   });
 
   final String title;
   final Widget child;
   final bool enablePopup;
+  final ValueChanged<BuildContext>? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -4645,7 +4653,7 @@ class _WeatherCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (enablePopup)
+              if (enablePopup || onTap != null)
                 Icon(
                   Icons.north_east_rounded,
                   size: 14,
@@ -4659,51 +4667,65 @@ class _WeatherCard extends StatelessWidget {
       ),
     );
 
-    // Weather cards are intentionally solid; glass effects are reserved
-    // for the floating bar and header/search/settings controls.
-    final glassCard = ClipRRect(
-      borderRadius: BorderRadius.circular(25),
-      child: Ink(
-        decoration: decoration,
-        child: cardContent,
-      ),
-    );
+    final action = onTap ??
+        (enablePopup
+            ? (BuildContext sourceContext) => _showForecastPopup(
+                  sourceContext,
+                  0,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: GoogleFonts.poppins(
+                          color: colors.onSurface,
+                          fontSize: 13,
+                          letterSpacing: 0.65,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      child,
+                    ],
+                  ),
+                )
+            : null);
 
-    if (!enablePopup) {
+    // Opaque card fill is painted as Ink on the same Material as its
+    // InkWell, so the tap splash remains visible above the card surface.
+    if (action == null) {
       return Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(25),
-        child: glassCard,
+        color: colors.surfaceContainerHigh,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(25),
+          side: BorderSide(
+            color: colors.outlineVariant.withValues(alpha: 0.34),
+            width: 0.8,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: cardContent,
       );
     }
 
     return _OpenSource(
       builder: (sourceContext) => Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(25),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(25),
+          side: BorderSide(
+            color: colors.outlineVariant.withValues(alpha: 0.34),
+            width: 0.8,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           borderRadius: BorderRadius.circular(25),
-          onTap: () => _showForecastPopup(
-            sourceContext,
-            0,
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: GoogleFonts.poppins(
-                    color: colors.onSurface,
-                    fontSize: 13,
-                    letterSpacing: 0.65,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                child,
-              ],
-            ),
+          onTap: () => action(sourceContext),
+          child: Ink(
+            decoration: decoration,
+            child: cardContent,
           ),
-          child: glassCard,
         ),
       ),
     );
