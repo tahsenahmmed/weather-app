@@ -2084,12 +2084,14 @@ class _FloatingWeatherBar extends StatelessWidget {
                   decoration: BoxDecoration(
                     // Keep the pill locked to the weather palette in both
                     // app themes; only its blur and geometry respond to scroll.
+                    // A light weather-tinted glass wash lets the live
+                    // backdrop remain visible through the floating capsule.
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        Color.lerp(palette.deep, palette.primary, 0.48)!,
-                        Color.lerp(palette.deep, palette.secondary, 0.32)!,
+                        palette.primary.withValues(alpha: 0.17),
+                        palette.secondary.withValues(alpha: 0.11),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(radius),
@@ -2144,7 +2146,10 @@ class _FloatingWeatherBar extends StatelessWidget {
                               maxLines: 1,
                               softWrap: false,
                               style: GoogleFonts.fraunces(
-                                color: Colors.white,
+                                // Semi-transparent white naturally mixes
+                                // with the blurred weather backdrop, so the
+                                // glyphs pick up its changing hue and luminance.
+                                color: Colors.white.withValues(alpha: 0.70),
                                 // Fixed glyph metrics prevent scroll-driven re-layout jitter.
                                 fontSize: 174,
                                 height: 0.98,
@@ -2278,15 +2283,6 @@ class _CurrentWeatherHero extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Positioned(
-                  bottom: 5,
-                  child: _SolarCardShadow(
-                    current: current,
-                    location: location,
-                    dark: dark,
-                  ),
-                ),
-
               ],
             ),
           ),
