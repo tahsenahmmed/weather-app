@@ -64,13 +64,7 @@ class RadarEntryCard extends StatelessWidget {
       color: colors.surfaceContainerHigh,
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(
-          sigmaX: 7,
-          sigmaY: 7,
-          tileMode: TileMode.clamp,
-        ),
-        child: InkWell(
+      child: InkWell(
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => Theme(
