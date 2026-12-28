@@ -1022,20 +1022,57 @@ class _LocationHeader extends ConsumerWidget {
   }
 
   Future<void> _useCurrentLocation(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      const SnackBar(
+        duration: Duration(seconds: 30),
+        content: Row(
+          children: [
+            SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: 12),
+            Text('Finding your current location…'),
+          ],
+        ),
+      ),
+    );
     try {
       final enabled = await Geolocator.isLocationServiceEnabled();
       if (!enabled) throw Exception('Turn on location services and try again.');
       var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.deniedForever) {
+        if (!context.mounted) return;
+        messenger.hideCurrentSnackBar();
+        messenger.showSnackBar(
+          SnackBar(
+            content: const Text('Location permission is blocked. Enable it in app settings.'),
+            action: SnackBarAction(
+              label: 'App settings',
+              onPressed: () => Geolocator.openAppSettings(),
+            ),
+          ),
+        );
+        return;
+      }
+      if (permission == LocationPermission.denied) {
         throw Exception('Location permission was not granted.');
       }
       final location = await _resolveDeviceLocation();
+      if (!context.mounted) return;
       ref.read(selectedLocationProvider.notifier).state = location;
       ref.invalidate(weatherProvider);
+      messenger.hideCurrentSnackBar();
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
         SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
       );
     }
