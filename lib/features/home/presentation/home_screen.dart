@@ -2183,7 +2183,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.only(right: 12),
                             child: ColorFiltered(
-                              colorFilter: const ColorFilter.mode(
+                              colorFilter: ColorFilter.mode(
                                 heroForeground,
                                 BlendMode.srcIn,
                               ),
