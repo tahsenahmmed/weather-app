@@ -1298,7 +1298,7 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(uv?.toStringAsFixed(1) ?? '—',
-                            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800),
+                            style: TextStyle(color: colors.onSurface, fontSize: 13, fontWeight: FontWeight.w800),
                         ),
                         Text('UV $uvLabel',
                             style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w600),
