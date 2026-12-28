@@ -11,7 +11,7 @@ class WeatherApp extends ConsumerWidget {
 
   ThemeData _buildTheme(Brightness brightness) {
     final dark = brightness == Brightness.dark;
-    final scheme = dark
+    final baseScheme = dark
         ? const ColorScheme.dark(
             primary: Color(0xFFFFC66D),
             onPrimary: Color(0xFF2B1D0B),
@@ -69,6 +69,21 @@ class WeatherApp extends ConsumerWidget {
             onErrorContainer: Color(0xFF111111),
           );
 
+    // Translucent tonal containers are shared by cards, buttons, sheets,
+    // inputs, and floating surfaces throughout the app.
+    final scheme = baseScheme.copyWith(
+      surfaceContainerLowest:
+          baseScheme.surfaceContainerLowest.withValues(alpha: 0.66),
+      surfaceContainerLow:
+          baseScheme.surfaceContainerLow.withValues(alpha: 0.72),
+      surfaceContainer:
+          baseScheme.surfaceContainer.withValues(alpha: 0.76),
+      surfaceContainerHigh:
+          baseScheme.surfaceContainerHigh.withValues(alpha: 0.82),
+      surfaceContainerHighest:
+          baseScheme.surfaceContainerHighest.withValues(alpha: 0.88),
+    );
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
@@ -120,7 +135,7 @@ class WeatherApp extends ConsumerWidget {
         style: FilledButton.styleFrom(
           minimumSize: const Size(52, 52),
           foregroundColor: scheme.onPrimary,
-          backgroundColor: scheme.primary,
+          backgroundColor: scheme.primary.withValues(alpha: 0.90),
           shape: const StadiumBorder(),
           textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
