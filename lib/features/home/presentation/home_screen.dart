@@ -717,7 +717,6 @@ class _LocationHeader extends ConsumerWidget {
     return SizedBox(
       height: 48,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _HeaderGlassSurface(
             child: PopupMenuButton<Object>(
@@ -815,6 +814,38 @@ class _LocationHeader extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: _HeaderGlassPill(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.location_on_rounded, size: 15, color: colors.onSurface.withValues(alpha: 0.78)),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          location.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.poppins(
+                            color: colors.onSurface,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -2266,11 +2297,14 @@ class _FloatingWeatherBar extends StatelessWidget {
                                 ),
                               );
                             },
-                            child: Text(
+                            child: SizedBox(
+                              width: 260,
+                              child: Text(
                               temperature,
                               key: ValueKey(temperature),
                               maxLines: 1,
                               softWrap: false,
+                              textAlign: TextAlign.center,
                               style: GoogleFonts.fraunces(
                                 // Semi-transparent white naturally mixes
                                 // with the blurred weather backdrop, so the
@@ -2296,6 +2330,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                     ui.lerpDouble(400, 800, typeMorph)!,
                                   ),
                                 ],
+                              ),
                               ),
                             ),
                             ),
@@ -2380,34 +2415,6 @@ class _CurrentWeatherHero extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           _LocationHeader(location: location),
-          const SizedBox(height: 6),
-          _HeaderGlassPill(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.location_on_rounded,
-                  size: 18,
-                  color: colors.onSurface.withValues(alpha: 0.78),
-                ),
-                const SizedBox(width: 7),
-                Flexible(
-                  child: Text(
-                    location.name,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.poppins(
-                      color: colors.onSurface,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.4,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
           const SizedBox(height: 210),
           const SizedBox(height: 1),
           const SizedBox(height: 12),
