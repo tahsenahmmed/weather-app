@@ -3757,144 +3757,74 @@ class _WeatherPulsePainter extends CustomPainter {
 
 class _HourlyDetailsSheet extends StatelessWidget {
   const _HourlyDetailsSheet({required this.item, required this.label});
-
   final HourForecast item;
   final String label;
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final metrics = <(String, String, IconData)>[
-      ('Feels like', formatTemperature(context, item.value('apparent_temperature')), Icons.thermostat_outlined),
-      ('Humidity', '${item.value('relative_humidity_2m').round()}%', Icons.water_drop_outlined),
-      ('Rain chance', '${item.precipitationProbability}%', Icons.umbrella_outlined),
+      ('Feels like', formatTemperature(context, item.value('apparent_temperature')), Icons.thermostat_rounded),
+      ('Humidity', '${item.value('relative_humidity_2m').round()}%', Icons.water_drop_rounded),
+      ('Rain chance', '${item.precipitationProbability}%', Icons.umbrella_rounded),
       ('Wind', '${item.value('wind_speed_10m').round()} km/h', Icons.air_rounded),
-      ('Wind gusts', '${item.value('wind_gusts_10m').round()} km/h', Icons.air),
-      ('UV index', item.value('uv_index').toStringAsFixed(1), Icons.wb_sunny_outlined),
+      ('Wind gusts', '${item.value('wind_gusts_10m').round()} km/h', Icons.wind_power_rounded),
+      ('UV index', item.value('uv_index').toStringAsFixed(1), Icons.wb_sunny_rounded),
     ];
-
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    label == 'Now' ? 'Current hour' : DateFormat('EEEE, h a').format(item.time),
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              weatherDescription(item.weatherCode),
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
-            ),
-            const SizedBox(height: 18),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.72),
-                    Theme.of(context).colorScheme.secondaryContainer.withValues(alpha: 0.48),
-                  ],
-                ),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.18),
-                ),
-              ),
-              child: Row(
-                children: [
-                  PulsarWeatherIcon(
-                    weatherCode: item.weatherCode,
-                    size: 54,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          formatTemperature(context, item.temperature, withUnit: false),
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface,
-                            fontSize: 48,
-                            height: 1,
-                            fontWeight: FontWeight.w300,
-                            letterSpacing: -2,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          'Feels like ${formatTemperature(context, item.value('apparent_temperature'))}',
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(
-                    Icons.arrow_outward_rounded,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.65),
-                    size: 18,
-                  ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 30),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(label == 'Now' ? 'CURRENT CONDITIONS' : DateFormat('EEEE').format(item.time).toUpperCase(),
+            style: GoogleFonts.poppins(color: colors.primary, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
+          const SizedBox(height: 5),
+          Text(label == 'Now' ? 'Right now' : DateFormat('h:mm a').format(item.time),
+            style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 28, height: 1.1, fontWeight: FontWeight.w700, letterSpacing: -0.9)),
+          const SizedBox(height: 4),
+          Text(weatherDescription(item.weatherCode), style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w500)),
+          const SizedBox(height: 20),
+          Container(
+            width: double.infinity, padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(26),
+              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [colors.primaryContainer.withValues(alpha: 0.82), colors.secondaryContainer.withValues(alpha: 0.50), colors.surfaceContainerHigh]),
+              border: Border.all(color: colors.primary.withValues(alpha: 0.20))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                PulsarWeatherIcon(weatherCode: item.weatherCode, size: 60, color: colors.onSurface),
+                const Spacer(),
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text(formatTemperature(context, item.temperature, withUnit: false),
+                    style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 60, height: 0.98, fontWeight: FontWeight.w600, letterSpacing: -3, fontFeatures: const [FontFeature.tabularFigures()])),
+                  Text('FEELS LIKE ${formatTemperature(context, item.value('apparent_temperature'))}',
+                    style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.5)),
+                ]),
+              ]),
+              const SizedBox(height: 14),
+              Divider(color: colors.onSurface.withValues(alpha: 0.12), height: 1),
+              const SizedBox(height: 11),
+              Row(children: [
+                Icon(Icons.schedule_rounded, size: 15, color: colors.onSurfaceVariant),
+                const SizedBox(width: 6),
+                Text(label == 'Now' ? 'Live observation' : 'Hourly outlook',
+                  style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w600)),
+                const Spacer(),
+                if (item.precipitationProbability > 0) ...[
+                  Icon(Icons.water_drop_rounded, size: 14, color: colors.secondary),
+                  const SizedBox(width: 4),
+                  Text('${item.precipitationProbability}% rain', style: GoogleFonts.poppins(color: colors.onSurface, fontSize: 11, fontWeight: FontWeight.w700)),
                 ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-              childAspectRatio: 2.4,
-              children: [
-                for (final metric in metrics)
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(metric.$3, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 18),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(metric.$2, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600)),
-                              Text(metric.$1, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10)),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ),
+              ]),
+            ]),
+          ),
+          const SizedBox(height: 22),
+          Text('WEATHER DETAILS', style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.35)),
+          const SizedBox(height: 11),
+          GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+            crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1.85,
+            children: [for (final metric in metrics) _ForecastMetricTile(label: metric.$1, value: metric.$2, icon: metric.$3)]),
+        ]),
       ),
     );
   }
@@ -3965,113 +3895,109 @@ class _DailyCard extends StatelessWidget {
 
 class _DailyDetailsSheet extends StatelessWidget {
   const _DailyDetailsSheet({required this.item, required this.isToday});
-
   final DayForecast item;
   final bool isToday;
 
   @override
   Widget build(BuildContext context) {
-    DateTime? parse(String? value) =>
-        value == null ? null : DateTime.tryParse(value);
+    DateTime? parse(String? value) => value == null ? null : DateTime.tryParse(value);
     final sunrise = parse(item.sunrise);
     final sunset = parse(item.sunset);
+    final colors = Theme.of(context).colorScheme;
     final metrics = <(String, String, IconData)>[
-      ('Rain chance', '${item.value('precipitation_probability_max').round()}%', Icons.umbrella_outlined),
-      ('Rain amount', '${item.value('precipitation_sum').toStringAsFixed(1)} mm', Icons.water_drop_outlined),
+      ('Rain chance', '${item.value('precipitation_probability_max').round()}%', Icons.umbrella_rounded),
+      ('Rain amount', '${item.value('precipitation_sum').toStringAsFixed(1)} mm', Icons.water_drop_rounded),
       ('Max wind', '${item.value('wind_speed_10m_max').round()} km/h', Icons.air_rounded),
-      ('UV index', item.value('uv_index_max').toStringAsFixed(1), Icons.wb_sunny_outlined),
+      ('UV index', item.value('uv_index_max').toStringAsFixed(1), Icons.wb_sunny_rounded),
     ];
-
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    isToday ? 'Today' : DateFormat('EEEE, MMM d').format(item.date),
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Text(
-              weatherDescription(item.weatherCode),
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Icon(Icons.thermostat_rounded, color: Theme.of(context).colorScheme.tertiary, size: 28),
-                const SizedBox(width: 9),
-                Text(
-                  formatTemperature(context, item.minTemperature, withUnit: false),
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 27, fontWeight: FontWeight.w700),
-                ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 30),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(isToday ? 'DAILY OUTLOOK · TODAY' : 'DAILY OUTLOOK',
+            style: GoogleFonts.poppins(color: colors.primary, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
+          const SizedBox(height: 5),
+          Text(isToday ? 'Today' : DateFormat('EEEE, MMMM d').format(item.date),
+            style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 28, height: 1.1, fontWeight: FontWeight.w700, letterSpacing: -0.9)),
+          const SizedBox(height: 4),
+          Text(weatherDescription(item.weatherCode), style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w500)),
+          const SizedBox(height: 20),
+          Container(
+            width: double.infinity, padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(26),
+              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [colors.primaryContainer.withValues(alpha: 0.82), colors.secondaryContainer.withValues(alpha: 0.48)]),
+              border: Border.all(color: colors.primary.withValues(alpha: 0.20))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                PulsarWeatherIcon(weatherCode: item.weatherCode, size: 54, color: colors.onSurface),
+                const Spacer(),
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text(formatTemperature(context, item.maxTemperature, withUnit: false),
+                    style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 55, height: 0.98, fontWeight: FontWeight.w600, letterSpacing: -2.7, fontFeatures: const [FontFeature.tabularFigures()])),
+                  Text('DAYTIME HIGH', style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 0.8)),
+                ]),
+              ]),
+              const SizedBox(height: 18),
+              Row(children: [
+                Text('LOW', style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1)),
+                const SizedBox(width: 8),
+                Text(formatTemperature(context, item.minTemperature),
+                  style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 20, fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()])),
                 const SizedBox(width: 12),
-                Text(
-                  formatTemperature(context, item.maxTemperature, withUnit: false),
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 38, fontWeight: FontWeight.w700),
-                ),
-              ],
-            ),
-            if (sunrise != null || sunset != null) ...[
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  if (sunrise != null)
-                    Expanded(child: _SunTimeTile(label: 'Sunrise', time: sunrise, icon: Icons.wb_twilight_rounded)),
-                  if (sunset != null)
-                    Expanded(child: _SunTimeTile(label: 'Sunset', time: sunset, icon: Icons.nights_stay_outlined)),
-                ],
-              ),
-            ],
-            const SizedBox(height: 16),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisSpacing: 10,
-              mainAxisSpacing: 10,
-              childAspectRatio: 2.4,
-              children: [
-                for (final metric in metrics)
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(metric.$3, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 18),
-                        const SizedBox(width: 9),
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(metric.$2, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600)),
-                              Text(metric.$1, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10)),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
+                Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(20),
+                  child: Container(height: 6, decoration: BoxDecoration(gradient: LinearGradient(colors: [colors.secondary.withValues(alpha: 0.55), colors.primary, colors.tertiary]))))),
+                const SizedBox(width: 10),
+                Text(formatTemperature(context, item.maxTemperature),
+                  style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 20, fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()])),
+              ]),
+            ]),
+          ),
+          if (sunrise != null || sunset != null) ...[
+            const SizedBox(height: 14),
+            Container(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
+              decoration: BoxDecoration(color: colors.surfaceContainerLow, borderRadius: BorderRadius.circular(19),
+                border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.30))),
+              child: Row(children: [
+                if (sunrise != null) Expanded(child: _SunTimeTile(label: 'Sunrise', time: sunrise, icon: Icons.wb_twilight_rounded)),
+                if (sunset != null) Expanded(child: _SunTimeTile(label: 'Sunset', time: sunset, icon: Icons.nights_stay_outlined)),
+              ])),
           ],
-        ),
+          const SizedBox(height: 22),
+          Text('DAY AT A GLANCE', style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.35)),
+          const SizedBox(height: 11),
+          GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+            crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1.9,
+            children: [for (final metric in metrics) _ForecastMetricTile(label: metric.$1, value: metric.$2, icon: metric.$3)]),
+        ]),
       ),
+    );
+  }
+}
+
+class _ForecastMetricTile extends StatelessWidget {
+  const _ForecastMetricTile({required this.label, required this.value, required this.icon});
+  final String label;
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 10, 11),
+      decoration: BoxDecoration(color: colors.surfaceContainerLow, borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.28))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Container(width: 29, height: 29, decoration: BoxDecoration(color: colors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+          child: Icon(icon, size: 16, color: colors.primary)),
+        const SizedBox(height: 7),
+        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.45, fontFeatures: const [FontFeature.tabularFigures()])),
+        Text(label.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 8, fontWeight: FontWeight.w700, letterSpacing: 0.55)),
+      ]),
     );
   }
 }
