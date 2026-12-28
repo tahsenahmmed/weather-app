@@ -103,7 +103,7 @@ class WeatherApp extends ConsumerWidget {
           foregroundColor: scheme.onPrimary,
           backgroundColor: scheme.primary,
           shape: const StadiumBorder(),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -211,11 +211,27 @@ class WeatherApp extends ConsumerWidget {
             bodyLarge: (dark
                     ? Typography.material2021().white.bodyLarge
                     : Typography.material2021().black.bodyLarge)
-                ?.copyWith(height: 1.42, fontWeight: FontWeight.w500),
+                ?.copyWith(height: 1.42, fontWeight: FontWeight.w600),
             bodyMedium: (dark
                     ? Typography.material2021().white.bodyMedium
                     : Typography.material2021().black.bodyMedium)
-                ?.copyWith(height: 1.38),
+                ?.copyWith(height: 1.38, fontWeight: FontWeight.w600),
+            bodySmall: (dark
+                    ? Typography.material2021().white.bodySmall
+                    : Typography.material2021().black.bodySmall)
+                ?.copyWith(fontWeight: FontWeight.w500),
+            titleSmall: (dark
+                    ? Typography.material2021().white.titleSmall
+                    : Typography.material2021().black.titleSmall)
+                ?.copyWith(fontWeight: FontWeight.w700),
+            labelMedium: (dark
+                    ? Typography.material2021().white.labelMedium
+                    : Typography.material2021().black.labelMedium)
+                ?.copyWith(fontWeight: FontWeight.w600),
+            labelSmall: (dark
+                    ? Typography.material2021().white.labelSmall
+                    : Typography.material2021().black.labelSmall)
+                ?.copyWith(fontWeight: FontWeight.w600),
           ),
     );
   }
