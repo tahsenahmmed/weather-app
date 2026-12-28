@@ -738,7 +738,7 @@ class _HeaderGlassSurface extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(100),
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14, tileMode: TileMode.clamp),
+        filter: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 7, tileMode: TileMode.clamp),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: colors.surfaceContainerHigh,
@@ -767,7 +767,7 @@ class _HeaderGlassPill extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14, tileMode: TileMode.clamp),
+        filter: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 7, tileMode: TileMode.clamp),
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: colors.surfaceContainerHigh,
@@ -1060,7 +1060,7 @@ class _SettingsGlassPanel extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(22),
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12, tileMode: TileMode.clamp),
+        filter: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 7, tileMode: TileMode.clamp),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.all(16),
@@ -2602,8 +2602,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                   child: BackdropFilter(
                     enabled: blur > 0,
                     filter: ui.ImageFilter.blur(
-                      sigmaX: 14 * blur,
-                      sigmaY: 14 * blur,
+                      sigmaX: 7 * blur,
+                      sigmaY: 7 * blur,
                       tileMode: TileMode.clamp,
                     ),
                     child: DecoratedBox(
@@ -4494,7 +4494,9 @@ class _BlurredSheet extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-      child: TweenAnimationBuilder<double>(
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 7, tileMode: TileMode.clamp),
+        child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0.985, end: 1),
         duration: const Duration(milliseconds: 320),
         curve: Curves.easeOutCubic,
@@ -4509,6 +4511,7 @@ class _BlurredSheet extends StatelessWidget {
         child: ColoredBox(
           color: colors.surfaceContainerHigh,
           child: child,
+        ),
         ),
       ),
     );
@@ -4569,14 +4572,26 @@ class _WeatherCard extends StatelessWidget {
       ),
     );
 
-    if (!enablePopup) {
-      return Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(25),
+    final glassCard = ClipRRect(
+      borderRadius: BorderRadius.circular(25),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(
+          sigmaX: 7,
+          sigmaY: 7,
+          tileMode: TileMode.clamp,
+        ),
         child: Ink(
           decoration: decoration,
           child: cardContent,
         ),
+      ),
+    );
+
+    if (!enablePopup) {
+      return Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(25),
+        child: glassCard,
       );
     }
 
@@ -4585,32 +4600,29 @@ class _WeatherCard extends StatelessWidget {
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(25),
         child: InkWell(
-        borderRadius: BorderRadius.circular(25),
-        onTap: () => _showForecastPopup(
-          sourceContext,
-          0,
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: GoogleFonts.poppins(
-                  color: colors.onSurface,
-                  fontSize: 13,
-                  letterSpacing: 0.65,
-                  fontWeight: FontWeight.w800,
+          borderRadius: BorderRadius.circular(25),
+          onTap: () => _showForecastPopup(
+            sourceContext,
+            0,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.poppins(
+                    color: colors.onSurface,
+                    fontSize: 13,
+                    letterSpacing: 0.65,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 18),
-              child,
-            ],
+                const SizedBox(height: 18),
+                child,
+              ],
+            ),
           ),
+          child: glassCard,
         ),
-        child: Ink(
-          decoration: decoration,
-          child: cardContent,
-        ),
-      ),
       ),
     );
   }
