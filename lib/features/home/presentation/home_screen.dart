@@ -1,7 +1,6 @@
 
 import 'dart:math' as math;
 import 'dart:ui' as ui;
-import 'dart:typed_data';
 
 import '../data/rain_particle_bridge_stub.dart'
     if (dart.library.io) '../data/rain_particle_bridge_native.dart';
