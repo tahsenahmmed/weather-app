@@ -1781,7 +1781,7 @@ class _WindDirectionIconState extends State<_WindDirectionIcon>
     vsync: this,
     duration: const Duration(milliseconds: 700),
   );
-  late double _from = _normalize(widget.directionDegrees);
+  late double _from = _normalize(widget.directionDegrees + 180);
   late double _to = _from;
 
   double _normalize(double angle) => (angle % 360 + 360) % 360;
@@ -1791,7 +1791,7 @@ class _WindDirectionIconState extends State<_WindDirectionIcon>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.directionDegrees == widget.directionDegrees) return;
     final current = _from + (_to - _from) * _controller.value;
-    final target = _normalize(widget.directionDegrees);
+    final target = _normalize(widget.directionDegrees + 180);
     final delta = (target - current + 540) % 360 - 180;
     _from = current;
     _to = current + delta;
@@ -4120,56 +4120,87 @@ class _WeatherCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final card = Material(
-      color: Colors.transparent,
+    final decoration = BoxDecoration(
+      color: colors.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(25),
-      child: Ink(
-        decoration: BoxDecoration(
-          color: colors.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(25),
-          border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.34), width: 0.8),
-        ),
-        child: Padding(
-        padding: const EdgeInsets.fromLTRB(19, 18, 19, 19),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
-              Expanded(child: Text(title, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w800))),
-              if (enablePopup) Icon(Icons.north_east_rounded, size: 14, color: colors.onSurfaceVariant.withValues(alpha: 0.55)),
-            ],),
-            const SizedBox(height: 17),
-            child,
-          ],
-        ),
+      border: Border.all(
+        color: colors.outlineVariant.withValues(alpha: 0.34),
+        width: 0.8,
       ),
+    );
+    final cardContent = Padding(
+      padding: const EdgeInsets.fromLTRB(19, 18, 19, 19),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 10,
+                    letterSpacing: 1.2,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              if (enablePopup)
+                Icon(
+                  Icons.north_east_rounded,
+                  size: 14,
+                  color: colors.onSurfaceVariant.withValues(alpha: 0.55),
+                ),
+            ],
+          ),
+          const SizedBox(height: 17),
+          child,
+        ],
       ),
     );
 
-    if (!enablePopup) return card;
-    return InkWell(
-      borderRadius: BorderRadius.circular(26),
-      onTap: () => _showForecastPopup(
-        context,
-        0,
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: GoogleFonts.poppins(
-                color: colors.onSurface,
-                fontSize: 13,
-                letterSpacing: 0.65,
-                fontWeight: FontWeight.w800,
+    if (!enablePopup) {
+      return Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(25),
+        child: Ink(
+          decoration: decoration,
+          child: cardContent,
+        ),
+      );
+    }
+
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(25),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(25),
+        onTap: () => _showForecastPopup(
+          context,
+          0,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: GoogleFonts.poppins(
+                  color: colors.onSurface,
+                  fontSize: 13,
+                  letterSpacing: 0.65,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-            ),
-            const SizedBox(height: 18),
-            child,
-          ],
+              const SizedBox(height: 18),
+              child,
+            ],
+          ),
+        ),
+        child: Ink(
+          decoration: decoration,
+          child: cardContent,
         ),
       ),
-      child: card,
     );
   }
 }
