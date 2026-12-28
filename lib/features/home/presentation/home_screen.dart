@@ -292,6 +292,20 @@ class _WeatherBackdrop extends StatelessWidget {
       twilight * 0.4,
     )!;
     final base = isDark ? const Color(0xFF080F1D) : const Color(0xFFFFF8EC);
+    final palette = _weatherPalette(weatherCode, isDay, dark: isDark);
+    // Keep the very top neutral so the expanded hero stays visually clean,
+    // then let the assigned condition palette become clearly visible across
+    // the forecast background instead of appearing only near the bottom.
+    final weatherHorizon = Color.lerp(
+      base,
+      atmosphere,
+      isDark ? 0.82 : 0.70,
+    )!;
+    final weatherDepth = Color.lerp(
+      weatherHorizon,
+      palette.deep,
+      isDark ? 0.32 : 0.18,
+    )!;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -304,17 +318,12 @@ class _WeatherBackdrop extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: [
                 Theme.of(context).colorScheme.surface,
-                Theme.of(context).colorScheme.surface,
-                Color.lerp(
-                  Color.lerp(base, atmosphere, isDark ? 0.66 : 0.44)!,
-                  _weatherPalette(weatherCode, isDay, dark: isDark).deep,
-                  isDark ? 0.38 : 0.10,
-                )!,
+                weatherHorizon,
+                weatherDepth,
               ],
-              // Keep the expanded hero on the plain app surface. The
-              // weather-tinted atmosphere begins below it and remains behind
-              // the forecast content as the page scrolls.
-              stops: const [0, 0.62, 1],
+              // Preserve the clean expanded hero while giving the forecast
+              // area a stronger, condition-specific atmosphere.
+              stops: const [0, 0.40, 1],
             ),
           ),
         ),
