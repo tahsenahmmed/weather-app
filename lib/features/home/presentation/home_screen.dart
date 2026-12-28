@@ -671,6 +671,38 @@ class _HeaderGlassSurface extends StatelessWidget {
   }
 }
 
+class _HeaderGlassPill extends StatelessWidget {
+  const _HeaderGlassPill({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14, tileMode: TileMode.clamp),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: (dark ? Colors.white : Colors.black).withValues(alpha: 0.075),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: colors.onSurface.withValues(alpha: dark ? 0.12 : 0.09),
+              width: 0.8,
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _LocationHeader extends ConsumerWidget {
   const _LocationHeader({required this.location});
 
@@ -792,7 +824,7 @@ class _LocationHeader extends ConsumerWidget {
                     tooltip: 'Switch location',
                     padding: EdgeInsets.zero,
                     iconSize: 21,
-                    icon: const Icon(Icons.location_city_rounded),
+                    icon: const Icon(Icons.swap_horiz_rounded, size: 24),
                     style: IconButton.styleFrom(
                       backgroundColor: Colors.transparent,
                       foregroundColor: colors.onSurface,
@@ -901,6 +933,38 @@ class _LocationHeader extends ConsumerWidget {
   }
 }
 
+
+class _SettingsGlassPanel extends StatelessWidget {
+  const _SettingsGlassPanel({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12, tileMode: TileMode.clamp),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerHigh.withValues(alpha: dark ? 0.58 : 0.68),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: 0.38),
+              width: 0.8,
+            ),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
 class _SettingsSheet extends ConsumerWidget {
   const _SettingsSheet();
 
@@ -922,29 +986,49 @@ class _SettingsSheet extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 22),
-            Text('APPEARANCE', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
-            const SizedBox(height: 10),
-            SegmentedButton<ThemeMode>(
-              showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: ThemeMode.system, label: Text('System'), icon: Icon(Icons.brightness_auto_rounded)),
-                ButtonSegment(value: ThemeMode.light, label: Text('Light'), icon: Icon(Icons.light_mode_outlined)),
-                ButtonSegment(value: ThemeMode.dark, label: Text('Dark'), icon: Icon(Icons.dark_mode_outlined)),
-              ],
-              selected: {themeMode},
-              onSelectionChanged: (value) => ref.read(themeModeProvider.notifier).setMode(value.first),
+            _SettingsGlassPanel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('APPEARANCE', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<ThemeMode>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(value: ThemeMode.system, label: Text('System'), icon: Icon(Icons.brightness_auto_rounded)),
+                        ButtonSegment(value: ThemeMode.light, label: Text('Light'), icon: Icon(Icons.light_mode_outlined)),
+                        ButtonSegment(value: ThemeMode.dark, label: Text('Dark'), icon: Icon(Icons.dark_mode_outlined)),
+                      ],
+                      selected: {themeMode},
+                      onSelectionChanged: (value) => ref.read(themeModeProvider.notifier).setMode(value.first),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 25),
-            Text('TEMPERATURE UNIT', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
-            const SizedBox(height: 10),
-            SegmentedButton<TemperatureUnit>(
-              showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: TemperatureUnit.celsius, label: Text('Celsius  °C')),
-                ButtonSegment(value: TemperatureUnit.fahrenheit, label: Text('Fahrenheit  °F')),
-              ],
-              selected: {unit},
-              onSelectionChanged: (value) => ref.read(temperatureUnitProvider.notifier).setUnit(value.first),
+            const SizedBox(height: 14),
+            _SettingsGlassPanel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('TEMPERATURE UNIT', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<TemperatureUnit>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(value: TemperatureUnit.celsius, label: Text('Celsius  °C')),
+                        ButtonSegment(value: TemperatureUnit.fahrenheit, label: Text('Fahrenheit  °F')),
+                      ],
+                      selected: {unit},
+                      onSelectionChanged: (value) => ref.read(temperatureUnitProvider.notifier).setUnit(value.first),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -2297,31 +2381,32 @@ class _CurrentWeatherHero extends StatelessWidget {
         children: [
           _LocationHeader(location: location),
           const SizedBox(height: 6),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.location_on_rounded,
-                size: 19,
-                color: colors.onSurface.withValues(alpha: 0.78),
-              ),
-              const SizedBox(width: 5),
-              Flexible(
-                child: Text(
-                  location.name,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.poppins(
-                    color: colors.onSurface,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.45,
+          _HeaderGlassPill(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.location_on_rounded,
+                  size: 18,
+                  color: colors.onSurface.withValues(alpha: 0.78),
+                ),
+                const SizedBox(width: 7),
+                Flexible(
+                  child: Text(
+                    location.name,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                      color: colors.onSurface,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.4,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 210),
           const SizedBox(height: 1),
