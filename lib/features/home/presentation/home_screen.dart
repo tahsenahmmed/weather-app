@@ -2053,6 +2053,9 @@ class _FloatingWeatherBar extends StatelessWidget {
         // the temperature, condition and pill geometry physically connected
         // to the gesture instead of waiting for separate animation stages.
         final t = rawProgress.clamp(0.0, 1.0);
+        // Ease typography independently from the capsule geometry so the
+        // weight transition feels gradual without making the hero lag behind.
+        final typeMorph = Curves.easeInOutCubic.transform(t);
         final settle = t;
         final width = ui.lerpDouble(
           screenWidth - 40,
@@ -2149,17 +2152,21 @@ class _FloatingWeatherBar extends StatelessWidget {
                                 // Fixed glyph metrics prevent scroll-driven re-layout jitter.
                                 fontSize: 174,
                                 height: 0.98,
-                                fontWeight: FontWeight.lerp(
-                                  FontWeight.w400,
-                                  FontWeight.w800,
-                                  t,
-                                ),
-                                letterSpacing: ui.lerpDouble(-6, -1.0, t)!,
+                                // Fraunces is a variable font. Interpolating
+                                // its wght axis avoids FontWeight.lerp snapping
+                                // between Flutter's discrete weight values.
+                                fontVariations: [
+                                  FontVariation(
+                                    'wght',
+                                    ui.lerpDouble(400, 800, typeMorph)!,
+                                  ),
+                                ],
+                                letterSpacing: ui.lerpDouble(-6, -1.0, typeMorph)!,
                                 fontFeatures: const [FontFeature.tabularFigures()],
                                 shadows: [
                                   Shadow(
                                     color: palette.glow.withValues(alpha: 0.16 * (1 - t)),
-                                    blurRadius: ui.lerpDouble(20, 0, t)!,
+                                    blurRadius: ui.lerpDouble(20, 0, typeMorph)!,
                                   ),
                                 ],
                               ),
