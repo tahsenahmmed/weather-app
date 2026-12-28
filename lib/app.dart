@@ -93,7 +93,26 @@ class WeatherApp extends ConsumerWidget {
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           foregroundColor: scheme.onSurface,
+          backgroundColor: scheme.surfaceContainerHigh,
+          disabledBackgroundColor: scheme.surfaceContainerLow,
           shape: const CircleBorder(),
+          minimumSize: const Size(48, 48),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: scheme.onSurface,
+          backgroundColor: scheme.surfaceContainerHigh,
+          side: BorderSide(color: scheme.outlineVariant),
+          shape: const StadiumBorder(),
+          minimumSize: const Size(48, 48),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: scheme.onSurface,
+          backgroundColor: scheme.surfaceContainerHigh,
+          shape: const StadiumBorder(),
           minimumSize: const Size(48, 48),
         ),
       ),
