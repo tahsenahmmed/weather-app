@@ -274,6 +274,7 @@ class _WeatherBackdrop extends StatelessWidget {
     required this.weatherTime,
     required this.sunrise,
     required this.sunset,
+    required this.scrollProgress,
   });
 
   final Widget child;
@@ -284,6 +285,7 @@ class _WeatherBackdrop extends StatelessWidget {
   final DateTime? weatherTime;
   final String? sunrise;
   final String? sunset;
+  final ValueListenable<double> scrollProgress;
 
   double _twilightStrength(DateTime? now, String? eventTime) {
     if (now == null || eventTime == null) return 0;
@@ -337,13 +339,20 @@ class _WeatherBackdrop extends StatelessWidget {
         Positioned.fill(
           child: IgnorePointer(
             child: Opacity(
-              opacity: isDay ? 0.46 : 0.38,
+              opacity: isDay ? 0.74 : 0.66,
               child: RepaintBoundary(
-                child: _WeatherScene(
+                child: AnimatedBuilder(
+                  animation: scrollProgress,
+                  builder: (context, scene) => Transform.translate(
+                    offset: Offset(0, -scrollProgress.value * 30),
+                    child: scene,
+                  ),
+                  child: _WeatherScene(
                   weatherCode: weatherCode,
                   isDay: isDay,
                   windSpeed: windSpeed,
                   windDirection: windDirection,
+                ),
                 ),
               ),
             ),
@@ -409,8 +418,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       Theme.of(context),
       weather.valueOrNull?.current,
     );
-    return Theme(
+    return AnimatedTheme(
       data: reactiveTheme,
+      duration: const Duration(milliseconds: 900),
+      curve: Curves.easeInOut,
       child: AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -435,6 +446,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         sunset: weather.valueOrNull?.daily.isNotEmpty == true
             ? weather.valueOrNull!.daily.first.sunset
             : null,
+        scrollProgress: _heroCollapse,
         child: SafeArea(
           top: false,
           child: Center(
@@ -618,7 +630,9 @@ class _EntranceMotion extends StatefulWidget {
 }
 
 class _EntranceMotionState extends State<_EntranceMotion>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
   late final AnimationController _controller;
 
   @override
@@ -649,6 +663,7 @@ class _EntranceMotionState extends State<_EntranceMotion>
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return LayoutBuilder(
       builder: (context, _) {
         // Keep entrance motion consistent across cards: a restrained rise
@@ -1609,7 +1624,7 @@ class _RainTimelineCard extends StatelessWidget {
                   DateFormat('ha').format(item.time).toLowerCase(),
                   maxLines: 1,
                   overflow: TextOverflow.clip,
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 8),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
                 ),
               ],),
             ),),
@@ -1707,6 +1722,7 @@ class _WeatherConditionsCard extends StatelessWidget {
                     label: 'WIND',
                     value: '${current.windSpeed.round()} km/h',
                     tint: colors.primary,
+                    directionDegrees: current.value('wind_direction_10m'),
                   ),
                 ),
               ],
@@ -1741,12 +1757,13 @@ class _WeatherConditionsCard extends StatelessWidget {
 }
 
 class _ConditionMetric extends StatelessWidget {
-  const _ConditionMetric({required this.icon, required this.label, required this.value, required this.tint});
+  const _ConditionMetric({required this.icon, required this.label, required this.value, required this.tint, this.directionDegrees});
 
   final IconData icon;
   final String label;
   final String value;
   final Color tint;
+  final double? directionDegrees;
 
   @override
   Widget build(BuildContext context) {
@@ -1760,13 +1777,25 @@ class _ConditionMetric extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, color: tint, size: 20),
+          if (directionDegrees == null)
+            Icon(icon, color: tint, size: 20)
+          else
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: directionDegrees! - 24, end: directionDegrees!),
+              duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 700),
+              curve: Curves.easeOutCubic,
+              builder: (context, angle, child) => Transform.rotate(
+                angle: angle * math.pi / 180,
+                child: child,
+              ),
+              child: Icon(Icons.navigation_rounded, color: tint, size: 20),
+            ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.45)),
+                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.35)),
                 const SizedBox(height: 4),
                 FittedBox(
                   fit: BoxFit.scaleDown,
@@ -2554,7 +2583,7 @@ class _WeatherSceneState extends State<_WeatherScene>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 9),
+    duration: const Duration(seconds: 12),
   );
 
   @override
@@ -2635,7 +2664,7 @@ class _WeatherScenePainter extends CustomPainter {
     final isFog = code == 45 || code == 48;
     final isClear = code == 0 || code == 1;
     final isPartlyCloudy = code == 2;
-    final opacity = isDay ? 0.19 : 0.15;
+    final opacity = isDay ? 0.40 : 0.32;
     final paint = Paint()..style = PaintingStyle.fill;
     final center = Offset(size.width * 0.80, size.height * 0.22);
 
@@ -2706,7 +2735,7 @@ class _WeatherScenePainter extends CustomPainter {
     final windSideways =
         (-math.sin(windDirection * math.pi / 180) * windFactor).toDouble();
     final drift = (math.sin(progress * math.pi * 2) *
-        (3 + (windSpeed / 5).clamp(0.0, 8.0))).toDouble();
+        (12 + (windSpeed / 3).clamp(0.0, 18.0))).toDouble();
     final cloudCenter = Offset(
       size.width * 0.79 + drift + windSideways * 8,
       size.height * 0.27,
@@ -2786,8 +2815,25 @@ class _WeatherScenePainter extends CustomPainter {
         ? math.max(pulse(0.50), pulse(0.54) * 0.6)
         : 0.0).toDouble();
 
-    paint.color = Colors.white.withValues(alpha: isDay ? 0.24 : 0.18);
-    canvas.drawShadow(cloud, Colors.black.withValues(alpha: 0.08), 10, false);
+    if (code == 3 || isRain || isDrizzle || isStorm) {
+      canvas.save();
+      canvas.translate(-size.width * 0.25, size.height * 0.075);
+      canvas.scale(1.12, 0.86);
+      paint.color = (isDay ? const Color(0xFFDDE7F0) : const Color(0xFF8FA4BD))
+          .withValues(alpha: opacity * (code == 3 ? 0.58 : 0.34));
+      canvas.drawPath(cloud, paint);
+      canvas.restore();
+      canvas.save();
+      canvas.translate(-size.width * 0.06, size.height * 0.16);
+      canvas.scale(0.78, 0.70);
+      paint.color = (isDay ? const Color(0xFFC9D8E8) : const Color(0xFF7186A2))
+          .withValues(alpha: opacity * (code == 3 ? 0.48 : 0.25));
+      canvas.drawPath(cloud, paint);
+      canvas.restore();
+    }
+    paint.color = (isDay ? const Color(0xFFF5F8FC) : const Color(0xFFB9CBE2))
+        .withValues(alpha: isDay ? 0.76 : 0.62);
+    canvas.drawShadow(cloud, Colors.black.withValues(alpha: 0.13), 13, false);
     canvas.drawPath(cloud, paint);
     if (flash > 0) {
       canvas.drawCircle(
@@ -2800,7 +2846,7 @@ class _WeatherScenePainter extends CustomPainter {
     }
 
     if (isSnow || isRain || isDrizzle || isStorm) {
-      final count = isSnow ? 18 : isDrizzle ? 12 : 16;
+      final count = isSnow ? 28 : isDrizzle ? 24 : 30;
       final nearSpeed = isSnow ? 3 : isDrizzle ? 18 : 30;
       final farSpeed = isSnow ? 2 : isDrizzle ? 12 : 20;
       // Draw the slower, fainter layer first so nearer drops read as depth.
@@ -2827,10 +2873,10 @@ class _WeatherScenePainter extends CustomPainter {
           } else {
             paint
               ..style = PaintingStyle.stroke
-              ..strokeWidth = near ? 1.35 : 0.85
+              ..strokeWidth = near ? 1.8 : 1.15
               ..strokeCap = StrokeCap.round
               ..color = Colors.white.withValues(
-                alpha: (near ? opacity * 1.65 : opacity * 0.85) *
+                alpha: (near ? opacity * 2.05 : opacity * 1.25) *
                     (isStorm ? 1.15 : 1.0) *
                     fade,
               );
@@ -2983,7 +3029,7 @@ Future<void> _showForecastPopup(
       final colors = pageTheme.colorScheme;
       final baseTheme = pageTheme;
       final roundedTextTheme = baseTheme.textTheme
-          .apply(fontFamily: GoogleFonts.nunito().fontFamily)
+          .apply(fontFamily: GoogleFonts.poppins().fontFamily)
           .copyWith(
             displayLarge: baseTheme.textTheme.displayLarge?.copyWith(fontWeight: FontWeight.w700),
             displayMedium: baseTheme.textTheme.displayMedium?.copyWith(fontWeight: FontWeight.w700),
