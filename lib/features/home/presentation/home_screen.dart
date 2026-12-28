@@ -1097,8 +1097,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
       _loading = true;
       _error = null;
     });
-    try {      // Debounce city lookup and ignore stale responses from earlier queries.
-      await Future<void>.delayed(const Duration(milliseconds: 350));
+    try {      // Debounce city lookup and ignore stale responses from earlier queries.      await Future<void>.delayed(const Duration(milliseconds: 350));
       if (!mounted || generation != _searchGeneration) return;
       final results = await _service.searchCities(query);
       if (!mounted || generation != _searchGeneration) return;
@@ -2196,9 +2195,9 @@ class _FloatingWeatherBar extends StatelessWidget {
         // to the gesture instead of waiting for separate animation stages.
         final t = rawProgress.clamp(0.0, 1.0);
         // Ease out from the very first scroll pixel: the hero responds
-        // immediately, then settles progressively as it reaches the pill.        final typeMorph = Curves.easeOutCubic.transform(t);
-        final settle = Curves.easeOutCubic.transform(t);
-        final isDark = Theme.of(context).brightness == Brightness.dark;
+        // immediately, then settles progressively as it reaches the pill.
+        final typeMorph = Curves.easeOutCubic.transform(t);
+        final settle = Curves.easeOutCubic.transform(t);        final isDark = Theme.of(context).brightness == Brightness.dark;
         final heroForeground = isDark ? Colors.white : palette.deep;
         final width = ui.lerpDouble(
           screenWidth - 40,
@@ -3297,8 +3296,7 @@ class _HourlyTemperatureCurvePainter extends CustomPainter {
   final Color markerColor;
   @override
   void paint(Canvas canvas, Size size) {
-    if (values.isEmpty) return;
-    const cellWidth = 72.0;
+    if (values.isEmpty) return;    const cellWidth = 72.0;
     final points = <Offset>[
       for (var i = 0; i < values.length; i++)
         Offset(
