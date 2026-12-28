@@ -1,5 +1,6 @@
 import 'dart:ffi';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 
@@ -21,8 +22,9 @@ class RainParticleBridge {
     }
   }
 
-  RainParticleBridge._(this._compute, this._buffer)
-      : _view = _buffer == null ? null : _buffer.asTypedList(_floatCapacity);
+  RainParticleBridge._(this._compute, Pointer<Float>? buffer)
+      : _buffer = buffer,
+        _view = buffer == null ? null : buffer.asTypedList(_floatCapacity);
 
   RainParticleBridge._disabled()
       : _compute = null,
