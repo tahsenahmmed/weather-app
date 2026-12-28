@@ -231,14 +231,18 @@ pub unsafe extern "C" fn pasos_rain_particles(
     near_speed: f32,
     far_speed: f32,
     storm_multiplier: f32,
+    particles_per_layer: usize,
     output: *mut f32,
     capacity: usize,
 ) -> usize {
-    const PER_LAYER: usize = 30;
+    const MAX_PER_LAYER: usize = 30;
     const STRIDE: usize = 5;
-    const COUNT: usize = PER_LAYER * 2;
 
-    if output.is_null() || capacity < COUNT * STRIDE {
+    if particles_per_layer == 0 || particles_per_layer > MAX_PER_LAYER {
+        return 0;
+    }
+    let count = particles_per_layer * 2;
+    if output.is_null() || capacity < count * STRIDE {
         return 0;
     }
 
@@ -261,7 +265,7 @@ pub unsafe extern "C" fn pasos_rain_particles(
     let storm_multiplier = storm_multiplier.clamp(0.0, 2.0);
 
     // SAFETY: the caller guarantees a writable buffer of at least 300 floats.
-    let output = unsafe { std::slice::from_raw_parts_mut(output, COUNT * STRIDE) };
+    let output = unsafe { std::slice::from_raw_parts_mut(output, count * STRIDE) };
     let mut cursor = 0;
 
     for layer in (0..=1).rev() {
@@ -270,7 +274,7 @@ pub unsafe extern "C" fn pasos_rain_particles(
         let length = if near { 13.0 } else { 7.0 };
         let base_alpha = if near { opacity * 2.05 } else { opacity * 1.25 };
 
-        for index in 0..PER_LAYER {
+        for index in 0..particles_per_layer {
             let x = center_x - 42.0 + (index % 6) as f32 * 17.0;
             let phase = (progress * speed + index as f32 * 0.37).rem_euclid(1.0);
             let y = center_y + 27.0 + phase * 80.0;
@@ -286,7 +290,7 @@ pub unsafe extern "C" fn pasos_rain_particles(
         }
     }
 
-    COUNT
+    count
 }
 
 #[cfg(test)]
@@ -307,6 +311,7 @@ mod ffi_tests {
                 30.0,
                 20.0,
                 1.0,
+                30,
                 output.as_mut_ptr(),
                 output.len(),
             )
@@ -341,6 +346,7 @@ mod ffi_tests {
                 30.0,
                 20.0,
                 1.0,
+                30,
                 full.as_mut_ptr(),
                 full.len(),
             )
