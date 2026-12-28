@@ -1299,7 +1299,7 @@ class _MenuEntranceState extends State<_MenuEntrance>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 260),
+      duration: const Duration(milliseconds: 380),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -1324,16 +1324,20 @@ class _MenuEntranceState extends State<_MenuEntrance>
   Widget build(BuildContext context) {
     final motion = CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeOutCubic,
+      curve: const Cubic(0.16, 1.0, 0.3, 1.0),
     );
     return FadeTransition(
       opacity: motion,
       child: SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(0, 0.12),
+          begin: const Offset(0, 0.055),
           end: Offset.zero,
         ).animate(motion),
-        child: widget.child,
+        child: ScaleTransition(
+          alignment: Alignment.topCenter,
+          scale: Tween<double>(begin: 0.975, end: 1).animate(motion),
+          child: widget.child,
+        ),
       ),
     );
   }
@@ -1513,16 +1517,29 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
             mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Find a city', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 21, fontWeight: FontWeight.w600)),
+            Text(
+              'Find a city',
+              style: TextStyle(
+                fontFamily: 'Roboto',
+                color: colors.onSurface,
+                fontSize: 21,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0,
+              ),
+            ),
             const SizedBox(height: 14),
             TextField(
               controller: _controller,
               autofocus: true,
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+              style: TextStyle(
+                fontFamily: 'Roboto',
+                color: colors.onSurface,
+                fontSize: 16,
+                fontWeight: FontWeight.w400,
+                letterSpacing: 0,
+              ),
               decoration: InputDecoration(
-                hintText: 'Search city or town',
-                hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                prefixIcon: Icon(Icons.search, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                prefixIcon: Icon(Icons.search, color: colors.onSurfaceVariant),
                 suffixIcon: _controller.text.isEmpty
                     ? null
                     : IconButton(
@@ -1577,9 +1594,25 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                                   final city = _results[index];
                                   return ListTile(
                                     contentPadding: EdgeInsets.zero,
-                                    leading: Icon(Icons.location_city, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                                    title: Text(city.name, style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
-                                    subtitle: Text(city.subtitle, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                                    leading: Icon(Icons.location_city, color: colors.onSurfaceVariant),
+                                    title: Text(
+                                      city.name,
+                                      style: TextStyle(
+                                        fontFamily: 'Roboto',
+                                        color: colors.onSurface,
+                                        fontSize: 15,
+                                        letterSpacing: 0,
+                                      ),
+                                    ),
+                                    subtitle: Text(
+                                      city.subtitle,
+                                      style: TextStyle(
+                                        fontFamily: 'Roboto',
+                                        color: colors.onSurfaceVariant,
+                                        fontSize: 13,
+                                        letterSpacing: 0,
+                                      ),
+                                    ),
                                     onTap: () {
                                       ref.read(selectedLocationProvider.notifier).state = city;
                                       ref.invalidate(weatherProvider);
@@ -1589,23 +1622,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                                 },
                               ),
                             )
-                          : _controller.text.trim().length >= 2
-                              ? Padding(
-                                  key: const ValueKey('city-search-empty'),
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
-                                  child: Text(
-                                    'No matching cities found. Try another spelling.',
-                                    style: TextStyle(color: colors.onSurfaceVariant),
-                                  ),
-                                )
-                              : Padding(
-                                  key: const ValueKey('city-search-idle'),
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
-                                  child: Text(
-                                    'Type at least 2 letters to search for a city.',
-                                    style: TextStyle(color: colors.onSurfaceVariant),
-                                  ),
-                                ),
+                          : const SizedBox.shrink(key: ValueKey('city-search-idle')),
             ),
           ],
           ),
