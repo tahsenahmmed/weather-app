@@ -951,13 +951,37 @@ class _HeaderGlassPill extends StatelessWidget {
   }
 }
 
-class _LocationHeader extends ConsumerWidget {
+class _LocationHeader extends ConsumerStatefulWidget {
   const _LocationHeader({required this.location});
 
   final WeatherLocation location;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_LocationHeader> createState() => _LocationHeaderState();
+}
+
+class _LocationHeaderState extends ConsumerState<_LocationHeader>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _menuEntrance;
+
+  @override
+  void initState() {
+    super.initState();
+    _menuEntrance = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 420),
+    );
+  }
+
+  @override
+  void dispose() {
+    _menuEntrance.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final location = widget.location;
     final colors = Theme.of(context).colorScheme;
     final isSaved = ref.watch(savedLocationsProvider.notifier).contains(location);
     final savedLocations = ref.watch(savedLocationsProvider);
@@ -969,6 +993,14 @@ class _LocationHeader extends ConsumerWidget {
           _HeaderGlassSurface(
             child: MenuAnchor(
               alignmentOffset: const Offset(0, 9),
+              onOpen: () {
+                if (MediaQuery.of(context).disableAnimations) {
+                  _menuEntrance.value = 1;
+                } else {
+                  _menuEntrance.forward(from: 0);
+                }
+              },
+              onClose: () => _menuEntrance.value = 0,
               style: MenuStyle(
                 backgroundColor: WidgetStatePropertyAll(colors.surfaceContainerHigh),
                 elevation: const WidgetStatePropertyAll(14),
@@ -997,7 +1029,7 @@ class _LocationHeader extends ConsumerWidget {
               menuChildren: [
                 if (savedLocations.isEmpty)
                   _MenuEntrance(
-                    delay: Duration.zero,
+                    animation: _menuEntrance,
                     child: MenuItemButton(
                       onPressed: null,
                       child: Text('No saved places yet', style: TextStyle(color: colors.onSurfaceVariant)),
@@ -1006,7 +1038,7 @@ class _LocationHeader extends ConsumerWidget {
                 else
                   for (var i = 0; i < savedLocations.length; i++)
                     _MenuEntrance(
-                      delay: Duration(milliseconds: i * 32),
+                      animation: _menuEntrance,
                       child: MenuItemButton(
                         leadingIcon: const Icon(Icons.place_outlined, size: 18),
                         onPressed: () {
@@ -1018,11 +1050,11 @@ class _LocationHeader extends ConsumerWidget {
                       ),
                     ),
                 _MenuEntrance(
-                  delay: Duration(milliseconds: savedLocations.length * 32),
+                  animation: _menuEntrance,
                   child: const Divider(height: 8),
                 ),
                 _MenuEntrance(
-                  delay: Duration(milliseconds: (savedLocations.length + 1) * 32),
+                  animation: _menuEntrance,
                   child: MenuItemButton(
                     leadingIcon: const Icon(Icons.my_location_rounded, size: 18),
                     onPressed: () => _useCurrentLocation(context, ref),
@@ -1030,7 +1062,7 @@ class _LocationHeader extends ConsumerWidget {
                   ),
                 ),
                 _MenuEntrance(
-                  delay: Duration(milliseconds: (savedLocations.length + 2) * 32),
+                  animation: _menuEntrance,
                   child: MenuItemButton(
                     leadingIcon: Icon(isSaved ? Icons.bookmark_remove_rounded : Icons.bookmark_add_outlined, size: 18),
                     onPressed: () => ref.read(savedLocationsProvider.notifier).toggle(location),
@@ -1038,11 +1070,11 @@ class _LocationHeader extends ConsumerWidget {
                   ),
                 ),
                 _MenuEntrance(
-                  delay: Duration(milliseconds: (savedLocations.length + 3) * 32),
+                  animation: _menuEntrance,
                   child: const Divider(height: 8),
                 ),
                 _MenuEntrance(
-                  delay: Duration(milliseconds: (savedLocations.length + 4) * 32),
+                  animation: _menuEntrance,
                   child: MenuItemButton(
                     leadingIcon: const Icon(Icons.tune_rounded, size: 18),
                     onPressed: () => showModalBottomSheet<void>(
@@ -1280,63 +1312,32 @@ class _LocationHeader extends ConsumerWidget {
 }
 
 
-class _MenuEntrance extends StatefulWidget {
-  const _MenuEntrance({required this.child, required this.delay});
+class _MenuEntrance extends StatelessWidget {
+  const _MenuEntrance({
+    required this.child,
+    required this.animation,
+  });
 
   final Widget child;
-  final Duration delay;
-
-  @override
-  State<_MenuEntrance> createState() => _MenuEntranceState();
-}
-
-class _MenuEntranceState extends State<_MenuEntrance>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 380),
-    );
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
-      if (MediaQuery.of(context).disableAnimations) {
-        _controller.value = 1;
-        return;
-      }
-      if (widget.delay > Duration.zero) {
-        await Future<void>.delayed(widget.delay);
-      }
-      if (mounted) _controller.forward();
-    });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  final Animation<double> animation;
 
   @override
   Widget build(BuildContext context) {
     final motion = CurvedAnimation(
-      parent: _controller,
+      parent: animation,
       curve: const Cubic(0.16, 1.0, 0.3, 1.0),
     );
     return FadeTransition(
       opacity: motion,
       child: SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(0, 0.055),
+          begin: const Offset(0, 0.10),
           end: Offset.zero,
         ).animate(motion),
         child: ScaleTransition(
           alignment: Alignment.topCenter,
-          scale: Tween<double>(begin: 0.975, end: 1).animate(motion),
-          child: widget.child,
+          scale: Tween<double>(begin: 0.965, end: 1).animate(motion),
+          child: child,
         ),
       ),
     );
@@ -1518,15 +1519,6 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Find a city',
-              style: TextStyle(
-                color: colors.onSurface,
-                fontSize: 21,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0,
-              ),
-            ),
-            const SizedBox(height: 14),
             TextField(
               controller: _controller,
               autofocus: true,
