@@ -2271,9 +2271,9 @@ class _FloatingWeatherBar extends StatelessWidget {
                     children: [
                       Positioned(
                         left: ui.lerpDouble(0, 8, settle)!,
-                        right: ui.lerpDouble(0, 154, settle)!,
+                        right: ui.lerpDouble(0, 148, settle)!,
                         top: 0,
-                        bottom: ui.lerpDouble(50, 0, settle)!,
+                        bottom: ui.lerpDouble(36, 0, settle)!,
                         child: Align(
                           alignment: Alignment.center,
                           child: FittedBox(
@@ -2297,14 +2297,11 @@ class _FloatingWeatherBar extends StatelessWidget {
                                 ),
                               );
                             },
-                            child: SizedBox(
-                              width: 260,
-                              child: Text(
+                            child: Text(
                               temperature,
                               key: ValueKey(temperature),
                               maxLines: 1,
                               softWrap: false,
-                              textAlign: TextAlign.center,
                               style: GoogleFonts.fraunces(
                                 // Semi-transparent white naturally mixes
                                 // with the blurred weather backdrop, so the
@@ -2331,17 +2328,16 @@ class _FloatingWeatherBar extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              ),
                             ),
                             ),
                           ),
                         ),
                       ),
                       Positioned(
-                        left: ui.lerpDouble(0, 76, settle)!,
-                        right: ui.lerpDouble(0, 38, settle)!,
-                        top: ui.lerpDouble(182, 0, settle)!,
-                        height: ui.lerpDouble(25, 46, settle)!,
+                        left: 0,
+                        right: 0,
+                        top: ui.lerpDouble(182, 13, settle)!,
+                        height: ui.lerpDouble(25, 20, settle)!,
                         child: Center(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 38),
