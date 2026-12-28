@@ -190,17 +190,20 @@ ThemeData _weatherReactiveTheme(
     dark: dark,
   );
   final original = base.colorScheme;
-  // Anchor every surface to the same weather-tinted horizon used by the
-  // backdrop, then vary only its brightness. This keeps every card in one
-  // coherent color family as the live weather palette changes.
+  // Cards use the same weather hue as the backdrop, but as solid surfaces.
+  // Dark mode keeps the tones deep; light mode uses a subtle darker tint so
+  // each card remains clearly separated from the brighter weather scene.
   final backdropBase = dark
       ? const Color(0xFF080F1D)
-      : const Color(0xFFFFE5B7);
+      : const Color(0xFFFFF8EC);
   final horizonSurface = Color.lerp(
     backdropBase,
     palette.primary,
     dark ? 0.54 : 0.34,
   )!;
+  final cardSurface = dark
+      ? Color.lerp(backdropBase, palette.deep, 0.62)!
+      : Color.lerp(backdropBase, palette.deep, 0.10)!;
   final scheme = original.copyWith(
     primary: palette.primary,
     onPrimary: dark ? const Color(0xFF101522) : Colors.white,
@@ -214,19 +217,12 @@ ThemeData _weatherReactiveTheme(
     onTertiary: dark ? const Color(0xFF171321) : Colors.white,
     tertiaryContainer: Color.lerp(horizonSurface, palette.tertiary, dark ? 0.18 : 0.12)!,
     onTertiaryContainer: dark ? Colors.white : palette.deep,
-    // Keep the monochrome black/white material identity, but let the
-    // weather scene show subtly through every card and panel.
-    surface: dark ? Colors.black : Colors.white,
-    surfaceContainerLowest: (dark ? Colors.black : Colors.white)
-        .withValues(alpha: 0.66),
-    surfaceContainerLow: (dark ? Colors.black : Colors.white)
-        .withValues(alpha: 0.72),
-    surfaceContainer: (dark ? Colors.black : Colors.white)
-        .withValues(alpha: 0.76),
-    surfaceContainerHigh: (dark ? Colors.black : Colors.white)
-        .withValues(alpha: 0.82),
-    surfaceContainerHighest: (dark ? Colors.black : Colors.white)
-        .withValues(alpha: 0.88),
+    surface: backdropBase,
+    surfaceContainerLowest: Color.lerp(cardSurface, backdropBase, 0.12)!,
+    surfaceContainerLow: Color.lerp(cardSurface, backdropBase, 0.06)!,
+    surfaceContainer: cardSurface,
+    surfaceContainerHigh: Color.lerp(cardSurface, palette.deep, 0.035)!,
+    surfaceContainerHighest: Color.lerp(cardSurface, palette.deep, 0.07)!,
     outlineVariant: dark
         ? Color.lerp(original.outlineVariant, palette.secondary, 0.34)!
         : Color.lerp(const Color(0xFFD8C8B1), palette.secondary, 0.12)!,
