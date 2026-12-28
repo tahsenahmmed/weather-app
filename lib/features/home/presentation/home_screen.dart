@@ -1730,20 +1730,103 @@ class _WeatherConditionsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final rain = nextHour?.precipitationProbability;
+    Widget morphMetric({
+      required IconData icon,
+      required String label,
+      required String value,
+      required Color tint,
+      double? directionDegrees,
+      required int index,
+    }) {
+      return TweenAnimationBuilder<double>(
+        key: ValueKey('weather-condition-metric-$index'),
+        tween: Tween<double>(begin: 0.86, end: 1),
+        duration: Duration(milliseconds: 520 + index * 65),
+        curve: Curves.easeOutCubic,
+        builder: (context, progress, child) => Opacity(
+          opacity: progress,
+          child: Transform.translate(
+            offset: Offset(0, (1 - progress) * 18),
+            child: Transform.scale(
+              scale: progress,
+              alignment: Alignment.center,
+              child: child,
+            ),
+          ),
+        ),
+        child: _ConditionMetric(
+          icon: icon,
+          label: label,
+          value: value,
+          tint: tint,
+          directionDegrees: directionDegrees,
+        ),
+      );
+    }
+
     final details = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Weather conditions', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
-        Text('The moisture, airflow and precipitation shaping conditions outside.', style: TextStyle(color: colors.onSurfaceVariant, height: 1.45)),
-        const SizedBox(height: 16),
-        _InfoLine(label: 'Dew point', value: formatTemperature(context, current.value('dew_point_2m'))),
-        _InfoLine(label: 'Wind speed', value: '${current.windSpeed.round()} km/h'),
-        _InfoLine(label: 'Wind direction', value: '${current.value('wind_direction_10m').round()}°'),
-        _InfoLine(label: 'Humidity', value: '${current.humidity}%'),
-        _InfoLine(label: 'Rain chance next hour', value: rain == null ? 'Unavailable' : '$rain%'),
-        _InfoLine(label: 'Precipitation', value: '${current.precipitation.toStringAsFixed(1)} mm'),
-        _InfoLine(label: 'Pressure', value: '${current.value('pressure_msl').round()} hPa'),
+        Text(
+          'The moisture, airflow and precipitation shaping conditions outside.',
+          style: TextStyle(color: colors.onSurfaceVariant, height: 1.45),
+        ),
+        const SizedBox(height: 18),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final gap = 9.0;
+            final itemWidth = (constraints.maxWidth - gap) / 2;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                SizedBox(
+                  width: itemWidth,
+                  child: morphMetric(
+                    icon: Icons.water_drop_outlined,
+                    label: 'DEW POINT',
+                    value: formatTemperature(context, current.value('dew_point_2m')),
+                    tint: colors.secondary,
+                    index: 0,
+                  ),
+                ),
+                SizedBox(
+                  width: itemWidth,
+                  child: morphMetric(
+                    icon: Icons.air_rounded,
+                    label: 'WIND',
+                    value: '${current.windSpeed.round()} km/h',
+                    tint: colors.primary,
+                    directionDegrees: current.value('wind_direction_10m'),
+                    index: 1,
+                  ),
+                ),
+                SizedBox(
+                  width: itemWidth,
+                  child: morphMetric(
+                    icon: Icons.water_outlined,
+                    label: 'HUMIDITY',
+                    value: '${current.humidity}%',
+                    tint: colors.tertiary,
+                    index: 2,
+                  ),
+                ),
+                SizedBox(
+                  width: itemWidth,
+                  child: morphMetric(
+                    icon: Icons.umbrella_outlined,
+                    label: 'RAIN · NEXT HOUR',
+                    value: rain == null ? '—' : '$rain%',
+                    tint: const Color(0xFF55A8FF),
+                    index: 3,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ],
     );
 
