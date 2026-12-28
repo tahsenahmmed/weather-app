@@ -327,7 +327,11 @@ class _WeatherBackdrop extends StatelessWidget {
               colors: [
                 Theme.of(context).colorScheme.surface,
                 Theme.of(context).colorScheme.surface,
-                isDark ? Color.lerp(base, _weatherPalette(weatherCode, isDay, dark: isDark).deep, 0.38)! : Color.lerp(const Color(0xFFF4DFC1), _weatherPalette(weatherCode, isDay).deep, 0.10)!,
+                Color.lerp(
+                  Color.lerp(base, atmosphere, isDark ? 0.66 : 0.44)!,
+                  _weatherPalette(weatherCode, isDay, dark: isDark).deep,
+                  isDark ? 0.38 : 0.10,
+                )!,
               ],
               // Keep the expanded hero on the plain app surface. The
               // weather-tinted atmosphere begins below it and remains behind
