@@ -3102,13 +3102,15 @@ class _WeatherScenePainter extends CustomPainter {
               nearSpeed: nearSpeed.toDouble(),
               farSpeed: farSpeed.toDouble(),
               stormMultiplier: isStorm ? 1.15 : 1.0,
+              particleCount: count,
             );
       if (rustParticles != null) {
-        for (var i = 0; i < 60; i++) {
+        final particlesPerLayer = rustParticles.length ~/ 10;
+        for (var i = 0; i < rustParticles.length ~/ 5; i++) {
           final offset = i * 5;
           paint
             ..style = PaintingStyle.stroke
-            ..strokeWidth = i < 30 ? 1.15 : 1.8
+            ..strokeWidth = i < particlesPerLayer ? 1.15 : 1.8
             ..strokeCap = StrokeCap.round
             ..color = Colors.white.withValues(alpha: rustParticles[offset + 3]);
           canvas.drawLine(
