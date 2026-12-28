@@ -802,8 +802,8 @@ class _LocationHeader extends ConsumerWidget {
             child: PopupMenuButton<Object>(
               tooltip: 'Menu',
               padding: EdgeInsets.zero,
-              iconSize: 21,
-              icon: const Icon(Icons.menu_rounded),
+              iconSize: 22,
+              icon: const Icon(Icons.menu_rounded, size: 22),
               style: IconButton.styleFrom(
                 backgroundColor: Colors.transparent,
                 foregroundColor: colors.onSurface,
@@ -897,127 +897,125 @@ class _LocationHeader extends ConsumerWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: _HeaderGlassPill(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.location_on_rounded, size: 15, color: colors.onSurface.withValues(alpha: 0.78)),
-                      const SizedBox(width: 5),
-                      Flexible(
-                        child: Text(
-                          location.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.poppins(
-                            color: colors.onSurface,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.2,
+              child: savedLocations.length > 1
+                  ? PopupMenuButton<WeatherLocation>(
+                      tooltip: 'Switch city',
+                      onSelected: (selection) {
+                        ref.read(selectedLocationProvider.notifier).state = selection;
+                        ref.invalidate(weatherProvider);
+                      },
+                      itemBuilder: (context) => [
+                        for (final city in savedLocations)
+                          PopupMenuItem<WeatherLocation>(
+                            value: city,
+                            child: Row(
+                              children: [
+                                Icon(
+                                  city.latitude == location.latitude &&
+                                          city.longitude == location.longitude
+                                      ? Icons.radio_button_checked_rounded
+                                      : Icons.place_outlined,
+                                  size: 18,
+                                  color: city.latitude == location.latitude &&
+                                          city.longitude == location.longitude
+                                      ? colors.primary
+                                      : colors.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(child: Text(city.name)),
+                                if (city.admin1 != null && city.admin1!.isNotEmpty)
+                                  Text(
+                                    city.admin1!,
+                                    style: TextStyle(
+                                      color: colors.onSurfaceVariant,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (savedLocations.length > 1) ...[
-                _HeaderGlassSurface(
-                  child: PopupMenuButton<WeatherLocation>(
-                    tooltip: 'Switch location',
-                    padding: EdgeInsets.zero,
-                    iconSize: 21,
-                    icon: const Icon(Icons.swap_horiz_rounded, size: 24),
-                    style: IconButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      foregroundColor: colors.onSurface,
-                      fixedSize: const Size(48, 48),
-                      padding: EdgeInsets.zero,
-                      tapTargetSize: MaterialTapTargetSize.padded,
-                    ),
-                    color: colors.surfaceContainerHigh,
-                    surfaceTintColor: colors.surface,
-                    elevation: 14,
-                    shadowColor: Colors.black.withValues(alpha: 0.20),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(22),
-                      side: BorderSide(
-                        color: colors.outlineVariant.withValues(alpha: 0.42),
-                        width: 0.7,
-                      ),
-                    ),
-                    offset: const Offset(0, 10),
-                    onSelected: (selection) {
-                      ref.read(selectedLocationProvider.notifier).state = selection;
-                      ref.invalidate(weatherProvider);
-                    },
-                    itemBuilder: (context) => [
-                      for (final city in savedLocations)
-                        PopupMenuItem<WeatherLocation>(
-                          value: city,
+                      ],
+                      child: _HeaderGlassPill(
+                        child: SizedBox(
+                          height: 48,
                           child: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                city.latitude == location.latitude &&
-                                        city.longitude == location.longitude
-                                    ? Icons.radio_button_checked_rounded
-                                    : Icons.place_outlined,
-                                size: 18,
-                                color: city.latitude == location.latitude &&
-                                        city.longitude == location.longitude
-                                    ? colors.primary
-                                    : colors.onSurfaceVariant,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(child: Text(city.name)),
-                              if (city.admin1 != null && city.admin1!.isNotEmpty)
-                                Text(
-                                  city.admin1!,
-                                  style: TextStyle(
-                                    color: colors.onSurfaceVariant,
-                                    fontSize: 11,
+                              Icon(Icons.location_on_rounded, size: 15, color: colors.onSurface.withValues(alpha: 0.78)),
+                              const SizedBox(width: 5),
+                              Flexible(
+                                child: Text(
+                                  location.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.poppins(
+                                    color: colors.onSurface,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: -0.2,
                                   ),
                                 ),
+                              ),
+                              const SizedBox(width: 7),
+                              Icon(Icons.expand_more_rounded, size: 18, color: colors.onSurfaceVariant),
                             ],
                           ),
                         ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-              ],
-              _HeaderGlassSurface(
-                child: IconButton(
-                  tooltip: 'Search city',
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    foregroundColor: colors.onSurface,
-                    fixedSize: const Size(48, 48),
-                    padding: EdgeInsets.zero,
-                    tapTargetSize: MaterialTapTargetSize.padded,
-                  ),
-                  onPressed: () => showModalBottomSheet<void>(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    barrierColor: Colors.black.withValues(alpha: 0.32),
-                    builder: (_) => const _BlurredSheet(child: _CitySearchSheet()),
-                  ),
-                  icon: const Icon(Icons.search_rounded, size: 22),
-                ),
-              ),
-            ],
+                      ),
+                    )
+                  : _HeaderGlassPill(
+                      child: SizedBox(
+                        height: 48,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.location_on_rounded, size: 15, color: colors.onSurface.withValues(alpha: 0.78)),
+                            const SizedBox(width: 5),
+                            Flexible(
+                              child: Text(
+                                location.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.poppins(
+                                  color: colors.onSurface,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+            ),
           ),
+          const SizedBox(width: 8),
+          _HeaderGlassSurface(
+            child: IconButton(
+              tooltip: 'Search city',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: colors.onSurface,
+                fixedSize: const Size(48, 48),
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.padded,
+              ),
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                barrierColor: Colors.black.withValues(alpha: 0.32),
+                builder: (_) => const _BlurredSheet(child: _CitySearchSheet()),
+              ),
+              icon: const Icon(Icons.search_rounded, size: 22),
+            ),
+          ),
+
         ],
       ),
     );
@@ -1221,11 +1219,25 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                 hintText: 'Search city or town',
                 hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                 prefixIcon: Icon(Icons.search, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                suffixIcon: _controller.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        onPressed: () {
+                          _controller.clear();
+                          _search('');
+                          setState(() {});
+                        },
+                        icon: const Icon(Icons.close_rounded),
+                      ),
                 filled: true,
                 fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
               ),
-              onChanged: _search,
+              onChanged: (value) {
+                setState(() {});
+                _search(value);
+              },
             ),
             const SizedBox(height: 12),
             if (_loading) Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.onSurface)),
@@ -1237,7 +1249,8 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
               ),
             if (_results.isNotEmpty)
               SizedBox(
-                height: 280,
+                height: (MediaQuery.sizeOf(context).height - bottom - 260)
+                    .clamp(120.0, 280.0),
                 child: ListView.builder(
                   shrinkWrap: true,
                   itemCount: _results.length,
@@ -1656,12 +1669,15 @@ class _RainTimelineCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 5),
-                Text(
-                  DateFormat('ha').format(item.time).toLowerCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.clip,
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
-                ),
+                if (next.indexOf(item) % 3 == 0)
+                  Text(
+                    DateFormat('ha').format(item.time).toLowerCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.clip,
+                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
+                  )
+                else
+                  const SizedBox(height: 13),
               ],),
             ),),
         ],),
@@ -4084,7 +4100,7 @@ class _DailyCard extends StatelessWidget {
             if (i > 0)
               Divider(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.42), height: 16),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5),
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: _OpenSource(
                 radius: 12,
                 builder: (tapContext) => Material(
@@ -4152,9 +4168,13 @@ class _DailyCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Text(
-                      formatTemperature(context, items[i].minTemperature, withUnit: false),
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    SizedBox(
+                      width: 38,
+                      child: Text(
+                        formatTemperature(context, items[i].minTemperature, withUnit: false),
+                        textAlign: TextAlign.start,
+                        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      ),
                     ),
                     const SizedBox(width: 12),
                     SizedBox(
@@ -4490,9 +4510,7 @@ class _BlurredSheet extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 7, tileMode: TileMode.clamp),
-        child: TweenAnimationBuilder<double>(
+      child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0.985, end: 1),
         duration: const Duration(milliseconds: 320),
         curve: Curves.easeOutCubic,
@@ -4509,7 +4527,6 @@ class _BlurredSheet extends StatelessWidget {
           child: child,
         ),
         ),
-      ),
     );
   }
 }
