@@ -329,11 +329,14 @@ class _WeatherBackdrop extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                isDark ? Color.lerp(base, atmosphere, 0.78)! : Color.lerp(const Color(0xFFFFF0D9), atmosphere, 0.40)!,
-                isDark ? horizon : Color.lerp(const Color(0xFFF5D5A0), atmosphere, 0.32)!,
+                Theme.of(context).colorScheme.surface,
+                Theme.of(context).colorScheme.surface,
                 isDark ? Color.lerp(base, _weatherPalette(weatherCode, isDay, dark: isDark).deep, 0.38)! : Color.lerp(const Color(0xFFF4DFC1), _weatherPalette(weatherCode, isDay).deep, 0.10)!,
               ],
-              stops: const [0, 0.48, 1],
+              // Keep the expanded hero on the plain app surface. The
+              // weather-tinted atmosphere begins below it and remains behind
+              // the forecast content as the page scrolls.
+              stops: const [0, 0.62, 1],
             ),
           ),
         ),
