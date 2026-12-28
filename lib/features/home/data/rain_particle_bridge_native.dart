@@ -24,7 +24,7 @@ class RainParticleBridge {
 
   RainParticleBridge._(this._compute, Pointer<Float>? buffer)
       : _buffer = buffer,
-        _view = buffer == null ? null : buffer.asTypedList(_floatCapacity);
+        _view = buffer?.asTypedList(_floatCapacity);
 
   RainParticleBridge._disabled()
       : _compute = null,
