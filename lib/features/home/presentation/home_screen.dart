@@ -2181,7 +2181,7 @@ class _FloatingWeatherBar extends StatelessWidget {
     // The capsule uses the condition's base palette, never the app theme.
     final palette = _baseWeatherPalette(current.weatherCode, current.isDay);
     final temperature = formatTemperature(context, current.temperature, withUnit: false);
-    final temperatureDigits = RegExp(r'\\d').allMatches(temperature).length;
+    final temperatureDigits = RegExp(r'\d').allMatches(temperature).length;
     final compactTemperatureScale = temperatureDigits == 1 ? 0.78 : 1.0;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final statusTop = MediaQuery.paddingOf(context).top;
