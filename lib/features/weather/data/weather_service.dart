@@ -22,7 +22,7 @@ class WeatherService {
   WeatherService([Dio? dio])
       : _dio = dio ?? Dio(
           BaseOptions(
-            baseUrl: 'https://api.open-meteo.com/v1',
+            baseUrl: 'https://api.open-meteo.com/v1/',
             connectTimeout: const Duration(seconds: 12),
             receiveTimeout: const Duration(seconds: 20),
           ),
@@ -36,7 +36,7 @@ class WeatherService {
     for (var attempt = 0; attempt < 3; attempt++) {
       try {
         return await _dio.get<Map<String, dynamic>>(
-          '/forecast',
+          'forecast',
           queryParameters: queryParameters,
         );
       } on DioException catch (error) {
