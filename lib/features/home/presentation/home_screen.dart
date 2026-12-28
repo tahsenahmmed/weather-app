@@ -2160,7 +2160,7 @@ class _AirPollutionCard extends StatelessWidget {
                 Container(
                   width: 38,
                   height: 38,
-                  decoration: BoxDecoration(color: tint.withValues(alpha: 0.13), shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: Color.alphaBlend(tint.withValues(alpha: 0.16), colors.surfaceContainerHighest), shape: BoxShape.circle),
                   child: Icon(Icons.air_rounded, color: tint, size: 20),
                 ),
               ],
