@@ -485,13 +485,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1050),
-              child: weather.when(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 420),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: child,
+                ),
+                child: weather.when(
                 skipLoadingOnRefresh: true,
                 skipLoadingOnReload: true,
-                loading: () => Center(
-                  child: CircularProgressIndicator(
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
+                loading: () => const _WeatherLoadingSkeleton(
+                  key: ValueKey('weather-loading-skeleton'),
                 ),
                 error: (error, stack) => _ErrorView(
                   message: 'Weather data could not be loaded.',
@@ -653,6 +659,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
 
               ),
+              ),
             ),
           ),
         ),
@@ -661,6 +668,144 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
     );
   }
+}
+
+class _SkeletonShimmer extends StatefulWidget {
+  const _SkeletonShimmer({required this.child});
+  final Widget child;
+  @override
+  State<_SkeletonShimmer> createState() => _SkeletonShimmerState();
+}
+
+class _SkeletonShimmerState extends State<_SkeletonShimmer> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1450))..repeat();
+  }
+  @override
+  void dispose() { _controller.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final base = colors.onSurface.withValues(alpha: 0.075);
+    final highlight = colors.onSurface.withValues(alpha: 0.14);
+    if (MediaQuery.of(context).disableAnimations) return widget.child;
+    return AnimatedBuilder(
+      animation: _controller,
+      child: widget.child,
+      builder: (context, child) => ShaderMask(
+        blendMode: BlendMode.srcATop,
+        shaderCallback: (bounds) {
+          final shift = _controller.value * 2 - 1;
+          return LinearGradient(
+            begin: Alignment(shift - 1.2, -0.25),
+            end: Alignment(shift + 1.2, 0.25),
+            colors: [base, highlight, base],
+            stops: const [0.25, 0.5, 0.75],
+          ).createShader(bounds);
+        },
+        child: child,
+      ),
+    );
+  }
+}
+
+class _SkeletonBlock extends StatelessWidget {
+  const _SkeletonBlock({this.width, required this.height, this.radius = 12});
+  final double? width;
+  final double height;
+  final double radius;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: width,
+    height: height,
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.075),
+      borderRadius: BorderRadius.circular(radius),
+    ),
+  );
+}
+
+class _WeatherLoadingSkeleton extends StatelessWidget {
+  const _WeatherLoadingSkeleton({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 760;
+    return _SkeletonShimmer(
+      child: CustomScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(wide ? 28 : 20, 16, wide ? 28 : 20, 40),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                const Row(children: [
+                  _SkeletonBlock(width: 48, height: 48, radius: 24),
+                  SizedBox(width: 12),
+                  Expanded(child: _SkeletonBlock(height: 48, radius: 24)),
+                  SizedBox(width: 12),
+                  _SkeletonBlock(width: 48, height: 48, radius: 24),
+                ]),
+                const SizedBox(height: 38),
+                Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                  const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    _SkeletonBlock(width: 116, height: 12),
+                    SizedBox(height: 12),
+                    _SkeletonBlock(width: 190, height: 76, radius: 18),
+                    SizedBox(height: 12),
+                    _SkeletonBlock(width: 145, height: 14),
+                    SizedBox(height: 8),
+                    _SkeletonBlock(width: 170, height: 12),
+                  ])),
+                  const SizedBox(width: 12),
+                  _SkeletonBlock(width: 94, height: 94, radius: 47),
+                ]),
+                const SizedBox(height: 32),
+                Row(children: [
+                  for (var i = 0; i < 4; i++) ...[
+                    Expanded(child: _SkeletonBlock(height: 48, radius: 16)),
+                    if (i != 3) const SizedBox(width: 8),
+                  ],
+                ]),
+                const SizedBox(height: 28),
+                _SkeletonBlock(height: 188, radius: 25),
+                const SizedBox(height: 12),
+                _SkeletonBlock(height: 84, radius: 18),
+                const SizedBox(height: 14),
+                _SkeletonBlock(height: 150, radius: 25),
+                const SizedBox(height: 14),
+                _SkeletonBlock(height: 160, radius: 25),
+              ]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CitySearchResultsSkeleton extends StatelessWidget {
+  const _CitySearchResultsSkeleton({super.key});
+  @override
+  Widget build(BuildContext context) => _SkeletonShimmer(
+    child: Column(children: [
+      for (var i = 0; i < 3; i++)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          child: Row(children: [
+            const _SkeletonBlock(width: 38, height: 38, radius: 19),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _SkeletonBlock(width: 118 + i * 24, height: 12),
+              const SizedBox(height: 8),
+              _SkeletonBlock(width: 168 - i * 12, height: 9),
+            ])),
+          ]),
+        ),
+    ]),
+  );
 }
 
 class _EntranceMotion extends StatefulWidget {
@@ -822,97 +967,70 @@ class _LocationHeader extends ConsumerWidget {
       child: Row(
         children: [
           _HeaderGlassSurface(
-            child: PopupMenuButton<Object>(
-              tooltip: 'Menu',
-              padding: EdgeInsets.zero,
-              iconSize: 22,
-              icon: const Icon(Icons.menu_rounded, size: 22),
-              style: IconButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                foregroundColor: colors.onSurface,
-                fixedSize: const Size(48, 48),
-                padding: EdgeInsets.zero,
-                tapTargetSize: MaterialTapTargetSize.padded,
-              ),
-              color: colors.surfaceContainerHigh,
-              surfaceTintColor: colors.surface,
-              elevation: 14,
-              shadowColor: Colors.black.withValues(alpha: 0.20),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(22),
-                side: BorderSide(
-                  color: colors.outlineVariant.withValues(alpha: 0.42),
-                  width: 0.7,
+            child: MenuAnchor(
+              alignmentOffset: const Offset(0, 9),
+              style: MenuStyle(
+                backgroundColor: WidgetStatePropertyAll(colors.surfaceContainerHigh),
+                elevation: const WidgetStatePropertyAll(14),
+                shadowColor: WidgetStatePropertyAll(Colors.black.withValues(alpha: 0.20)),
+                shape: WidgetStatePropertyAll(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22),
+                    side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.42), width: 0.7),
+                  ),
                 ),
               ),
-              offset: const Offset(0, 10),
-              onSelected: (selection) {
-                if (selection is WeatherLocation) {
-                  ref.read(selectedLocationProvider.notifier).state = selection;
-                  ref.invalidate(weatherProvider);
-                } else if (selection == _HeaderAction.useCurrentLocation) {
-                  _useCurrentLocation(context, ref);
-                } else if (selection == _HeaderAction.toggleSaved) {
-                  ref.read(savedLocationsProvider.notifier).toggle(location);
-                } else if (selection == _HeaderAction.settings) {
-                  showModalBottomSheet<void>(
+              builder: (context, controller, child) => IconButton(
+                tooltip: 'Menu',
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  foregroundColor: colors.onSurface,
+                  fixedSize: const Size(48, 48),
+                  padding: EdgeInsets.zero,
+                  tapTargetSize: MaterialTapTargetSize.padded,
+                ),
+                onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+                icon: const Icon(Icons.menu_rounded, size: 22),
+              ),
+              menuChildren: [
+                if (savedLocations.isEmpty)
+                  MenuItemButton(
+                    onPressed: null,
+                    child: Text('No saved places yet', style: TextStyle(color: colors.onSurfaceVariant)),
+                  )
+                else
+                  for (final city in savedLocations)
+                    MenuItemButton(
+                      leadingIcon: const Icon(Icons.place_outlined, size: 18),
+                      onPressed: () {
+                        ref.read(selectedLocationProvider.notifier).state = city;
+                        ref.invalidate(weatherProvider);
+                      },
+                      child: Text(city.name),
+                    ),
+                const Divider(height: 8),
+                MenuItemButton(
+                  leadingIcon: const Icon(Icons.my_location_rounded, size: 18),
+                  onPressed: () => _useCurrentLocation(context, ref),
+                  child: const Text('Use current location'),
+                ),
+                MenuItemButton(
+                  leadingIcon: Icon(isSaved ? Icons.bookmark_remove_rounded : Icons.bookmark_add_outlined, size: 18),
+                  onPressed: () => ref.read(savedLocationsProvider.notifier).toggle(location),
+                  child: Text(isSaved ? 'Remove saved place' : 'Save this place'),
+                ),
+                const Divider(height: 8),
+                MenuItemButton(
+                  leadingIcon: const Icon(Icons.tune_rounded, size: 18),
+                  onPressed: () => showModalBottomSheet<void>(
                     context: context,
                     isScrollControlled: true,
                     backgroundColor: Colors.transparent,
                     builder: (_) => const _BlurredSheet(child: _SettingsSheet()),
-                  );
-                }
-              },
-              itemBuilder: (context) => <PopupMenuEntry<Object>>[
-                if (savedLocations.isEmpty)
-                  PopupMenuItem<Object>(
-                    enabled: false,
-                    child: Text('No saved places yet', style: TextStyle(color: colors.onSurfaceVariant)),
-                  )
-                else ...[
-                  for (final city in savedLocations)
-                    PopupMenuItem<Object>(
-                      value: city,
-                      child: Row(
-                        children: [
-                          const Icon(Icons.place_outlined, size: 18),
-                          const SizedBox(width: 10),
-                          Text(city.name),
-                        ],
-                      ),
-                    ),
-                ],
-                const PopupMenuDivider(),
-                const PopupMenuItem<Object>(
-                  value: _HeaderAction.useCurrentLocation,
-                  child: Row(
-                    children: [
-                      Icon(Icons.my_location_rounded, size: 18),
-                      SizedBox(width: 10),
-                      Text('Use current location'),
-                    ],
                   ),
-                ),
-                PopupMenuItem<Object>(
-                  value: _HeaderAction.toggleSaved,
-                  child: Row(
-                    children: [
-                      Icon(isSaved ? Icons.bookmark_remove_rounded : Icons.bookmark_add_outlined, size: 18),
-                      const SizedBox(width: 10),
-                      Text(isSaved ? 'Remove saved place' : 'Save this place'),
-                    ],
-                  ),
-                ),
-                const PopupMenuDivider(),
-                const PopupMenuItem<Object>(
-                  value: _HeaderAction.settings,
-                  child: Row(
-                    children: [
-                      Icon(Icons.tune_rounded, size: 18),
-                      SizedBox(width: 10),
-                      Text('Settings'),
-                    ],
-                  ),
+                  child: const Text('Settings'),
                 ),
               ],
             ),
@@ -1028,12 +1146,42 @@ class _LocationHeader extends ConsumerWidget {
                 padding: EdgeInsets.zero,
                 tapTargetSize: MaterialTapTargetSize.padded,
               ),
-              onPressed: () => showModalBottomSheet<void>(
+              onPressed: () => showGeneralDialog<void>(
                 context: context,
-                isScrollControlled: true,
-                backgroundColor: Colors.transparent,
+                barrierDismissible: true,
+                barrierLabel: 'Close city search',
                 barrierColor: Colors.black.withValues(alpha: 0.32),
-                builder: (_) => const _BlurredSheet(child: _CitySearchSheet()),
+                transitionDuration: const Duration(milliseconds: 360),
+                pageBuilder: (dialogContext, animation, secondaryAnimation) {
+                  final keyboardInset = MediaQuery.viewInsetsOf(dialogContext).bottom;
+                  return SafeArea(
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: keyboardInset),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 620),
+                          child: const _BlurredSheet(child: _CitySearchSheet()),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                transitionBuilder: (context, animation, secondaryAnimation, child) {
+                  final curved = CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutCubic,
+                    reverseCurve: Curves.easeInCubic,
+                  );
+                  return FadeTransition(
+                    opacity: curved,
+                    child: ScaleTransition(
+                      alignment: Alignment.topRight,
+                      scale: Tween<double>(begin: 0.90, end: 1).animate(curved),
+                      child: child,
+                    ),
+                  );
+                },
               ),
               icon: const Icon(Icons.search_rounded, size: 22),
             ),
@@ -1300,37 +1448,51 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
               },
             ),
             const SizedBox(height: 12),
-            if (_loading) Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.onSurface)),
-            if (_error != null) Text(_error!, style: const TextStyle(color: Color(0xFFFFC4C4))),
-            if (!_loading && _error == null && _controller.text.trim().length >= 2 && _results.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Text('No matching cities found.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              switchInCurve: Curves.easeOutCubic,
+              transitionBuilder: (child, animation) => SizeTransition(
+                sizeFactor: animation,
+                axisAlignment: -1,
+                child: FadeTransition(opacity: animation, child: child),
               ),
-            if (_results.isNotEmpty)
-              SizedBox(
-                height: (MediaQuery.sizeOf(context).height - bottom - 260)
-                    .clamp(120.0, 280.0)
-                    .toDouble(),
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: _results.length,
-                  itemBuilder: (context, index) {
-                    final city = _results[index];
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.location_city, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                      title: Text(city.name, style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
-                      subtitle: Text(city.subtitle, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                      onTap: () {
-                        ref.read(selectedLocationProvider.notifier).state = city;
-                        ref.invalidate(weatherProvider);
-                        Navigator.pop(context);
-                      },
-                    );
-                  },
-                ),
-              ),
+              child: _loading && _results.isEmpty
+                  ? const _CitySearchResultsSkeleton(key: ValueKey('city-search-skeleton'))
+                  : _error != null
+                      ? Text(_error!, key: const ValueKey('city-search-error'),
+                          style: const TextStyle(color: Color(0xFFFFC4C4)))
+                      : _results.isNotEmpty
+                          ? SizedBox(
+                              key: ValueKey('city-search-results-${_controller.text}'),
+                              height: (MediaQuery.sizeOf(context).height - bottom - 260).clamp(120.0, 280.0).toDouble(),
+                              child: ListView.builder(
+                                shrinkWrap: true,
+                                itemCount: _results.length,
+                                itemBuilder: (context, index) {
+                                  final city = _results[index];
+                                  return ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    leading: Icon(Icons.location_city, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                    title: Text(city.name, style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+                                    subtitle: Text(city.subtitle, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                                    onTap: () {
+                                      ref.read(selectedLocationProvider.notifier).state = city;
+                                      ref.invalidate(weatherProvider);
+                                      Navigator.pop(context);
+                                    },
+                                  );
+                                },
+                              ),
+                            )
+                          : !_loading && _controller.text.trim().length >= 2
+                              ? Padding(
+                                  key: const ValueKey('city-search-empty'),
+                                  padding: const EdgeInsets.all(12),
+                                  child: Text('No matching cities found.',
+                                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                                )
+                              : const SizedBox.shrink(key: ValueKey('city-search-idle')),
+            ),
           ],
         ),
       ),
