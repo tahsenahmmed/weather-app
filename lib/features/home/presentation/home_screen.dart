@@ -3823,7 +3823,15 @@ class _HourlyDetailsSheet extends StatelessWidget {
           const SizedBox(height: 11),
           GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
             crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1.85,
-            children: [for (final metric in metrics) _ForecastMetricTile(label: metric.$1, value: metric.$2, icon: metric.$3)],),
+            children: [
+              for (final metric in metrics)
+                _ForecastMetricTile(
+                  label: metric.$1,
+                  value: metric.$2,
+                  icon: metric.$3,
+                ),
+            ],
+          ),
         ]),
       ),
     );
@@ -3946,8 +3954,23 @@ class _DailyDetailsSheet extends StatelessWidget {
                 Text(formatTemperature(context, item.minTemperature),
                   style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 20, fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()]),),
                 const SizedBox(width: 12),
-                Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(20),
-                  child: Container(height: 6, decoration: BoxDecoration(gradient: LinearGradient(colors: [colors.secondary.withValues(alpha: 0.55), colors.primary, colors.tertiary])))),),
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      height: 6,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            colors.secondary.withValues(alpha: 0.55),
+                            colors.primary,
+                            colors.tertiary,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(width: 10),
                 Text(formatTemperature(context, item.maxTemperature),
                   style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 20, fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()]),),
@@ -3962,7 +3985,9 @@ class _DailyDetailsSheet extends StatelessWidget {
               child: Row(children: [
                 if (sunrise != null) Expanded(child: _SunTimeTile(label: 'Sunrise', time: sunrise, icon: Icons.wb_twilight_rounded)),
                 if (sunset != null) Expanded(child: _SunTimeTile(label: 'Sunset', time: sunset, icon: Icons.nights_stay_outlined)),
-              ]),),
+              ],
+            ),
+          ),
           ],
           const SizedBox(height: 22),
           Text('DAY AT A GLANCE', style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.35)),
