@@ -1046,7 +1046,6 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                         onPressed: () {
                           final city = savedLocations[i];
                           ref.read(selectedLocationProvider.notifier).state = city;
-                          saveSelectedLocation(city);
                           ref.invalidate(weatherProvider);
                         },
                         child: Text(savedLocations[i].name),
@@ -1105,7 +1104,6 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                       tooltip: 'Switch city',
                       onSelected: (selection) {
                         ref.read(selectedLocationProvider.notifier).state = selection;
-                        saveSelectedLocation(selection);
                         ref.invalidate(weatherProvider);
                       },
                       itemBuilder: (context) => [
@@ -1308,7 +1306,6 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
       final location = await _resolveDeviceLocation();
       if (!context.mounted) return;
       ref.read(selectedLocationProvider.notifier).state = location;
-      saveSelectedLocation(location);
       ref.invalidate(weatherProvider);
       messenger.hideCurrentSnackBar();
     } catch (error) {
@@ -1338,7 +1335,7 @@ class _MenuEntrance extends StatelessWidget {
     final motion = CurvedAnimation(
       parent: animation,
       curve: Interval(
-        start.clamp(0.0, 0.82),
+        start.clamp(0.0, 0.82).toDouble(),
         1.0,
         curve: const Cubic(0.16, 1.0, 0.3, 1.0),
       ),
@@ -1618,7 +1615,6 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                                     ),
                                     onTap: () {
                                       ref.read(selectedLocationProvider.notifier).state = city;
-                                      saveSelectedLocation(city);
                                       ref.invalidate(weatherProvider);
                                       Navigator.pop(context);
                                     },
