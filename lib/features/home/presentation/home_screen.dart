@@ -1518,7 +1518,6 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
             mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
             TextField(
               controller: _controller,
               autofocus: true,
