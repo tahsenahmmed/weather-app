@@ -269,18 +269,47 @@ class _WeatherBackdrop extends StatelessWidget {
     required this.child,
     required this.weatherCode,
     required this.isDay,
+    required this.windSpeed,
+    required this.windDirection,
+    required this.weatherTime,
+    required this.sunrise,
+    required this.sunset,
   });
 
   final Widget child;
   final int weatherCode;
   final bool isDay;
+  final double windSpeed;
+  final double windDirection;
+  final DateTime? weatherTime;
+  final String? sunrise;
+  final String? sunset;
+
+  double _twilightStrength(DateTime? now, String? eventTime) {
+    if (now == null || eventTime == null) return 0;
+    final event = DateTime.tryParse(eventTime);
+    if (event == null) return 0;
+    return (1 - now.difference(event).inMinutes.abs() / 45)
+        .clamp(0.0, 1.0)
+        .toDouble();
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Open-Meteo uses WMO weather codes. Keep the palette specific to
-    // the actual condition instead of grouping every precipitation type.
+    // Open-Meteo returns the current time and solar events in the selected
+    // city's local wall-clock time. Parse them consistently on this device.
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final atmosphere = _weatherPalette(weatherCode, isDay, dark: isDark).primary;
+    final rawAtmosphere =
+        _weatherPalette(weatherCode, isDay, dark: isDark).primary;
+    final twilight = math.max(
+      _twilightStrength(weatherTime, sunrise),
+      _twilightStrength(weatherTime, sunset),
+    );
+    final atmosphere = Color.lerp(
+      rawAtmosphere,
+      const Color(0xFFFFA45B),
+      twilight * 0.4,
+    )!;
     final base = isDark ? const Color(0xFF080F1D) : const Color(0xFFFFF8EC);
     final horizon = isDark
         ? Color.lerp(base, atmosphere, 0.66)!
@@ -313,6 +342,8 @@ class _WeatherBackdrop extends StatelessWidget {
                 child: _WeatherScene(
                   weatherCode: weatherCode,
                   isDay: isDay,
+                  windSpeed: windSpeed,
+                  windDirection: windDirection,
                 ),
               ),
             ),
@@ -394,6 +425,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       body: _WeatherBackdrop(
         weatherCode: weather.valueOrNull?.current.weatherCode ?? -1,
         isDay: weather.valueOrNull?.current.isDay ?? true,
+        windSpeed: weather.valueOrNull?.current.windSpeed ?? 0,
+        windDirection:
+            weather.valueOrNull?.current.value('wind_direction_10m') ?? 0,
+        weatherTime: weather.valueOrNull?.current.time,
+        sunrise: weather.valueOrNull?.daily.isNotEmpty == true
+            ? weather.valueOrNull!.daily.first.sunrise
+            : null,
+        sunset: weather.valueOrNull?.daily.isNotEmpty == true
+            ? weather.valueOrNull!.daily.first.sunset
+            : null,
         child: SafeArea(
           top: false,
           child: Center(
@@ -1858,9 +1899,20 @@ class _AirPollutionCard extends StatelessWidget {
                             ),
                         ],
                       ),
-                      Positioned(
-                        left: (position - 5).clamp(0, constraints.maxWidth - 10),
-                        top: -3,
+                      TweenAnimationBuilder<double>(
+                        tween: Tween<double>(begin: 0, end: position),
+                        duration: MediaQuery.of(context).disableAnimations
+                            ? Duration.zero
+                            : const Duration(milliseconds: 800),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, x, marker) => Positioned(
+                          left: (x - 5).clamp(
+                            0.0,
+                            constraints.maxWidth - 10,
+                          ),
+                          top: -3,
+                          child: marker!,
+                        ),
                         child: Container(
                           width: 10,
                           height: 19,
@@ -2007,10 +2059,32 @@ class _AirPollutionDetails extends StatelessWidget {
                           ),
                       ],
                     ),
-                    Positioned(
-                      left: (constraints.maxWidth * marker - 5).clamp(0, constraints.maxWidth - 10),
-                      top: -4,
-                      child: Container(width: 10, height: 17, decoration: BoxDecoration(color: colors.onSurface, borderRadius: BorderRadius.circular(5), border: Border.all(color: colors.surface, width: 2))),
+                    TweenAnimationBuilder<double>(
+                      tween: Tween<double>(
+                        begin: 0,
+                        end: constraints.maxWidth * marker,
+                      ),
+                      duration: MediaQuery.of(context).disableAnimations
+                          ? Duration.zero
+                          : const Duration(milliseconds: 800),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, x, child) => Positioned(
+                        left: (x - 5).clamp(
+                          0.0,
+                          constraints.maxWidth - 10,
+                        ),
+                        top: -4,
+                        child: child!,
+                      ),
+                      child: Container(
+                        width: 10,
+                        height: 17,
+                        decoration: BoxDecoration(
+                          color: colors.onSurface,
+                          borderRadius: BorderRadius.circular(5),
+                          border: Border.all(color: colors.surface, width: 2),
+                        ),
+                      ),
                     ),
                   ],),
                 ),),
@@ -2388,17 +2462,11 @@ class _FloatingWeatherBar extends StatelessWidget {
                                   ),
                                 ),
                                 SizedBox(width: ui.lerpDouble(7, 5, settle)!),
-                                ColorFiltered(
-                                  colorFilter: ColorFilter.mode(
-                                    heroForeground,
-                                    BlendMode.srcIn,
-                                  ),
-                                  child: PulsarWeatherIcon(
-                                    weatherCode: current.weatherCode,
-                                    isDay: current.isDay,
-                                    size: ui.lerpDouble(25, 19, settle)!,
-                                    color: heroForeground,
-                                  ),
+                                PulsarWeatherIcon(
+                                  weatherCode: current.weatherCode,
+                                  isDay: current.isDay,
+                                  size: ui.lerpDouble(25, 19, settle)!,
+                                  color: heroForeground,
                                 ),
                               ],
                             ),
@@ -2466,10 +2534,17 @@ class _CurrentWeatherHero extends StatelessWidget {
 }
 
 class _WeatherScene extends StatefulWidget {
-  const _WeatherScene({required this.weatherCode, required this.isDay});
+  const _WeatherScene({
+    required this.weatherCode,
+    required this.isDay,
+    required this.windSpeed,
+    required this.windDirection,
+  });
 
   final int weatherCode;
   final bool isDay;
+  final double windSpeed;
+  final double windDirection;
 
   @override
   State<_WeatherScene> createState() => _WeatherSceneState();
@@ -2497,7 +2572,9 @@ class _WeatherSceneState extends State<_WeatherScene>
   void didUpdateWidget(covariant _WeatherScene oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.weatherCode != widget.weatherCode ||
-        oldWidget.isDay != widget.isDay) {
+        oldWidget.isDay != widget.isDay ||
+        oldWidget.windSpeed != widget.windSpeed ||
+        oldWidget.windDirection != widget.windDirection) {
       // Keep the scene continuous while its weather elements transition.
       _controller.forward(from: _controller.value);
       if (!_controller.isAnimating &&
@@ -2523,6 +2600,8 @@ class _WeatherSceneState extends State<_WeatherScene>
             progress: _controller.value,
             weatherCode: widget.weatherCode,
             isDay: widget.isDay,
+            windSpeed: widget.windSpeed,
+            windDirection: widget.windDirection,
           ),
         ),
       ),
@@ -2535,11 +2614,15 @@ class _WeatherScenePainter extends CustomPainter {
     required this.progress,
     required this.weatherCode,
     required this.isDay,
+    required this.windSpeed,
+    required this.windDirection,
   });
 
   final double progress;
   final int weatherCode;
   final bool isDay;
+  final double windSpeed;
+  final double windDirection;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -2580,6 +2663,21 @@ class _WeatherScenePainter extends CustomPainter {
         canvas.drawCircle(center, 23, paint);
         paint.color = const Color(0xFF34445F).withValues(alpha: opacity * 1.8);
         canvas.drawCircle(center + const Offset(11, -8), 21, paint);
+
+        // Seeded positions remain fixed; only their subtle brightness twinkles.
+        final random = math.Random(7);
+        for (var i = 0; i < 30; i++) {
+          final star = Offset(
+            random.nextDouble() * size.width,
+            random.nextDouble() * size.height * 0.5,
+          );
+          final glow =
+              0.5 + 0.5 * math.sin(progress * math.pi * 4 + i);
+          paint
+            ..style = PaintingStyle.fill
+            ..color = Colors.white.withValues(alpha: 0.2 + 0.5 * glow);
+          canvas.drawCircle(star, i % 5 == 0 ? 1.6 : 0.9, paint);
+        }
       }
       return;
     }
@@ -2602,9 +2700,15 @@ class _WeatherScenePainter extends CustomPainter {
       return;
     }
 
-    final drift = math.sin(progress * math.pi * 2) * 5;
+    final windFactor = (windSpeed / 60).clamp(0.0, 1.0);
+    // Meteorological direction is where wind comes from, so negate its
+    // horizontal component to move the cloud and precipitation downwind.
+    final windSideways =
+        -math.sin(windDirection * math.pi / 180) * windFactor;
+    final drift = math.sin(progress * math.pi * 2) *
+        (3 + (windSpeed / 5).clamp(0.0, 8.0));
     final cloudCenter = Offset(
-      size.width * 0.79 + drift,
+      size.width * 0.79 + drift + windSideways * 8,
       size.height * 0.27,
     );
     final cloud = Path()
@@ -2676,38 +2780,78 @@ class _WeatherScenePainter extends CustomPainter {
       }
     }
 
+    double pulse(double at) =>
+        (1 - (progress - at).abs() / 0.012).clamp(0.0, 1.0);
+    final flash = isStorm
+        ? math.max(pulse(0.50), pulse(0.54) * 0.6)
+        : 0.0;
+
     paint.color = Colors.white.withValues(alpha: isDay ? 0.24 : 0.18);
     canvas.drawShadow(cloud, Colors.black.withValues(alpha: 0.08), 10, false);
     canvas.drawPath(cloud, paint);
+    if (flash > 0) {
+      canvas.drawCircle(
+        cloudCenter + const Offset(2, 8),
+        43,
+        Paint()
+          ..color = const Color(0xFFFFE6A6).withValues(alpha: flash * 0.15)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
+      );
+    }
 
     if (isSnow || isRain || isDrizzle || isStorm) {
       final count = isSnow ? 18 : isDrizzle ? 12 : 16;
-      for (var i = 0; i < count; i++) {
-        final x = cloudCenter.dx - 42 + (i % 6) * 17;
-        final y = cloudCenter.dy + 27 + (i ~/ 6) * 17 +
-            ((progress * 24 + i * 3) % 12);
-        paint.color = Colors.white.withValues(
-          alpha: isSnow ? 0.32 : opacity * (isStorm ? 1.5 : 1.1),
-        );
-        if (isSnow) {
-          canvas.drawCircle(Offset(x, y), 1.8, paint);
-        } else {
-          paint
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = isDrizzle ? 0.9 : 1.2
-            ..strokeCap = StrokeCap.round;
-          canvas.drawLine(Offset(x, y), Offset(x - 4, y + 11), paint);
-          paint.style = PaintingStyle.fill;
+      final nearSpeed = isSnow ? 3 : isDrizzle ? 18 : 30;
+      final farSpeed = isSnow ? 2 : isDrizzle ? 12 : 20;
+      // Draw the slower, fainter layer first so nearer drops read as depth.
+      for (var layer = 1; layer >= 0; layer--) {
+        final near = layer == 0;
+        for (var i = 0; i < count; i++) {
+          final x = cloudCenter.dx - 42 + (i % 6) * 17;
+          final fall = near ? nearSpeed : farSpeed;
+          final phase = (progress * fall + i * 0.37) % 1.0;
+          final y = cloudCenter.dy + 27 + phase * 80;
+          final length = near ? 13.0 : 7.0;
+          final fade = math.sin(phase * math.pi);
+          if (isSnow) {
+            paint
+              ..style = PaintingStyle.fill
+              ..color = Colors.white.withValues(
+                alpha: (near ? 0.38 : 0.22) * fade,
+              );
+            canvas.drawCircle(
+              Offset(x + windSideways * 4, y),
+              near ? 1.8 : 1.2,
+              paint,
+            );
+          } else {
+            paint
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = near ? 1.35 : 0.85
+              ..strokeCap = StrokeCap.round
+              ..color = Colors.white.withValues(
+                alpha: (near ? opacity * 1.65 : opacity * 0.85) *
+                    (isStorm ? 1.15 : 1.0) *
+                    fade,
+              );
+            final slant = windSideways * 10;
+            canvas.drawLine(
+              Offset(x, y),
+              Offset(x + slant, y + length),
+              paint,
+            );
+          }
         }
       }
-      if (isStorm && progress > 0.48 && progress < 0.54) {
+
+      if (flash > 0) {
         final bolt = Path()
           ..moveTo(cloudCenter.dx + 9, cloudCenter.dy + 16)
           ..lineTo(cloudCenter.dx - 1, cloudCenter.dy + 37)
           ..lineTo(cloudCenter.dx + 8, cloudCenter.dy + 37)
           ..lineTo(cloudCenter.dx - 2, cloudCenter.dy + 55);
         paint
-          ..color = const Color(0xFFFFE6A6).withValues(alpha: 0.8)
+          ..color = const Color(0xFFFFE6A6).withValues(alpha: flash * 0.85)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.5;
         canvas.drawPath(bolt, paint);
@@ -2719,7 +2863,9 @@ class _WeatherScenePainter extends CustomPainter {
   bool shouldRepaint(covariant _WeatherScenePainter oldDelegate) =>
       oldDelegate.progress != progress ||
       oldDelegate.weatherCode != weatherCode ||
-      oldDelegate.isDay != isDay;
+      oldDelegate.isDay != isDay ||
+      oldDelegate.windSpeed != windSpeed ||
+      oldDelegate.windDirection != windDirection;
 }
 
 String _skeuomorphicWeatherSlug(int code, {required bool isDay}) {
