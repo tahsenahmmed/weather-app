@@ -1240,8 +1240,11 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                     : const Duration(milliseconds: 340),
                 pageBuilder: (dialogContext, animation, secondaryAnimation) {
                   final keyboardInset = MediaQuery.viewInsetsOf(dialogContext).bottom;
+                  // AnimatedPadding already reserves the keyboard area.
+                  // Subtracting it here as well collapses the sheet twice
+                  // when the keyboard opens, leaving a large empty surface.
                   final availableHeight =
-                      MediaQuery.sizeOf(dialogContext).height - keyboardInset - 24;
+                      MediaQuery.sizeOf(dialogContext).height - 24;
                   return SafeArea(
                     child: AnimatedPadding(
                       duration: const Duration(milliseconds: 220),
