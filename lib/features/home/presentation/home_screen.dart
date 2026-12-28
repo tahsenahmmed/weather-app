@@ -2152,21 +2152,21 @@ class _FloatingWeatherBar extends StatelessWidget {
                                 // Fixed glyph metrics prevent scroll-driven re-layout jitter.
                                 fontSize: 174,
                                 height: 0.98,
-                                // Fraunces is a variable font. Interpolating
-                                // its wght axis avoids FontWeight.lerp snapping
-                                // between Flutter's discrete weight values.
-                                fontVariations: [
-                                  FontVariation(
-                                    'wght',
-                                    ui.lerpDouble(400, 800, typeMorph)!,
-                                  ),
-                                ],
                                 letterSpacing: ui.lerpDouble(-6, -1.0, typeMorph)!,
                                 fontFeatures: const [FontFeature.tabularFigures()],
                                 shadows: [
                                   Shadow(
                                     color: palette.glow.withValues(alpha: 0.16 * (1 - t)),
                                     blurRadius: ui.lerpDouble(20, 0, typeMorph)!,
+                                  ),
+                                ],
+                              ).copyWith(
+                                // Apply Fraunces' variable weight axis through
+                                // TextStyle.copyWith, not the GoogleFonts factory.
+                                fontVariations: [
+                                  FontVariation(
+                                    'wght',
+                                    ui.lerpDouble(400, 800, typeMorph)!,
                                   ),
                                 ],
                               ),
