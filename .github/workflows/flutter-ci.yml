@@ -36,6 +36,24 @@ jobs:
       - name: Test
         run: flutter test
 
+  test-rust-simulation:
+    name: Test Rust weather simulation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Check formatting
+        run: cargo fmt --manifest-path rust/Cargo.toml -- --check
+
+      - name: Test simulation
+        run: cargo test --manifest-path rust/Cargo.toml
+
   build-web:
     name: Build web
     runs-on: ubuntu-latest
@@ -79,12 +97,6 @@ jobs:
         with:
           channel: stable
           cache: true
-
-      - name: Generate Android and Web platform scaffolding
-        run: flutter create . --platforms=android,web
-
-      - name: Resolve dependencies
-        run: flutter pub get
 
       - name: Build APK (retry transient dependency throttling)
         shell: bash
