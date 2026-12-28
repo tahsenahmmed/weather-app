@@ -1518,7 +1518,10 @@ class _WeatherWarningLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final storms = items.where((item) => item.weatherCode >= 95).toList();
+    final storms = items
+        .take(24)
+        .where((item) => item.weatherCode >= 95)
+        .toList();
     final heavyRain = items
         .take(24)
         .where((item) => const {65, 67, 82}.contains(item.weatherCode))
@@ -1764,6 +1767,69 @@ class _WeatherConditionsCard extends StatelessWidget {
   }
 }
 
+class _WindDirectionIcon extends StatefulWidget {
+  const _WindDirectionIcon({required this.directionDegrees, required this.color});
+  final double directionDegrees;
+  final Color color;
+  @override
+  State<_WindDirectionIcon> createState() => _WindDirectionIconState();
+}
+
+class _WindDirectionIconState extends State<_WindDirectionIcon>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+  );
+  late double _from = _normalize(widget.directionDegrees);
+  late double _to = _from;
+
+  double _normalize(double angle) => (angle % 360 + 360) % 360;
+
+  @override
+  void didUpdateWidget(covariant _WindDirectionIcon oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.directionDegrees == widget.directionDegrees) return;
+    final current = _from + (_to - _from) * _controller.value;
+    final target = _normalize(widget.directionDegrees);
+    final delta = (target - current + 540) % 360 - 180;
+    _from = current;
+    _to = current + delta;
+    if (MediaQuery.of(context).disableAnimations) {
+      _controller.stop();
+      _controller.value = 1;
+    } else {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _controller.stop();
+      _controller.value = 1;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    builder: (context, child) => Transform.rotate(
+      angle: (_from + (_to - _from) *
+          Curves.easeOutCubic.transform(_controller.value)) * math.pi / 180,
+      child: child,
+    ),
+    child: Icon(Icons.navigation_rounded, color: widget.color, size: 20),
+  );
+}
+
 class _ConditionMetric extends StatelessWidget {
   const _ConditionMetric({required this.icon, required this.label, required this.value, required this.tint, this.directionDegrees});
 
@@ -1788,16 +1854,7 @@ class _ConditionMetric extends StatelessWidget {
           if (directionDegrees == null)
             Icon(icon, color: tint, size: 20)
           else
-            TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: directionDegrees! - 24, end: directionDegrees!),
-              duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 700),
-              curve: Curves.easeOutCubic,
-              builder: (context, angle, child) => Transform.rotate(
-                angle: angle * math.pi / 180,
-                child: child,
-              ),
-              child: Icon(Icons.navigation_rounded, color: tint, size: 20),
-            ),
+            _WindDirectionIcon(directionDegrees: directionDegrees!, color: tint),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -2606,22 +2663,6 @@ class _WeatherSceneState extends State<_WeatherScene>
   }
 
   @override
-  void didUpdateWidget(covariant _WeatherScene oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.weatherCode != widget.weatherCode ||
-        oldWidget.isDay != widget.isDay ||
-        oldWidget.windSpeed != widget.windSpeed ||
-        oldWidget.windDirection != widget.windDirection) {
-      // Keep the scene continuous while its weather elements transition.
-      _controller.forward(from: _controller.value);
-      if (!_controller.isAnimating &&
-          !MediaQuery.of(context).disableAnimations) {
-        _controller.repeat();
-      }
-    }
-  }
-
-  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -2690,8 +2731,8 @@ class _WeatherScenePainter extends CustomPainter {
         // without introducing a costly particle system.
         paint.color = const Color(0xFFFFE4B5).withValues(alpha: 0.20);
         for (var i = 0; i < 7; i++) {
-          final x = (progress * size.width * 0.075 + i * size.width * 0.17) %
-              size.width;
+          final x = i * size.width * 0.15 +
+              math.sin(progress * math.pi * 2 + i) * size.width * 0.03;
           final y = size.height * (0.70 + (i % 3) * 0.045);
           canvas.drawCircle(Offset(x, y), i.isEven ? 1.35 : 0.9, paint);
         }
@@ -3619,6 +3660,7 @@ class _DailyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (items.isEmpty) return const SizedBox.shrink();
     final lows = items.map((item) => item.minTemperature);
     final highs = items.map((item) => item.maxTemperature);
     final weekMin = lows.reduce(math.min);
@@ -3634,7 +3676,10 @@ class _DailyCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
               child: Builder(
-                builder: (tapContext) => InkWell(
+                builder: (tapContext) => Material(
+                  color: Colors.transparent,
+                  borderRadius: BorderRadius.circular(12),
+                  child: InkWell(
                   borderRadius: BorderRadius.circular(12),
                   onTap: () => _showForecastPopup(
                     tapContext,
@@ -3713,6 +3758,7 @@ class _DailyCard extends StatelessWidget {
                     Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 18),
                   ],
                   ),
+                ),
                 ),
               ),
             ),
@@ -4074,13 +4120,16 @@ class _WeatherCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final card = Container(
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(25),
-        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.34), width: 0.8),
-      ),
-      child: Padding(
+    final card = Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(25),
+      child: Ink(
+        decoration: BoxDecoration(
+          color: colors.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(25),
+          border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.34), width: 0.8),
+        ),
+        child: Padding(
         padding: const EdgeInsets.fromLTRB(19, 18, 19, 19),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -4093,6 +4142,7 @@ class _WeatherCard extends StatelessWidget {
             child,
           ],
         ),
+      ),
       ),
     );
 
