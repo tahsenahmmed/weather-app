@@ -1608,15 +1608,23 @@ class _RainTimelineCard extends StatelessWidget {
             Expanded(child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: Column(children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 700),
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(
+                    begin: 0,
+                    end: 34 * item.precipitationProbability / 100 + 3,
+                  ),
+                  duration: MediaQuery.of(context).disableAnimations
+                      ? Duration.zero
+                      : Duration(milliseconds: 650 + (next.indexOf(item) * 45)),
                   curve: Curves.easeOutCubic,
-                  height: 34 * item.precipitationProbability / 100 + 3,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.secondary.withValues(
-                      alpha: 0.18 + 0.72 * item.precipitationProbability / 100,
+                  builder: (context, height, _) => Container(
+                    height: height,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.secondary.withValues(
+                        alpha: 0.18 + 0.72 * item.precipitationProbability / 100,
+                      ),
+                      borderRadius: BorderRadius.circular(5),
                     ),
-                    borderRadius: BorderRadius.circular(5),
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -3611,6 +3619,11 @@ class _DailyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lows = items.map((item) => item.minTemperature);
+    final highs = items.map((item) => item.maxTemperature);
+    final weekMin = lows.reduce(math.min);
+    final weekMax = highs.reduce(math.max);
+    final weekRange = math.max(1.0, weekMax - weekMin);
     return _WeatherCard(
       title: '7-DAY FORECAST',
       child: Column(
@@ -3642,7 +3655,47 @@ class _DailyCard extends StatelessWidget {
                       size: 24,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 10),
+                    SizedBox(
+                      width: 46,
+                      height: 5,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final start = ((items[i].minTemperature - weekMin) / weekRange) * constraints.maxWidth;
+                          final end = ((items[i].maxTemperature - weekMin) / weekRange) * constraints.maxWidth;
+                          return Stack(
+                            children: [
+                              Positioned.fill(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.48),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                left: start,
+                                width: math.max(4.0, end - start),
+                                top: 0,
+                                bottom: 0,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        Theme.of(context).colorScheme.secondary,
+                                        Theme.of(context).colorScheme.primary,
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 10),
                     Text(
                       formatTemperature(context, items[i].minTemperature, withUnit: false),
                       style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
