@@ -2346,7 +2346,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                           )!,
                           child: Padding(
                             padding: EdgeInsets.only(
-                              left: 38,
+                              left: ui.lerpDouble(38, 0, settle)!,
                               right: ui.lerpDouble(38, 12, settle)!,
                             ),
                             child: Row(
