@@ -2622,8 +2622,14 @@ class _FloatingWeatherBar extends StatelessWidget {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            palette.primary.withValues(alpha: 0.30 * glass),
-                            palette.secondary.withValues(alpha: 0.22 * glass),
+                            Color.alphaBlend(
+                              palette.primary.withValues(alpha: 0.30 * glass),
+                              Theme.of(context).colorScheme.surfaceContainerHigh,
+                            ),
+                            Color.alphaBlend(
+                              palette.secondary.withValues(alpha: 0.22 * glass),
+                              Theme.of(context).colorScheme.surfaceContainerHigh,
+                            ),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(radius),
@@ -4419,10 +4425,10 @@ class _ForecastMetricTile extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 12, 10, 11),
-      decoration: BoxDecoration(color: colors.surfaceContainerLow, borderRadius: BorderRadius.circular(18),
+      decoration: BoxDecoration(color: colors.surfaceContainerHigh, borderRadius: BorderRadius.circular(18),
         border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.28)),),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.start, children: [
-        Container(width: 29, height: 29, decoration: BoxDecoration(color: colors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+        Container(width: 29, height: 29, decoration: BoxDecoration(color: Color.alphaBlend(colors.primary.withValues(alpha: 0.16), colors.surfaceContainerHighest), borderRadius: BorderRadius.circular(10)),
           child: Icon(icon, size: 16, color: colors.primary),),
         const SizedBox(height: 7),
         Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
