@@ -673,7 +673,6 @@ class _EntranceMotionState extends State<_EntranceMotion>
   @override
   void dispose() {
     _controller.dispose();
-    _rainBridge.dispose();
     super.dispose();
   }
 
@@ -1895,8 +1894,6 @@ class _WindDirectionIcon extends StatefulWidget {
 
 class _WindDirectionIconState extends State<_WindDirectionIcon>
     with SingleTickerProviderStateMixin {
-  late final RainParticleBridge _rainBridge = RainParticleBridge();
-
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 700),
@@ -2829,6 +2826,8 @@ class _WeatherScene extends StatefulWidget {
 
 class _WeatherSceneState extends State<_WeatherScene>
     with SingleTickerProviderStateMixin {
+  late final RainParticleBridge _rainBridge = RainParticleBridge();
+
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 8),
@@ -2850,6 +2849,7 @@ class _WeatherSceneState extends State<_WeatherScene>
   @override
   void dispose() {
     _controller.dispose();
+    _rainBridge.dispose();
     super.dispose();
   }
 
