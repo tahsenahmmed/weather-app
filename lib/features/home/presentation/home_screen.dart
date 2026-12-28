@@ -3876,6 +3876,7 @@ class _OpenSource extends StatefulWidget {
 class _OpenSourceState extends State<_OpenSource> {
   final _boundaryKey = GlobalKey();
   bool _hidden = false;
+  bool _opening = false;
 
   void _hide(bool value) {
     if (!mounted || _hidden == value) return;
@@ -3901,25 +3902,42 @@ Future<void> _showForecastPopup(
   Widget content,
 ) async {
   final source = context.findAncestorStateOfType<_OpenSourceState>();
-  if (source == null || !source.mounted || source._hidden) return;
+  if (source == null ||
+      !source.mounted ||
+      source._hidden ||
+      source._opening) {
+    return;
+  }
 
   final boundaryContext = source._boundaryKey.currentContext;
   final renderObject = boundaryContext?.findRenderObject();
   if (renderObject is! RenderRepaintBoundary || !renderObject.hasSize) return;
 
   final box = renderObject;
-  // The snapshot is captured from this boundary, so use its exact global
-  // bounds. Avoid measuring an outer transform that can differ by a frame.
-  final origin = box.localToGlobal(Offset.zero) & box.size;
-  final theme = Theme.of(context);
+  source._opening = true;
+  // Capture asynchronously to keep raster work off the tap's synchronous
+  // path. A capped pixel ratio avoids oversized snapshots on high-density
+  // phones while keeping this small source card visually crisp.
   final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
-  final reduceMotion = MediaQuery.of(context).disableAnimations;
-
-  final snapshot = box.toImageSync(pixelRatio: devicePixelRatio);
+  final snapshotPixelRatio = math.min(devicePixelRatio, 2.0);
+  final ui.Image snapshot;
+  try {
+    snapshot = await box.toImage(pixelRatio: snapshotPixelRatio);
+  } catch (_) {
+    source._opening = false;
+    rethrow;
+  }
   if (!source.mounted || !context.mounted) {
     snapshot.dispose();
+    if (source.mounted) source._opening = false;
     return;
   }
+
+  // Measure after capture so the morph starts from the card's current
+  // on-screen position rather than a potentially stale pre-capture frame.
+  final origin = box.localToGlobal(Offset.zero) & box.size;
+  final theme = Theme.of(context);
+  final reduceMotion = MediaQuery.of(context).disableAnimations;
 
   final baseTheme = theme;
   final roundedTextTheme = baseTheme.textTheme
@@ -4014,7 +4032,7 @@ Future<void> _showForecastPopup(
       final motion = CurvedAnimation(
         parent: animation,
         curve: curve,
-        reverseCurve: curve.flipped,
+        reverseCurve: const Cubic(0.4, 0.0, 1.0, 1.0),
       );
       return AnimatedBuilder(
         animation: motion,
@@ -4089,7 +4107,10 @@ Future<void> _showForecastPopup(
     // doubled/overlapping curve during the closing handoff.
     await route.completed;
   } finally {
-    if (source.mounted) source._hide(false);
+    if (source.mounted) {
+      source._hide(false);
+      source._opening = false;
+    }
     snapshot.dispose();
   }
 }
