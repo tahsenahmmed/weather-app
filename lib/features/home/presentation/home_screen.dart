@@ -2114,7 +2114,7 @@ class _WeatherConditionsCard extends StatelessWidget {
                     child: metric(
                       icon: Icons.umbrella_outlined,
                       label: 'RAIN · NEXT HOUR',
-                      value: '${rain}%',
+                      value: '$rain%',
                       tint: const Color(0xFF55A8FF),
                     ),
                   ),
