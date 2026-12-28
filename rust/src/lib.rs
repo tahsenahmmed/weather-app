@@ -176,9 +176,10 @@ mod tests {
         simulation.step(0.01);
         let after = simulation.snapshot();
 
-        assert!(after.iter().zip(before.iter()).all(|(next, old)| {
-            next.y > old.y && next.x > old.x
-        }));
+        assert!(after
+            .iter()
+            .zip(before.iter())
+            .all(|(next, old)| { next.y > old.y && next.x > old.x }));
     }
 
     #[test]
