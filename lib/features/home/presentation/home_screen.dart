@@ -1534,7 +1534,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
             TextField(
               controller: _controller,
               autofocus: true,
-              style: TextStyle(
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: colors.onSurface,
                 fontSize: 16,
                 fontWeight: FontWeight.w400,
@@ -1554,7 +1554,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                         icon: const Icon(Icons.close_rounded),
                       ),
                 filled: true,
-                fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                fillColor: colors.surfaceContainerHighest.withValues(alpha: 0.72),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
               ),
               onChanged: (value) {
@@ -1599,16 +1599,16 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                                     leading: Icon(Icons.location_city, color: colors.onSurfaceVariant),
                                     title: Text(
                                       city.name,
-                                      style: TextStyle(
-                                                                color: colors.onSurface,
+                                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                        color: colors.onSurface,
                                         fontSize: 15,
                                         letterSpacing: 0,
                                       ),
                                     ),
                                     subtitle: Text(
                                       city.subtitle,
-                                      style: TextStyle(
-                                                                color: colors.onSurfaceVariant,
+                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                        color: colors.onSurfaceVariant,
                                         fontSize: 13,
                                         letterSpacing: 0,
                                       ),
