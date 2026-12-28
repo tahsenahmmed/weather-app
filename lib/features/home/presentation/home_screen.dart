@@ -1039,11 +1039,13 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                   for (var i = 0; i < savedLocations.length; i++)
                     _MenuEntrance(
                       animation: _menuEntrance,
+                      start: i * 0.055,
                       child: MenuItemButton(
                         leadingIcon: const Icon(Icons.place_outlined, size: 18),
                         onPressed: () {
                           final city = savedLocations[i];
                           ref.read(selectedLocationProvider.notifier).state = city;
+                          saveSelectedLocation(city);
                           ref.invalidate(weatherProvider);
                         },
                         child: Text(savedLocations[i].name),
@@ -1051,10 +1053,12 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                     ),
                 _MenuEntrance(
                   animation: _menuEntrance,
+                  start: savedLocations.length * 0.055,
                   child: const Divider(height: 8),
                 ),
                 _MenuEntrance(
                   animation: _menuEntrance,
+                  start: (savedLocations.length + 1) * 0.055,
                   child: MenuItemButton(
                     leadingIcon: const Icon(Icons.my_location_rounded, size: 18),
                     onPressed: () => _useCurrentLocation(context, ref),
@@ -1063,6 +1067,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                 ),
                 _MenuEntrance(
                   animation: _menuEntrance,
+                  start: (savedLocations.length + 2) * 0.055,
                   child: MenuItemButton(
                     leadingIcon: Icon(isSaved ? Icons.bookmark_remove_rounded : Icons.bookmark_add_outlined, size: 18),
                     onPressed: () => ref.read(savedLocationsProvider.notifier).toggle(location),
@@ -1071,10 +1076,12 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                 ),
                 _MenuEntrance(
                   animation: _menuEntrance,
+                  start: (savedLocations.length + 3) * 0.055,
                   child: const Divider(height: 8),
                 ),
                 _MenuEntrance(
                   animation: _menuEntrance,
+                  start: (savedLocations.length + 4) * 0.055,
                   child: MenuItemButton(
                     leadingIcon: const Icon(Icons.tune_rounded, size: 18),
                     onPressed: () => showModalBottomSheet<void>(
@@ -1097,6 +1104,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                       tooltip: 'Switch city',
                       onSelected: (selection) {
                         ref.read(selectedLocationProvider.notifier).state = selection;
+                        saveSelectedLocation(selection);
                         ref.invalidate(weatherProvider);
                       },
                       itemBuilder: (context) => [
@@ -1299,6 +1307,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
       final location = await _resolveDeviceLocation();
       if (!context.mounted) return;
       ref.read(selectedLocationProvider.notifier).state = location;
+      saveSelectedLocation(location);
       ref.invalidate(weatherProvider);
       messenger.hideCurrentSnackBar();
     } catch (error) {
@@ -1316,16 +1325,22 @@ class _MenuEntrance extends StatelessWidget {
   const _MenuEntrance({
     required this.child,
     required this.animation,
+    required this.start,
   });
 
   final Widget child;
   final Animation<double> animation;
+  final double start;
 
   @override
   Widget build(BuildContext context) {
     final motion = CurvedAnimation(
       parent: animation,
-      curve: const Cubic(0.16, 1.0, 0.3, 1.0),
+      curve: Interval(
+        start.clamp(0.0, 0.82),
+        1.0,
+        curve: const Cubic(0.16, 1.0, 0.3, 1.0),
+      ),
     );
     return FadeTransition(
       opacity: motion,
@@ -1602,6 +1617,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                                     ),
                                     onTap: () {
                                       ref.read(selectedLocationProvider.notifier).state = city;
+                                      saveSelectedLocation(city);
                                       ref.invalidate(weatherProvider);
                                       Navigator.pop(context);
                                     },
