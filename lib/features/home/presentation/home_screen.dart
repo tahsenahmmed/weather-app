@@ -2181,6 +2181,8 @@ class _FloatingWeatherBar extends StatelessWidget {
     // The capsule uses the condition's base palette, never the app theme.
     final palette = _baseWeatherPalette(current.weatherCode, current.isDay);
     final temperature = formatTemperature(context, current.temperature, withUnit: false);
+    final temperatureDigits = RegExp(r'\\d').allMatches(temperature).length;
+    final compactTemperatureScale = temperatureDigits == 1 ? 0.78 : 1.0;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final statusTop = MediaQuery.paddingOf(context).top;
 
@@ -2308,7 +2310,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                 // glyphs pick up its changing hue and luminance.
                                 color: heroForeground,
                                 // Fixed glyph metrics prevent scroll-driven re-layout jitter.
-                                fontSize: 174,
+                                fontSize: ui.lerpDouble(174, 174 * compactTemperatureScale, settle)!,
                                 height: 0.98,
                                 letterSpacing: ui.lerpDouble(-6, -1.0, typeMorph)!,
                                 fontFeatures: const [FontFeature.tabularFigures()],
@@ -3792,14 +3794,20 @@ class _HourlyDetailsSheet extends StatelessWidget {
               border: Border.all(color: colors.primary.withValues(alpha: 0.20)),),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                PulsarWeatherIcon(weatherCode: item.weatherCode, size: 60, color: colors.onSurface),
-                const Spacer(),
-                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(formatTemperature(context, item.temperature, withUnit: false),
-                    style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 60, height: 0.98, fontWeight: FontWeight.w600, letterSpacing: -3, fontFeatures: const [FontFeature.tabularFigures()]),),
-                  Text('FEELS LIKE ${formatTemperature(context, item.value('apparent_temperature'))}',
-                    style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.5),),
-                ],),
+                PulsarWeatherIcon(weatherCode: item.weatherCode, size: 54, color: colors.onSurface),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Text(formatTemperature(context, item.temperature, withUnit: false),
+                        style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 58, height: 0.98, fontWeight: FontWeight.w600, letterSpacing: -2.8, fontFeatures: const [FontFeature.tabularFigures()]),),
+                    ),
+                    Text('FEELS LIKE ${formatTemperature(context, item.value('apparent_temperature'))}', maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.35),),
+                  ]),
+                ),
               ],),
               const SizedBox(height: 14),
               Divider(color: colors.onSurface.withValues(alpha: 0.12), height: 1),
@@ -3822,7 +3830,7 @@ class _HourlyDetailsSheet extends StatelessWidget {
           Text('WEATHER DETAILS', style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.35)),
           const SizedBox(height: 11),
           GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1.85,
+            crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1.55,
             children: [
               for (final metric in metrics)
                 _ForecastMetricTile(
@@ -3940,42 +3948,55 @@ class _DailyDetailsSheet extends StatelessWidget {
               border: Border.all(color: colors.primary.withValues(alpha: 0.20)),),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                PulsarWeatherIcon(weatherCode: item.weatherCode, size: 54, color: colors.onSurface),
-                const Spacer(),
-                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(formatTemperature(context, item.maxTemperature, withUnit: false),
-                    style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 55, height: 0.98, fontWeight: FontWeight.w600, letterSpacing: -2.7, fontFeatures: const [FontFeature.tabularFigures()]),),
-                  Text('DAYTIME HIGH', style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 0.8)),
-                ],),
+                PulsarWeatherIcon(weatherCode: item.weatherCode, size: 50, color: colors.onSurface),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Text(formatTemperature(context, item.maxTemperature, withUnit: false),
+                        style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 54, height: 0.98, fontWeight: FontWeight.w600, letterSpacing: -2.5, fontFeatures: const [FontFeature.tabularFigures()]),),
+                    ),
+                    Text('DAYTIME HIGH', style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 0.8)),
+                  ]),
+                ),
               ],),
               const SizedBox(height: 18),
               Row(children: [
-                Text('LOW', style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1)),
-                const SizedBox(width: 8),
-                Text(formatTemperature(context, item.minTemperature),
-                  style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 20, fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()]),),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('LOW', style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1)),
+                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+                      child: Text(formatTemperature(context, item.minTemperature),
+                        style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 20, fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()]),)),
+                  ]),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      height: 6,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            colors.secondary.withValues(alpha: 0.55),
-                            colors.primary,
-                            colors.tertiary,
-                          ],
-                        ),
-                      ),
-                    ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Text('HIGH', style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1)),
+                    FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerRight,
+                      child: Text(formatTemperature(context, item.maxTemperature),
+                        style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 20, fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()]),)),
+                  ]),
+                ),
+              ]),
+              const SizedBox(height: 9),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Container(
+                  width: double.infinity,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [
+                      colors.secondary.withValues(alpha: 0.55),
+                      colors.primary,
+                      colors.tertiary,
+                    ]),
                   ),
                 ),
-                const SizedBox(width: 10),
-                Text(formatTemperature(context, item.maxTemperature),
-                  style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 20, fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()]),),
-              ],),
+              ),
             ],),
           ),
           if (sunrise != null || sunset != null) ...[
@@ -3994,7 +4015,7 @@ class _DailyDetailsSheet extends StatelessWidget {
           Text('DAY AT A GLANCE', style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.35)),
           const SizedBox(height: 11),
           GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1.9,
+            crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1.55,
             children: [for (final metric in metrics) _ForecastMetricTile(label: metric.$1, value: metric.$2, icon: metric.$3)],),
         ],),
       ),
@@ -4015,12 +4036,13 @@ class _ForecastMetricTile extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 12, 10, 11),
       decoration: BoxDecoration(color: colors.surfaceContainerLow, borderRadius: BorderRadius.circular(18),
         border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.28)),),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.start, children: [
         Container(width: 29, height: 29, decoration: BoxDecoration(color: colors.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
           child: Icon(icon, size: 16, color: colors.primary),),
         const SizedBox(height: 7),
         Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.45, fontFeatures: const [FontFeature.tabularFigures()]),),
+          style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.4, fontFeatures: const [FontFeature.tabularFigures()]),),
+        const SizedBox(height: 2),
         Text(label.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis,
           style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 8, fontWeight: FontWeight.w700, letterSpacing: 0.55),),
       ],),
@@ -4041,12 +4063,16 @@ class _SunTimeTile extends StatelessWidget {
       children: [
         Icon(icon, color: Theme.of(context).colorScheme.tertiary, size: 20),
         const SizedBox(width: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11)),
-            Text(DateFormat('h:mm a').format(time), style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600)),
-          ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11)),
+              Text(DateFormat('h:mm a').format(time), maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600)),
+            ],
+          ),
         ),
       ],
     );
