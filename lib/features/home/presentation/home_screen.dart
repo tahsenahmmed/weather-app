@@ -962,7 +962,24 @@ class _LocationHeader extends ConsumerStatefulWidget {
 
 class _LocationHeaderState extends ConsumerState<_LocationHeader>
     with SingleTickerProviderStateMixin {
+  final GlobalKey _searchButtonKey = GlobalKey();
   late final AnimationController _menuEntrance;
+
+  Alignment _searchOriginAlignment() {
+    final renderObject =
+        _searchButtonKey.currentContext?.findRenderObject();
+    if (renderObject is! RenderBox || !renderObject.hasSize) {
+      return Alignment.topRight;
+    }
+    final center = renderObject.localToGlobal(
+      renderObject.size.center(Offset.zero),
+    );
+    final size = MediaQuery.sizeOf(context);
+    return Alignment(
+      (center.dx / size.width * 2 - 1).clamp(-1.0, 1.0).toDouble(),
+      (center.dy / size.height * 2 - 1).clamp(-1.0, 1.0).toDouble(),
+    );
+  }
 
   @override
   void initState() {
@@ -1197,6 +1214,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
           const SizedBox(width: 8),
           _HeaderGlassSurface(
             child: IconButton(
+              key: _searchButtonKey,
               tooltip: 'Search city',
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints.tightFor(width: 48, height: 48),
@@ -1207,12 +1225,16 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                 padding: EdgeInsets.zero,
                 tapTargetSize: MaterialTapTargetSize.padded,
               ),
-              onPressed: () => showGeneralDialog<void>(
+              onPressed: () {
+                final origin = _searchOriginAlignment();
+                showGeneralDialog<void>(
                 context: context,
                 barrierDismissible: true,
                 barrierLabel: 'Close city search',
                 barrierColor: Colors.black.withValues(alpha: 0.32),
-                transitionDuration: const Duration(milliseconds: 360),
+                transitionDuration: MediaQuery.of(context).disableAnimations
+                    ? Duration.zero
+                    : const Duration(milliseconds: 340),
                 pageBuilder: (dialogContext, animation, secondaryAnimation) {
                   final keyboardInset = MediaQuery.viewInsetsOf(dialogContext).bottom;
                   final availableHeight =
@@ -1236,21 +1258,25 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                   );
                 },
                 transitionBuilder: (context, animation, secondaryAnimation, child) {
+                  if (MediaQuery.of(context).disableAnimations) return child;
                   final curved = CurvedAnimation(
                     parent: animation,
-                    curve: Curves.easeOutCubic,
-                    reverseCurve: Curves.easeInCubic,
+                    curve: const Cubic(0.16, 1.0, 0.3, 1.0),
+                    reverseCurve: const Cubic(0.4, 0.0, 1.0, 1.0),
                   );
                   return FadeTransition(
                     opacity: curved,
                     child: ScaleTransition(
-                      alignment: Alignment.topRight,
-                      scale: Tween<double>(begin: 0.90, end: 1).animate(curved),
+                      // The full-screen route scales out from the actual
+                      // search control, making the sheet feel connected to it.
+                      alignment: origin,
+                      scale: Tween<double>(begin: 0.94, end: 1).animate(curved),
                       child: child,
                     ),
                   );
                 },
-              ),
+              );
+              },
               icon: const Icon(Icons.search_rounded, size: 22),
             ),
           ),
@@ -4964,24 +4990,13 @@ class _BlurredSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    // The route owns sheet movement and timing. Keep this wrapper focused
+    // on clipping and the opaque surface so it cannot animate twice.
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0.985, end: 1),
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
-        builder: (context, value, content) => Transform.translate(
-          offset: Offset(0, (1 - value) * 8),
-          child: Transform.scale(
-            scale: value,
-            alignment: Alignment.bottomCenter,
-            child: content,
-          ),
-        ),
-        child: ColoredBox(
-          color: colors.surfaceContainerHigh,
-          child: child,
-        ),
+      child: ColoredBox(
+        color: colors.surfaceContainerHigh,
+        child: child,
       ),
     );
   }
