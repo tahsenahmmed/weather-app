@@ -66,7 +66,7 @@ class GeocodingService {
     if (trimmed.length < 2) return const [];
 
     final response = await _dio.get<Map<String, dynamic>>(
-      '/search',
+      'search',
       queryParameters: {
         'name': trimmed,
         'count': 8,
