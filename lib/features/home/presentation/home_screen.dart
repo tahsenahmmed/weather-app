@@ -2958,17 +2958,23 @@ Future<void> _showForecastPopup(
         builder: (context, _) {
           final rect = rectAnimation.value ?? viewport;
           final progress = curved.value;
-          return Positioned.fromRect(
-            rect: rect,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(
-                ui.lerpDouble(27, 0, progress)!,
+          return Stack(
+            fit: StackFit.expand,
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fromRect(
+                rect: rect,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(
+                    ui.lerpDouble(27, 0, progress)!,
+                  ),
+                  child: FadeTransition(
+                    opacity: curved,
+                    child: child,
+                  ),
+                ),
               ),
-              child: FadeTransition(
-                opacity: curved,
-                child: child,
-              ),
-            ),
+            ],
           );
         },
       );
