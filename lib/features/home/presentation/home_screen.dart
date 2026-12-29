@@ -2514,7 +2514,11 @@ class _WeatherAlertStrip extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Icon(
-            isStorm ? Icons.thunderstorm_rounded : Icons.info_outline_rounded,
+            isStorm
+                ? Icons.thunderstorm_rounded
+                : (isSnowNow || snowLikely)
+                    ? Icons.ac_unit_rounded
+                    : Icons.info_outline_rounded,
             size: 18,
             color: tint,
           ),
@@ -2547,7 +2551,7 @@ class _WeatherAlertStrip extends StatelessWidget {
                 ),
               ),
               Text(
-                'RAIN · 1H',
+                isSnowNow || snowLikely ? 'SNOW · 1H' : 'RAIN · 1H',
                 style: TextStyle(
                   color: colors.onSurfaceVariant,
                   fontSize: 8,
