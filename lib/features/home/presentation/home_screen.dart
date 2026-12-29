@@ -3936,7 +3936,7 @@ Future<void> _showForecastPopup(
   final reduceMotion = MediaQuery.of(context).disableAnimations;
   final baseTheme = Theme.of(context);
   final roundedTextTheme = baseTheme.textTheme
-      .apply(fontFamily: GoogleFonts.getFont('Google Sans',).fontFamily)
+      .apply(fontFamily: GoogleFonts.getFont('Google Sans').fontFamily)
       .copyWith(
         displayLarge: baseTheme.textTheme.displayLarge?.copyWith(fontWeight: FontWeight.w700),
         displayMedium: baseTheme.textTheme.displayMedium?.copyWith(fontWeight: FontWeight.w700),
