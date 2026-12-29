@@ -36,7 +36,7 @@ ThemeData applyExpressive(ThemeData base) {
       style: base.iconButtonTheme.style,
       variant: m3e,
     ),
-    filledButtonTheme: FilledButtonThemeData(variant: m3e),
+    filledButtonTheme: const FilledButtonThemeData(variant: m3e),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: base.outlinedButtonTheme.style,
       variant: m3e,
