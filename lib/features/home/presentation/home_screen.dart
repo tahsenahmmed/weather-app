@@ -265,6 +265,7 @@ class _WeatherBackdrop extends StatelessWidget {
     required this.sunrise,
     required this.sunset,
     required this.scrollProgress,
+    required this.refreshPull,
   });
 
   final Widget child;
@@ -997,7 +998,6 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                         onPressed: () {
                           final city = savedLocations[i];
                           ref.read(selectedLocationProvider.notifier).state = city;
-                          ref.invalidate(weatherProvider);
                         },
                         child: Text(savedLocations[i].name),
                       ),
@@ -1055,7 +1055,6 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                       tooltip: 'Switch city',
                       onSelected: (selection) {
                         ref.read(selectedLocationProvider.notifier).state = selection;
-                        ref.invalidate(weatherProvider);
                       },
                       itemBuilder: (context) => [
                         for (final city in savedLocations)
@@ -1095,10 +1094,18 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               _isLocating
-                                  ? const SizedBox(width: 16, height: 16, child: Center(child: CupertinoActivityIndicator(radius: 8)))
-                                  : _isLocating
-                                ? const SizedBox(width: 16, height: 16, child: Center(child: CupertinoActivityIndicator(radius: 8)))
-                                : Icon(Icons.location_on_rounded, size: 15, color: colors.onSurface.withValues(alpha: 0.78)),
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: Center(
+                                        child: CupertinoActivityIndicator(radius: 8),
+                                      ),
+                                    )
+                                  : Icon(
+                                      Icons.location_on_rounded,
+                                      size: 15,
+                                      color: colors.onSurface.withValues(alpha: 0.78),
+                                    ),
                               const SizedBox(width: 5),
                               Flexible(
                                 child: Text(
@@ -1260,7 +1267,6 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
       final location = await _resolveDeviceLocation();
       if (!context.mounted) return;
       ref.read(selectedLocationProvider.notifier).state = location;
-      ref.invalidate(weatherProvider);
     } catch (error) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1578,7 +1584,6 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                                       ),
                                       onTap: () {
                                         ref.read(selectedLocationProvider.notifier).state = city;
-                                        ref.invalidate(weatherProvider);
                                         Navigator.pop(context);
                                       },
                                     );
