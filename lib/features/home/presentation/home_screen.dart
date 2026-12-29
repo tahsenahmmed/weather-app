@@ -886,11 +886,6 @@ BoxDecoration _headerGlassDecoration(
 }) {
   final colors = Theme.of(context).colorScheme;
   final dark = Theme.of(context).brightness == Brightness.dark;
-  final tintedSurface = Color.lerp(
-    colors.surface,
-    weatherTint,
-    dark ? 0.66 : 0.42,
-  )!;
   return BoxDecoration(
     color: colors.primaryContainer.withValues(alpha: 0.82),
     shape: circular ? BoxShape.circle : BoxShape.rectangle,
