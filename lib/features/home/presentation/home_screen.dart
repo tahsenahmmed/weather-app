@@ -243,6 +243,8 @@ ThemeData _weatherReactiveTheme(
   );
   return base.copyWith(
     colorScheme: scheme,
+    splashFactory: NoSplash.splashFactory,
+    highlightColor: Colors.transparent,
     scaffoldBackgroundColor: scheme.surface,
     cardTheme: base.cardTheme.copyWith(
       color: scheme.surfaceContainerHigh,
@@ -419,6 +421,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _scrollToTop() {
+    HapticFeedback.selectionClick();
     if (!_scrollController.hasClients) return;
     if (MediaQuery.of(context).disableAnimations) {
       _scrollController.jumpTo(0);
@@ -2969,13 +2972,14 @@ class _FloatingWeatherBar extends StatelessWidget {
       valueListenable: progress,
       builder: (context, rawProgress, _) {
         final t = rawProgress.clamp(0.0, 1.0).toDouble();
-        final settle = Curves.easeOutCubic.transform(t);
+        // Keep the collapse tied to scroll progress instead of easing too early.
+        final settle = Curves.easeInOutSine.transform(t);
         final isDark = Theme.of(context).brightness == Brightness.dark;
         final foreground = isDark ? Colors.white : palette.deep;
 
         final width = ui.lerpDouble(
           screenWidth - 40,
-          math.min(screenWidth - 88, 220),
+          math.min(screenWidth - 88, 240),
           settle,
         )!;
         final pullFollow = (-rawProgress * 260).clamp(0.0, 65.0);
@@ -3123,7 +3127,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                 )!,
                                 child: Padding(
                                   padding: EdgeInsets.only(
-                                    left: ui.lerpDouble(38, 72, settle)!,
+                                    left: ui.lerpDouble(38, 80, settle)!,
                                     right: ui.lerpDouble(38, 12, settle)!,
                                   ),
                                   child: Row(
@@ -3815,6 +3819,7 @@ Future<void> _showForecastPopup(
   int weatherCode,
   Widget content, {
   bool refinedDetailMotion = false,
+  bool morphFromSource = true,
 }) async {
   final source = context.findAncestorStateOfType<_OpenSourceState>();
   if (source == null ||
@@ -3837,6 +3842,8 @@ Future<void> _showForecastPopup(
   final snapshotPixelRatio = math.min(devicePixelRatio, 2.0).toDouble();
   final ui.Image snapshot;
   try {
+    // Capture after the pressed card has completed its current frame.
+    await WidgetsBinding.instance.endOfFrame;
     snapshot = await box.toImage(pixelRatio: snapshotPixelRatio);
   } catch (_) {
     source._opening = false;
@@ -3912,16 +3919,20 @@ Future<void> _showForecastPopup(
             child: SafeArea(
               child: Column(
                 children: [
-                  SizedBox(
-                    height: 52,
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: IconButton(
-                        tooltip: 'Close forecast details',
-                        onPressed: () => Navigator.of(dialogContext).pop(),
-                        icon: Icon(
-                          Icons.close_rounded,
-                          color: colors.onSurfaceVariant,
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, right: 18),
+                    child: SizedBox(
+                      height: 44,
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: IconButton.filledTonal(
+                          tooltip: 'Close forecast details',
+                          onPressed: () => Navigator.of(dialogContext).pop(),
+                          icon: Icon(
+                            Icons.close_rounded,
+                            size: 20,
+                            color: colors.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),
@@ -3942,6 +3953,20 @@ Future<void> _showForecastPopup(
     },
     transitionsBuilder: (dialogContext, animation, secondaryAnimation, page) {
       if (reduceMotion) return page;
+      if (!morphFromSource) {
+        final eased = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeInOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: eased,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.975, end: 1).animate(eased),
+            child: page,
+          ),
+        );
+      }
       final size = MediaQuery.sizeOf(dialogContext);
       const curve = Cubic(0.16, 1.0, 0.3, 1.0);
       final motion = CurvedAnimation(
@@ -4263,6 +4288,7 @@ class _HourlyCard extends StatelessWidget {
               tapContext,
               item.weatherCode,
               _HourlyDetailsSheet(item: item, label: label),
+              morphFromSource: false,
             ),
             child: Stack(
             children: [
@@ -5084,6 +5110,8 @@ class _WeatherCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           borderRadius: BorderRadius.circular(25),
+          splashFactory: NoSplash.splashFactory,
+          highlightColor: Colors.transparent,
           onTap: () => action(sourceContext),
           child: Ink(
             decoration: decoration,
