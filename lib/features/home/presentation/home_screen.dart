@@ -338,7 +338,7 @@ class _WeatherBackdrop extends StatelessWidget {
       const Color(0xFFFFA45B),
       twilight * 0.4,
     )!;
-    final base = isDark ? const Color(0xFF080F1D) : const Color(0xFFFFF8EC);
+    final base = isDark ? const Color(0xFF080F1D) : const Color(0xFFDBE7DF);
     final palette = _weatherPalette(weatherCode, isDay, dark: isDark);
     // Keep the very top neutral so the expanded hero stays visually clean,
     // then let the assigned condition palette become clearly visible across
@@ -346,12 +346,12 @@ class _WeatherBackdrop extends StatelessWidget {
     final weatherHorizon = Color.lerp(
       base,
       atmosphere,
-      isDark ? 0.82 : 0.70,
+      isDark ? 0.82 : 0.46,
     )!;
     final weatherDepth = Color.lerp(
       weatherHorizon,
       palette.deep,
-      isDark ? 0.32 : 0.18,
+      isDark ? 0.32 : 0.12,
     )!;
     return Stack(
       fit: StackFit.expand,
@@ -5497,9 +5497,19 @@ class _WeatherCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    Widget card(BuildContext sourceContext) => Material(
-          color: colors.surfaceContainerHigh,
+    Widget card(BuildContext sourceContext) => ClipRRect(
           borderRadius: BorderRadius.circular(28),
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: Material(
+          color: colors.surfaceContainerHigh.withValues(alpha: 0.76),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+            side: BorderSide(
+              color: colors.outlineVariant.withValues(alpha: 0.42),
+              width: 0.8,
+            ),
+          ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap == null && !enablePopup
@@ -5559,6 +5569,8 @@ class _WeatherCard extends StatelessWidget {
                   child,
                 ],
               ),
+            ),
+          ),
             ),
           ),
         );
