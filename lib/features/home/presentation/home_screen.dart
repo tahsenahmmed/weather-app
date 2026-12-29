@@ -7,7 +7,6 @@ import 'dart:ui' as ui;
 import '../data/rain_particle_bridge_stub.dart'
     if (dart.library.io) '../data/rain_particle_bridge_native.dart';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 
