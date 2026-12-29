@@ -1,6 +1,4 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/physics.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Material 3 Expressive spring motion for spatial transitions.
@@ -91,53 +89,6 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
         curve: const SpringCurve(),
         child: widget.child,
       ),
-    );
-  }
-}
-
-/// Pull-to-refresh handoff: the shape morphs with the pull, then loops while
-/// the existing Riverpod refresh future is active.
-class ExpressiveRefresh extends StatelessWidget {
-  const ExpressiveRefresh({super.key, required this.onRefresh});
-
-  final Future<Object?> Function() onRefresh;
-
-  @override
-  Widget build(BuildContext context) {
-    const triggerDistance = 110.0;
-    return CupertinoSliverRefreshControl(
-      refreshTriggerPullDistance: triggerDistance,
-      refreshIndicatorExtent: 80,
-      onRefresh: () async {
-        HapticFeedback.mediumImpact();
-        try {
-          await onRefresh();
-        } catch (_) {
-          // The weather provider exposes the refresh failure in the UI.
-        }
-      },
-      builder: (context, mode, pulledExtent, refreshTriggerPullDistance,
-          refreshIndicatorExtent) {
-        final refreshing = mode == RefreshIndicatorMode.armed ||
-            mode == RefreshIndicatorMode.refresh;
-        final progress = (pulledExtent / refreshTriggerPullDistance)
-            .clamp(0.0, 1.0)
-            .toDouble();
-        return OverflowBox(
-          alignment: Alignment.bottomCenter,
-          minHeight: 56,
-          maxHeight: 56,
-          child: Center(
-            child: Opacity(
-              opacity: refreshing ? 1 : progress,
-              child: LoadingIndicator.contained(
-                value: refreshing ? null : progress,
-                semanticsLabel: 'Refreshing weather',
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 }
