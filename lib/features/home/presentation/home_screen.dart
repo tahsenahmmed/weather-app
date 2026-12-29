@@ -206,20 +206,25 @@ ThemeData _weatherReactiveTheme(
     dark: dark,
   );
   final original = base.colorScheme;
-  // Cards use the same weather hue as the backdrop, but as solid surfaces.
-  // Dark mode keeps the tones deep; light mode uses a subtle darker tint so
-  // each card remains clearly separated from the brighter weather scene.
+  // Keep the whole interface inside the active weather palette. Light mode
+  // uses a visibly tinted pastel surface rather than near-neutral white cards;
+  // dark mode retains its deeper, higher-contrast weather treatment.
   final backdropBase = dark
       ? const Color(0xFF080F1D)
       : const Color(0xFFFFF8EC);
   final horizonSurface = Color.lerp(
     backdropBase,
     palette.primary,
-    dark ? 0.46 : 0.30,
+    dark ? 0.46 : 0.38,
+  )!;
+  final lightWeatherSurface = Color.lerp(
+    backdropBase,
+    palette.primary,
+    0.15,
   )!;
   final cardSurface = dark
       ? Color.lerp(backdropBase, palette.deep, 0.46)!
-      : Color.lerp(backdropBase, palette.deep, 0.065)!;
+      : Color.lerp(lightWeatherSurface, palette.deep, 0.035)!;
   final scheme = original.copyWith(
     primary: palette.primary,
     onPrimary: dark ? const Color(0xFF101522) : Colors.white,
@@ -241,7 +246,7 @@ ThemeData _weatherReactiveTheme(
     surfaceContainerHighest: Color.lerp(cardSurface, palette.deep, 0.045)!,
     outlineVariant: dark
         ? Color.lerp(original.outlineVariant, palette.secondary, 0.20)!
-        : Color.lerp(const Color(0xFFD8C8B1), palette.secondary, 0.07)!,
+        : Color.lerp(const Color(0xFFD8C8B1), palette.secondary, 0.19)!,
   );
   return base.copyWith(
     colorScheme: scheme,
@@ -872,7 +877,7 @@ BoxDecoration _headerGlassDecoration(
   final tintedSurface = Color.lerp(
     colors.surface,
     weatherTint,
-    dark ? 0.66 : 0.28,
+    dark ? 0.66 : 0.42,
   )!;
   return BoxDecoration(
     color: tintedSurface.withValues(alpha: dark ? 0.76 : 0.82),
@@ -3163,7 +3168,7 @@ class _MoonPhasePainter extends CustomPainter {
       oldDelegate.lightColor != lightColor;
 }
 
-class _RollingTemperatureText extends StatelessWidget {
+class _RollingTemperatureText extends StatefulWidget {
   const _RollingTemperatureText({
     required this.value,
     required this.style,
@@ -3173,12 +3178,37 @@ class _RollingTemperatureText extends StatelessWidget {
   final TextStyle style;
 
   @override
+  State<_RollingTemperatureText> createState() => _RollingTemperatureTextState();
+}
+
+class _RollingTemperatureTextState extends State<_RollingTemperatureText> {
+  int _rollDirection = -1;
+
+  double? _numericValue(String value) {
+    final match = RegExp(r'-?\\d+(?:[.,]\\d+)?').firstMatch(value);
+    if (match == null) return null;
+    return double.tryParse(match.group(0)!.replaceAll(',', '.'));
+  }
+
+  @override
+  void didUpdateWidget(covariant _RollingTemperatureText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldValue = _numericValue(oldWidget.value);
+    final newValue = _numericValue(widget.value);
+    if (oldValue != null && newValue != null && oldValue != newValue) {
+      // Rising temperatures roll upward; falling temperatures roll downward.
+      _rollDirection = newValue > oldValue ? -1 : 1;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final glyphs = value.split('');
+    final glyphs = widget.value.split('');
+    final style = widget.style;
 
     return AnimatedSize(
-      duration: const Duration(milliseconds: 260),
-      curve: Curves.easeInOutCubic,
+      duration: const Duration(milliseconds: 360),
+      curve: Curves.easeInOutCubicEmphasized,
       alignment: Alignment.center,
       child: ClipRect(
         child: Row(
@@ -3189,27 +3219,38 @@ class _RollingTemperatureText extends StatelessWidget {
             for (var index = 0; index < glyphs.length; index++)
               AnimatedSwitcher(
                 key: ValueKey('temperature-glyph-$index'),
-                duration: const Duration(milliseconds: 360),
-                reverseDuration: const Duration(milliseconds: 260),
-                switchInCurve: Curves.easeOutCubic,
+                duration: const Duration(milliseconds: 520),
+                reverseDuration: const Duration(milliseconds: 420),
+                switchInCurve: Curves.easeOutQuart,
                 switchOutCurve: Curves.easeInCubic,
+                layoutBuilder: (currentChild, previousChildren) => Stack(
+                  alignment: Alignment.center,
+                  clipBehavior: Clip.none,
+                  children: [
+                    ...previousChildren,
+                    if (currentChild != null) currentChild,
+                  ],
+                ),
                 transitionBuilder: (child, animation) {
-                  final curved = CurvedAnimation(
-                    parent: animation,
-                    curve: Curves.easeOutCubic,
-                    reverseCurve: Curves.easeInCubic,
+                  final isLeaving = animation.status == AnimationStatus.reverse;
+                  final slide = Tween<Offset>(
+                    begin: Offset(
+                      0,
+                      isLeaving ? -_rollDirection.toDouble() * 0.82 : _rollDirection * 0.82,
+                    ),
+                    end: Offset.zero,
+                  ).animate(
+                    CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutQuart,
+                      reverseCurve: Curves.easeInCubic,
+                    ),
                   );
                   return FadeTransition(
-                    opacity: curved,
+                    opacity: animation,
                     child: SlideTransition(
-                      position: Tween<Offset>(
-                        begin: const Offset(0, 0.58),
-                        end: Offset.zero,
-                      ).animate(curved),
-                      child: ScaleTransition(
-                        scale: Tween<double>(begin: 0.94, end: 1).animate(curved),
-                        child: child,
-                      ),
+                      position: slide,
+                      child: child,
                     ),
                   );
                 },
@@ -3295,7 +3336,7 @@ class _FloatingWeatherBar extends StatelessWidget {
         final barSurface = Color.lerp(
           Theme.of(context).colorScheme.surface,
           weatherTint,
-          glass * (isDark ? 0.66 : 0.28),
+          glass * (isDark ? 0.66 : 0.42),
         )!;
 
         return Positioned(
