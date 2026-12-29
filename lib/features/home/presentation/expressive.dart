@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,7 +34,29 @@ ThemeData applyExpressive(ThemeData base) {
     fontFamily: base.textTheme.bodyMedium?.fontFamily ?? 'Google Sans',
   );
 
+  final tones = base.colorScheme;
   return base.copyWith(
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        selectedBackgroundColor: tones.primaryContainer,
+        selectedForegroundColor: tones.onPrimaryContainer,
+      ),
+    ),
+    listTileTheme: ListTileThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    ),
+    menuTheme: MenuThemeData(
+      style: MenuStyle(
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        ),
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    ),
     typography: typography,
     textTheme: expressiveTextTheme,
     iconButtonTheme: IconButtonThemeData(
@@ -61,11 +85,21 @@ class ExpressivePressable extends StatefulWidget {
 }
 
 class _ExpressivePressableState extends State<ExpressivePressable> {
-  Offset? _down;
+  Timer? _timer;
+  Offset? _start;
+  bool _pressed = false;
 
   void _release() {
-    if (_down == null) return;
-    setState(() => _down = null);
+    _timer?.cancel();
+    _timer = null;
+    _start = null;
+    if (_pressed && mounted) setState(() => _pressed = false);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -73,20 +107,27 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
     return Listener(
       onPointerDown: (event) {
-        if (_down == null) setState(() => _down = event.position);
+        _start = event.position;
+        _timer?.cancel();
+        if (reduceMotion) return;
+        _timer = Timer(const Duration(milliseconds: 110), () {
+          if (mounted && _start != null) {
+            setState(() => _pressed = true);
+          }
+        });
       },
       onPointerMove: (event) {
-        final start = _down;
-        if (start != null && (event.position - start).distance > 12) {
+        final start = _start;
+        if (start != null && (event.position - start).distance > 8) {
           _release();
         }
       },
       onPointerUp: (_) => _release(),
       onPointerCancel: (_) => _release(),
       child: AnimatedScale(
-        scale: _down != null && !reduceMotion ? 0.965 : 1,
-        duration: const Duration(milliseconds: 380),
-        curve: const SpringCurve(),
+        scale: _pressed && !reduceMotion ? 0.975 : 1,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
         child: widget.child,
       ),
     );
