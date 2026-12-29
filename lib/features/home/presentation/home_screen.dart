@@ -29,6 +29,198 @@ import 'expressive.dart';
 
 
 
+
+Future<void> _showForecastPopup(
+  BuildContext sourceContext,
+  int weatherCode,
+  Widget content,
+) async {
+  final navigator = Navigator.of(sourceContext);
+  final boundary = sourceContext.findAncestorRenderObjectOfType<RenderRepaintBoundary>();
+  final renderObject = sourceContext.findRenderObject();
+  if (renderObject is! RenderBox || !renderObject.hasSize) return;
+
+  final from = renderObject.localToGlobal(Offset.zero) & renderObject.size;
+  final media = MediaQuery.of(sourceContext);
+  ui.Image? image;
+  try {
+    if (boundary != null && boundary.debugNeedsPaint == false) {
+      image = boundary.toImageSync(pixelRatio: media.devicePixelRatio);
+    }
+  } catch (_) {
+    image = null;
+  }
+
+  final colors = Theme.of(sourceContext).colorScheme;
+  final still = media.disableAnimations;
+  final page = Material(
+    color: colors.surfaceContainerHigh,
+    borderRadius: BorderRadius.circular(32),
+    clipBehavior: Clip.antiAlias,
+    child: SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 28),
+        child: content,
+      ),
+    ),
+  );
+
+  try {
+    await navigator.push<void>(
+      _ContainerRoute(
+        from: from,
+        radius: 28,
+        color: colors.surfaceContainerHigh,
+        image: image,
+        page: page,
+        still: still,
+      ),
+    );
+  } finally {
+    image?.dispose();
+  }
+}
+
+class _OpenSource extends StatefulWidget {
+  const _OpenSource({required this.radius, required this.builder});
+
+  final double radius;
+  final WidgetBuilder builder;
+
+  @override
+  State<_OpenSource> createState() => _OpenSourceState();
+}
+
+class _OpenSourceState extends State<_OpenSource> {
+  final GlobalKey _boundaryKey = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+        key: _boundaryKey,
+        child: Builder(builder: widget.builder),
+      );
+}
+
+class _ContainerRoute extends PopupRoute<void> {
+  _ContainerRoute({
+    required this.from,
+    required this.radius,
+    required this.color,
+    required this.image,
+    required this.page,
+    required this.still,
+  });
+
+  final Rect from;
+  final double radius;
+  final Color color;
+  final ui.Image? image;
+  final Widget page;
+  final bool still;
+
+  static const double _endRadius = 32;
+
+  @override
+  Color get barrierColor => const Color(0x73000000);
+  @override
+  bool get barrierDismissible => true;
+  @override
+  String get barrierLabel => 'Close forecast details';
+  @override
+  Duration get transitionDuration =>
+      still ? Duration.zero : const Duration(milliseconds: 280);
+  @override
+  Duration get reverseTransitionDuration =>
+      still ? Duration.zero : const Duration(milliseconds: 220);
+
+  @override
+  Animation<double> createAnimation() => CurvedAnimation(
+        parent: super.createAnimation(),
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) =>
+      MediaQuery.removePadding(
+        context: context,
+        removeTop: true,
+        removeBottom: true,
+        child: RepaintBoundary(child: page),
+      );
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final insets = MediaQuery.paddingOf(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final screen = constraints.biggest;
+        final to = Rect.fromLTRB(
+          8,
+          insets.top + 8,
+          screen.width - 8,
+          screen.height - insets.bottom - 8,
+        );
+        return AnimatedBuilder(
+          animation: animation,
+          child: child,
+          builder: (context, child) {
+            final t = animation.value.clamp(0.0, 1.0).toDouble();
+            final content = const Interval(0.0, 0.5).transform(t);
+            return Stack(
+              children: [
+                Positioned.fromRect(
+                  rect: Rect.lerp(from, to, t)!,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(
+                      ui.lerpDouble(radius, _endRadius, t)!,
+                    ),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ColoredBox(
+                          color: color.withValues(
+                            alpha: const Interval(0.0, 0.15).transform(t),
+                          ),
+                        ),
+                        if (image != null && content < 1)
+                          Align(
+                            alignment: Alignment.topCenter,
+                            child: SizedBox.fromSize(
+                              size: from.size,
+                              child: RawImage(image: image, fit: BoxFit.fill),
+                            ),
+                          ),
+                        OverflowBox(
+                          alignment: Alignment.topCenter,
+                          minWidth: to.width,
+                          maxWidth: to.width,
+                          minHeight: to.height,
+                          maxHeight: to.height,
+                          child: Opacity(opacity: content, child: child),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
 Future<WeatherLocation> _resolveDeviceLocation() async {
   // Coordinates are the essential result. Address lookup is best-effort so
   // a geocoding outage cannot prevent weather from loading for this position.
