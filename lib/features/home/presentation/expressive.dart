@@ -70,7 +70,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
     return Listener(
       onPointerDown: (event) {
         if (_down == null) setState(() => _down = event.position);
