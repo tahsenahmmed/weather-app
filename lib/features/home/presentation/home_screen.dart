@@ -4181,22 +4181,13 @@ class _OpenSource extends StatefulWidget {
 }
 
 class _OpenSourceState extends State<_OpenSource> {
-  // A stable identity connects this exact card to its expanded destination.
-  // Flutter moves one Hero flight between the two layouts instead of
-  // crossfading a captured bitmap over a separately rendered page.
-  final Object _heroTag = Object();
   bool _opening = false;
 
   @override
   Widget build(BuildContext context) => ExpressivePressable(
-        child: Hero(
-          tag: _heroTag,
-          createRectTween: (begin, end) =>
-              MaterialRectArcTween(begin: begin, end: end),
-          child: Material(
-            type: MaterialType.transparency,
-            child: Builder(builder: widget.builder),
-          ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Builder(builder: widget.builder),
         ),
       );
 }
@@ -4210,6 +4201,21 @@ Future<void> _showForecastPopup(
   if (source == null || !source.mounted || source._opening) return;
 
   final navigator = Navigator.of(context, rootNavigator: true);
+  final overlay = navigator.overlay;
+  final sourceBox = source.context.findRenderObject();
+  final overlayObject = overlay?.context.findRenderObject();
+  if (sourceBox is! RenderBox ||
+      overlayObject is! RenderBox ||
+      !sourceBox.hasSize ||
+      !overlayObject.hasSize) {
+    return;
+  }
+
+  final sourceOrigin = sourceBox.localToGlobal(Offset.zero);
+  final overlayOrigin = overlayObject.localToGlobal(Offset.zero);
+  final from = (sourceOrigin - overlayOrigin) & sourceBox.size;
+  if (!from.overlaps(Offset.zero & overlayObject.size)) return;
+
   source._opening = true;
   final reduceMotion = MediaQuery.of(context).disableAnimations;
   final baseTheme = Theme.of(context);
@@ -4240,56 +4246,51 @@ Future<void> _showForecastPopup(
   );
   final colors = roundedTheme.colorScheme;
 
-  final page = Hero(
-    tag: source._heroTag,
-    createRectTween: (begin, end) =>
-        MaterialRectArcTween(begin: begin, end: end),
-    child: Theme(
-      data: roundedTheme,
-      child: Material(
-        color: colors.surfaceContainerHigh,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color.alphaBlend(
-                  colors.primary.withValues(alpha: 0.16),
-                  colors.surfaceContainerHigh,
-                ),
+  final page = Theme(
+    data: roundedTheme,
+    child: Material(
+      color: colors.surfaceContainerHigh,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.alphaBlend(
+                colors.primary.withValues(alpha: 0.16),
                 colors.surfaceContainerHigh,
-                colors.surfaceContainerLow,
-              ],
-              stops: const [0, 0.38, 1],
-            ),
+              ),
+              colors.surfaceContainerHigh,
+              colors.surfaceContainerLow,
+            ],
+            stops: const [0, 0.38, 1],
           ),
-          child: SafeArea(
-            child: Column(
-              children: [
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 8, right: 18),
-                    child: IconButton.filledTonal(
-                      tooltip: 'Close forecast details',
-                      onPressed: navigator.pop,
-                      icon: Icon(
-                        Icons.close_rounded,
-                        color: colors.onSurfaceVariant,
-                      ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8, right: 18),
+                  child: IconButton.filledTonal(
+                    tooltip: 'Close forecast details',
+                    onPressed: navigator.pop,
+                    icon: Icon(
+                      Icons.close_rounded,
+                      color: colors.onSurfaceVariant,
                     ),
                   ),
                 ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),
-                    child: content,
-                  ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),
+                  child: content,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -4308,12 +4309,57 @@ Future<void> _showForecastPopup(
         ? Duration.zero
         : const Duration(milliseconds: 520),
     pageBuilder: (_, __, ___) => page,
-    // The Hero owns the card-to-page movement. Only the route barrier fades;
-    // no second page transform or screenshot crossfade competes with it.
-    transitionsBuilder: (_, animation, __, child) => FadeTransition(
-      opacity: animation,
-      child: child,
-    ),
+    transitionsBuilder: (_, animation, __, child) {
+      if (reduceMotion) return child;
+      return LayoutBuilder(
+        builder: (layoutContext, constraints) {
+          final size = constraints.biggest;
+          final fullRect = Offset.zero & size;
+          return AnimatedBuilder(
+            animation: animation,
+            child: child,
+            builder: (context, detailPage) {
+              // One eased progress drives geometry, clipping, and content.
+              // The live page is revealed inside the expanding container;
+              // no synchronous screenshot or second visual layer is needed.
+              final t = Curves.easeInOutCubic.transform(
+                animation.value.clamp(0.0, 1.0),
+              );
+              final contentT = Curves.easeInOutCubic.transform(
+                ((t - 0.04) / 0.62).clamp(0.0, 1.0),
+              );
+              final rect = Rect.lerp(from, fullRect, t)!;
+              return Positioned.fromRect(
+                rect: rect,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(
+                    source.widget.radius * (1 - t),
+                  ),
+                  child: ColoredBox(
+                    color: colors.surfaceContainerHigh,
+                    child: OverflowBox(
+                      alignment: Alignment.topLeft,
+                      minWidth: size.width,
+                      maxWidth: size.width,
+                      minHeight: size.height,
+                      maxHeight: size.height,
+                      child: SizedBox(
+                        width: size.width,
+                        height: size.height,
+                        child: Opacity(
+                          opacity: contentT,
+                          child: RepaintBoundary(child: detailPage),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      );
+    },
   );
 
   try {
