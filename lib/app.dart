@@ -6,6 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'features/home/presentation/home_screen.dart';
 import 'features/weather/application/weather_providers.dart';
 
+class _ElasticScrollBehavior extends MaterialScrollBehavior {
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      BouncingScrollPhysics(parent: super.getScrollPhysics(context));
+}
+
 class WeatherApp extends ConsumerWidget {
   const WeatherApp({super.key});
 
@@ -269,9 +275,12 @@ class WeatherApp extends ConsumerWidget {
       themeMode: themeMode,
       theme: _buildTheme(Brightness.light),
       darkTheme: _buildTheme(Brightness.dark),
-      builder: (context, child) => TemperatureUnitScope(
-        unit: temperatureUnit,
-        child: child ?? const SizedBox.shrink(),
+      builder: (context, child) => ScrollConfiguration(
+        behavior: _ElasticScrollBehavior(),
+        child: TemperatureUnitScope(
+          unit: temperatureUnit,
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
       home: const HomeScreen(),
     );
