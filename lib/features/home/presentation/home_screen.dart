@@ -17,6 +17,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../core/animation/weather_animation_resources.dart';
+
 import '../../weather/data/weather_location.dart';
 import '../../weather/data/geocoding_service.dart';
 
@@ -836,7 +838,7 @@ class _EntranceMotionState extends State<_EntranceMotion>
         const beginScale = 0.975;
         final motion = CurvedAnimation(
           parent: _controller,
-          curve: Curves.easeOutBack,
+          curve: Curves.easeOutCubic,
         );
 
         return FadeTransition(
@@ -3524,19 +3526,20 @@ class _WeatherScene extends StatefulWidget {
 class _WeatherSceneState extends State<_WeatherScene>
     with SingleTickerProviderStateMixin {
   late final RainParticleBridge _rainBridge = RainParticleBridge();
-  late final Future<ui.FragmentProgram> _rainProgram =
-      ui.FragmentProgram.fromAsset('shaders/rain.frag');
   ui.FragmentShader? _rainShader;
 
   @override
   void initState() {
     super.initState();
-    _rainProgram.then((program) {
-      if (!mounted) return;
-      setState(() => _rainShader = program.fragmentShader());
-    }, onError: (_) {
-      // Keep the Rust/Dart particle renderer as a safe fallback.
-    });
+    final preloadedProgram = preloadedWeatherShaderProgram;
+    if (preloadedProgram != null) {
+      _rainShader = preloadedProgram.fragmentShader();
+    } else {
+      preloadWeatherShader().then((program) {
+        if (!mounted || program == null) return;
+        setState(() => _rainShader = program.fragmentShader());
+      });
+    }
   }
 
   late final AnimationController _controller = AnimationController(
