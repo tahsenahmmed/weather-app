@@ -343,10 +343,23 @@ class _WeatherBackdrop extends StatelessWidget {
             child: RepaintBoundary(
               child: AnimatedBuilder(
                 animation: scrollProgress,
-                builder: (context, scene) => Transform.translate(
-                  offset: Offset(0, -scrollProgress.value * 30),
-                  child: scene,
-                ),
+                builder: (context, scene) {
+                  final rawProgress = scrollProgress.value;
+                  // During a hard pull-down, keep the weather artwork attached
+                  // to the floating temperature hero instead of leaving it
+                  // visually behind. Normal upward scrolling retains its
+                  // subtle parallax movement.
+                  final pull = (-rawProgress * 250).clamp(0.0, 85.0).toDouble();
+                  final offsetY = rawProgress < 0 ? pull : -rawProgress * 30;
+                  return Transform.translate(
+                    offset: Offset(0, offsetY),
+                    child: Transform.scale(
+                      scale: 1 + pull * 0.00018,
+                      alignment: Alignment.topCenter,
+                      child: scene,
+                    ),
+                  );
+                },
                 child: _WeatherScene(
                   weatherCode: weatherCode,
                   isDay: isDay,
@@ -383,7 +396,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // Keep negative overscroll in the same signal so the floating hero can
     // follow a hard pull, while its morph calculations continue to clamp the
     // collapse fraction to 0..1.
-    final progress = (_scrollController.offset / 340).clamp(-0.25, 1.0);
+    final progress = (_scrollController.offset / 340).clamp(-0.34, 1.0);
     if ((_heroCollapse.value - progress).abs() > 0.001) {
       _heroCollapse.value = progress;
     }
@@ -2964,7 +2977,7 @@ class _FloatingWeatherBar extends StatelessWidget {
           math.min(screenWidth - 88, 240),
           settle,
         )!;
-        final pullFollow = (-rawProgress * 260).clamp(0.0, 65.0);
+        final pullFollow = (-rawProgress * 250).clamp(0.0, 85.0);
         final top =
             ui.lerpDouble(statusTop + 89, statusTop + 8, settle)! + pullFollow;
         final height = ui.lerpDouble(210, 46, settle)!;
