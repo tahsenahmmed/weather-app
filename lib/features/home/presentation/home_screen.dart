@@ -8,7 +8,6 @@ import '../data/rain_particle_bridge_stub.dart'
     if (dart.library.io) '../data/rain_particle_bridge_native.dart';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
-import 'package:flutter/rendering.dart' show RenderBox, RenderRepaintBoundary;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
