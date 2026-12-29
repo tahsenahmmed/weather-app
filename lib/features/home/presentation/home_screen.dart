@@ -25,7 +25,7 @@ import '../../weather/data/geocoding_service.dart';
 import '../../weather/application/weather_providers.dart';
 import '../../weather/data/weather_models.dart';
 import '../../radar/presentation/radar_screen.dart';
-import '../../../core/widgets/pixel_loading_indicator.dart';
+import 'expressive.dart';
 
 
 
@@ -259,12 +259,14 @@ ThemeData _weatherReactiveTheme(
       shadowColor: palette.deep.withValues(alpha: dark ? 0.48 : 0.10),
     ),
     iconButtonTheme: IconButtonThemeData(
+      variant: StyleVariant.material3Expressive,
       style: IconButton.styleFrom(
         foregroundColor: controlInk,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
+      variant: StyleVariant.material3Expressive,
       style: FilledButton.styleFrom(
         backgroundColor: palette.primary,
         foregroundColor: dark ? const Color(0xFF101522) : palette.deep,
@@ -272,15 +274,16 @@ ThemeData _weatherReactiveTheme(
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
+      variant: StyleVariant.material3Expressive,
       style: OutlinedButton.styleFrom(
-        foregroundColor: palette.primary,
+        foregroundColor: controlInk,
         side: BorderSide(color: controlInk.withValues(alpha: 0.58)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: palette.primary,
+        foregroundColor: controlInk,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     ),
@@ -635,8 +638,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       parent: AlwaysScrollableScrollPhysics(),
                     ),
                     slivers: [
-                      CupertinoSliverRefreshControl(
-                        onRefresh: () => ref.refresh(weatherProvider.future),
+                      ExpressiveRefresh(
+                        onRefresh: () async {
+                          await ref.refresh(weatherProvider.future);
+                        },
                       ),
                       SliverToBoxAdapter(
                         child: _CurrentWeatherHero(
@@ -785,7 +790,7 @@ class _WeatherInitialLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Center(
-      child: PixelLoadingIndicator(size: 34),
+      child: LoadingIndicator(semanticsLabel: 'Loading weather'),
     );
   }
 }
@@ -814,7 +819,7 @@ class _EntranceMotionState extends State<_EntranceMotion>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 350),
+      duration: const Duration(milliseconds: 500),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -842,25 +847,27 @@ class _EntranceMotionState extends State<_EntranceMotion>
       builder: (context, _) {
         // Keep entrance motion consistent across cards: a restrained rise
         // and fade avoids the alternating sideways movement that felt abrupt.
-        const beginOffset = Offset(0, 0.045);
-        const beginScale = 0.975;
         final motion = CurvedAnimation(
           parent: _controller,
           curve: Curves.easeOutCubic,
+        );
+        final spring = CurvedAnimation(
+          parent: _controller,
+          curve: const SpringCurve(),
         );
 
         return FadeTransition(
           opacity: motion,
           child: SlideTransition(
             position: Tween<Offset>(
-              begin: beginOffset,
+              begin: const Offset(0, 0.08),
               end: Offset.zero,
-            ).animate(motion),
+            ).animate(spring),
             child: ScaleTransition(
               scale: Tween<double>(
-                begin: beginScale,
+                begin: 0.95,
                 end: 1,
-              ).animate(motion),
+              ).animate(spring),
               child: widget.child,
             ),
           ),
@@ -1250,7 +1257,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                       width: 16,
                                       height: 16,
                                       child: Center(
-                                        child: PixelLoadingIndicator(size: 16, pixelSize: 2.2),
+                                        child: LoadingIndicator(semanticsLabel: 'Locating'),
                                       ),
                                     )
                                   : Icon(
@@ -1291,7 +1298,18 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.location_on_rounded, size: 15, color: locationInk),
+                            _isLocating
+                                ? const SizedBox.square(
+                                    dimension: 18,
+                                    child: LoadingIndicator(
+                                      semanticsLabel: 'Locating',
+                                    ),
+                                  )
+                                : Icon(
+                                    Icons.location_on_rounded,
+                                    size: 15,
+                                    color: locationInk,
+                                  ),
                             const SizedBox(width: 5),
                             Flexible(
                               child: _LocationNameLabel(
@@ -1712,7 +1730,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                       key: ValueKey('city-search-loading'),
                       width: double.infinity,
                       height: 72,
-                      child: Center(child: PixelLoadingIndicator(size: 30)),
+                      child: Center(child: LoadingIndicator(semanticsLabel: 'Searching locations')),
                     )
                   : _error != null
                       ? SizedBox(
@@ -2429,7 +2447,10 @@ class _WeatherAlertStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final upcoming = items.where((item) => item.time.isAfter(current.time)).take(6);
+    final upcoming = items
+        .where((item) => item.time.isAfter(current.time))
+        .take(6)
+        .toList(growable: false);
     final next = upcoming.isNotEmpty
         ? upcoming.first
         : (items.isNotEmpty ? items.first : null);
@@ -2445,18 +2466,32 @@ class _WeatherAlertStrip extends StatelessWidget {
       (highest, item) => math.max(highest, item.precipitationProbability),
     );
     final isStorm = current.weatherCode >= 95;
-    final isWetNow = current.weatherCode >= 51 &&
-        current.weatherCode <= 67 ||
-        current.weatherCode >= 80 && current.weatherCode <= 82;
+    final isSnowCode = (int code) =>
+        (code >= 71 && code <= 77) || code == 85 || code == 86;
+    final isSnowNow = isSnowCode(current.weatherCode);
+    final snowLikely = upcoming.any(
+      (item) =>
+          isSnowCode(item.weatherCode) &&
+          item.precipitationProbability >= 30,
+    );
+    final isWetNow = (current.weatherCode >= 51 &&
+            current.weatherCode <= 67) ||
+        (current.weatherCode >= 80 && current.weatherCode <= 82);
     final message = isStorm
         ? 'Thunderstorm conditions are active.'
-        : isWetNow
-            ? 'Wet conditions are being reported now.'
-            : laterMax >= 60
-                ? 'Rain is likely within the next few hours.'
-                : laterMax >= 30
-                    ? 'A chance of showers is developing.'
-                    : 'No significant rain is expected soon.';
+        : isSnowNow
+            ? 'Snow is being reported now.'
+            : isWetNow
+                ? 'Wet conditions are being reported now.'
+                : snowLikely
+                    ? laterMax >= 60
+                        ? 'Snow is likely within the next few hours.'
+                        : 'Snow may develop within the next few hours.'
+                    : laterMax >= 60
+                        ? 'Rain is likely within the next few hours.'
+                        : laterMax >= 30
+                            ? 'A chance of showers is developing.'
+                            : 'No significant precipitation is expected soon.';
     final tint = isStorm || laterMax >= 60
         ? const Color(0xFFE6A34A)
         : const Color(0xFF55A8FF);
@@ -2928,7 +2963,7 @@ class _AirPollutionDetails extends StatelessWidget {
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(22, 8, 22, 30),
+        padding: const EdgeInsets.fromLTRB(0, 8, 0, 30),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -3598,7 +3633,7 @@ class _WeatherSceneState extends State<_WeatherScene>
 
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 8),
+    duration: const Duration(seconds: 40),
   );
 
   @override
@@ -3629,7 +3664,8 @@ class _WeatherSceneState extends State<_WeatherScene>
         animation: _controller,
         builder: (context, _) => CustomPaint(
           painter: _WeatherScenePainter(
-            progress: _controller.value,
+            progress: (_controller.value * 5) % 1.0,
+            slow: _controller.value,
             rainBridge: _rainBridge,
             rainShader: _rainShader,
             weatherCode: widget.weatherCode,
@@ -3646,6 +3682,7 @@ class _WeatherSceneState extends State<_WeatherScene>
 class _WeatherScenePainter extends CustomPainter {
   const _WeatherScenePainter({
     required this.progress,
+    required this.slow,
     this.rainBridge,
     this.rainShader,
     required this.weatherCode,
@@ -3655,6 +3692,7 @@ class _WeatherScenePainter extends CustomPainter {
   });
 
   final double progress;
+  final double slow;
   final RainParticleBridge? rainBridge;
   final ui.FragmentShader? rainShader;
   final int weatherCode;
@@ -4000,7 +4038,7 @@ class _WeatherScenePainter extends CustomPainter {
     if (cloudy) {
       paint.color = Colors.white.withValues(alpha: isDay ? 0.075 : 0.045);
       for (var i = 0; i < 3; i++) {
-        final phase = (progress * (0.20 + i * 0.035) + i * 0.37) % 1.0;
+        final phase = (slow * (i == 1 ? 2 : 1) + i * 0.37) % 1.0;
         final cloudCenter = Offset(
           -105 + phase * (size.width + 210),
           size.height * (0.12 + i * 0.105),
@@ -4034,7 +4072,7 @@ class _WeatherScenePainter extends CustomPainter {
           .withValues(alpha: 0.28);
     for (var i = 0; i < 48; i++) {
       final x0 = random.nextDouble() * size.width;
-      final phase = (progress * (snow ? 0.22 : drizzle ? 0.72 : 1.0) +
+      final phase = (slow * (snow ? 1 : drizzle ? 4 : 5) +
               random.nextDouble()) %
           1.0;
       final y = phase * (size.height + 48) - 24;
@@ -4191,7 +4229,9 @@ class _OpenSourceState extends State<_OpenSource> {
         maintainState: true,
         child: RepaintBoundary(
           key: _boundaryKey,
-          child: Builder(builder: widget.builder),
+          child: ExpressivePressable(
+            child: Builder(builder: widget.builder),
+          ),
         ),
       );
 }
