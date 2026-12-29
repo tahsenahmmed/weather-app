@@ -3056,6 +3056,12 @@ class _FloatingWeatherBar extends StatelessWidget {
         final blur = Curves.easeInOutQuart.transform(
           ((rawProgress - 0.24) / 0.76).clamp(0.0, 1.0).toDouble(),
         );
+        final weatherTint = isDark ? palette.deep : palette.primary;
+        final barSurface = Color.lerp(
+          Theme.of(context).colorScheme.surface,
+          weatherTint,
+          glass * (isDark ? 0.66 : 0.28),
+        )!;
 
         return Positioned(
           top: top,
@@ -3171,6 +3177,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                             'wght',
                                             ui.lerpDouble(300, 680, settle)!,
                                           ),
+                                          const FontVariation('ROND', 100),
                                         ],
                                       ),
                                     ),
