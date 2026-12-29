@@ -3232,29 +3232,27 @@ class _RollingTemperatureTextState extends State<_RollingTemperatureText> {
                     if (currentChild != null) currentChild,
                   ],
                 ),
-                transitionBuilder: (child, animation) {
-                  final isLeaving = animation.status == AnimationStatus.reverse;
-                  final slide = Tween<Offset>(
-                    begin: Offset(
-                      0,
-                      isLeaving ? -_rollDirection.toDouble() * 0.82 : _rollDirection * 0.82,
-                    ),
-                    end: Offset.zero,
-                  ).animate(
-                    CurvedAnimation(
-                      parent: animation,
-                      curve: Curves.easeOutQuart,
-                      reverseCurve: Curves.easeInCubic,
-                    ),
-                  );
-                  return FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(
-                      position: slide,
-                      child: child,
-                    ),
-                  );
-                },
+                transitionBuilder: (child, animation) => AnimatedBuilder(
+                  animation: animation,
+                  child: child,
+                  builder: (context, child) {
+                    final leaving = animation.status == AnimationStatus.reverse;
+                    final progress = Curves.easeOutQuart.transform(
+                      animation.value.clamp(0.0, 1.0),
+                    );
+                    final distance = (1 - progress) * 0.82;
+                    final verticalOffset = leaving
+                        ? -_rollDirection * distance
+                        : _rollDirection * distance;
+                    return Opacity(
+                      opacity: animation.value.clamp(0.0, 1.0),
+                      child: FractionalTranslation(
+                        translation: Offset(0, verticalOffset),
+                        child: child,
+                      ),
+                    );
+                  },
+                ),
                 child: Text(
                   glyphs[index],
                   key: ValueKey(glyphs[index]),
