@@ -445,6 +445,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _refresh() async {
     if (_refreshing) return;
     setState(() => _refreshing = true);
+    _keepStale = true;
     try {
       await ref.refresh(weatherProvider.future).then<void>((_) {});
       _keepStale = false;
@@ -648,7 +649,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         delay: const Duration(milliseconds: 95),
                         child: _WeatherConditionsCard(
                           current: snapshot.current,
-                          nextHour: hourly.length > 1 ? hourly.elementAtOrNull(1) : null,
+                          nextHour: hourly.length > 1 ? hourly[1] : null,
                         ),
                       ),
                       const SizedBox(height: 8),
