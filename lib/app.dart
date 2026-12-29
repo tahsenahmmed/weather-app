@@ -248,11 +248,11 @@ class WeatherApp extends ConsumerWidget {
             bodySmall: (dark
                     ? Typography.material2021().white.bodySmall
                     : Typography.material2021().black.bodySmall)
-                ?.copyWith(fontWeight: FontWeight.w600),
+                ?.copyWith(fontWeight: FontWeight.w500),
             titleSmall: (dark
                     ? Typography.material2021().white.titleSmall
                     : Typography.material2021().black.titleSmall)
-                ?.copyWith(fontWeight: FontWeight.w700),
+                ?.copyWith(fontWeight: FontWeight.w600),
             labelMedium: (dark
                     ? Typography.material2021().white.labelMedium
                     : Typography.material2021().black.labelMedium)
