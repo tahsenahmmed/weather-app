@@ -3252,6 +3252,20 @@ class _WeatherScene extends StatefulWidget {
 class _WeatherSceneState extends State<_WeatherScene>
     with SingleTickerProviderStateMixin {
   late final RainParticleBridge _rainBridge = RainParticleBridge();
+  late final Future<ui.FragmentProgram> _rainProgram =
+      ui.FragmentProgram.fromAsset('shaders/rain.frag');
+  ui.FragmentShader? _rainShader;
+
+  @override
+  void initState() {
+    super.initState();
+    _rainProgram.then((program) {
+      if (!mounted) return;
+      setState(() => _rainShader = program.fragmentShader());
+    }, onError: (_) {
+      // Keep the Rust/Dart particle renderer as a safe fallback.
+    });
+  }
 
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -3274,6 +3288,7 @@ class _WeatherSceneState extends State<_WeatherScene>
   @override
   void dispose() {
     _controller.dispose();
+    _rainShader?.dispose();
     _rainBridge.dispose();
     super.dispose();
   }
@@ -3287,6 +3302,7 @@ class _WeatherSceneState extends State<_WeatherScene>
           painter: _WeatherScenePainter(
             progress: _controller.value,
             rainBridge: _rainBridge,
+            rainShader: _rainShader,
             weatherCode: widget.weatherCode,
             isDay: widget.isDay,
             windSpeed: widget.windSpeed,
@@ -3302,6 +3318,7 @@ class _WeatherScenePainter extends CustomPainter {
   const _WeatherScenePainter({
     required this.progress,
     this.rainBridge,
+    this.rainShader,
     required this.weatherCode,
     required this.isDay,
     required this.windSpeed,
@@ -3310,6 +3327,7 @@ class _WeatherScenePainter extends CustomPainter {
 
   final double progress;
   final RainParticleBridge? rainBridge;
+  final ui.FragmentShader? rainShader;
   final int weatherCode;
   final bool isDay;
   final double windSpeed;
@@ -3332,6 +3350,7 @@ class _WeatherScenePainter extends CustomPainter {
 
     // Add subtle full-scene movement behind the main weather illustration.
     _paintAmbient(canvas, size);
+    final shaderRain = _paintShaderRain(canvas, size);
 
     // One coherent weather illustration: never tile or scatter duplicate
     // suns, moons, or clouds across the background.
@@ -3511,12 +3530,12 @@ class _WeatherScenePainter extends CustomPainter {
     }
 
     if (isSnow || isRain || isDrizzle || isStorm) {
-      final count = isSnow ? 28 : isDrizzle ? 24 : 30;
+      final count = shaderRain ? 0 : isSnow ? 28 : isDrizzle ? 24 : 30;
       final nearSpeed = isSnow ? 3 : isDrizzle ? 18 : 30;
       final farSpeed = isSnow ? 2 : isDrizzle ? 12 : 20;
       // Android computes the rain streak positions in Rust in one FFI batch.
       // Snow and unsupported platforms retain the original Dart implementation.
-      final rustParticles = isSnow
+      final rustParticles = isSnow || shaderRain
           ? null
           : rainBridge?.compute(
               progress: progress,
@@ -3604,6 +3623,40 @@ class _WeatherScenePainter extends CustomPainter {
     }
   }
 
+  bool _paintShaderRain(Canvas canvas, Size size) {
+    final code = weatherCode;
+    final drizzle = code >= 51 && code <= 57;
+    final wet = drizzle ||
+        (code >= 61 && code <= 67) ||
+        (code >= 80 && code <= 82) ||
+        (code >= 95 && code <= 99);
+    final shader = rainShader;
+    if (shader == null || !wet) return false;
+
+    final heavy = code == 65 || code == 67 || code == 82 || code >= 95;
+    final wind = -math.sin(windDirection * math.pi / 180) *
+        (windSpeed / 60).clamp(0.0, 1.0);
+    final color = isDay
+        ? const Color(0xFF3F6C99)
+        : const Color(0xFFCFE2FF);
+    final values = <double>[
+      size.width,
+      size.height,
+      progress,
+      wind * 0.35,
+      drizzle ? 0.35 : heavy ? 0.9 : 0.6,
+      color.r,
+      color.g,
+      color.b,
+      drizzle ? 0.45 : 0.65,
+    ];
+    for (var i = 0; i < values.length; i++) {
+      shader.setFloat(i, values[i]);
+    }
+    canvas.drawRect(Offset.zero & size, Paint()..shader = shader);
+    return true;
+  }
+
   void _paintAmbient(Canvas canvas, Size size) {
     final code = weatherCode;
     final snow = (code >= 71 && code <= 77) || code == 85 || code == 86;
@@ -3642,7 +3695,7 @@ class _WeatherScenePainter extends CustomPainter {
       }
     }
 
-    if ((!rain && !snow) || fog) return;
+    if ((!rain && !snow) || fog || (rain && rainShader != null)) return;
     final random = math.Random(11);
     final wind = -math.sin(windDirection * math.pi / 180) *
         (windSpeed / 60).clamp(0.0, 1.0);
@@ -3690,7 +3743,8 @@ class _WeatherScenePainter extends CustomPainter {
       oldDelegate.weatherCode != weatherCode ||
       oldDelegate.isDay != isDay ||
       oldDelegate.windSpeed != windSpeed ||
-      oldDelegate.windDirection != windDirection;
+      oldDelegate.windDirection != windDirection ||
+      oldDelegate.rainShader != rainShader;
 }
 
 String _skeuomorphicWeatherSlug(int code, {required bool isDay}) {
