@@ -28,16 +28,27 @@ import '../../radar/presentation/radar_screen.dart';
 
 
 Future<WeatherLocation> _resolveDeviceLocation() async {
+  // Coordinates are the essential result. Address lookup is best-effort so
+  // a geocoding outage cannot prevent weather from loading for this position.
   final position = await Geolocator.getCurrentPosition(
     locationSettings: const LocationSettings(
-      accuracy: LocationAccuracy.medium,
-      timeLimit: Duration(seconds: 15),
+      accuracy: LocationAccuracy.high,
+      timeLimit: Duration(seconds: 20),
     ),
   );
-  return GeocodingService().reverseGeocode(
-    latitude: position.latitude,
-    longitude: position.longitude,
-  );
+  try {
+    return await GeocodingService().reverseGeocode(
+      latitude: position.latitude,
+      longitude: position.longitude,
+    );
+  } catch (_) {
+    return WeatherLocation(
+      name: 'Current location',
+      country: '',
+      latitude: position.latitude,
+      longitude: position.longitude,
+    );
+  }
 }
 
 class _WeatherPalette {
