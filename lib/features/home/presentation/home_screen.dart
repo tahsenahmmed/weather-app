@@ -8,6 +8,7 @@ import '../data/rain_particle_bridge_stub.dart'
     if (dart.library.io) '../data/rain_particle_bridge_native.dart';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/rendering.dart' show RenderBox, RenderRepaintBoundary;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -4247,15 +4248,32 @@ class _OpenSourceState extends State<_OpenSource> {
     setState(() => _hidden = value);
   }
 
+  ui.Image? _capture() {
+    try {
+      final renderObject = _boundaryKey.currentContext?.findRenderObject();
+      if (renderObject is! RenderRepaintBoundary ||
+          !renderObject.hasSize ||
+          renderObject.debugNeedsPaint) {
+        return null;
+      }
+      return renderObject.toImageSync(
+        pixelRatio: MediaQuery.devicePixelRatioOf(context),
+      );
+    } catch (_) {
+      // The route still opens normally if a snapshot cannot be captured.
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Visibility(
         visible: !_hidden,
         maintainSize: true,
         maintainAnimation: true,
         maintainState: true,
-        child: RepaintBoundary(
-          key: _boundaryKey,
-          child: ExpressivePressable(
+        child: ExpressivePressable(
+          child: RepaintBoundary(
+            key: _boundaryKey,
             child: Builder(builder: widget.builder),
           ),
         ),
@@ -4275,29 +4293,103 @@ Future<void> _showForecastPopup(
     return;
   }
 
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final overlay = navigator.overlay;
+  final sourceBox = source.context.findRenderObject();
+  final overlayObject = overlay?.context.findRenderObject();
+  if (sourceBox is! RenderBox ||
+      overlayObject is! RenderBox ||
+      !sourceBox.hasSize ||
+      !overlayObject.hasSize) {
+    return;
+  }
+
+  final sourceOrigin = sourceBox.localToGlobal(Offset.zero);
+  final overlayOrigin = overlayObject.localToGlobal(Offset.zero);
+  final from = (sourceOrigin - overlayOrigin) & sourceBox.size;
+  if (!from.overlaps(Offset.zero & overlayObject.size)) return;
+
   source._opening = true;
+  final image = source._capture();
   final reduceMotion = MediaQuery.of(context).disableAnimations;
   final baseTheme = Theme.of(context);
-  final roundedTextTheme = baseTheme.textTheme
-      .apply(fontFamily: GoogleFonts.getFont('Google Sans').fontFamily)
-      .copyWith(
-        displayLarge: baseTheme.textTheme.displayLarge?.copyWith(fontWeight: FontWeight.w700),
-        displayMedium: baseTheme.textTheme.displayMedium?.copyWith(fontWeight: FontWeight.w700),
-        displaySmall: baseTheme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w700),
-        headlineLarge: baseTheme.textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w700),
-        headlineMedium: baseTheme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
-        headlineSmall: baseTheme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-        titleLarge: baseTheme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-        titleMedium: baseTheme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-        titleSmall: baseTheme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-        bodyLarge: baseTheme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-        bodyMedium: baseTheme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-        bodySmall: baseTheme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
-        labelLarge: baseTheme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-        labelMedium: baseTheme.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
-        labelSmall: baseTheme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
-      );
-  final roundedTheme = baseTheme.copyWith(textTheme: roundedTextTheme);
+  final text = baseTheme.textTheme
+      .apply(fontFamily: GoogleFonts.getFont('Google Sans').fontFamily);
+  TextStyle? bold(TextStyle? style) =>
+      style?.copyWith(fontWeight: FontWeight.w700);
+  TextStyle? semi(TextStyle? style) =>
+      style?.copyWith(fontWeight: FontWeight.w600);
+  final roundedTheme = baseTheme.copyWith(
+    textTheme: text.copyWith(
+      displayLarge: bold(text.displayLarge),
+      displayMedium: bold(text.displayMedium),
+      displaySmall: bold(text.displaySmall),
+      headlineLarge: bold(text.headlineLarge),
+      headlineMedium: bold(text.headlineMedium),
+      headlineSmall: bold(text.headlineSmall),
+      titleLarge: bold(text.titleLarge),
+      titleMedium: bold(text.titleMedium),
+      titleSmall: bold(text.titleSmall),
+      bodyLarge: semi(text.bodyLarge),
+      bodyMedium: semi(text.bodyMedium),
+      bodySmall: semi(text.bodySmall),
+      labelLarge: bold(text.labelLarge),
+      labelMedium: bold(text.labelMedium),
+      labelSmall: bold(text.labelSmall),
+    ),
+  );
+  final colors = roundedTheme.colorScheme;
+
+  final page = Theme(
+    data: roundedTheme,
+    child: Material(
+      color: colors.surfaceContainerHigh,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.alphaBlend(
+                colors.primary.withValues(alpha: 0.16),
+                colors.surfaceContainerHigh,
+              ),
+              colors.surfaceContainerHigh,
+              colors.surfaceContainerLow,
+            ],
+            stops: const [0, 0.38, 1],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8, right: 18),
+                  child: IconButton.filledTonal(
+                    tooltip: 'Close forecast details',
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: Icon(
+                      Icons.close_rounded,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),
+                  child: content,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 
   final route = PageRouteBuilder<void>(
     opaque: false,
@@ -4306,100 +4398,96 @@ Future<void> _showForecastPopup(
     barrierColor: Colors.black.withValues(alpha: 0.32),
     transitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 340),
-    // Every forecast card and detail tab shares one balanced enter/exit timing.
+        : const Duration(milliseconds: 450),
     reverseTransitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 340),
-    pageBuilder: (dialogContext, animation, secondaryAnimation) {
-      final colors = roundedTheme.colorScheme;
-      return Theme(
-        data: roundedTheme,
-        child: Material(
-          color: colors.surfaceContainerHigh,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color.alphaBlend(
-                    colors.primary.withValues(alpha: 0.16),
-                    colors.surfaceContainerHigh,
-                  ),
-                  colors.surfaceContainerHigh,
-                  colors.surfaceContainerLow,
-                ],
-                stops: const [0, 0.38, 1],
-              ),
-            ),
-            child: SafeArea(
-              child: Column(
+        : const Duration(milliseconds: 350),
+    pageBuilder: (_, __, ___) => page,
+    transitionsBuilder: (routeContext, animation, secondaryAnimation, child) {
+      if (reduceMotion) return child;
+      return LayoutBuilder(
+        builder: (layoutContext, constraints) {
+          final size = constraints.biggest;
+          final fullRect = Offset.zero & size;
+          return AnimatedBuilder(
+            animation: animation,
+            child: child,
+            builder: (context, detailPage) {
+              final t = Curves.easeInOutCubicEmphasized.transform(
+                animation.value.clamp(0.0, 1.0),
+              );
+              final contentProgress =
+                  const Interval(0.24, 0.78, curve: Curves.easeOutCubic)
+                      .transform(t);
+              final snapshotProgress =
+                  1 - const Interval(0.08, 0.38, curve: Curves.easeInCubic)
+                      .transform(t);
+              final rect = Rect.lerp(from, fullRect, t)!;
+              return Stack(
+                clipBehavior: Clip.none,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8, right: 18),
-                    child: SizedBox(
-                      height: 44,
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: IconButton.filledTonal(
-                          tooltip: 'Close forecast details',
-                          onPressed: () => Navigator.of(dialogContext).pop(),
-                          icon: Icon(
-                            Icons.close_rounded,
-                            size: 20,
-                            color: colors.onSurfaceVariant,
-                          ),
+                  Positioned.fromRect(
+                    rect: rect,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(
+                        source.widget.radius * (1 - t),
+                      ),
+                      child: ColoredBox(
+                        color: colors.surfaceContainerHigh,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            OverflowBox(
+                              alignment: Alignment.topLeft,
+                              minWidth: size.width,
+                              maxWidth: size.width,
+                              minHeight: size.height,
+                              maxHeight: size.height,
+                              child: SizedBox(
+                                width: size.width,
+                                height: size.height,
+                                child: Opacity(
+                                  opacity: contentProgress,
+                                  child: detailPage,
+                                ),
+                              ),
+                            ),
+                            if (image != null && snapshotProgress > 0)
+                              IgnorePointer(
+                                child: Opacity(
+                                  opacity: snapshotProgress,
+                                  child: RawImage(
+                                    image: image,
+                                    fit: BoxFit.fill,
+                                    filterQuality: FilterQuality.medium,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),
-                      child: content,
-                    ),
-                  ),
                 ],
-              ),
-            ),
-          ),
-        ),
-      );
-    },
-    transitionsBuilder: (dialogContext, animation, secondaryAnimation, page) {
-      if (reduceMotion) return page;
-      final motion = CurvedAnimation(
-        parent: animation,
-        // Reversing uses the identical curve and trajectory.
-        curve: Curves.easeInOutCubic,
-        reverseCurve: Curves.easeInOutCubic,
-      );
-      return FadeTransition(
-        opacity: motion,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 0.018),
-            end: Offset.zero,
-          ).animate(motion),
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.985, end: 1).animate(motion),
-            child: page,
-          ),
-        ),
+              );
+            },
+          );
+        },
       );
     },
   );
 
   try {
-    Navigator.of(context, rootNavigator: true).push<void>(route);
+    final pushed = navigator.push<void>(route);
+    source._hide(true);
     await route.completed;
+    await pushed;
   } finally {
     if (source.mounted) {
       source._hide(false);
       source._opening = false;
     }
+    image?.dispose();
   }
 }
 
