@@ -219,24 +219,24 @@ class WeatherApp extends ConsumerWidget {
                     : Typography.material2021().black.headlineLarge)
                 ?.copyWith(
               fontFamily: GoogleFonts.getFont('Google Sans').fontFamily,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.6,
             ),
             titleLarge: (dark
                     ? Typography.material2021().white.titleLarge
                     : Typography.material2021().black.titleLarge)
                 ?.copyWith(
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.25,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.35,
             ),
             titleMedium: (dark
                     ? Typography.material2021().white.titleMedium
                     : Typography.material2021().black.titleMedium)
-                ?.copyWith(fontWeight: FontWeight.w500),
+                ?.copyWith(fontWeight: FontWeight.w600),
             labelLarge: (dark
                     ? Typography.material2021().white.labelLarge
                     : Typography.material2021().black.labelLarge)
-                ?.copyWith(fontWeight: FontWeight.w700),
+                ?.copyWith(fontWeight: FontWeight.w600),
             bodyLarge: (dark
                     ? Typography.material2021().white.bodyLarge
                     : Typography.material2021().black.bodyLarge)
@@ -248,7 +248,7 @@ class WeatherApp extends ConsumerWidget {
             bodySmall: (dark
                     ? Typography.material2021().white.bodySmall
                     : Typography.material2021().black.bodySmall)
-                ?.copyWith(fontWeight: FontWeight.w500),
+                ?.copyWith(fontWeight: FontWeight.w600),
             titleSmall: (dark
                     ? Typography.material2021().white.titleSmall
                     : Typography.material2021().black.titleSmall)
@@ -256,11 +256,11 @@ class WeatherApp extends ConsumerWidget {
             labelMedium: (dark
                     ? Typography.material2021().white.labelMedium
                     : Typography.material2021().black.labelMedium)
-                ?.copyWith(fontWeight: FontWeight.w600),
+                ?.copyWith(fontWeight: FontWeight.w500),
             labelSmall: (dark
                     ? Typography.material2021().white.labelSmall
                     : Typography.material2021().black.labelSmall)
-                ?.copyWith(fontWeight: FontWeight.w600),
+                ?.copyWith(fontWeight: FontWeight.w500),
           ),
     );
   }
