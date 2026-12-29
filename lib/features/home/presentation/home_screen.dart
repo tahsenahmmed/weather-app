@@ -4324,10 +4324,10 @@ Future<void> _showForecastPopup(
     barrierColor: Colors.black.withValues(alpha: 0.32),
     transitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 450),
+        : const Duration(milliseconds: 560),
     reverseTransitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 350),
+        : const Duration(milliseconds: 460),
     pageBuilder: (_, __, ___) => page,
     transitionsBuilder: (routeContext, animation, secondaryAnimation, child) {
       if (reduceMotion) return child;
