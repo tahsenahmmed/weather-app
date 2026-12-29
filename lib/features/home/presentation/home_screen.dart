@@ -4179,43 +4179,24 @@ class _OpenSource extends StatefulWidget {
 
 class _OpenSourceState extends State<_OpenSource> {
   final _boundaryKey = GlobalKey();
-  bool _hidden = false;
   bool _opening = false;
-
-  void _hide(bool value) {
-    if (!mounted || _hidden == value) return;
-    setState(() => _hidden = value);
-  }
 
   ui.Image? _capture() {
     try {
-      final renderObject = _boundaryKey.currentContext?.findRenderObject();
-      if (renderObject is! RenderRepaintBoundary ||
-          !renderObject.hasSize ||
-          renderObject.debugNeedsPaint) {
-        return null;
-      }
-      return renderObject.toImageSync(
+      final box = _boundaryKey.currentContext?.findRenderObject();
+      if (box is! RenderRepaintBoundary) return null;
+      return box.toImageSync(
         pixelRatio: MediaQuery.devicePixelRatioOf(context),
       );
     } catch (_) {
-      // The route still opens normally if a snapshot cannot be captured.
       return null;
     }
   }
 
   @override
-  Widget build(BuildContext context) => Visibility(
-        visible: !_hidden,
-        maintainSize: true,
-        maintainAnimation: true,
-        maintainState: true,
-        child: ExpressivePressable(
-          child: RepaintBoundary(
-            key: _boundaryKey,
-            child: Builder(builder: widget.builder),
-          ),
-        ),
+  Widget build(BuildContext context) => RepaintBoundary(
+        key: _boundaryKey,
+        child: Builder(builder: widget.builder),
       );
 }
 
@@ -4227,7 +4208,6 @@ Future<void> _showForecastPopup(
   final source = context.findAncestorStateOfType<_OpenSourceState>();
   if (source == null ||
       !source.mounted ||
-      source._hidden ||
       source._opening) {
     return;
   }
@@ -4347,23 +4327,14 @@ Future<void> _showForecastPopup(
       return LayoutBuilder(
         builder: (layoutContext, constraints) {
           final size = constraints.biggest;
-          final fullRect = Offset.zero & size;
           return AnimatedBuilder(
             animation: animation,
             child: child,
             builder: (context, detailPage) {
-              final t = Curves.easeInOutCubicEmphasized.transform(
-                animation.value.clamp(0.0, 1.0),
-              );
-              final contentProgress =
-                  const Interval(0.24, 0.78, curve: Curves.easeOutCubic)
-                      .transform(t);
-              final snapshotProgress =
-                  1 - const Interval(0.08, 0.38, curve: Curves.easeInCubic)
-                      .transform(t);
-              final rect = Rect.lerp(from, fullRect, t)!;
+              final t = animation.value.clamp(0.0, 1.0).toDouble();
+              final content = const Interval(0.0, 0.6).transform(t);
+              final rect = Rect.lerp(from, Offset.zero & size, t)!;
               return Stack(
-                clipBehavior: Clip.none,
                 children: [
                   Positioned.fromRect(
                     rect: rect,
@@ -4371,39 +4342,35 @@ Future<void> _showForecastPopup(
                       borderRadius: BorderRadius.circular(
                         source.widget.radius * (1 - t),
                       ),
-                      child: ColoredBox(
-                        color: colors.surfaceContainerHigh,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            OverflowBox(
-                              alignment: Alignment.topLeft,
-                              minWidth: size.width,
-                              maxWidth: size.width,
-                              minHeight: size.height,
-                              maxHeight: size.height,
-                              child: SizedBox(
-                                width: size.width,
-                                height: size.height,
-                                child: Opacity(
-                                  opacity: contentProgress,
-                                  child: detailPage,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          ColoredBox(
+                            color: colors.surfaceContainerHigh.withValues(
+                              alpha: const Interval(0.0, 0.15).transform(t),
+                            ),
+                          ),
+                          if (image != null && content < 1)
+                            Align(
+                              alignment: Alignment.topCenter,
+                              child: SizedBox.fromSize(
+                                size: from.size,
+                                child: RawImage(
+                                  image: image,
+                                  fit: BoxFit.fill,
+                                  filterQuality: FilterQuality.medium,
                                 ),
                               ),
                             ),
-                            if (image != null && snapshotProgress > 0)
-                              IgnorePointer(
-                                child: Opacity(
-                                  opacity: snapshotProgress,
-                                  child: RawImage(
-                                    image: image,
-                                    fit: BoxFit.fill,
-                                    filterQuality: FilterQuality.medium,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
+                          OverflowBox(
+                            alignment: Alignment.topCenter,
+                            minWidth: size.width,
+                            maxWidth: size.width,
+                            minHeight: size.height,
+                            maxHeight: size.height,
+                            child: Opacity(opacity: content, child: detailPage),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -4418,14 +4385,10 @@ Future<void> _showForecastPopup(
 
   try {
     final pushed = navigator.push<void>(route);
-    source._hide(true);
     await route.completed;
     await pushed;
   } finally {
-    if (source.mounted) {
-      source._hide(false);
-      source._opening = false;
-    }
+    if (source.mounted) source._opening = false;
     image?.dispose();
   }
 }
