@@ -2381,7 +2381,6 @@ class _WeatherConditionsCard extends StatelessWidget {
     return _WeatherCard(
       onTap: (sourceContext) => _showForecastPopup(
         sourceContext,
-        current.weatherCode,
         details,
       ),
       enablePopup: false,
@@ -2776,7 +2775,6 @@ class _AirPollutionCard extends StatelessWidget {
     return _WeatherCard(
       onTap: (sourceContext) => _showForecastPopup(
         sourceContext,
-        0,
         details,
       ),
       enablePopup: false,
@@ -4231,10 +4229,9 @@ IconData _fallbackWeatherIcon(int code, {required bool isDay}) {
 }
 
 class _OpenSource extends StatelessWidget {
-  const _OpenSource({required this.builder, this.radius = 25});
+  const _OpenSource({required this.builder});
 
   final WidgetBuilder builder;
-  final double radius;
 
   @override
   Widget build(BuildContext context) => ExpressivePressable(
@@ -4247,7 +4244,6 @@ class _OpenSource extends StatelessWidget {
 
 Future<void> _showForecastPopup(
   BuildContext context,
-  int weatherCode,
   Widget content,
 ) async {
   final reduceMotion = MediaQuery.of(context).disableAnimations;
@@ -4593,7 +4589,6 @@ class _HourlyCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(15),
             onTap: () => _showForecastPopup(
               tapContext,
-              item.weatherCode,
               _HourlyDetailsSheet(item: item, label: label),
             ),
             child: Stack(
@@ -4901,7 +4896,6 @@ class _DailyCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   onTap: () => _showForecastPopup(
                     tapContext,
-                    items[i].weatherCode,
                     _DailyDetailsSheet(
                       item: items[i],
                       isToday: i == 0,
@@ -5398,9 +5392,8 @@ class _WeatherCard extends StatelessWidget {
                       onTap!(sourceContext);
                     } else {
                       _showForecastPopup(
-                        sourceContext,
-                        0,
-                        Column(
+        sourceContext,
+        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
