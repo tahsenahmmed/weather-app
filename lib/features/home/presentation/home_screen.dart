@@ -3455,7 +3455,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                     child: _RollingTemperatureText(
                                       value: temperature,
                                       style: GoogleFonts.getFont(
-                                        'Nunito', fontWeight: FontWeight.w800,
+                                        'Plus Jakarta Sans', fontWeight: FontWeight.w800,
                                         color: ink,
                                         fontSize: ui.lerpDouble(
                                           174,
@@ -5527,7 +5527,7 @@ class _WeatherCard extends StatelessWidget {
                             Text(
                               title,
                               style: GoogleFonts.getFont(
-                                'Nunito',
+                                'Plus Jakarta Sans',
                                 color: colors.onSurface,
                                 fontSize: 13,
                                 letterSpacing: 0.65,
