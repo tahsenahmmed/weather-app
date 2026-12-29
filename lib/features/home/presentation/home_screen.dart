@@ -890,6 +890,58 @@ class _HeaderGlassPill extends StatelessWidget {
   }
 }
 
+class _LocationNameLabel extends StatelessWidget {
+  const _LocationNameLabel({
+    required this.name,
+    required this.style,
+  });
+
+  final String name;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 320),
+      reverseDuration: const Duration(milliseconds: 240),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      layoutBuilder: (currentChild, previousChildren) => Stack(
+        alignment: Alignment.center,
+        children: [
+          ...previousChildren,
+          if (currentChild != null) currentChild,
+        ],
+      ),
+      transitionBuilder: (child, animation) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.18),
+              end: Offset.zero,
+            ).animate(curved),
+            child: child,
+          ),
+        );
+      },
+      child: Text(
+        name,
+        key: ValueKey(name),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        textAlign: TextAlign.center,
+        style: style,
+      ),
+    );
+  }
+}
+
 class _LocationHeader extends ConsumerStatefulWidget {
   const _LocationHeader({required this.location, required this.current});
 
@@ -1144,11 +1196,8 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                     ),
                               const SizedBox(width: 5),
                               Flexible(
-                                child: Text(
-                                  location.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
+                                child: _LocationNameLabel(
+                                  name: location.name,
                                   style: GoogleFonts.getFont('Google Sans Flex',
                                     color: locationInk,
                                     fontSize: 14,
@@ -1180,11 +1229,8 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                             Icon(Icons.location_on_rounded, size: 15, color: locationInk),
                             const SizedBox(width: 5),
                             Flexible(
-                              child: Text(
-                                location.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
+                              child: _LocationNameLabel(
+                                name: location.name,
                                 style: GoogleFonts.getFont('Google Sans Flex',
                                   color: locationInk,
                                   fontSize: 14,
