@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import '../data/rain_particle_bridge_stub.dart'
     if (dart.library.io) '../data/rain_particle_bridge_native.dart';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 
@@ -498,18 +499,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: weather.when(
                 skipLoadingOnRefresh: true,
                 skipLoadingOnReload: true,
-                loading: () => const _WeatherLoadingSkeleton(
-                  key: ValueKey('weather-loading-skeleton'),
+                loading: () => const _WeatherInitialLoading(
+                  key: ValueKey('weather-initial-loading'),
                 ),
                 error: (error, stack) => _ErrorView(
                   message: 'Weather data could not be loaded.',
                   detail: error.toString(),
                   onRetry: () => ref.invalidate(weatherProvider),
                 ),
-                data: (snapshot) => RefreshIndicator(
-                  onRefresh: () => ref.refresh(weatherProvider.future),
-                  color: Theme.of(context).colorScheme.primary,
-                  child: Stack(
+                data: (snapshot) => Stack(
                     fit: StackFit.expand,
                     children: [
                       NotificationListener<ScrollEndNotification>(
@@ -531,6 +529,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       parent: AlwaysScrollableScrollPhysics(),
                     ),
                     slivers: [
+                      CupertinoSliverRefreshControl(
+                        onRefresh: () => ref.refresh(weatherProvider.future),
+                      ),
                       SliverToBoxAdapter(
                         child: _CurrentWeatherHero(
                           current: snapshot.current,
@@ -658,7 +659,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     ],
                   ),
-                ),
 
               ),
               ),
@@ -672,142 +672,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-class _SkeletonShimmer extends StatefulWidget {
-  const _SkeletonShimmer({required this.child});
-  final Widget child;
-  @override
-  State<_SkeletonShimmer> createState() => _SkeletonShimmerState();
-}
+class _WeatherInitialLoading extends StatelessWidget {
+  const _WeatherInitialLoading({super.key});
 
-class _SkeletonShimmerState extends State<_SkeletonShimmer> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1450))..repeat();
-  }
-  @override
-  void dispose() { _controller.dispose(); super.dispose(); }
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final base = colors.onSurface.withValues(alpha: 0.075);
-    final highlight = colors.onSurface.withValues(alpha: 0.14);
-    if (MediaQuery.of(context).disableAnimations) return widget.child;
-    return AnimatedBuilder(
-      animation: _controller,
-      child: widget.child,
-      builder: (context, child) => ShaderMask(
-        blendMode: BlendMode.srcATop,
-        shaderCallback: (bounds) {
-          final shift = _controller.value * 2 - 1;
-          return LinearGradient(
-            begin: Alignment(shift - 1.2, -0.25),
-            end: Alignment(shift + 1.2, 0.25),
-            colors: [base, highlight, base],
-            stops: const [0.25, 0.5, 0.75],
-          ).createShader(bounds);
-        },
-        child: child,
-      ),
+    return const Center(
+      child: CupertinoActivityIndicator(radius: 16),
     );
   }
-}
-
-class _SkeletonBlock extends StatelessWidget {
-  const _SkeletonBlock({this.width, required this.height, this.radius = 12});
-  final double? width;
-  final double height;
-  final double radius;
-  @override
-  Widget build(BuildContext context) => Container(
-    width: width,
-    height: height,
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.075),
-      borderRadius: BorderRadius.circular(radius),
-    ),
-  );
-}
-
-class _WeatherLoadingSkeleton extends StatelessWidget {
-  const _WeatherLoadingSkeleton({super.key});
-  @override
-  Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 760;
-    return _SkeletonShimmer(
-      child: CustomScrollView(
-        physics: const NeverScrollableScrollPhysics(),
-        slivers: [
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(wide ? 28 : 20, 16, wide ? 28 : 20, 40),
-            sliver: SliverList(
-              delegate: SliverChildListDelegate([
-                const Row(children: [
-                  _SkeletonBlock(width: 48, height: 48, radius: 24),
-                  SizedBox(width: 12),
-                  Expanded(child: _SkeletonBlock(height: 48, radius: 24)),
-                  SizedBox(width: 12),
-                  _SkeletonBlock(width: 48, height: 48, radius: 24),
-                ]),
-                const SizedBox(height: 38),
-                Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                  const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    _SkeletonBlock(width: 116, height: 12),
-                    SizedBox(height: 12),
-                    _SkeletonBlock(width: 190, height: 76, radius: 18),
-                    SizedBox(height: 12),
-                    _SkeletonBlock(width: 145, height: 14),
-                    SizedBox(height: 8),
-                    _SkeletonBlock(width: 170, height: 12),
-                  ])),
-                  const SizedBox(width: 12),
-                  _SkeletonBlock(width: 94, height: 94, radius: 47),
-                ]),
-                const SizedBox(height: 32),
-                Row(children: [
-                  for (var i = 0; i < 4; i++) ...[
-                    Expanded(child: _SkeletonBlock(height: 48, radius: 16)),
-                    if (i != 3) const SizedBox(width: 8),
-                  ],
-                ]),
-                const SizedBox(height: 28),
-                _SkeletonBlock(height: 188, radius: 25),
-                const SizedBox(height: 12),
-                _SkeletonBlock(height: 84, radius: 18),
-                const SizedBox(height: 14),
-                _SkeletonBlock(height: 150, radius: 25),
-                const SizedBox(height: 14),
-                _SkeletonBlock(height: 160, radius: 25),
-              ]),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CitySearchResultsSkeleton extends StatelessWidget {
-  const _CitySearchResultsSkeleton({super.key});
-  @override
-  Widget build(BuildContext context) => _SkeletonShimmer(
-    child: Column(children: [
-      for (var i = 0; i < 3; i++)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          child: Row(children: [
-            const _SkeletonBlock(width: 38, height: 38, radius: 19),
-            const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              _SkeletonBlock(width: 118 + i * 24, height: 12),
-              const SizedBox(height: 8),
-              _SkeletonBlock(width: 168 - i * 12, height: 9),
-            ])),
-          ]),
-        ),
-    ]),
-  );
 }
 
 class _EntranceMotion extends StatefulWidget {
@@ -1302,11 +1175,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
         duration: Duration(seconds: 30),
         content: Row(
           children: [
-            SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+            CupertinoActivityIndicator(radius: 10),
             SizedBox(width: 12),
             Text('Finding your current location…'),
           ],
@@ -1606,7 +1475,11 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                 child: FadeTransition(opacity: animation, child: child),
               ),
               child: _loading
-                  ? const _CitySearchResultsSkeleton(key: ValueKey('city-search-skeleton'))
+                  ? const SizedBox(
+                      key: ValueKey('city-search-loading'),
+                      height: 72,
+                      child: Center(child: CupertinoActivityIndicator(radius: 13)),
+                    )
                   : _error != null
                       ? Column(
                           key: const ValueKey('city-search-error'),
