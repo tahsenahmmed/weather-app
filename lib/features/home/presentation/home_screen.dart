@@ -227,8 +227,9 @@ ThemeData _weatherReactiveTheme(
       ? Color.lerp(backdropBase, palette.deep, 0.46)!
       : Color.lerp(lightWeatherSurface, palette.deep, 0.035)!;
   final scheme = original.copyWith(
-    primary: palette.primary,
-    onPrimary: dark ? const Color(0xFF101522) : palette.deep,
+    // Keep light-mode accent text dark enough against pale weather surfaces.
+    primary: dark ? palette.primary : palette.deep,
+    onPrimary: dark ? const Color(0xFF101522) : Colors.white,
     primaryContainer: Color.lerp(horizonSurface, palette.primary, dark ? 0.22 : 0.16)!,
     onPrimaryContainer: dark ? Colors.white : palette.deep,
     secondary: palette.secondary,
@@ -2551,7 +2552,7 @@ class _WeatherAlertStrip extends StatelessWidget {
                 ),
               ),
               Text(
-                isSnowNow || snowLikely ? 'SNOW · 1H' : 'RAIN · 1H',
+                'PRECIP · 1H',
                 style: TextStyle(
                   color: colors.onSurfaceVariant,
                   fontSize: 8,
