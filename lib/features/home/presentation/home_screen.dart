@@ -1138,11 +1138,21 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   textAlign: TextAlign.center,
-                                  style: GoogleFonts.getFont('Google Sans',
-                                    color: colors.onSurface,
+                                  style: GoogleFonts.getFont('Google Sans Flex',
+                                    color: Color.lerp(
+                                      colors.onSurface,
+                                      Theme.of(context).brightness == Brightness.dark
+                                          ? colors.secondary
+                                          : colors.primary,
+                                      0.30,
+                                    )!,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                     letterSpacing: -0.2,
+                                  ).copyWith(
+                                    fontVariations: const [
+                                      FontVariation('ROND', 100),
+                                    ],
                                   ),
                                 ),
                               ),
