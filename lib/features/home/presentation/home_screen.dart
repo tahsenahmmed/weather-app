@@ -2467,11 +2467,14 @@ class _WeatherAlertStrip extends StatelessWidget {
     bool isSnowCode(int code) =>
         (code >= 71 && code <= 77) || code == 85 || code == 86;
     final isSnowNow = isSnowCode(current.weatherCode);
-    final snowLikely = upcoming.any(
-      (item) =>
-          isSnowCode(item.weatherCode) &&
-          item.precipitationProbability >= 30,
-    );
+    final snowMax = upcoming
+        .where((item) => isSnowCode(item.weatherCode))
+        .fold<int>(
+          0,
+          (highest, item) =>
+              math.max(highest, item.precipitationProbability),
+        );
+    final snowLikely = snowMax >= 30;
     final isWetNow = (current.weatherCode >= 51 &&
             current.weatherCode <= 67) ||
         (current.weatherCode >= 80 && current.weatherCode <= 82);
@@ -2482,7 +2485,7 @@ class _WeatherAlertStrip extends StatelessWidget {
             : isWetNow
                 ? 'Wet conditions are being reported now.'
                 : snowLikely
-                    ? laterMax >= 60
+                    ? snowMax >= 60
                         ? 'Snow is likely within the next few hours.'
                         : 'Snow may develop within the next few hours.'
                     : laterMax >= 60
