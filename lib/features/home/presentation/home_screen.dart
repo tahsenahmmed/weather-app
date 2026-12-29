@@ -213,11 +213,11 @@ ThemeData _weatherReactiveTheme(
   final horizonSurface = Color.lerp(
     backdropBase,
     palette.primary,
-    dark ? 0.54 : 0.34,
+    dark ? 0.46 : 0.30,
   )!;
   final cardSurface = dark
-      ? Color.lerp(backdropBase, palette.deep, 0.62)!
-      : Color.lerp(backdropBase, palette.deep, 0.10)!;
+      ? Color.lerp(backdropBase, palette.deep, 0.46)!
+      : Color.lerp(backdropBase, palette.deep, 0.065)!;
   final scheme = original.copyWith(
     primary: palette.primary,
     onPrimary: dark ? const Color(0xFF101522) : Colors.white,
@@ -233,13 +233,13 @@ ThemeData _weatherReactiveTheme(
     onTertiaryContainer: dark ? Colors.white : palette.deep,
     surface: backdropBase,
     surfaceContainerLowest: Color.lerp(cardSurface, backdropBase, 0.12)!,
-    surfaceContainerLow: Color.lerp(cardSurface, backdropBase, 0.06)!,
+    surfaceContainerLow: Color.lerp(cardSurface, backdropBase, 0.10)!,
     surfaceContainer: cardSurface,
-    surfaceContainerHigh: Color.lerp(cardSurface, palette.deep, 0.035)!,
-    surfaceContainerHighest: Color.lerp(cardSurface, palette.deep, 0.07)!,
+    surfaceContainerHigh: Color.lerp(cardSurface, palette.deep, 0.018)!,
+    surfaceContainerHighest: Color.lerp(cardSurface, palette.deep, 0.045)!,
     outlineVariant: dark
-        ? Color.lerp(original.outlineVariant, palette.secondary, 0.34)!
-        : Color.lerp(const Color(0xFFD8C8B1), palette.secondary, 0.12)!,
+        ? Color.lerp(original.outlineVariant, palette.secondary, 0.20)!
+        : Color.lerp(const Color(0xFFD8C8B1), palette.secondary, 0.07)!,
   );
   return base.copyWith(
     colorScheme: scheme,
@@ -3272,9 +3272,10 @@ class _CurrentWeatherHero extends StatelessWidget {
                   child: Text(
                     'Feels like ${formatTemperature(context, current.apparentTemperature)}',
                     style: TextStyle(
-                      color: colors.onSurfaceVariant.withValues(alpha: 0.92),
-                      fontSize: 13,
+                      color: colors.onSurface.withValues(alpha: 0.90),
+                      fontSize: 16,
                       fontWeight: FontWeight.w600,
+                      letterSpacing: -0.25,
                     ),
                   ),
                 ),
@@ -3966,11 +3967,11 @@ Future<void> _showForecastPopup(
     barrierColor: Colors.black.withValues(alpha: 0.32),
     transitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 380),
-    // Dismissal retraces the same timing as presentation.
+        : const Duration(milliseconds: 340),
+    // Every forecast card and detail tab shares one balanced enter/exit timing.
     reverseTransitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 380),
+        : const Duration(milliseconds: 340),
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
       final colors = roundedTheme.colorScheme;
       return Theme(
@@ -4033,18 +4034,18 @@ Future<void> _showForecastPopup(
       final motion = CurvedAnimation(
         parent: animation,
         // Reversing uses the identical curve and trajectory.
-        curve: Curves.easeOutBack,
-        reverseCurve: Curves.easeOutBack,
+        curve: Curves.easeInOutCubic,
+        reverseCurve: Curves.easeInOutCubic,
       );
       return FadeTransition(
         opacity: motion,
         child: SlideTransition(
           position: Tween<Offset>(
-            begin: const Offset(0, 0.035),
+            begin: const Offset(0, 0.018),
             end: Offset.zero,
           ).animate(motion),
           child: ScaleTransition(
-            scale: Tween<double>(begin: 0.965, end: 1).animate(motion),
+            scale: Tween<double>(begin: 0.985, end: 1).animate(motion),
             child: page,
           ),
         ),
@@ -5022,7 +5023,7 @@ class _WeatherCard extends StatelessWidget {
       color: colors.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(25),
       border: Border.all(
-        color: colors.outlineVariant.withValues(alpha: 0.34),
+        color: colors.outlineVariant.withValues(alpha: 0.18),
         width: 0.8,
       ),
     );
@@ -5090,7 +5091,7 @@ class _WeatherCard extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(25),
           side: BorderSide(
-            color: colors.outlineVariant.withValues(alpha: 0.34),
+            color: colors.outlineVariant.withValues(alpha: 0.18),
             width: 0.8,
           ),
         ),
@@ -5105,7 +5106,7 @@ class _WeatherCard extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(25),
           side: BorderSide(
-            color: colors.outlineVariant.withValues(alpha: 0.34),
+            color: colors.outlineVariant.withValues(alpha: 0.18),
             width: 0.8,
           ),
         ),
