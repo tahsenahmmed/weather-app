@@ -276,6 +276,7 @@ class _WeatherBackdrop extends StatelessWidget {
   final String? sunrise;
   final String? sunset;
   final ValueListenable<double> scrollProgress;
+  final ValueListenable<double> refreshPull;
 
   double _twilightStrength(DateTime? now, String? eventTime) {
     if (now == null || eventTime == null) return 0;
@@ -342,15 +343,17 @@ class _WeatherBackdrop extends StatelessWidget {
           child: IgnorePointer(
             child: RepaintBoundary(
               child: AnimatedBuilder(
-                animation: scrollProgress,
+                animation: Listenable.merge([scrollProgress, refreshPull]),
                 builder: (context, scene) {
                   final rawProgress = scrollProgress.value;
+                  final refreshOffset = refreshPull.value;
                   // During a hard pull-down, keep the weather artwork attached
                   // to the floating temperature hero instead of leaving it
                   // visually behind. Normal upward scrolling retains its
                   // subtle parallax movement.
                   final pull = (-rawProgress * 250).clamp(0.0, 85.0).toDouble();
-                  final offsetY = rawProgress < 0 ? pull : -rawProgress * 30;
+                  final offsetY = refreshOffset +
+                      (rawProgress < 0 ? pull : -rawProgress * 30);
                   return Transform.translate(
                     offset: Offset(0, offsetY),
                     child: Transform.scale(
@@ -383,9 +386,38 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with SingleTickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<double> _heroCollapse = ValueNotifier<double>(0);
+  final ValueNotifier<double> _refreshPull = ValueNotifier<double>(0);
+  late final AnimationController _refreshReleaseController;
+  double _refreshPullStart = 0;
+
+  void _handleRefreshStretch(ScrollNotification notification) {
+    if (notification.depth != 0) return;
+    if (notification is OverscrollNotification &&
+        notification.metrics.pixels <= notification.metrics.minScrollExtent &&
+        notification.overscroll < 0) {
+      _refreshReleaseController.stop();
+      _refreshPull.value = (_refreshPull.value +
+              -notification.overscroll * 0.58)
+          .clamp(0.0, 112.0)
+          .toDouble();
+    } else if (notification is ScrollUpdateNotification &&
+        notification.metrics.pixels < notification.metrics.minScrollExtent) {
+      _refreshReleaseController.stop();
+      _refreshPull.value =
+          (notification.metrics.minScrollExtent - notification.metrics.pixels)
+              .clamp(0.0, 112.0)
+              .toDouble();
+    }
+
+    if (notification is ScrollEndNotification && _refreshPull.value > 0) {
+      _refreshPullStart = _refreshPull.value;
+      _refreshReleaseController.forward(from: 0);
+    }
+  }
 
   void _handleScroll() {
     if (!_scrollController.hasClients) return;
@@ -406,12 +438,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     _scrollController.addListener(_handleScroll);
+    _refreshReleaseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 620),
+    )..addListener(() {
+        final settle = Curves.elasticOut.transform(
+          _refreshReleaseController.value,
+        );
+        _refreshPull.value =
+            (_refreshPullStart * (1 - settle)).clamp(0.0, 112.0).toDouble();
+      });
   }
 
   @override
   void dispose() {
     _scrollController.removeListener(_handleScroll);
     _scrollController.dispose();
+    _refreshReleaseController.dispose();
+    _refreshPull.dispose();
     _heroCollapse.dispose();
     super.dispose();
   }
@@ -506,6 +550,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ? weather.valueOrNull!.daily.first.sunset
             : null,
         scrollProgress: _heroCollapse,
+        refreshPull: _refreshPull,
         child: SafeArea(
           top: false,
           child: Center(
@@ -533,9 +578,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 data: (snapshot) => Stack(
                     fit: StackFit.expand,
                     children: [
-                      NotificationListener<ScrollEndNotification>(
+                      NotificationListener<ScrollNotification>(
                         onNotification: (notification) {
-                          if (notification.depth == 0) {
+                          _handleRefreshStretch(notification);
+                          if (notification is ScrollEndNotification &&
+                              notification.depth == 0) {
                             Future.microtask(() {
                               if (mounted) _snapHero();
                             });
@@ -678,6 +725,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       _FloatingWeatherBar(
                         current: snapshot.current,
                         progress: _heroCollapse,
+                        refreshPull: _refreshPull,
                         onTap: _scrollToTop,
                       ),
                     ],
@@ -2943,11 +2991,13 @@ class _FloatingWeatherBar extends StatelessWidget {
   const _FloatingWeatherBar({
     required this.current,
     required this.progress,
+    required this.refreshPull,
     required this.onTap,
   });
 
   final CurrentWeather current;
   final ValueListenable<double> progress;
+  final ValueListenable<double> refreshPull;
   final VoidCallback onTap;
 
   @override
@@ -2963,9 +3013,11 @@ class _FloatingWeatherBar extends StatelessWidget {
     final screenWidth = math.min(MediaQuery.sizeOf(context).width, 1050.0);
     final statusTop = MediaQuery.paddingOf(context).top;
 
-    return ValueListenableBuilder<double>(
-      valueListenable: progress,
-      builder: (context, rawProgress, _) {
+    return AnimatedBuilder(
+      animation: Listenable.merge([progress, refreshPull]),
+      builder: (context, _) {
+        final rawProgress = progress.value;
+        final refreshOffset = refreshPull.value;
         final t = rawProgress.clamp(0.0, 1.0).toDouble();
         // Keep the collapse tied to scroll progress instead of easing too early.
         final settle = Curves.easeInOutSine.transform(t);
@@ -2978,8 +3030,9 @@ class _FloatingWeatherBar extends StatelessWidget {
           settle,
         )!;
         final pullFollow = (-rawProgress * 250).clamp(0.0, 85.0);
-        final top =
-            ui.lerpDouble(statusTop + 89, statusTop + 8, settle)! + pullFollow;
+        final top = ui.lerpDouble(statusTop + 89, statusTop + 8, settle)! +
+            pullFollow +
+            refreshOffset;
         final height = ui.lerpDouble(210, 46, settle)!;
         final radius = ui.lerpDouble(8, 21, settle)!;
 
