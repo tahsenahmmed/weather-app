@@ -57,8 +57,20 @@ Future<void> main() async {
   // the first weather request so Dhaka is never shown as a startup placeholder.
   final savedLocation = await loadSelectedLocation();
   final initialLocation = savedLocation ?? await _detectStartupLocation();
-  // Nunito is the shared typeface across the app, including the hero.
-  GoogleFonts.getFont('Nunito');
+  // Resolve every Nunito weight used by the UI before the first frame.
+  // Preloading only the regular face allowed bold hero and card text to paint
+  // with the platform fallback, then swap to Nunito a moment later.
+  for (final weight in const [
+    FontWeight.w300,
+    FontWeight.w400,
+    FontWeight.w500,
+    FontWeight.w600,
+    FontWeight.w700,
+    FontWeight.w800,
+    FontWeight.w900,
+  ]) {
+    GoogleFonts.getFont('Nunito', fontWeight: weight);
+  }
   await Future.wait([
     GoogleFonts.pendingFonts(),
     preloadWeatherShader(),
