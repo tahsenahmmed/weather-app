@@ -1284,10 +1284,9 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                     letterSpacing: -0.2,
                                   ).copyWith(
                                     fontVariations: const [
+                                      // Nunito uses the weight axis; the
+                                      // remaining axes belonged to Google Sans Flex.
                                       FontVariation('wght', 540),
-                                      FontVariation('ROND', 85),
-                                      FontVariation('wdth', 100),
-                                      FontVariation('opsz', 14),
                                     ],
                                   ),
                                 ),
@@ -1329,11 +1328,10 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                   letterSpacing: -0.2,
                                 ).copyWith(
                                   fontVariations: const [
-                                    FontVariation('wght', 540),
-                                    FontVariation('ROND', 85),
-                                    FontVariation('wdth', 100),
-                                    FontVariation('opsz', 14),
-                                  ],
+                                      // Nunito uses the weight axis; the
+                                      // remaining axes belonged to Google Sans Flex.
+                                      FontVariation('wght', 540),
+                                    ],
                                 ),
                               ),
                             ),
@@ -4226,13 +4224,34 @@ class _OpenSource extends StatefulWidget {
 }
 
 class _OpenSourceState extends State<_OpenSource> {
+  final GlobalKey _boundaryKey = GlobalKey();
   bool _opening = false;
+
+  ui.Image? _capture() {
+    try {
+      final renderObject = _boundaryKey.currentContext?.findRenderObject();
+      if (renderObject is! RenderRepaintBoundary ||
+          !renderObject.hasSize ||
+          renderObject.debugNeedsPaint) {
+        return null;
+      }
+      return renderObject.toImageSync(
+        pixelRatio: MediaQuery.devicePixelRatioOf(context),
+      );
+    } catch (_) {
+      // The detail route remains usable if a frame cannot be captured.
+      return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) => ExpressivePressable(
         child: Material(
           type: MaterialType.transparency,
-          child: Builder(builder: widget.builder),
+          child: RepaintBoundary(
+            key: _boundaryKey,
+            child: Builder(builder: widget.builder),
+          ),
         ),
       );
 }
@@ -4247,7 +4266,7 @@ Future<void> _showForecastPopup(
 
   final navigator = Navigator.of(context, rootNavigator: true);
   final overlay = navigator.overlay;
-  final sourceBox = source.context.findRenderObject();
+  final sourceBox = source._boundaryKey.currentContext?.findRenderObject();
   final overlayObject = overlay?.context.findRenderObject();
   if (sourceBox is! RenderBox ||
       overlayObject is! RenderBox ||
@@ -4261,6 +4280,10 @@ Future<void> _showForecastPopup(
   final from = (sourceOrigin - overlayOrigin) & sourceBox.size;
   if (!from.overlaps(Offset.zero & overlayObject.size)) return;
 
+  // Capture the exact tapped card before pushing the route. The live source
+  // remains mounted and visible throughout the transition (no hide/show
+  // handoff), while this image supplies the first frame of the morph.
+  final image = source._capture();
   source._opening = true;
   final reduceMotion = MediaQuery.of(context).disableAnimations;
   final baseTheme = Theme.of(context);
@@ -4346,11 +4369,11 @@ Future<void> _showForecastPopup(
     opaque: false,
     barrierDismissible: true,
     barrierLabel: 'Close forecast details',
-    barrierColor: Colors.black.withValues(alpha: 0.45),
+    barrierColor: Colors.black.withValues(alpha: 0.42),
     transitionDuration:
-        reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
+        reduceMotion ? Duration.zero : const Duration(milliseconds: 500),
     reverseTransitionDuration:
-        reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
+        reduceMotion ? Duration.zero : const Duration(milliseconds: 500),
     pageBuilder: (routeContext, _, __) => MediaQuery.removePadding(
       context: routeContext,
       removeTop: true,
@@ -4368,42 +4391,73 @@ Future<void> _showForecastPopup(
             screen.width - 8,
             screen.height - insets.bottom - 8,
           );
+          final fullSize = to.size;
+          final scaleX = from.width / fullSize.width;
+          final scaleY = from.height / fullSize.height;
+
           return AnimatedBuilder(
             animation: animation,
             child: child,
             builder: (_, detail) {
-              final curve = animation.status == AnimationStatus.reverse
-                  ? Curves.easeInCubic
-                  : Curves.easeOutCubic;
-              final t = curve.transform(animation.value.clamp(0.0, 1.0));
+              // One symmetric progress curve drives bounds, radius, content
+              // scale and the snapshot handoff. Dismissal retraces opening.
+              final t = Curves.easeInOutCubic.transform(
+                animation.value.clamp(0.0, 1.0),
+              );
+              final rect = Rect.lerp(from, to, t)!;
+              final radius = ui.lerpDouble(source.widget.radius, 32, t)!;
+              final contentScaleX = ui.lerpDouble(scaleX, 1, t)!;
+              final contentScaleY = ui.lerpDouble(scaleY, 1, t)!;
+
+              // The live detail page scales from the tapped card's exact
+              // dimensions. The snapshot remains the visual source until the
+              // content handoff, with complementary opacity (no dark band).
+              final handoff = image == null
+                  ? 1.0
+                  : const Interval(
+                      0.10,
+                      0.48,
+                      curve: Curves.easeInOutCubic,
+                    ).transform(t);
+              final snapshotOpacity = 1.0 - handoff;
+
               return Stack(
                 fit: StackFit.expand,
                 children: [
                   Positioned.fromRect(
-                    rect: Rect.lerp(from, to, t)!,
+                    rect: rect,
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(
-                        ui.lerpDouble(source.widget.radius, 32, t)!,
-                      ),
-                      child: ColoredBox(
-                        color: colors.surfaceContainerHigh.withValues(
-                          alpha: const Interval(0, 0.2).transform(t),
-                        ),
-                        child: OverflowBox(
-                          alignment: Alignment.topCenter,
-                          minWidth: to.width,
-                          maxWidth: to.width,
-                          minHeight: to.height,
-                          maxHeight: to.height,
-                          child: SizedBox(
-                            width: to.width,
-                            height: to.height,
-                            child: Opacity(
-                              opacity: const Interval(0.12, 0.72).transform(t),
-                              child: detail,
+                      borderRadius: BorderRadius.circular(radius),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          ColoredBox(color: colors.surfaceContainerHigh),
+                          if (image != null && snapshotOpacity > 0)
+                            Opacity(
+                              opacity: snapshotOpacity,
+                              child: RawImage(
+                                image: image,
+                                fit: BoxFit.fill,
+                                filterQuality: FilterQuality.medium,
+                              ),
+                            ),
+                          Transform(
+                            alignment: Alignment.topLeft,
+                            transform: Matrix4.diagonal3Values(
+                              contentScaleX,
+                              contentScaleY,
+                              1,
+                            ),
+                            child: SizedBox(
+                              width: fullSize.width,
+                              height: fullSize.height,
+                              child: Opacity(
+                                opacity: handoff,
+                                child: detail,
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
@@ -4419,6 +4473,7 @@ Future<void> _showForecastPopup(
   try {
     await navigator.push<void>(route);
   } finally {
+    image?.dispose();
     if (source.mounted) source._opening = false;
   }
 }
