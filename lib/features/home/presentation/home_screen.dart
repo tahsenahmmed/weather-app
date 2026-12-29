@@ -882,10 +882,13 @@ class _EntranceMotionState extends State<_EntranceMotion>
       opacity: motion,
       child: SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(0, 0.04),
+          begin: const Offset(0, 0.035),
           end: Offset.zero,
         ).animate(motion),
-        child: RepaintBoundary(child: widget.child),
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.985, end: 1).animate(motion),
+          child: RepaintBoundary(child: widget.child),
+        ),
       ),
     );
   }
@@ -4163,8 +4166,21 @@ class PulsarWeatherIcon extends StatelessWidget {
     final slug = _skeuomorphicWeatherSlug(weatherCode, isDay: isDay);
     const pixels = 100;
     final url = 'https://img.icons8.com/skeuomorphism/$pixels/$slug.png';
-    return Image.network(
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 280),
+      reverseDuration: const Duration(milliseconds: 200),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.94, end: 1).animate(animation),
+          child: child,
+        ),
+      ),
+      child: Image.network(
       url,
+      key: ValueKey('$slug-$isDay'),
       width: size,
       height: size,
       fit: BoxFit.contain,
@@ -4198,6 +4214,7 @@ class PulsarWeatherIcon extends StatelessWidget {
         _fallbackWeatherIcon(weatherCode, isDay: isDay),
         size: size,
         color: color ?? Theme.of(context).colorScheme.onSurface,
+      ),
       ),
     );
   }
@@ -4686,9 +4703,11 @@ class _HourlyCard extends StatelessWidget {
       top: 0,
       width: cellWidth,
       height: 174,
-      child: _OpenSource(
-        radius: 15,
-        builder: (tapContext) => Material(
+      child: _EntranceMotion(
+        delay: Duration(milliseconds: 18 * index),
+        child: _OpenSource(
+          radius: 15,
+          builder: (tapContext) => Material(
           color: Colors.transparent,
           child: InkWell(
             borderRadius: BorderRadius.circular(15),
@@ -4790,6 +4809,7 @@ class _HourlyCard extends StatelessWidget {
             ],
             ),
           ),
+        ),
         ),
       ),
     );
@@ -4895,13 +4915,18 @@ class _HourlyDetailsSheet extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _ForecastDetailHeading(
-          eyebrow: isNow ? 'CURRENT CONDITIONS' : DateFormat('EEEE').format(item.time).toUpperCase(),
-          title: isNow ? 'Right now' : DateFormat('h:mm a').format(item.time),
-          subtitle: weatherDescription(item.weatherCode),
+        _EntranceMotion(
+          delay: Duration.zero,
+          child: _ForecastDetailHeading(
+            eyebrow: isNow ? 'CURRENT CONDITIONS' : DateFormat('EEEE').format(item.time).toUpperCase(),
+            title: isNow ? 'Right now' : DateFormat('h:mm a').format(item.time),
+            subtitle: weatherDescription(item.weatherCode),
+          ),
         ),
         const SizedBox(height: 20),
-        _ForecastHeroPanel(
+        _EntranceMotion(
+          delay: const Duration(milliseconds: 55),
+          child: _ForecastHeroPanel(
           child: Row(
             children: [
               PulsarWeatherIcon(
@@ -4948,10 +4973,14 @@ class _HourlyDetailsSheet extends StatelessWidget {
             ],
           ),
         ),
+        ),
         const SizedBox(height: 22),
         const _ForecastSectionLabel(label: 'WEATHER DETAILS'),
         const SizedBox(height: 11),
-        _ForecastMetricGrid(metrics: metrics),
+        _EntranceMotion(
+          delay: const Duration(milliseconds: 115),
+          child: _ForecastMetricGrid(metrics: metrics),
+        ),
       ],
     );
   }
@@ -4982,9 +5011,11 @@ class _DailyCard extends StatelessWidget {
                 color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.42),
                 height: 16,
               ),
-            _OpenSource(
-              radius: 12,
-              builder: (tapContext) => Material(
+            _EntranceMotion(
+              delay: Duration(milliseconds: 28 * i),
+              child: _OpenSource(
+                radius: 12,
+                builder: (tapContext) => Material(
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(12),
                 child: InkWell(
@@ -5085,6 +5116,7 @@ class _DailyCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                ),
               ),
             ),
           ],
@@ -5117,13 +5149,18 @@ class _DailyDetailsSheet extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _ForecastDetailHeading(
-          eyebrow: isToday ? 'DAILY OUTLOOK · TODAY' : 'DAILY OUTLOOK',
-          title: isToday ? 'Today' : DateFormat('EEEE, MMMM d').format(item.date),
-          subtitle: weatherDescription(item.weatherCode),
+        _EntranceMotion(
+          delay: Duration.zero,
+          child: _ForecastDetailHeading(
+            eyebrow: isToday ? 'DAILY OUTLOOK · TODAY' : 'DAILY OUTLOOK',
+            title: isToday ? 'Today' : DateFormat('EEEE, MMMM d').format(item.date),
+            subtitle: weatherDescription(item.weatherCode),
+          ),
         ),
         const SizedBox(height: 20),
-        _ForecastHeroPanel(
+        _EntranceMotion(
+          delay: const Duration(milliseconds: 55),
+          child: _ForecastHeroPanel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -5193,6 +5230,7 @@ class _DailyDetailsSheet extends StatelessWidget {
               ),
             ],
           ),
+        ),
         ),
         if (sunrise != null || sunset != null) ...[
           const SizedBox(height: 14),
