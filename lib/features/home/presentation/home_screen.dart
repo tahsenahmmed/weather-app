@@ -353,9 +353,8 @@ class _WeatherBackdrop extends StatelessWidget {
                   // to the floating temperature hero instead of leaving it
                   // visually behind. Normal upward scrolling retains its
                   // subtle parallax movement.
-                  final pull = (-rawProgress * 250).clamp(0.0, 85.0).toDouble();
                   final offsetY = refreshOffset +
-                      (rawProgress < 0 ? pull : -rawProgress * 30);
+                      (rawProgress > 0 ? -rawProgress * 30 : 0.0);
                   return Transform.translate(
                     offset: Offset(0, offsetY),
                     child: Transform.scale(
@@ -403,7 +402,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         notification.overscroll < 0) {
       _refreshReleaseController.stop();
       _refreshPull.value = (_refreshPull.value +
-              -notification.overscroll * 0.58)
+              -notification.overscroll)
           .clamp(0.0, 112.0)
           .toDouble();
     } else if (notification is ScrollUpdateNotification &&
@@ -3036,9 +3035,7 @@ class _FloatingWeatherBar extends StatelessWidget {
           math.min(screenWidth - 88, 240),
           settle,
         )!;
-        final pullFollow = (-rawProgress * 250).clamp(0.0, 85.0);
         final top = ui.lerpDouble(statusTop + 89, statusTop + 8, settle)! +
-            pullFollow +
             refreshOffset;
         final height = ui.lerpDouble(210, 46, settle)!;
         final radius = ui.lerpDouble(8, 21, settle)!;
