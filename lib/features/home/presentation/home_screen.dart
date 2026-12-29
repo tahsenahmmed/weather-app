@@ -3012,7 +3012,9 @@ class _FloatingWeatherBar extends StatelessWidget {
     final temperature =
         formatTemperature(context, current.temperature, withUnit: false);
     final digits = RegExp(r'\d').allMatches(temperature).length;
-    final compactScale = digits == 1 ? 0.78 : 1.0;
+    // Keep the temperature optically balanced in the compact capsule:
+    // one digit gets a little more presence, while three digits stay contained.
+    final compactFontSize = digits <= 1 ? 34.0 : digits == 2 ? 31.0 : 27.0;
     // The home content is capped at 1050 px; position the floating bar
     // against that same centered canvas instead of the physical tablet width.
     final screenWidth = math.min(MediaQuery.sizeOf(context).width, 1050.0);
@@ -3135,12 +3137,12 @@ class _FloatingWeatherBar extends StatelessWidget {
                                         color: foreground,
                                         fontSize: ui.lerpDouble(
                                           174,
-                                          174 * compactScale,
+                                          compactFontSize,
                                           settle,
                                         )!,
                                         height: 0.98,
                                         letterSpacing:
-                                            ui.lerpDouble(-6, -1, settle)!,
+                                            ui.lerpDouble(-5.5, -0.6, settle)!,
                                         fontFeatures: const [
                                           FontFeature.tabularFigures(),
                                         ],
@@ -3157,7 +3159,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                         fontVariations: [
                                           FontVariation(
                                             'wght',
-                                            ui.lerpDouble(400, 800, settle)!,
+                                            ui.lerpDouble(300, 680, settle)!,
                                           ),
                                         ],
                                       ),
