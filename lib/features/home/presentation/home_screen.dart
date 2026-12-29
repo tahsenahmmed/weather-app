@@ -2113,6 +2113,7 @@ class _WeatherConditionsCard extends StatelessWidget {
         current.weatherCode,
         details,
         refinedDetailMotion: true,
+        morphFromSource: false,
       ),
       enablePopup: false,
       title: 'WEATHER CONDITIONS',
