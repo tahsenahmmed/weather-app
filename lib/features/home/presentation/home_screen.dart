@@ -4132,37 +4132,51 @@ class _HourlyCard extends StatelessWidget {
                   constraints.maxWidth,
                   cellWidth * forecasts.length,
                 );
-                return SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(
-                    decelerationRate: ScrollDecelerationRate.fast,
-                  ),
-                  child: SizedBox(
-                    width: contentWidth,
-                    height: 174,
-                    child: Stack(
-                      children: [
-                        Positioned.fill(
-                          child: CustomPaint(
-                            painter: _HourlyTemperatureCurvePainter(
-                              values: temperatures,
-                              minValue: minTemp,
-                              range: range,
-                              color: colors.primary,
-                              markerColor: colors.onSurface,
+                return ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (bounds) => const LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black,
+                      Colors.black,
+                      Colors.transparent,
+                    ],
+                    stops: [0.0, 0.055, 0.945, 1.0],
+                  ).createShader(bounds),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(
+                      decelerationRate: ScrollDecelerationRate.fast,
+                    ),
+                    child: SizedBox(
+                      width: contentWidth,
+                      height: 174,
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: CustomPaint(
+                              painter: _HourlyTemperatureCurvePainter(
+                                values: temperatures,
+                                minValue: minTemp,
+                                range: range,
+                                color: colors.primary,
+                                markerColor: colors.onSurface,
+                              ),
                             ),
                           ),
-                        ),
-                        for (var index = 0; index < forecasts.length; index++)
-                          _buildHourlyTimelineItem(
-                            context,
-                            forecasts[index],
-                            index,
-                            cellWidth,
-                            minTemp,
-                            range,
-                          ),
-                      ],
+                          for (var index = 0; index < forecasts.length; index++)
+                            _buildHourlyTimelineItem(
+                              context,
+                              forecasts[index],
+                              index,
+                              cellWidth,
+                              minTemp,
+                              range,
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 );
