@@ -2112,8 +2112,6 @@ class _WeatherConditionsCard extends StatelessWidget {
         sourceContext,
         current.weatherCode,
         details,
-        refinedDetailMotion: true,
-        morphFromSource: false,
       ),
       enablePopup: false,
       title: 'WEATHER CONDITIONS',
@@ -2513,7 +2511,6 @@ class _AirPollutionCard extends StatelessWidget {
         sourceContext,
         0,
         details,
-        refinedDetailMotion: true,
         morphFromSource: false,
       ),
       enablePopup: false,
@@ -3857,10 +3854,8 @@ class _OpenSourceState extends State<_OpenSource> {
 Future<void> _showForecastPopup(
   BuildContext context,
   int weatherCode,
-  Widget content, {
-  bool refinedDetailMotion = false,
-  bool morphFromSource = true,
-}) async {
+  Widget content,
+) async {
   final source = context.findAncestorStateOfType<_OpenSourceState>();
   if (source == null ||
       !source.mounted ||
@@ -3869,41 +3864,9 @@ Future<void> _showForecastPopup(
     return;
   }
 
-  final boundaryContext = source._boundaryKey.currentContext;
-  final renderObject = boundaryContext?.findRenderObject();
-  if (renderObject is! RenderRepaintBoundary || !renderObject.hasSize) return;
-
-  final box = renderObject;
   source._opening = true;
-  ui.Image? snapshot;
-  try {
-    if (morphFromSource) {
-      // Only the card-morph route needs a raster snapshot. The hourly detail
-      // route uses a normal page transition and should not pay this capture
-      // cost or temporarily hide its source card.
-      final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
-      final snapshotPixelRatio = math.min(devicePixelRatio, 2.0).toDouble();
-      await WidgetsBinding.instance.endOfFrame;
-      snapshot = await box.toImage(pixelRatio: snapshotPixelRatio);
-    }
-  } catch (_) {
-    source._opening = false;
-    rethrow;
-  }
-  if (!source.mounted || !context.mounted) {
-    snapshot?.dispose();
-    if (source.mounted) source._opening = false;
-    return;
-  }
-
-  // The origin is only used by the source-card morph.
-  final origin = morphFromSource
-      ? box.localToGlobal(Offset.zero) & box.size
-      : Rect.zero;
-  final theme = Theme.of(context);
   final reduceMotion = MediaQuery.of(context).disableAnimations;
-
-  final baseTheme = theme;
+  final baseTheme = Theme.of(context);
   final roundedTextTheme = baseTheme.textTheme
       .apply(fontFamily: GoogleFonts.poppins().fontFamily)
       .copyWith(
@@ -3932,10 +3895,10 @@ Future<void> _showForecastPopup(
     barrierColor: Colors.black.withValues(alpha: 0.32),
     transitionDuration: reduceMotion
         ? Duration.zero
-        : Duration(milliseconds: refinedDetailMotion ? 450 : 360),
+        : const Duration(milliseconds: 380),
     reverseTransitionDuration: reduceMotion
         ? Duration.zero
-        : Duration(milliseconds: refinedDetailMotion ? 350 : 280),
+        : const Duration(milliseconds: 300),
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
       final colors = roundedTheme.colorScheme;
       return Theme(
@@ -3995,126 +3958,35 @@ Future<void> _showForecastPopup(
     },
     transitionsBuilder: (dialogContext, animation, secondaryAnimation, page) {
       if (reduceMotion) return page;
-      if (!morphFromSource) {
-        final eased = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeInOutCubic,
-          reverseCurve: Curves.easeInCubic,
-        );
-        // Keep the live source card visible underneath, but give the
-        // detail page a more deliberate lift-and-settle motion. The same
-        // curve runs in reverse so dismissal feels intentional, not abrupt.
-        return FadeTransition(
-          opacity: eased,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.028),
-              end: Offset.zero,
-            ).animate(eased),
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.955, end: 1).animate(eased),
-              child: page,
-            ),
-          ),
-        );
-      }
-      final size = MediaQuery.sizeOf(dialogContext);
-      const curve = Cubic(0.16, 1.0, 0.3, 1.0);
       final motion = CurvedAnimation(
         parent: animation,
-        curve: curve,
+        curve: const Cubic(0.16, 1.0, 0.3, 1.0),
         reverseCurve: const Cubic(0.4, 0.0, 1.0, 1.0),
       );
-      return AnimatedBuilder(
-        animation: motion,
-        child: RepaintBoundary(child: page),
-        builder: (context, child) {
-          final t = motion.value;
-          final rect = Rect.lerp(origin, Offset.zero & size, t)!;
-          final pageMix = ((t - (refinedDetailMotion ? 0.07 : 0.12)) /
-                  (refinedDetailMotion ? 0.46 : 0.50))
-              .clamp(0.0, 1.0)
-              .toDouble();
-          final cardMix = (1 - t / (refinedDetailMotion ? 0.34 : 0.42))
-              .clamp(0.0, 1.0)
-              .toDouble();
-          final pageScale = (rect.width / size.width).clamp(0.01, 1.0);
-          return Stack(
-            children: [
-              Positioned.fromRect(
-                rect: rect,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(
-                    source.widget.radius * (1 - t * t),
-                  ),
-                  child: ColoredBox(
-                    color: theme.colorScheme.surfaceContainerHigh,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        OverflowBox(
-                          alignment: Alignment.topLeft,
-                          minWidth: size.width,
-                          maxWidth: size.width,
-                          minHeight: size.height,
-                          maxHeight: size.height,
-                          child: Transform.scale(
-                            alignment: Alignment.topLeft,
-                            scale: pageScale,
-                            child: SizedBox(
-                              width: size.width,
-                              height: size.height,
-                              child: Opacity(
-                                opacity: pageMix,
-                                child: child,
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (cardMix > 0)
-                          IgnorePointer(
-                            child: Opacity(
-                              opacity: cardMix,
-                              child: RawImage(
-                                image: snapshot!,
-                                fit: BoxFit.fitWidth,
-                                alignment: Alignment.topCenter,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
+      return FadeTransition(
+        opacity: motion,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.025),
+            end: Offset.zero,
+          ).animate(motion),
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.965, end: 1).animate(motion),
+            child: page,
+          ),
+        ),
       );
     },
   );
 
   try {
-    // Push first so Flutter can paint the route's first frame while the live
-    // card is still present. Hiding it before the overlay exists caused a
-    // one-frame empty gap on slower devices.
-    final closed =
-        Navigator.of(context, rootNavigator: true).push<void>(route);
-    await WidgetsBinding.instance.endOfFrame;
-    await WidgetsBinding.instance.endOfFrame;
-    if (morphFromSource && source.mounted && route.isActive) {
-      source._hide(true);
-    }
-
-    await closed;
-    // Keep the source hidden until the reverse route has left the overlay.
+    Navigator.of(context, rootNavigator: true).push<void>(route);
     await route.completed;
   } finally {
     if (source.mounted) {
       source._hide(false);
       source._opening = false;
     }
-    snapshot?.dispose();
   }
 }
 
@@ -4346,7 +4218,6 @@ class _HourlyCard extends StatelessWidget {
               tapContext,
               item.weatherCode,
               _HourlyDetailsSheet(item: item, label: label),
-              morphFromSource: false,
             ),
             child: Stack(
             children: [
