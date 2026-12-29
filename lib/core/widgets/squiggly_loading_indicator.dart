@@ -88,7 +88,7 @@ class _SquigglyLoadingPainter extends CustomPainter {
     final amplitude = math.min(
       size.height * 0.22,
       math.max(2.0, size.height * 0.20),
-    );
+    ).toDouble();
     final cycles = size.width < 36 ? 1.35 : 2.35;
     final phase = animation.value * math.pi * 2;
     final trackPaint = Paint()
@@ -114,7 +114,7 @@ class _SquigglyLoadingPainter extends CustomPainter {
       final progress = i / segments;
       final x = strokeWidth / 2 +
           progress * (size.width - strokeWidth);
-      final envelope = math.pow(math.sin(math.pi * progress), 0.55);
+      final envelope = math.pow(math.sin(math.pi * progress), 0.55).toDouble();
       final y = centerY +
           math.sin(progress * cycles * math.pi * 2 - phase) *
               amplitude *
