@@ -4339,20 +4339,19 @@ Future<void> _showForecastPopup(
             animation: animation,
             child: child,
             builder: (context, detailPage) {
-              // Keep the container transform on a balanced, continuous
-              // acceleration curve. The emphasized curve made the middle
-              // of the motion feel abrupt even at a longer duration.
+              // Use one master progress value for every part of the
+              // container transform. This keeps the frame, corner radius,
+              // and content handoff locked to the same motion timeline.
               final t = Curves.easeInOutCubic.transform(
                 animation.value.clamp(0.0, 1.0),
               );
-              // Cross-fade over a wider shared window so the live detail
-              // content takes over the captured card without a hard handoff.
-              final contentProgress =
-                  const Interval(0.20, 0.76, curve: Curves.easeInOutCubic)
-                      .transform(t);
-              final snapshotProgress =
-                  1 - const Interval(0.12, 0.48, curve: Curves.easeInOutCubic)
-                      .transform(t);
+              // Complementary opacity values prevent the snapshot and live
+              // page from simultaneously fading away or creating a dim band.
+              final handoff = Curves.easeInOutCubic.transform(
+                ((t - 0.12) / 0.58).clamp(0.0, 1.0),
+              );
+              final contentProgress = handoff;
+              final snapshotProgress = 1.0 - handoff;
               final rect = Rect.lerp(from, fullRect, t)!;
               return Stack(
                 clipBehavior: Clip.none,
