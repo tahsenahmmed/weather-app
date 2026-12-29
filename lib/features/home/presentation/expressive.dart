@@ -7,20 +7,19 @@ import 'package:material_ui/material_ui.dart';
 class SpringCurve extends Curve {
   const SpringCurve();
 
+  static final SpringSimulation _simulation = SpringSimulation(
+    SpringDescription.withDampingRatio(
+      mass: 1,
+      stiffness: 380,
+      ratio: 0.8,
+    ),
+    0,
+    1,
+    0,
+  );
+
   @override
-  double transformInternal(double t) {
-    final simulation = SpringSimulation(
-      SpringDescription.withDampingRatio(
-        mass: 1,
-        stiffness: 380,
-        ratio: 0.8,
-      ),
-      0,
-      1,
-      0,
-    );
-    return simulation.x(t * 0.5);
-  }
+  double transformInternal(double t) => _simulation.x(t * 0.5);
 }
 
 /// Opts supported Material components into M3 Expressive while preserving
