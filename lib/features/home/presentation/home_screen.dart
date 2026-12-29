@@ -4367,6 +4367,10 @@ Future<void> _showForecastPopup(
   );
 
   final route = PageRouteBuilder<void>(
+    // This route already owns a captured source-card image and animates its
+    // own live detail surface. Letting Flutter snapshot either route during
+    // the transition can freeze that surface at an intermediate frame.
+    allowSnapshotting: false,
     opaque: false,
     barrierDismissible: true,
     barrierLabel: 'Close forecast details',
