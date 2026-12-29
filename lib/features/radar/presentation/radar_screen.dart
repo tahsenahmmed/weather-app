@@ -8,7 +8,6 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../weather/data/weather_location.dart';
-import '../../home/presentation/expressive.dart';
 
 enum _WeatherLayer { rain, clouds, temperature, wind, humidity, uv, pressure }
 
