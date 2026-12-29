@@ -3060,6 +3060,68 @@ class _MoonPhasePainter extends CustomPainter {
       oldDelegate.lightColor != lightColor;
 }
 
+class _RollingTemperatureText extends StatelessWidget {
+  const _RollingTemperatureText({
+    required this.value,
+    required this.style,
+  });
+
+  final String value;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final glyphs = value.split('');
+
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeInOutCubic,
+      alignment: Alignment.center,
+      child: ClipRect(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            for (var index = 0; index < glyphs.length; index++)
+              AnimatedSwitcher(
+                key: ValueKey('temperature-glyph-$index'),
+                duration: const Duration(milliseconds: 460),
+                reverseDuration: const Duration(milliseconds: 320),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) {
+                  final curved = CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOutCubic,
+                    reverseCurve: Curves.easeInCubic,
+                  );
+                  return FadeTransition(
+                    opacity: curved,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.72),
+                        end: Offset.zero,
+                      ).animate(curved),
+                      child: child,
+                    ),
+                  );
+                },
+                child: Text(
+                  glyphs[index],
+                  key: ValueKey(glyphs[index]),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: style,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _FloatingWeatherBar extends StatelessWidget {
   const _FloatingWeatherBar({
     required this.current,
@@ -3080,9 +3142,11 @@ class _FloatingWeatherBar extends StatelessWidget {
     final temperature =
         formatTemperature(context, current.temperature, withUnit: false);
     final digits = RegExp(r'\d').allMatches(temperature).length;
-    // Keep the temperature optically balanced in the compact capsule:
-    // one digit gets a little more presence, while three digits stay contained.
-    final compactFontSize = digits <= 1 ? 34.0 : digits == 2 ? 31.0 : 27.0;
+    final hasNegativeSign = temperature.startsWith('-') || temperature.startsWith('−');
+    // Size against the rendered value, including negative temperatures.
+    // FittedBox remains the final guard for narrow screens and large text settings.
+    final compactFontSize = (digits <= 1 ? 35.0 : digits == 2 ? 32.0 : 28.0) -
+        (hasNegativeSign ? 2.0 : 0.0);
     // The home content is capped at 1050 px; position the floating bar
     // against that same centered canvas instead of the physical tablet width.
     final screenWidth = math.min(MediaQuery.sizeOf(context).width, 1050.0);
@@ -3191,30 +3255,10 @@ class _FloatingWeatherBar extends StatelessWidget {
                               child: Center(
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: AnimatedSwitcher(
-                                    duration:
-                                        const Duration(milliseconds: 620),
-                                    reverseDuration:
-                                        const Duration(milliseconds: 420),
-                                    switchInCurve: Curves.easeOutCubic,
-                                    switchOutCurve: Curves.easeInCubic,
-                                    transitionBuilder: (child, animation) =>
-                                        FadeTransition(
-                                      opacity: animation,
-                                      child: SlideTransition(
-                                        position: Tween<Offset>(
-                                          begin: const Offset(0, 0.22),
-                                          end: Offset.zero,
-                                        ).animate(animation),
-                                        child: child,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      temperature,
-                                      key: ValueKey(temperature),
-                                      maxLines: 1,
-                                      softWrap: false,
-                                      style: GoogleFonts.getFont('Nunito',
+                                  child: _RollingTemperatureText(
+                                      value: temperature,
+                                      style: GoogleFonts.getFont(
+                                        'Nunito',
                                         color: foreground,
                                         fontSize: ui.lerpDouble(
                                           174,
