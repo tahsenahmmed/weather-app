@@ -232,7 +232,7 @@ class WeatherApp extends ConsumerWidget {
             titleMedium: (dark
                     ? Typography.material2021().white.titleMedium
                     : Typography.material2021().black.titleMedium)
-                ?.copyWith(fontWeight: FontWeight.w700),
+                ?.copyWith(fontWeight: FontWeight.w500),
             labelLarge: (dark
                     ? Typography.material2021().white.labelLarge
                     : Typography.material2021().black.labelLarge)
@@ -240,11 +240,11 @@ class WeatherApp extends ConsumerWidget {
             bodyLarge: (dark
                     ? Typography.material2021().white.bodyLarge
                     : Typography.material2021().black.bodyLarge)
-                ?.copyWith(height: 1.42, fontWeight: FontWeight.w600),
+                ?.copyWith(height: 1.42, fontWeight: FontWeight.w500),
             bodyMedium: (dark
                     ? Typography.material2021().white.bodyMedium
                     : Typography.material2021().black.bodyMedium)
-                ?.copyWith(height: 1.38, fontWeight: FontWeight.w600),
+                ?.copyWith(height: 1.38, fontWeight: FontWeight.w500),
             bodySmall: (dark
                     ? Typography.material2021().white.bodySmall
                     : Typography.material2021().black.bodySmall)
