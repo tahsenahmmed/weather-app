@@ -450,7 +450,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (_refreshing) return;
     setState(() => _refreshing = true);
     try {
-      await ref.refresh(weatherProvider.future);
+      await ref.refresh(weatherProvider.future).then<void>((_) {});
     } catch (_) {
       // The provider's error state reports the failure in the UI.
     } finally {
