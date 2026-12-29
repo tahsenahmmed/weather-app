@@ -1151,7 +1151,10 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                     letterSpacing: -0.2,
                                   ).copyWith(
                                     fontVariations: const [
-                                      FontVariation('ROND', 100),
+                                      FontVariation('wght', 540),
+                                      FontVariation('ROND', 85),
+                                      FontVariation('wdth', 100),
+                                      FontVariation('opsz', 14),
                                     ],
                                   ),
                                 ),
@@ -1190,7 +1193,10 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                   letterSpacing: -0.2,
                                 ).copyWith(
                                   fontVariations: const [
-                                    FontVariation('ROND', 100),
+                                    FontVariation('wght', 540),
+                                    FontVariation('ROND', 85),
+                                    FontVariation('wdth', 100),
+                                    FontVariation('opsz', 14),
                                   ],
                                 ),
                               ),
@@ -3239,6 +3245,22 @@ class _FloatingWeatherBar extends StatelessWidget {
                                           // Maximum roundedness keeps the hero numerals
                                           // soft and friendly without changing their width.
                                           const FontVariation('ROND', 100),
+                                          // Keep the expanded numerals open, then
+                                          // tighten their width as the bar contracts.
+                                          FontVariation(
+                                            'wdth',
+                                            ui.lerpDouble(100, 92, settle)!,
+                                          ),
+                                          // Follow the actual rendered size while
+                                          // respecting Google Sans Flex's opsz range.
+                                          FontVariation(
+                                            'opsz',
+                                            ui.lerpDouble(
+                                              144,
+                                              compactFontSize.clamp(1.0, 144.0),
+                                              settle,
+                                            )!,
+                                          ),
                                         ],
                                       ),
                                     ),
