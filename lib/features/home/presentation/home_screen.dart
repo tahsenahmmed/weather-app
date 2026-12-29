@@ -4382,6 +4382,15 @@ Future<void> _showForecastPopup(
       child: RepaintBoundary(child: page),
     ),
     transitionsBuilder: (routeContext, animation, _, child) {
+      // Keep the same curve in both directions. CurvedAnimation applies the
+      // reverse curve during pop instead of relying on a manually transformed
+      // value, so a back gesture or barrier dismissal cannot leave the morph
+      // on a different timing path from the opening transition.
+      final progress = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeInOutCubic,
+        reverseCurve: Curves.easeInOutCubic,
+      );
       final insets = MediaQuery.paddingOf(routeContext);
       return LayoutBuilder(
         builder: (_, constraints) {
@@ -4397,14 +4406,12 @@ Future<void> _showForecastPopup(
           final scaleY = from.height / fullSize.height;
 
           return AnimatedBuilder(
-            animation: animation,
+            animation: progress,
             child: child,
             builder: (_, detail) {
-              // One symmetric progress curve drives bounds, radius, content
-              // scale and the snapshot handoff. Dismissal retraces opening.
-              final t = Curves.easeInOutCubic.transform(
-                animation.value.clamp(0.0, 1.0),
-              );
+              // One curved progress value drives bounds, radius, content
+              // scale and snapshot handoff in both directions.
+              final t = progress.value.clamp(0.0, 1.0);
               final rect = Rect.lerp(from, to, t)!;
               final radius = ui.lerpDouble(source.widget.radius, 32, t)!;
               final contentScaleX = ui.lerpDouble(scaleX, 1, t)!;
