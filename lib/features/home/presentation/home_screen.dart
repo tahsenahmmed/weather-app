@@ -3030,12 +3030,6 @@ class _FloatingWeatherBar extends StatelessWidget {
         final settle = Curves.easeInOutSine.transform(t);
         final isDark = Theme.of(context).brightness == Brightness.dark;
         final foreground = isDark ? Colors.white : palette.deep;
-        final weatherTint = isDark ? palette.deep : palette.primary;
-        final barSurface = Color.lerp(
-          Theme.of(context).colorScheme.surface,
-          weatherTint,
-          glass * (isDark ? 0.66 : 0.28),
-        )!;
 
         final width = ui.lerpDouble(
           screenWidth - 40,
