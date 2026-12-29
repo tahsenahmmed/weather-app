@@ -2514,6 +2514,7 @@ class _AirPollutionCard extends StatelessWidget {
         0,
         details,
         refinedDetailMotion: true,
+        morphFromSource: false,
       ),
       enablePopup: false,
         title: 'AIR QUALITY',
@@ -4000,11 +4001,20 @@ Future<void> _showForecastPopup(
           curve: Curves.easeInOutCubic,
           reverseCurve: Curves.easeInCubic,
         );
+        // Keep the live source card visible underneath, but give the
+        // detail page a more deliberate lift-and-settle motion. The same
+        // curve runs in reverse so dismissal feels intentional, not abrupt.
         return FadeTransition(
           opacity: eased,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.975, end: 1).animate(eased),
-            child: page,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.028),
+              end: Offset.zero,
+            ).animate(eased),
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.955, end: 1).animate(eased),
+              child: page,
+            ),
           ),
         );
       }
