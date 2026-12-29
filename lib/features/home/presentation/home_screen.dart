@@ -212,7 +212,7 @@ ThemeData _weatherReactiveTheme(
   // dark mode retains its deeper, higher-contrast weather treatment.
   final backdropBase = dark
       ? const Color(0xFF080F1D)
-      : const Color(0xFFFFF8EC);
+      : const Color(0xFFDBE7DF);
   final horizonSurface = Color.lerp(
     backdropBase,
     palette.primary,
@@ -5500,7 +5500,7 @@ class _WeatherCard extends StatelessWidget {
     Widget card(BuildContext sourceContext) => ClipRRect(
           borderRadius: BorderRadius.circular(28),
           child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
             child: Material(
           color: colors.surfaceContainerHigh.withValues(alpha: 0.76),
           shape: RoundedRectangleBorder(
