@@ -10,7 +10,6 @@ import '../data/rain_particle_bridge_stub.dart'
 import 'package:flutter/foundation.dart' show ValueListenable;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -4231,45 +4230,17 @@ IconData _fallbackWeatherIcon(int code, {required bool isDay}) {
   return Icons.cloud_outlined;
 }
 
-class _OpenSource extends StatefulWidget {
+class _OpenSource extends StatelessWidget {
   const _OpenSource({required this.builder, this.radius = 25});
 
   final WidgetBuilder builder;
   final double radius;
 
   @override
-  State<_OpenSource> createState() => _OpenSourceState();
-}
-
-class _OpenSourceState extends State<_OpenSource> {
-  final GlobalKey _boundaryKey = GlobalKey();
-  bool _opening = false;
-
-  ui.Image? _capture() {
-    try {
-      final renderObject = _boundaryKey.currentContext?.findRenderObject();
-      if (renderObject is! RenderRepaintBoundary ||
-          !renderObject.hasSize ||
-          renderObject.debugNeedsPaint) {
-        return null;
-      }
-      return renderObject.toImageSync(
-        pixelRatio: MediaQuery.devicePixelRatioOf(context),
-      );
-    } catch (_) {
-      // The detail route remains usable if a frame cannot be captured.
-      return null;
-    }
-  }
-
-  @override
   Widget build(BuildContext context) => ExpressivePressable(
         child: Material(
           type: MaterialType.transparency,
-          child: RepaintBoundary(
-            key: _boundaryKey,
-            child: Builder(builder: widget.builder),
-          ),
+          child: Builder(builder: builder),
         ),
       );
 }
@@ -4279,30 +4250,6 @@ Future<void> _showForecastPopup(
   int weatherCode,
   Widget content,
 ) async {
-  final source = context.findAncestorStateOfType<_OpenSourceState>();
-  if (source == null || !source.mounted || source._opening) return;
-
-  final navigator = Navigator.of(context, rootNavigator: true);
-  final overlay = navigator.overlay;
-  final sourceBox = source._boundaryKey.currentContext?.findRenderObject();
-  final overlayObject = overlay?.context.findRenderObject();
-  if (sourceBox is! RenderBox ||
-      overlayObject is! RenderBox ||
-      !sourceBox.hasSize ||
-      !overlayObject.hasSize) {
-    return;
-  }
-
-  final sourceOrigin = sourceBox.localToGlobal(Offset.zero);
-  final overlayOrigin = overlayObject.localToGlobal(Offset.zero);
-  final from = (sourceOrigin - overlayOrigin) & sourceBox.size;
-  if (!from.overlaps(Offset.zero & overlayObject.size)) return;
-
-  // Capture the exact tapped card before pushing the route. The live source
-  // remains mounted and visible throughout the transition (no hide/show
-  // handoff), while this image supplies the first frame of the morph.
-  final image = source._capture();
-  source._opening = true;
   final reduceMotion = MediaQuery.of(context).disableAnimations;
   final baseTheme = Theme.of(context);
   final text = baseTheme.textTheme
@@ -4311,7 +4258,7 @@ Future<void> _showForecastPopup(
       style?.copyWith(fontWeight: FontWeight.w700);
   TextStyle? semi(TextStyle? style) =>
       style?.copyWith(fontWeight: FontWeight.w600);
-  final roundedTheme = baseTheme.copyWith(
+  final detailTheme = baseTheme.copyWith(
     textTheme: text.copyWith(
       displayLarge: bold(text.displayLarge),
       displayMedium: bold(text.displayMedium),
@@ -4330,10 +4277,10 @@ Future<void> _showForecastPopup(
       labelSmall: bold(text.labelSmall),
     ),
   );
-  final colors = roundedTheme.colorScheme;
+  final colors = detailTheme.colorScheme;
 
   final page = Theme(
-    data: roundedTheme,
+    data: detailTheme,
     child: Material(
       color: colors.surfaceContainerHigh,
       child: DecoratedBox(
@@ -4343,13 +4290,13 @@ Future<void> _showForecastPopup(
             end: Alignment.bottomCenter,
             colors: [
               Color.alphaBlend(
-                colors.primary.withValues(alpha: 0.16),
+                colors.primary.withValues(alpha: 0.12),
                 colors.surfaceContainerHigh,
               ),
               colors.surfaceContainerHigh,
               colors.surfaceContainerLow,
             ],
-            stops: const [0, 0.38, 1],
+            stops: const [0, 0.42, 1],
           ),
         ),
         child: SafeArea(
@@ -4361,7 +4308,7 @@ Future<void> _showForecastPopup(
                   padding: const EdgeInsets.only(top: 8, right: 18),
                   child: IconButton.filledTonal(
                     tooltip: 'Close forecast details',
-                    onPressed: navigator.pop,
+                    onPressed: () => Navigator.of(context).maybePop(),
                     icon: Icon(
                       Icons.close_rounded,
                       color: colors.onSurfaceVariant,
@@ -4383,106 +4330,40 @@ Future<void> _showForecastPopup(
     ),
   );
 
+  const motionCurve = Cubic(0.25, 0.46, 0.45, 0.94);
+  const reverseCurve = Cubic(0.55, 0.0, 0.75, 0.54);
   final route = PageRouteBuilder<void>(
-    // The route owns the morph; prevent Navigator from taking a second,
-    // potentially frozen snapshot of the animated page.
+    settings: const RouteSettings(name: '/forecast-details'),
     allowSnapshotting: false,
-    opaque: false,
-    barrierDismissible: true,
-    barrierLabel: 'Close forecast details',
-    barrierColor: Colors.black.withValues(alpha: 0.32),
+    opaque: true,
     transitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 450),
+        : const Duration(milliseconds: 350),
     reverseTransitionDuration: reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 350),
     pageBuilder: (_, __, ___) => page,
     transitionsBuilder: (routeContext, animation, secondaryAnimation, child) {
       if (reduceMotion) return child;
-      return LayoutBuilder(
-        builder: (layoutContext, constraints) {
-          final size = constraints.biggest;
-          final fullRect = Offset.zero & size;
-          return AnimatedBuilder(
-            animation: animation,
-            child: child,
-            builder: (context, detailPage) {
-              // This is the original CL 654 motion: emphasized cubic
-              // container expansion, delayed live-content reveal, and a
-              // captured source-card image that hands off to the detail page.
-              final t = Curves.easeInOutCubicEmphasized.transform(
-                animation.value.clamp(0.0, 1.0),
-              );
-              final contentProgress =
-                  const Interval(0.24, 0.78, curve: Curves.easeOutCubic)
-                      .transform(t);
-              final snapshotProgress =
-                  1 - const Interval(0.08, 0.38, curve: Curves.easeInCubic)
-                      .transform(t);
-              final rect = Rect.lerp(from, fullRect, t)!;
-              return Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned.fromRect(
-                    rect: rect,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(
-                        source.widget.radius * (1 - t),
-                      ),
-                      child: ColoredBox(
-                        color: colors.surfaceContainerHigh,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            OverflowBox(
-                              alignment: Alignment.topLeft,
-                              minWidth: size.width,
-                              maxWidth: size.width,
-                              minHeight: size.height,
-                              maxHeight: size.height,
-                              child: SizedBox(
-                                width: size.width,
-                                height: size.height,
-                                child: Opacity(
-                                  opacity: contentProgress,
-                                  child: detailPage,
-                                ),
-                              ),
-                            ),
-                            if (image != null && snapshotProgress > 0)
-                              IgnorePointer(
-                                child: Opacity(
-                                  opacity: snapshotProgress,
-                                  child: RawImage(
-                                    image: image,
-                                    fit: BoxFit.fill,
-                                    filterQuality: FilterQuality.medium,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          );
-        },
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: motionCurve,
+        reverseCurve: reverseCurve,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0.075, 0),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
       );
     },
   );
 
-  try {
-    // Keep the source card mounted and visible. The captured card image
-    // covers it during the morph, so there is no hide/show flash at either end.
-    await navigator.push<void>(route);
-  } finally {
-    image?.dispose();
-    if (source.mounted) source._opening = false;
-  }
+  await Navigator.of(context, rootNavigator: true).push<void>(route);
 }
 
 class _HourlyWeatherIcon extends StatelessWidget {
@@ -4706,7 +4587,6 @@ class _HourlyCard extends StatelessWidget {
       child: _EntranceMotion(
         delay: Duration(milliseconds: 18 * index),
         child: _OpenSource(
-          radius: 15,
           builder: (tapContext) => Material(
           color: Colors.transparent,
           child: InkWell(
@@ -5014,7 +4894,6 @@ class _DailyCard extends StatelessWidget {
             _EntranceMotion(
               delay: Duration(milliseconds: 28 * i),
               child: _OpenSource(
-                radius: 12,
                 builder: (tapContext) => Material(
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(12),
@@ -5577,7 +5456,6 @@ class _WeatherCard extends StatelessWidget {
 
     if (!enablePopup && onTap == null) return card(context);
     return _OpenSource(
-      radius: 28,
       builder: (sourceContext) => card(sourceContext),
     );
   }
