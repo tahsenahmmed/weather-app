@@ -4339,19 +4339,16 @@ Future<void> _showForecastPopup(
             animation: animation,
             child: child,
             builder: (context, detailPage) {
-              // Use one master progress value for every part of the
-              // container transform. This keeps the frame, corner radius,
-              // and content handoff locked to the same motion timeline.
+              // Keep a single visual layer on screen throughout the
+              // transform. The captured source card owns the motion; the
+              // expanded page takes over only once the frame reaches its
+              // final bounds, avoiding doubled text and icons.
               final t = Curves.easeInOutCubic.transform(
                 animation.value.clamp(0.0, 1.0),
               );
-              // Complementary opacity values prevent the snapshot and live
-              // page from simultaneously fading away or creating a dim band.
-              final handoff = Curves.easeInOutCubic.transform(
-                ((t - 0.12) / 0.58).clamp(0.0, 1.0),
-              );
-              final contentProgress = handoff;
-              final snapshotProgress = 1.0 - handoff;
+              final isAtDestination = animation.value >= 0.999;
+              final contentProgress = isAtDestination ? 1.0 : 0.0;
+              final snapshotProgress = isAtDestination ? 0.0 : 1.0;
               final rect = Rect.lerp(from, fullRect, t)!;
               return Stack(
                 clipBehavior: Clip.none,
