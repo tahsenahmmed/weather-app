@@ -2659,17 +2659,21 @@ class _ConditionMetric extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Container(
-      constraints: const BoxConstraints(minHeight: 112),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(
-          tint.withValues(alpha: 0.14),
-          colors.surfaceContainerHigh,
-        ),
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(
+    return Hero(
+      tag: 'condition-metric-${label.toLowerCase()}',
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 112),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(
+              tint.withValues(alpha: 0.14),
+              colors.surfaceContainerHigh,
+            ),
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -2698,7 +2702,9 @@ class _ConditionMetric extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
           ),
-        ],
+          ],
+          ),
+        ),
       ),
     );
   }
@@ -2780,16 +2786,28 @@ class _AirPollutionCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text(
-                  value?.toString() ?? '—',
-                  style: TextStyle(color: colors.onSurface, fontSize: 52, height: 0.98, fontWeight: FontWeight.w700, letterSpacing: -2.8),
+                Hero(
+                  tag: 'air-quality-value',
+                  child: Material(
+                    color: Colors.transparent,
+                    child: Text(
+                      value?.toString() ?? '—',
+                      style: TextStyle(color: colors.onSurface, fontSize: 52, height: 0.98, fontWeight: FontWeight.w700, letterSpacing: -2.8),
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 13),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_category(value), style: TextStyle(color: tint, fontSize: 16, fontWeight: FontWeight.w700)),
+                      Hero(
+                        tag: 'air-quality-category',
+                        child: Material(
+                          color: Colors.transparent,
+                          child: Text(_category(value), style: TextStyle(color: tint, fontSize: 16, fontWeight: FontWeight.w700)),
+                        ),
+                      ),
                       const SizedBox(height: 4),
                       Text('US AQI', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
                     ],
@@ -2964,9 +2982,24 @@ class _AirPollutionDetails extends StatelessWidget {
                 Text('CURRENT US AQI', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
                 const SizedBox(height: 8),
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text(value?.toString() ?? '—', style: TextStyle(color: colors.onSurface, fontSize: 64, height: 0.95, fontWeight: FontWeight.w300, letterSpacing: -3)),
+                  Hero(
+                    tag: 'air-quality-value',
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Text(value?.toString() ?? '—', style: TextStyle(color: colors.onSurface, fontSize: 64, height: 0.95, fontWeight: FontWeight.w300, letterSpacing: -3)),
+                    ),
+                  ),
                   const SizedBox(width: 13),
-                  Padding(padding: const EdgeInsets.only(bottom: 7), child: Text(category, style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w700))),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 7),
+                    child: Hero(
+                      tag: 'air-quality-category',
+                      child: Material(
+                        color: Colors.transparent,
+                        child: Text(category, style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                  ),
                 ],),
                 const SizedBox(height: 18),
                 LayoutBuilder(builder: (context, constraints) => SizedBox(
@@ -4365,13 +4398,8 @@ Future<void> _showForecastPopup(
                           child: SizedBox(
                             width: to.width,
                             height: to.height,
-                            child: Transform(
-                              alignment: Alignment.topLeft,
-                              transform: Matrix4.diagonal3Values(
-                                ui.lerpDouble(from.width / to.width, 1, t)!,
-                                ui.lerpDouble(from.height / to.height, 1, t)!,
-                                1,
-                              ),
+                            child: Opacity(
+                              opacity: const Interval(0.12, 0.72).transform(t),
                               child: detail,
                             ),
                           ),
