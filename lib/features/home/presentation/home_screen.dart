@@ -4179,13 +4179,7 @@ class _OpenSource extends StatefulWidget {
 
 class _OpenSourceState extends State<_OpenSource> {
   final _boundaryKey = GlobalKey();
-  bool _hidden = false;
   bool _opening = false;
-
-  void _hide(bool value) {
-    if (!mounted || _hidden == value) return;
-    setState(() => _hidden = value);
-  }
 
   ui.Image? _capture() {
     try {
@@ -4205,16 +4199,10 @@ class _OpenSourceState extends State<_OpenSource> {
   }
 
   @override
-  Widget build(BuildContext context) => Visibility(
-        visible: !_hidden,
-        maintainSize: true,
-        maintainAnimation: true,
-        maintainState: true,
-        child: ExpressivePressable(
-          child: RepaintBoundary(
-            key: _boundaryKey,
-            child: Builder(builder: widget.builder),
-          ),
+  Widget build(BuildContext context) => ExpressivePressable(
+        child: RepaintBoundary(
+          key: _boundaryKey,
+          child: Builder(builder: widget.builder),
         ),
       );
 }
@@ -4227,7 +4215,6 @@ Future<void> _showForecastPopup(
   final source = context.findAncestorStateOfType<_OpenSourceState>();
   if (source == null ||
       !source.mounted ||
-      source._hidden ||
       source._opening) {
     return;
   }
@@ -4418,12 +4405,10 @@ Future<void> _showForecastPopup(
 
   try {
     final pushed = navigator.push<void>(route);
-    source._hide(true);
     await route.completed;
     await pushed;
   } finally {
     if (source.mounted) {
-      source._hide(false);
       source._opening = false;
     }
     image?.dispose();
