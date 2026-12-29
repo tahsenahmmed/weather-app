@@ -4367,112 +4367,90 @@ Future<void> _showForecastPopup(
   );
 
   final route = PageRouteBuilder<void>(
-    // This route already owns a captured source-card image and animates its
-    // own live detail surface. Letting Flutter snapshot either route during
-    // the transition can freeze that surface at an intermediate frame.
+    // The route owns the morph; prevent Navigator from taking a second,
+    // potentially frozen snapshot of the animated page.
     allowSnapshotting: false,
     opaque: false,
     barrierDismissible: true,
     barrierLabel: 'Close forecast details',
-    barrierColor: Colors.black.withValues(alpha: 0.42),
-    transitionDuration:
-        reduceMotion ? Duration.zero : const Duration(milliseconds: 500),
-    reverseTransitionDuration:
-        reduceMotion ? Duration.zero : const Duration(milliseconds: 500),
-    pageBuilder: (routeContext, _, __) => MediaQuery.removePadding(
-      context: routeContext,
+    barrierColor: Colors.black.withValues(alpha: 0.32),
+    transitionDuration: reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 450),
+    reverseTransitionDuration: reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 350),
+    pageBuilder: (_, __, ___) => MediaQuery.removePadding(
+      context: context,
       removeTop: true,
       removeBottom: true,
       child: RepaintBoundary(child: page),
     ),
-    transitionsBuilder: (routeContext, animation, _, child) {
-      final insets = MediaQuery.paddingOf(routeContext);
+    transitionsBuilder: (routeContext, animation, secondaryAnimation, child) {
+      if (reduceMotion) return child;
       return LayoutBuilder(
-        builder: (_, constraints) {
-          final screen = constraints.biggest;
-          final to = Rect.fromLTRB(
-            8,
-            insets.top + 8,
-            screen.width - 8,
-            screen.height - insets.bottom - 8,
-          );
-          final fullSize = to.size;
-          final scaleX = from.width / fullSize.width;
-          final scaleY = from.height / fullSize.height;
-
+        builder: (layoutContext, constraints) {
+          final size = constraints.biggest;
+          final fullRect = Offset.zero & size;
           return AnimatedBuilder(
             animation: animation,
             child: child,
-            builder: (_, detail) {
-              // One symmetric progress curve drives bounds, radius, content
-              // scale and the snapshot handoff. Dismissal retraces opening.
-              final t = Curves.easeInOutCubic.transform(
+            builder: (context, detailPage) {
+              // This is the original CL 654 motion: emphasized cubic
+              // container expansion, delayed live-content reveal, and a
+              // captured source-card image that hands off to the detail page.
+              final t = Curves.easeInOutCubicEmphasized.transform(
                 animation.value.clamp(0.0, 1.0),
               );
-              final rect = Rect.lerp(from, to, t)!;
-              final radius = ui.lerpDouble(source.widget.radius, 32, t)!;
-              final contentScaleX = ui.lerpDouble(scaleX, 1, t)!;
-              final contentScaleY = ui.lerpDouble(scaleY, 1, t)!;
-
-              // The live detail page scales from the tapped card's exact
-              // dimensions. The snapshot remains the visual source until the
-              // content handoff, with complementary opacity (no dark band).
-              final handoff = const Interval(
-                0.10,
-                0.48,
-                curve: Curves.easeInOutCubic,
-              ).transform(t);
-              final snapshotOpacity = image == null ? 0.0 : 1.0 - handoff;
-              final surfaceOpacity = image == null ? handoff : 1.0;
-
+              final contentProgress =
+                  const Interval(0.24, 0.78, curve: Curves.easeOutCubic)
+                      .transform(t);
+              final snapshotProgress =
+                  1 - const Interval(0.08, 0.38, curve: Curves.easeInCubic)
+                      .transform(t);
+              final rect = Rect.lerp(from, fullRect, t)!;
               return Stack(
-                fit: StackFit.expand,
+                clipBehavior: Clip.none,
                 children: [
                   Positioned.fromRect(
                     rect: rect,
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(radius),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          ColoredBox(
-                            color: colors.surfaceContainerHigh.withValues(
-                              alpha: surfaceOpacity,
-                            ),
-                          ),
-                          if (image != null && snapshotOpacity > 0)
-                            Opacity(
-                              opacity: snapshotOpacity,
-                              child: RawImage(
-                                image: image,
-                                fit: BoxFit.fill,
-                                filterQuality: FilterQuality.medium,
-                              ),
-                            ),
-                          OverflowBox(
-                            alignment: Alignment.topLeft,
-                            minWidth: fullSize.width,
-                            maxWidth: fullSize.width,
-                            minHeight: fullSize.height,
-                            maxHeight: fullSize.height,
-                            child: Transform(
+                      borderRadius: BorderRadius.circular(
+                        source.widget.radius * (1 - t),
+                      ),
+                      child: ColoredBox(
+                        color: colors.surfaceContainerHigh,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            OverflowBox(
                               alignment: Alignment.topLeft,
-                              transform: Matrix4.diagonal3Values(
-                                contentScaleX,
-                                contentScaleY,
-                                1,
-                              ),
+                              minWidth: size.width,
+                              maxWidth: size.width,
+                              minHeight: size.height,
+                              maxHeight: size.height,
                               child: SizedBox(
-                                width: fullSize.width,
-                                height: fullSize.height,
+                                width: size.width,
+                                height: size.height,
                                 child: Opacity(
-                                  opacity: handoff,
-                                  child: detail,
+                                  opacity: contentProgress,
+                                  child: detailPage,
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                            if (image != null && snapshotProgress > 0)
+                              IgnorePointer(
+                                child: Opacity(
+                                  opacity: snapshotProgress,
+                                  child: RawImage(
+                                    image: image,
+                                    fit: BoxFit.fill,
+                                    filterQuality: FilterQuality.medium,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -4486,6 +4464,8 @@ Future<void> _showForecastPopup(
   );
 
   try {
+    // Keep the source card mounted and visible. The captured card image
+    // covers it during the morph, so there is no hide/show flash at either end.
     await navigator.push<void>(route);
   } finally {
     image?.dispose();
