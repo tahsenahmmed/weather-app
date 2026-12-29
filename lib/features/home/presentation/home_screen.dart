@@ -3119,7 +3119,7 @@ class _RollingTemperatureText extends StatelessWidget {
     final glyphs = value.split('');
 
     return AnimatedSize(
-      duration: const Duration(milliseconds: 220),
+      duration: const Duration(milliseconds: 260),
       curve: Curves.easeInOutCubic,
       alignment: Alignment.center,
       child: ClipRect(
@@ -3131,8 +3131,8 @@ class _RollingTemperatureText extends StatelessWidget {
             for (var index = 0; index < glyphs.length; index++)
               AnimatedSwitcher(
                 key: ValueKey('temperature-glyph-$index'),
-                duration: const Duration(milliseconds: 460),
-                reverseDuration: const Duration(milliseconds: 320),
+                duration: const Duration(milliseconds: 360),
+                reverseDuration: const Duration(milliseconds: 260),
                 switchInCurve: Curves.easeOutCubic,
                 switchOutCurve: Curves.easeInCubic,
                 transitionBuilder: (child, animation) {
@@ -3145,10 +3145,13 @@ class _RollingTemperatureText extends StatelessWidget {
                     opacity: curved,
                     child: SlideTransition(
                       position: Tween<Offset>(
-                        begin: const Offset(0, 0.72),
+                        begin: const Offset(0, 0.58),
                         end: Offset.zero,
                       ).animate(curved),
-                      child: child,
+                      child: ScaleTransition(
+                        scale: Tween<double>(begin: 0.94, end: 1).animate(curved),
+                        child: child,
+                      ),
                     ),
                   );
                 },
