@@ -3214,7 +3214,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                       key: ValueKey(temperature),
                                       maxLines: 1,
                                       softWrap: false,
-                                      style: GoogleFonts.getFont('Google Sans Flex',
+                                      style: GoogleFonts.getFont('Nunito',
                                         color: foreground,
                                         fontSize: ui.lerpDouble(
                                           174,
@@ -3240,26 +3240,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                         fontVariations: [
                                           FontVariation(
                                             'wght',
-                                            ui.lerpDouble(300, 680, settle)!,
-                                          ),
-                                          // Maximum roundedness keeps the hero numerals
-                                          // soft and friendly without changing their width.
-                                          const FontVariation('ROND', 100),
-                                          // Keep the expanded numerals open, then
-                                          // tighten their width as the bar contracts.
-                                          FontVariation(
-                                            'wdth',
-                                            ui.lerpDouble(100, 92, settle)!,
-                                          ),
-                                          // Follow the actual rendered size while
-                                          // respecting Google Sans Flex's opsz range.
-                                          FontVariation(
-                                            'opsz',
-                                            ui.lerpDouble(
-                                              144,
-                                              compactFontSize.clamp(1.0, 144.0),
-                                              settle,
-                                            )!,
+                                            ui.lerpDouble(300, 700, settle)!,
                                           ),
                                         ],
                                       ),
