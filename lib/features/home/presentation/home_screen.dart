@@ -1634,7 +1634,9 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(
-            height: 116,
+            // Reserve enough vertical room for the sun arc and its labels;
+            // the old 116px viewport clipped the marker near the top/bottom.
+            height: 140,
             child: PageView(
               controller: _pageController,
           physics: const PageScrollPhysics(),
