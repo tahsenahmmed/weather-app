@@ -3889,29 +3889,31 @@ Future<void> _showForecastPopup(
 
   final box = renderObject;
   source._opening = true;
-  // Capture asynchronously to keep raster work off the tap's synchronous
-  // path. A capped pixel ratio avoids oversized snapshots on high-density
-  // phones while keeping this small source card visually crisp.
-  final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
-  final snapshotPixelRatio = math.min(devicePixelRatio, 2.0).toDouble();
-  final ui.Image snapshot;
+  ui.Image? snapshot;
   try {
-    // Capture after the pressed card has completed its current frame.
-    await WidgetsBinding.instance.endOfFrame;
-    snapshot = await box.toImage(pixelRatio: snapshotPixelRatio);
+    if (morphFromSource) {
+      // Only the card-morph route needs a raster snapshot. The hourly detail
+      // route uses a normal page transition and should not pay this capture
+      // cost or temporarily hide its source card.
+      final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
+      final snapshotPixelRatio = math.min(devicePixelRatio, 2.0).toDouble();
+      await WidgetsBinding.instance.endOfFrame;
+      snapshot = await box.toImage(pixelRatio: snapshotPixelRatio);
+    }
   } catch (_) {
     source._opening = false;
     rethrow;
   }
   if (!source.mounted || !context.mounted) {
-    snapshot.dispose();
+    snapshot?.dispose();
     if (source.mounted) source._opening = false;
     return;
   }
 
-  // Measure after capture so the morph starts from the card's current
-  // on-screen position rather than a potentially stale pre-capture frame.
-  final origin = box.localToGlobal(Offset.zero) & box.size;
+  // The origin is only used by the source-card morph.
+  final origin = morphFromSource
+      ? box.localToGlobal(Offset.zero) & box.size
+      : Rect.zero;
   final theme = Theme.of(context);
   final reduceMotion = MediaQuery.of(context).disableAnimations;
 
@@ -3944,10 +3946,10 @@ Future<void> _showForecastPopup(
     barrierColor: Colors.black.withValues(alpha: 0.32),
     transitionDuration: reduceMotion
         ? Duration.zero
-        : Duration(milliseconds: refinedDetailMotion ? 380 : 320),
+        : Duration(milliseconds: refinedDetailMotion ? 450 : 360),
     reverseTransitionDuration: reduceMotion
         ? Duration.zero
-        : Duration(milliseconds: refinedDetailMotion ? 290 : 260),
+        : Duration(milliseconds: refinedDetailMotion ? 350 : 280),
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
       final colors = roundedTheme.colorScheme;
       return Theme(
@@ -4079,7 +4081,7 @@ Future<void> _showForecastPopup(
                             child: Opacity(
                               opacity: cardMix,
                               child: RawImage(
-                                image: snapshot,
+                                image: snapshot!,
                                 fit: BoxFit.fitWidth,
                                 alignment: Alignment.topCenter,
                               ),
@@ -4097,20 +4099,27 @@ Future<void> _showForecastPopup(
     },
   );
 
-  source._hide(true);
   try {
-    await Navigator.of(context, rootNavigator: true).push(route);
-    // Keep the source card hidden until the route overlay is fully removed.
-    // Restoring it as soon as reverse animation completes briefly composites
-    // the live hourly curve with the shrinking card snapshot, creating a
-    // doubled/overlapping curve during the closing handoff.
+    // Push first so Flutter can paint the route's first frame while the live
+    // card is still present. Hiding it before the overlay exists caused a
+    // one-frame empty gap on slower devices.
+    final closed =
+        Navigator.of(context, rootNavigator: true).push<void>(route);
+    await WidgetsBinding.instance.endOfFrame;
+    await WidgetsBinding.instance.endOfFrame;
+    if (morphFromSource && source.mounted && route.isActive) {
+      source._hide(true);
+    }
+
+    await closed;
+    // Keep the source hidden until the reverse route has left the overlay.
     await route.completed;
   } finally {
     if (source.mounted) {
       source._hide(false);
       source._opening = false;
     }
-    snapshot.dispose();
+    snapshot?.dispose();
   }
 }
 
