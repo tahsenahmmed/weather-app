@@ -1,39 +1,18 @@
-import 'package:flutter/physics.dart';
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
-/// Material 3 Expressive spring motion for spatial transitions.
-class SpringCurve extends Curve {
-  const SpringCurve();
+import '../../weather/data/weather_models.dart';
 
-  static final SpringSimulation _simulation = SpringSimulation(
-    SpringDescription.withDampingRatio(
-      mass: 1,
-      stiffness: 380,
-      ratio: 0.8,
-    ),
-    0,
-    1,
-    0,
-  );
-
-  @override
-  double transformInternal(double t) => _simulation.x(t * 0.5);
-}
-
-/// Opts supported Material components into M3 Expressive while preserving
-/// the weather-derived color scheme and the app's chosen typeface.
 ThemeData applyExpressive(ThemeData base) {
-  final typography = Typography.material2025(platform: base.platform);
-  final expressiveTextTheme =
-      (base.brightness == Brightness.dark ? typography.white : typography.black)
-          .apply(
-    bodyColor: base.colorScheme.onSurface,
-    displayColor: base.colorScheme.onSurface,
-    fontFamily: base.textTheme.bodyMedium?.fontFamily ?? 'Google Sans',
-  );
-
   final tones = base.colorScheme;
+  const m3e = StyleVariant.material3Expressive;
+  RoundedRectangleBorder rounded(double radius) => RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius),
+      );
+
   return base.copyWith(
+    typography: Typography.material2025(platform: base.platform),
     splashFactory: NoSplash.splashFactory,
     splashColor: Colors.transparent,
     highlightColor: Colors.transparent,
@@ -45,41 +24,38 @@ ThemeData applyExpressive(ThemeData base) {
         selectedForegroundColor: tones.onPrimaryContainer,
       ),
     ),
-    listTileTheme: ListTileThemeData(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-    ),
+    listTileTheme: ListTileThemeData(shape: rounded(20)),
     menuTheme: MenuThemeData(
-      style: MenuStyle(
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        ),
-      ),
+      style: MenuStyle(shape: WidgetStatePropertyAll(rounded(24))),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: rounded(20),
     ),
-    typography: typography,
-    textTheme: expressiveTextTheme,
     iconButtonTheme: IconButtonThemeData(
       style: base.iconButtonTheme.style,
-      variant: StyleVariant.material3Expressive,
+      variant: m3e,
     ),
-    filledButtonTheme: FilledButtonThemeData(
-      style: base.filledButtonTheme.style,
-      variant: StyleVariant.material3Expressive,
-    ),
+    filledButtonTheme: FilledButtonThemeData(variant: m3e),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: base.outlinedButtonTheme.style,
-      variant: StyleVariant.material3Expressive,
+      variant: m3e,
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: base.textButtonTheme.style,
+      variant: m3e,
     ),
   );
 }
 
-/// Adds a restrained spring press response without intercepting child gestures.
+/// Index zero is the current hour; stale hourly entries are omitted.
+List<HourForecast> upcomingHours(List<HourForecast> all, DateTime now) {
+  final from = now.subtract(const Duration(hours: 1));
+  return all.where((hour) => hour.time.isAfter(from)).toList();
+}
+
 class ExpressivePressable extends StatefulWidget {
   const ExpressivePressable({super.key, required this.child});
-
   final Widget child;
 
   @override
@@ -87,38 +63,48 @@ class ExpressivePressable extends StatefulWidget {
 }
 
 class _ExpressivePressableState extends State<ExpressivePressable> {
+  Timer? _timer;
   Offset? _start;
   bool _pressed = false;
 
   void _release() {
+    _timer?.cancel();
+    _timer = null;
     _start = null;
     if (_pressed && mounted) setState(() => _pressed = false);
   }
 
   @override
-  Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
-    return Listener(
-      onPointerDown: (event) {
-        _start = event.position;
-        if (!reduceMotion && !_pressed) {
-          setState(() => _pressed = true);
-        }
-      },
-      onPointerMove: (event) {
-        final start = _start;
-        if (start != null && (event.position - start).distance > 8) {
-          _release();
-        }
-      },
-      onPointerUp: (_) => _release(),
-      onPointerCancel: (_) => _release(),
-      child: AnimatedScale(
-        scale: _pressed && !reduceMotion ? 0.975 : 1,
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-        child: widget.child,
-      ),
-    );
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+        onPointerDown: (event) {
+          if (MediaQuery.of(context).disableAnimations) return;
+          _start = event.position;
+          _timer?.cancel();
+          _timer = Timer(const Duration(milliseconds: 110), () {
+            if (mounted && _start != null) {
+              setState(() => _pressed = true);
+            }
+          });
+        },
+        onPointerMove: (event) {
+          final start = _start;
+          if (start != null && (event.position - start).distance > 8) {
+            _release();
+          }
+        },
+        onPointerUp: (_) => _release(),
+        onPointerCancel: (_) => _release(),
+        child: AnimatedScale(
+          scale: _pressed ? 0.975 : 1,
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          child: widget.child,
+        ),
+      );
 }
