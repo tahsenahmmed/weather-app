@@ -1189,7 +1189,10 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                 tapTargetSize: MaterialTapTargetSize.padded,
               ),
               onPressed: () {
-                if (_searchPopupOpen) return;
+                if (_searchPopupOpen) {
+                  Navigator.of(context).maybePop();
+                  return;
+                }
                 setState(() => _searchPopupOpen = true);
                 final origin = _searchOriginAlignment();
                 showGeneralDialog<void>(
