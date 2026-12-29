@@ -31,19 +31,22 @@ ThemeData applyExpressive(ThemeData base) {
           .apply(
     bodyColor: base.colorScheme.onSurface,
     displayColor: base.colorScheme.onSurface,
-    fontFamily: base.textTheme.bodyMedium?.fontFamily ?? base.fontFamily,
+    fontFamily: base.textTheme.bodyMedium?.fontFamily ?? 'Google Sans',
   );
 
   return base.copyWith(
     typography: typography,
     textTheme: expressiveTextTheme,
-    iconButtonTheme: base.iconButtonTheme.copyWith(
+    iconButtonTheme: IconButtonThemeData(
+      style: base.iconButtonTheme.style,
       variant: StyleVariant.material3Expressive,
     ),
-    filledButtonTheme: base.filledButtonTheme.copyWith(
+    filledButtonTheme: FilledButtonThemeData(
+      style: base.filledButtonTheme.style,
       variant: StyleVariant.material3Expressive,
     ),
-    outlinedButtonTheme: base.outlinedButtonTheme.copyWith(
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: base.outlinedButtonTheme.style,
       variant: StyleVariant.material3Expressive,
     ),
   );
@@ -97,7 +100,7 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
 class ExpressiveRefresh extends StatelessWidget {
   const ExpressiveRefresh({super.key, required this.onRefresh});
 
-  final Future<void> Function() onRefresh;
+  final Future<Object?> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
