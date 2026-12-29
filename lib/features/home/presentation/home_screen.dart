@@ -2511,7 +2511,6 @@ class _AirPollutionCard extends StatelessWidget {
         sourceContext,
         0,
         details,
-        morphFromSource: false,
       ),
       enablePopup: false,
         title: 'AIR QUALITY',
