@@ -4380,12 +4380,7 @@ Future<void> _showForecastPopup(
     reverseTransitionDuration: reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 350),
-    pageBuilder: (_, __, ___) => MediaQuery.removePadding(
-      context: context,
-      removeTop: true,
-      removeBottom: true,
-      child: RepaintBoundary(child: page),
-    ),
+    pageBuilder: (_, __, ___) => page,
     transitionsBuilder: (routeContext, animation, secondaryAnimation, child) {
       if (reduceMotion) return child;
       return LayoutBuilder(
