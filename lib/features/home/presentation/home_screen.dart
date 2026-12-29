@@ -358,7 +358,7 @@ class _WeatherBackdrop extends StatelessWidget {
                   return Transform.translate(
                     offset: Offset(0, offsetY),
                     child: Transform.scale(
-                      scale: 1 + pull * 0.00018,
+                      scale: 1 + refreshOffset * 0.00018,
                       alignment: Alignment.topCenter,
                       child: scene,
                     ),
