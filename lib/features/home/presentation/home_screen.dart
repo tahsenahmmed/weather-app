@@ -4246,6 +4246,7 @@ Future<void> _showForecastPopup(
   BuildContext context,
   Widget content,
 ) async {
+  final navigator = Navigator.of(context, rootNavigator: true);
   final reduceMotion = MediaQuery.of(context).disableAnimations;
   final baseTheme = Theme.of(context);
   final text = baseTheme.textTheme
@@ -4304,7 +4305,7 @@ Future<void> _showForecastPopup(
                   padding: const EdgeInsets.only(top: 8, right: 18),
                   child: IconButton.filledTonal(
                     tooltip: 'Close forecast details',
-                    onPressed: () => Navigator.of(context).maybePop(),
+                    onPressed: navigator.pop,
                     icon: Icon(
                       Icons.close_rounded,
                       color: colors.onSurfaceVariant,
@@ -4359,7 +4360,7 @@ Future<void> _showForecastPopup(
     },
   );
 
-  await Navigator.of(context, rootNavigator: true).push<void>(route);
+  await navigator.push<void>(route);
 }
 
 class _HourlyWeatherIcon extends StatelessWidget {
