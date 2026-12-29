@@ -4179,24 +4179,43 @@ class _OpenSource extends StatefulWidget {
 
 class _OpenSourceState extends State<_OpenSource> {
   final _boundaryKey = GlobalKey();
+  bool _hidden = false;
   bool _opening = false;
+
+  void _hide(bool value) {
+    if (!mounted || _hidden == value) return;
+    setState(() => _hidden = value);
+  }
 
   ui.Image? _capture() {
     try {
-      final box = _boundaryKey.currentContext?.findRenderObject();
-      if (box is! RenderRepaintBoundary) return null;
-      return box.toImageSync(
+      final renderObject = _boundaryKey.currentContext?.findRenderObject();
+      if (renderObject is! RenderRepaintBoundary ||
+          !renderObject.hasSize ||
+          renderObject.debugNeedsPaint) {
+        return null;
+      }
+      return renderObject.toImageSync(
         pixelRatio: MediaQuery.devicePixelRatioOf(context),
       );
     } catch (_) {
+      // The route still opens normally if a snapshot cannot be captured.
       return null;
     }
   }
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-        key: _boundaryKey,
-        child: Builder(builder: widget.builder),
+  Widget build(BuildContext context) => Visibility(
+        visible: !_hidden,
+        maintainSize: true,
+        maintainAnimation: true,
+        maintainState: true,
+        child: ExpressivePressable(
+          child: RepaintBoundary(
+            key: _boundaryKey,
+            child: Builder(builder: widget.builder),
+          ),
+        ),
       );
 }
 
@@ -4208,6 +4227,7 @@ Future<void> _showForecastPopup(
   final source = context.findAncestorStateOfType<_OpenSourceState>();
   if (source == null ||
       !source.mounted ||
+      source._hidden ||
       source._opening) {
     return;
   }
@@ -4310,141 +4330,103 @@ Future<void> _showForecastPopup(
     ),
   );
 
-  final route = _ContainerRoute(
-    from: from,
-    radius: source.widget.radius,
-    color: colors.surfaceContainerHigh,
-    image: image,
-    page: page,
-    still: reduceMotion,
+  final route = PageRouteBuilder<void>(
+    opaque: false,
+    barrierDismissible: true,
+    barrierLabel: 'Close forecast details',
+    barrierColor: Colors.black.withValues(alpha: 0.32),
+    transitionDuration: reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 450),
+    reverseTransitionDuration: reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 350),
+    pageBuilder: (_, __, ___) => page,
+    transitionsBuilder: (routeContext, animation, secondaryAnimation, child) {
+      if (reduceMotion) return child;
+      return LayoutBuilder(
+        builder: (layoutContext, constraints) {
+          final size = constraints.biggest;
+          final fullRect = Offset.zero & size;
+          return AnimatedBuilder(
+            animation: animation,
+            child: child,
+            builder: (context, detailPage) {
+              final t = Curves.easeInOutCubicEmphasized.transform(
+                animation.value.clamp(0.0, 1.0),
+              );
+              final contentProgress =
+                  const Interval(0.24, 0.78, curve: Curves.easeOutCubic)
+                      .transform(t);
+              final snapshotProgress =
+                  1 - const Interval(0.08, 0.38, curve: Curves.easeInCubic)
+                      .transform(t);
+              final rect = Rect.lerp(from, fullRect, t)!;
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fromRect(
+                    rect: rect,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(
+                        source.widget.radius * (1 - t),
+                      ),
+                      child: ColoredBox(
+                        color: colors.surfaceContainerHigh,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            OverflowBox(
+                              alignment: Alignment.topLeft,
+                              minWidth: size.width,
+                              maxWidth: size.width,
+                              minHeight: size.height,
+                              maxHeight: size.height,
+                              child: SizedBox(
+                                width: size.width,
+                                height: size.height,
+                                child: Opacity(
+                                  opacity: contentProgress,
+                                  child: detailPage,
+                                ),
+                              ),
+                            ),
+                            if (image != null && snapshotProgress > 0)
+                              IgnorePointer(
+                                child: Opacity(
+                                  opacity: snapshotProgress,
+                                  child: RawImage(
+                                    image: image,
+                                    fit: BoxFit.fill,
+                                    filterQuality: FilterQuality.medium,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          );
+        },
+      );
+    },
   );
 
   try {
-    await navigator.push<void>(route);
+    final pushed = navigator.push<void>(route);
+    source._hide(true);
+    await route.completed;
+    await pushed;
   } finally {
-    if (source.mounted) source._opening = false;
+    if (source.mounted) {
+      source._hide(false);
+      source._opening = false;
+    }
     image?.dispose();
-  }
-}
-
-
-class _ContainerRoute extends PopupRoute<void> {
-  _ContainerRoute({
-    required this.from,
-    required this.radius,
-    required this.color,
-    required this.image,
-    required this.page,
-    required this.still,
-  });
-
-  final Rect from;
-  final double radius;
-  final Color color;
-  final ui.Image? image;
-  final Widget page;
-  final bool still;
-
-  static const double _endRadius = 32;
-
-  @override
-  Color get barrierColor => const Color(0x73000000);
-  @override
-  bool get barrierDismissible => true;
-  @override
-  String get barrierLabel => 'Close forecast details';
-  @override
-  Duration get transitionDuration =>
-      still ? Duration.zero : const Duration(milliseconds: 280);
-  @override
-  Duration get reverseTransitionDuration =>
-      still ? Duration.zero : const Duration(milliseconds: 220);
-
-  @override
-  Animation<double> createAnimation() => CurvedAnimation(
-        parent: super.createAnimation(),
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      );
-
-  @override
-  Widget buildPage(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-  ) =>
-      MediaQuery.removePadding(
-        context: context,
-        removeTop: true,
-        removeBottom: true,
-        child: RepaintBoundary(child: page),
-      );
-
-  @override
-  Widget buildTransitions(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
-    final insets = MediaQuery.paddingOf(context);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final screen = constraints.biggest;
-        final to = Rect.fromLTRB(
-          8,
-          insets.top + 8,
-          screen.width - 8,
-          screen.height - insets.bottom - 8,
-        );
-        return AnimatedBuilder(
-          animation: animation,
-          child: child,
-          builder: (context, child) {
-            final t = animation.value.clamp(0.0, 1.0).toDouble();
-            final content = const Interval(0.0, 0.5).transform(t);
-            return Stack(
-              children: [
-                Positioned.fromRect(
-                  rect: Rect.lerp(from, to, t)!,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      ui.lerpDouble(radius, _endRadius, t)!,
-                    ),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        ColoredBox(
-                          color: color.withValues(
-                            alpha: const Interval(0.0, 0.15).transform(t),
-                          ),
-                        ),
-                        if (image != null && content < 1)
-                          Align(
-                            alignment: Alignment.topCenter,
-                            child: SizedBox.fromSize(
-                              size: from.size,
-                              child: RawImage(image: image, fit: BoxFit.fill),
-                            ),
-                          ),
-                        OverflowBox(
-                          alignment: Alignment.topCenter,
-                          minWidth: to.width,
-                          maxWidth: to.width,
-                          minHeight: to.height,
-                          maxHeight: to.height,
-                          child: Opacity(opacity: content, child: child),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
   }
 }
 
