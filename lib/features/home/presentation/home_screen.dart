@@ -4324,10 +4324,10 @@ Future<void> _showForecastPopup(
     barrierColor: Colors.black.withValues(alpha: 0.32),
     transitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 560),
+        : const Duration(milliseconds: 520),
     reverseTransitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 460),
+        : const Duration(milliseconds: 520),
     pageBuilder: (_, __, ___) => page,
     transitionsBuilder: (routeContext, animation, secondaryAnimation, child) {
       if (reduceMotion) return child;
@@ -4388,7 +4388,11 @@ Future<void> _showForecastPopup(
                                   opacity: snapshotProgress,
                                   child: RawImage(
                                     image: image,
-                                    fit: BoxFit.fill,
+                                    // Preserve the captured card's proportions while its
+                                    // viewport expands; stretching it to fill
+                                    // every intermediate rectangle distorts
+                                    // the card and makes the spread feel uneven.
+                                    fit: BoxFit.cover,
                                     filterQuality: FilterQuality.medium,
                                   ),
                                 ),
