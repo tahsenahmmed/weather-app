@@ -1145,7 +1145,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                           ? colors.secondary
                                           : colors.primary,
                                       0.30,
-                                    )!,
+                                    )!.withValues(alpha: 0.92),
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                     letterSpacing: -0.2,
@@ -1184,7 +1184,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                         ? colors.secondary
                                         : colors.primary,
                                     0.30,
-                                  )!,
+                                  )!.withValues(alpha: 0.92),
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: -0.2,
@@ -3096,7 +3096,7 @@ class _FloatingWeatherBar extends StatelessWidget {
           Theme.of(context).colorScheme.onSurface,
           weatherInk,
           isDark ? 0.34 : 0.48,
-        )!.withValues(alpha: 0.96);
+        )!.withValues(alpha: 0.92);
 
         final width = ui.lerpDouble(
           screenWidth - 40,
