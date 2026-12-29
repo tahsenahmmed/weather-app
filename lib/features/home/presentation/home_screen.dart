@@ -1184,6 +1184,18 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
               child: savedLocations.length > 1
                   ? PopupMenuButton<WeatherLocation>(
                       tooltip: 'Switch city',
+                      elevation: 16,
+                      color: colors.surfaceContainerHigh,
+                      surfaceTintColor: Colors.transparent,
+                      shadowColor: Colors.black.withValues(alpha: 0.22),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                        side: BorderSide(
+                          color: colors.outlineVariant.withValues(alpha: 0.34),
+                          width: 0.7,
+                        ),
+                      ),
+                      menuPadding: const EdgeInsets.symmetric(vertical: 8),
                       onSelected: (selection) {
                         ref.read(selectedLocationProvider.notifier).state = selection;
                       },
@@ -1485,7 +1497,7 @@ class _SettingsGlassPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(28),
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 7, tileMode: TileMode.clamp),
         child: Container(
@@ -1493,7 +1505,7 @@ class _SettingsGlassPanel extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: colors.surface.withValues(alpha: 0.38),
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(28),
             border: Border.all(
               color: colors.onSurface.withValues(alpha: 0.12),
               width: 0.8,
@@ -5198,7 +5210,7 @@ class _BlurredSheet extends StatelessWidget {
     // the panel look like an opaque gray slab while search results update.
     final dark = Theme.of(context).brightness == Brightness.dark;
     return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(38)),
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(
           sigmaX: 16,
