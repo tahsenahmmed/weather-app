@@ -250,6 +250,32 @@ ThemeData _weatherReactiveTheme(
       color: scheme.surfaceContainerHigh,
       shadowColor: palette.deep.withValues(alpha: dark ? 0.48 : 0.10),
     ),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(
+        foregroundColor: palette.primary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: palette.primary,
+        foregroundColor: dark ? const Color(0xFF101522) : Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: palette.primary,
+        side: BorderSide(color: palette.primary.withValues(alpha: 0.58)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: palette.primary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: palette.primary),
   );
 }
@@ -834,23 +860,46 @@ class _EntranceMotionState extends State<_EntranceMotion>
   }
 }
 
+BoxDecoration _headerGlassDecoration(
+  BuildContext context, {
+  required Color weatherTint,
+  bool circular = false,
+}) {
+  final colors = Theme.of(context).colorScheme;
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  final tintedSurface = Color.lerp(
+    colors.surface,
+    weatherTint,
+    dark ? 0.66 : 0.28,
+  )!;
+  return BoxDecoration(
+    color: tintedSurface.withValues(alpha: dark ? 0.76 : 0.82),
+    shape: circular ? BoxShape.circle : BoxShape.rectangle,
+    borderRadius: circular ? null : BorderRadius.circular(24),
+    border: Border.all(
+      color: Color.lerp(colors.onSurface, weatherTint, 0.42)!
+          .withValues(alpha: dark ? 0.20 : 0.16),
+      width: 0.8,
+    ),
+  );
+}
+
 class _HeaderGlassSurface extends StatelessWidget {
-  const _HeaderGlassSurface({required this.child});
+  const _HeaderGlassSurface({
+    required this.child,
+    required this.weatherTint,
+  });
 
   final Widget child;
+  final Color weatherTint;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface.withValues(alpha: dark ? 0.62 : 0.72),
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: colors.onSurface.withValues(alpha: dark ? 0.12 : 0.09),
-          width: 0.8,
-        ),
+      decoration: _headerGlassDecoration(
+        context,
+        weatherTint: weatherTint,
+        circular: true,
       ),
       child: child,
     );
@@ -858,29 +907,20 @@ class _HeaderGlassSurface extends StatelessWidget {
 }
 
 class _HeaderGlassPill extends StatelessWidget {
-  const _HeaderGlassPill({required this.child});
+  const _HeaderGlassPill({
+    required this.child,
+    required this.weatherTint,
+  });
 
   final Widget child;
+  final Color weatherTint;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final weatherTint = dark ? colors.secondary : colors.primary;
-    final tintedSurface = Color.lerp(
-      colors.surface,
-      weatherTint,
-      dark ? 0.30 : 0.16,
-    )!;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: tintedSurface.withValues(alpha: dark ? 0.76 : 0.82),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: Color.lerp(colors.onSurface, weatherTint, 0.42)!
-              .withValues(alpha: dark ? 0.20 : 0.16),
-          width: 0.8,
-        ),
+      decoration: _headerGlassDecoration(
+        context,
+        weatherTint: weatherTint,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
@@ -1013,6 +1053,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
       child: Row(
         children: [
           _HeaderGlassSurface(
+            weatherTint: isDark ? weatherPalette.deep : weatherPalette.primary,
             child: MenuAnchor(
               alignmentOffset: const Offset(0, 9),
               onOpen: () {
@@ -1176,6 +1217,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                           ),
                       ],
                       child: _HeaderGlassPill(
+                        weatherTint: isDark ? weatherPalette.deep : weatherPalette.primary,
                         child: SizedBox(
                           height: 48,
                           child: Row(
@@ -1221,6 +1263,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                       ),
                     )
                   : _HeaderGlassPill(
+                      weatherTint: isDark ? weatherPalette.deep : weatherPalette.primary,
                       child: SizedBox(
                         height: 48,
                         child: Row(
@@ -1254,6 +1297,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
           ),
           const SizedBox(width: 8),
           _HeaderGlassSurface(
+            weatherTint: isDark ? weatherPalette.deep : weatherPalette.primary,
             child: IconButton(
               key: _searchButtonKey,
               tooltip: 'Search city',
