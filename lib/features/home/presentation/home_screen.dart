@@ -4412,14 +4412,13 @@ Future<void> _showForecastPopup(
               // The live detail page scales from the tapped card's exact
               // dimensions. The snapshot remains the visual source until the
               // content handoff, with complementary opacity (no dark band).
-              final handoff = image == null
-                  ? 1.0
-                  : const Interval(
-                      0.10,
-                      0.48,
-                      curve: Curves.easeInOutCubic,
-                    ).transform(t);
-              final snapshotOpacity = 1.0 - handoff;
+              final handoff = const Interval(
+                0.10,
+                0.48,
+                curve: Curves.easeInOutCubic,
+              ).transform(t);
+              final snapshotOpacity = image == null ? 0.0 : 1.0 - handoff;
+              final surfaceOpacity = image == null ? handoff : 1.0;
 
               return Stack(
                 fit: StackFit.expand,
@@ -4431,7 +4430,11 @@ Future<void> _showForecastPopup(
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          ColoredBox(color: colors.surfaceContainerHigh),
+                          ColoredBox(
+                            color: colors.surfaceContainerHigh.withValues(
+                              alpha: surfaceOpacity,
+                            ),
+                          ),
                           if (image != null && snapshotOpacity > 0)
                             Opacity(
                               opacity: snapshotOpacity,
