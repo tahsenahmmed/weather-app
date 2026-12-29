@@ -759,10 +759,10 @@ class _EntranceMotionState extends State<_EntranceMotion>
         // Keep entrance motion consistent across cards: a restrained rise
         // and fade avoids the alternating sideways movement that felt abrupt.
         const beginOffset = Offset(0, 0.045);
-        const beginScale = 0.985;
+        const beginScale = 0.975;
         final motion = CurvedAnimation(
           parent: _controller,
-          curve: Curves.easeOutCubic,
+          curve: Curves.easeOutBack,
         );
 
         return FadeTransition(
@@ -1255,7 +1255,7 @@ class _MenuEntrance extends StatelessWidget {
         ).animate(motion),
         child: ScaleTransition(
           alignment: Alignment.topCenter,
-          scale: Tween<double>(begin: 0.965, end: 1).animate(motion),
+          scale: Tween<double>(begin: 0.94, end: 1).animate(motion),
           child: child,
         ),
       ),
@@ -3907,9 +3907,10 @@ Future<void> _showForecastPopup(
     transitionDuration: reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 380),
+    // Dismissal retraces the same timing as presentation.
     reverseTransitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 300),
+        : const Duration(milliseconds: 380),
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
       final colors = roundedTheme.colorScheme;
       return Theme(
@@ -3971,14 +3972,15 @@ Future<void> _showForecastPopup(
       if (reduceMotion) return page;
       final motion = CurvedAnimation(
         parent: animation,
-        curve: const Cubic(0.16, 1.0, 0.3, 1.0),
-        reverseCurve: const Cubic(0.4, 0.0, 1.0, 1.0),
+        // Reversing uses the identical curve and trajectory.
+        curve: Curves.easeOutBack,
+        reverseCurve: Curves.easeOutBack,
       );
       return FadeTransition(
         opacity: motion,
         child: SlideTransition(
           position: Tween<Offset>(
-            begin: const Offset(0, 0.025),
+            begin: const Offset(0, 0.035),
             end: Offset.zero,
           ).animate(motion),
           child: ScaleTransition(
