@@ -3350,60 +3350,43 @@ class _FloatingWeatherBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The capsule uses the condition's base palette, never the app theme.
-    final palette = _baseWeatherPalette(current.weatherCode, current.isDay);
     final temperature =
         formatTemperature(context, current.temperature, withUnit: false);
     final digits = RegExp(r'\d').allMatches(temperature).length;
-    final hasNegativeSign = temperature.startsWith('-') || temperature.startsWith('−');
-    // Size against the rendered value, including negative temperatures.
-    // FittedBox remains the final guard for narrow screens and large text settings.
-    final compactFontSize = (digits <= 1 ? 35.0 : digits == 2 ? 32.0 : 28.0) -
-        (hasNegativeSign ? 2.0 : 0.0);
-    // The home content is capped at 1050 px; position the floating bar
-    // against that same centered canvas instead of the physical tablet width.
+    final negative =
+        temperature.startsWith('-') || temperature.startsWith('−');
+    final compactSize = (digits <= 1 ? 34.0 : digits == 2 ? 31.0 : 27.0) -
+        (negative ? 2.0 : 0.0);
     final screenWidth = math.min(MediaQuery.sizeOf(context).width, 1050.0);
     final statusTop = MediaQuery.paddingOf(context).top;
 
     return AnimatedBuilder(
       animation: Listenable.merge([progress, refreshPull]),
       builder: (context, _) {
-        final rawProgress = progress.value;
-        final refreshOffset = refreshPull.value;
-        final t = rawProgress.clamp(0.0, 1.0).toDouble();
-        // Keep the collapse tied to scroll progress instead of easing too early.
+        final colors = Theme.of(context).colorScheme;
+        final dark = Theme.of(context).brightness == Brightness.dark;
+        final t = progress.value.clamp(0.0, 1.0).toDouble();
         final settle = Curves.easeInOutSine.transform(t);
-        final isDark = Theme.of(context).brightness == Brightness.dark;
-        final weatherInk = isDark ? palette.glow : palette.deep;
-        final foreground = Color.lerp(
-          Theme.of(context).colorScheme.onSurface,
-          weatherInk,
-          isDark ? 0.34 : 0.48,
-        )!.withValues(alpha: 0.92);
+        // The pill appears only in the second half of the collapse.
+        final glass = Curves.easeInOutCubic.transform(
+          ((t - 0.35) / 0.65).clamp(0.0, 1.0).toDouble(),
+        );
+
+        final ink = Color.lerp(
+          Color.lerp(colors.onSurface, colors.primary, 0.35),
+          colors.onPrimaryContainer,
+          glass,
+        )!;
 
         final width = ui.lerpDouble(
           screenWidth - 40,
-          math.min(screenWidth - 88, 240),
+          math.min(screenWidth - 88, 250),
           settle,
         )!;
         final top = ui.lerpDouble(statusTop + 89, statusTop + 8, settle)! +
-            refreshOffset;
-        final height = ui.lerpDouble(210, 46, settle)!;
-        final radius = ui.lerpDouble(8, 21, settle)!;
-
-        // Glass fades in first, then blur, as the hero collapses.
-        final glass = Curves.easeInOutQuart.transform(
-          ((rawProgress - 0.08) / 0.82).clamp(0.0, 1.0).toDouble(),
-        );
-        final blur = Curves.easeInOutQuart.transform(
-          ((rawProgress - 0.24) / 0.76).clamp(0.0, 1.0).toDouble(),
-        );
-        final weatherTint = isDark ? palette.deep : palette.primary;
-        final barSurface = Color.lerp(
-          Theme.of(context).colorScheme.surface,
-          weatherTint,
-          glass * (isDark ? 0.66 : 0.42),
-        )!;
+            refreshPull.value;
+        final height = ui.lerpDouble(210, 52, settle)!;
+        final radius = BorderRadius.circular(ui.lerpDouble(8, 26, settle)!);
 
         return Positioned(
           top: top,
@@ -3411,158 +3394,171 @@ class _FloatingWeatherBar extends StatelessWidget {
           width: width,
           height: height,
           child: IgnorePointer(
-            ignoring: rawProgress < 0.98,
+            ignoring: t < 0.98,
             child: Semantics(
-              button: rawProgress >= 0.98,
+              button: t >= 0.98,
               hint: 'Scroll to top',
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: onTap,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(radius),
-                  child: BackdropFilter(
-                    enabled: blur > 0,
-                    filter: ui.ImageFilter.blur(
-                      sigmaX: 7 * blur,
-                      sigmaY: 7 * blur,
-                      tileMode: TileMode.clamp,
-                    ),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        // Keep the floating capsule visibly glass-like at
-                        // full collapse while leaving every other card opaque.
-                        color: barSurface.withValues(
-                          alpha: 0.48 * glass,
+                // Paint the shadow outside the clip so it remains visible.
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: radius,
+                    boxShadow: [
+                      BoxShadow(
+                        color: colors.primary.withValues(
+                          alpha: (dark ? 0.28 : 0.20) * glass,
                         ),
-                        borderRadius: BorderRadius.circular(radius),
-                        border: Border.all(
-                          color: Color.lerp(
-                             Theme.of(context).colorScheme.onSurface,
-                             palette.secondary,
-                             0.34,
-                           )!.withValues(alpha: 0.10 * glass),
-                          width: 0.8,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color:
-                                Colors.black.withValues(alpha: 0.045 * glass),
-                            blurRadius: 12 * blur,
-                            offset: Offset(0, 3 * blur),
-                          ),
-                        ],
+                        blurRadius: 20 * glass,
+                        offset: Offset(0, 6 * glass),
+                        blurStyle: BlurStyle.outer,
                       ),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: ui.lerpDouble(2, 9, settle)!,
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: radius,
+                    child: BackdropFilter(
+                      enabled: glass > 0,
+                      filter: ui.ImageFilter.blur(
+                        sigmaX: 16 * glass,
+                        sigmaY: 16 * glass,
+                        tileMode: TileMode.clamp,
+                      ),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: radius,
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              colors.primaryContainer
+                                  .withValues(alpha: 0.84 * glass),
+                              Color.lerp(
+                                colors.primaryContainer,
+                                colors.tertiaryContainer,
+                                0.6,
+                              )!
+                                  .withValues(alpha: 0.78 * glass),
+                            ],
+                          ),
+                          border: Border.all(
+                            color: colors.primary
+                                .withValues(alpha: 0.28 * glass),
+                          ),
                         ),
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            // Temperature
-                            Positioned(
-                              left: ui.lerpDouble(0, 8, settle)!,
-                              right: ui.lerpDouble(0, 148, settle)!,
-                              top: 0,
-                              bottom: ui.lerpDouble(36, 0, settle)!,
-                              child: Center(
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: _RollingTemperatureText(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: ui.lerpDouble(2, 9, settle)!,
+                          ),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Positioned(
+                                left: ui.lerpDouble(0, 8, settle)!,
+                                right: ui.lerpDouble(0, 148, settle)!,
+                                top: 0,
+                                bottom: ui.lerpDouble(36, 0, settle)!,
+                                child: Center(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: _RollingTemperatureText(
                                       value: temperature,
                                       style: GoogleFonts.getFont(
                                         'Nunito',
-                                        color: foreground,
+                                        color: ink,
                                         fontSize: ui.lerpDouble(
                                           174,
-                                          compactFontSize,
+                                          compactSize,
                                           settle,
                                         )!,
                                         height: 0.98,
-                                        letterSpacing:
-                                            ui.lerpDouble(-5.5, -0.6, settle)!,
+                                        letterSpacing: ui.lerpDouble(
+                                          -5.5,
+                                          -0.6,
+                                          settle,
+                                        )!,
                                         fontFeatures: const [
                                           FontFeature.tabularFigures(),
-                                        ],
-                                        shadows: [
-                                          Shadow(
-                                            color: foreground.withValues(
-                                              alpha: 0.10 * (1 - t),
-                                            ),
-                                            blurRadius:
-                                                ui.lerpDouble(16, 0, settle)!,
-                                          ),
                                         ],
                                       ).copyWith(
                                         fontVariations: [
                                           FontVariation(
                                             'wght',
-                                            ui.lerpDouble(300, 700, settle)!,
+                                            ui.lerpDouble(300, 800, settle)!,
                                           ),
                                         ],
                                       ),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                            // Condition and icon
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              top: ui.lerpDouble(182, 13, settle)!,
-                              height: ui.lerpDouble(25, 20, settle)!,
-                              child: Align(
-                                alignment: Alignment.lerp(
-                                  Alignment.center,
-                                  Alignment.centerRight,
-                                  settle,
-                                )!,
-                                child: Padding(
-                                  padding: EdgeInsets.only(
-                                    left: ui.lerpDouble(38, 80, settle)!,
-                                    right: ui.lerpDouble(38, 12, settle)!,
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          weatherDescription(
-                                            current.weatherCode,
-                                          ),
-                                          maxLines: 1,
-                                          softWrap: false,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            color: foreground,
-                                            fontSize: ui.lerpDouble(
-                                              17,
-                                              12,
-                                              settle,
-                                            )!,
-                                            fontWeight: FontWeight.lerp(
-                                              FontWeight.w600,
-                                              FontWeight.w700,
-                                              settle,
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                top: ui.lerpDouble(178, 10, settle)!,
+                                height: 32,
+                                child: Align(
+                                  alignment: Alignment.lerp(
+                                    Alignment.center,
+                                    Alignment.centerRight,
+                                    settle,
+                                  )!,
+                                  child: Padding(
+                                    padding: EdgeInsets.only(
+                                      left: ui.lerpDouble(38, 80, settle)!,
+                                      right: ui.lerpDouble(38, 0, settle)!,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            weatherDescription(
+                                              current.weatherCode,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: ink,
+                                              fontSize: ui.lerpDouble(
+                                                17,
+                                                12,
+                                                settle,
+                                              )!,
+                                              fontWeight: FontWeight.w700,
                                             ),
                                           ),
                                         ),
-                                      ),
-                                      SizedBox(
-                                        width: ui.lerpDouble(7, 5, settle)!,
-                                      ),
-                                      PulsarWeatherIcon(
-                                        weatherCode: current.weatherCode,
-                                        isDay: current.isDay,
-                                        size: ui.lerpDouble(25, 19, settle)!,
-                                        color: foreground,
-                                      ),
-                                    ],
+                                        const SizedBox(width: 6),
+                                        Container(
+                                          width: 32,
+                                          height: 32,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: colors.surface.withValues(
+                                              alpha: 0.65 * glass,
+                                            ),
+                                          ),
+                                          child: PulsarWeatherIcon(
+                                            weatherCode: current.weatherCode,
+                                            isDay: current.isDay,
+                                            size: ui.lerpDouble(
+                                              26,
+                                              22,
+                                              settle,
+                                            )!,
+                                            color: ink,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
