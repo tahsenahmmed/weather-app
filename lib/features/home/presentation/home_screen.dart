@@ -4339,14 +4339,19 @@ Future<void> _showForecastPopup(
             animation: animation,
             child: child,
             builder: (context, detailPage) {
-              final t = Curves.easeInOutCubicEmphasized.transform(
+              // Keep the container transform on a balanced, continuous
+              // acceleration curve. The emphasized curve made the middle
+              // of the motion feel abrupt even at a longer duration.
+              final t = Curves.easeInOutCubic.transform(
                 animation.value.clamp(0.0, 1.0),
               );
+              // Cross-fade over a wider shared window so the live detail
+              // content takes over the captured card without a hard handoff.
               final contentProgress =
-                  const Interval(0.24, 0.78, curve: Curves.easeOutCubic)
+                  const Interval(0.20, 0.76, curve: Curves.easeInOutCubic)
                       .transform(t);
               final snapshotProgress =
-                  1 - const Interval(0.08, 0.38, curve: Curves.easeInCubic)
+                  1 - const Interval(0.12, 0.48, curve: Curves.easeInOutCubic)
                       .transform(t);
               final rect = Rect.lerp(from, fullRect, t)!;
               return Stack(
@@ -4374,7 +4379,7 @@ Future<void> _showForecastPopup(
                                 height: size.height,
                                 child: Opacity(
                                   opacity: contentProgress,
-                                  child: detailPage,
+                                  child: RepaintBoundary(child: detailPage),
                                 ),
                               ),
                             ),
