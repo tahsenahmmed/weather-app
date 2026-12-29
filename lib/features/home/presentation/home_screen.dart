@@ -517,6 +517,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final nextIndex = currentIndex < 0
         ? (direction > 0 ? 0 : locations.length - 1)
         : (currentIndex + direction + locations.length) % locations.length;
+    HapticFeedback.selectionClick();
     ref.read(selectedLocationProvider.notifier).state = locations[nextIndex];
   }
 
@@ -587,7 +588,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 error: (error, stack) => _ErrorView(
                   message: 'Weather data could not be loaded.',
-                  detail: error.toString(),
+                  detail: 'Check your internet connection, then try again.',
                   onRetry: () => ref.invalidate(weatherProvider),
                 ),
                 data: (snapshot) => Stack(
@@ -834,28 +835,17 @@ class _EntranceMotion extends StatefulWidget {
 
 class _EntranceMotionState extends State<_EntranceMotion>
     with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
+  late final AnimationController _controller;
+
   @override
   bool get wantKeepAlive => true;
-  late final AnimationController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    );
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
-      if (MediaQuery.of(context).disableAnimations) {
-        _controller.value = 1;
-        return;
-      }
-      if (widget.delay > Duration.zero) {
-        await Future<void>.delayed(widget.delay);
-      }
-      if (mounted) _controller.forward();
-    });
+    final total = widget.delay + const Duration(milliseconds: 420);
+    _controller = AnimationController(vsync: this, duration: total);
+    _controller.forward();
   }
 
   @override
@@ -867,36 +857,24 @@ class _EntranceMotionState extends State<_EntranceMotion>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return LayoutBuilder(
-      builder: (context, _) {
-        // Keep entrance motion consistent across cards: a restrained rise
-        // and fade avoids the alternating sideways movement that felt abrupt.
-        final motion = CurvedAnimation(
-          parent: _controller,
-          curve: Curves.easeOutCubic,
-        );
-        final spring = CurvedAnimation(
-          parent: _controller,
-          curve: const SpringCurve(),
-        );
+    if (MediaQuery.of(context).disableAnimations) return widget.child;
 
-        return FadeTransition(
-          opacity: motion,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.08),
-              end: Offset.zero,
-            ).animate(spring),
-            child: ScaleTransition(
-              scale: Tween<double>(
-                begin: 0.95,
-                end: 1,
-              ).animate(spring),
-              child: widget.child,
-            ),
-          ),
-        );
-      },
+    final delayMs = widget.delay.inMilliseconds;
+    final totalMs = delayMs + 420;
+    final start = totalMs == 0 ? 0.0 : delayMs / totalMs;
+    final motion = CurvedAnimation(
+      parent: _controller,
+      curve: Interval(start, 1, curve: Curves.easeOutCubic),
+    );
+    return FadeTransition(
+      opacity: motion,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.04),
+          end: Offset.zero,
+        ).animate(motion),
+        child: RepaintBoundary(child: widget.child),
+      ),
     );
   }
 }
@@ -914,7 +892,7 @@ BoxDecoration _headerGlassDecoration(
     dark ? 0.66 : 0.42,
   )!;
   return BoxDecoration(
-    color: tintedSurface.withValues(alpha: dark ? 0.76 : 0.82),
+    color: colors.primaryContainer.withValues(alpha: 0.82),
     shape: circular ? BoxShape.circle : BoxShape.rectangle,
     borderRadius: circular ? null : BorderRadius.circular(24),
     border: Border.all(
@@ -2658,7 +2636,13 @@ class _WindDirectionIconState extends State<_WindDirectionIcon>
 }
 
 class _ConditionMetric extends StatelessWidget {
-  const _ConditionMetric({required this.icon, required this.label, required this.value, required this.tint, this.directionDegrees});
+  const _ConditionMetric({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.tint,
+    this.directionDegrees,
+  });
 
   final IconData icon;
   final String label;
@@ -2668,91 +2652,51 @@ class _ConditionMetric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final dark = theme.brightness == Brightness.dark;
-    final surface = Color.alphaBlend(
-      tint.withValues(alpha: dark ? 0.19 : 0.11),
-      colors.surfaceContainerHigh,
-    );
-    final iconSurface = Color.alphaBlend(
-      tint.withValues(alpha: dark ? 0.28 : 0.17),
-      colors.surfaceContainerHighest,
-    );
-
-    return Material(
-      color: surface,
-      elevation: 0,
-      borderRadius: BorderRadius.circular(18),
-      clipBehavior: Clip.antiAlias,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 76),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: tint.withValues(alpha: dark ? 0.34 : 0.26),
-            width: 1,
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 112),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(
+          tint.withValues(alpha: 0.14),
+          colors.surfaceContainerHigh,
+        ),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          directionDegrees == null
+              ? Icon(icon, color: tint, size: 22)
+              : _WindDirectionIcon(
+                  directionDegrees: directionDegrees!,
+                  color: tint,
+                ),
+          const SizedBox(height: 12),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: TextStyle(
+                color: colors.onSurface,
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: iconSurface,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              alignment: Alignment.center,
-              child: directionDegrees == null
-                  ? Icon(icon, color: tint, size: 19)
-                  : _WindDirectionIcon(
-                      directionDegrees: directionDegrees!,
-                      color: tint,
-                    ),
-            ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: colors.onSurfaceVariant,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.35,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      value,
-                      style: TextStyle(
-                        color: colors.onSurface,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.45,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          Text(
+            _sentence(label),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
+          ),
+        ],
       ),
     );
   }
 }
-
 
 class _AirPollutionCard extends StatelessWidget {
   const _AirPollutionCard({required this.airQuality});
@@ -4722,6 +4666,16 @@ class _HourlyCard extends StatelessWidget {
             ),
             child: Stack(
             children: [
+              if (isCurrent)
+                Positioned.fill(
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 6),
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(36),
+                    ),
+                  ),
+                ),
               Positioned(
                 top: 2,
                 left: 0,
@@ -5444,6 +5398,11 @@ class _BlurredSheet extends StatelessWidget {
   }
 }
 
+String _sentence(String value) {
+  if (value.isEmpty) return value;
+  return value[0].toUpperCase() + value.substring(1).toLowerCase();
+}
+
 class _WeatherCard extends StatelessWidget {
   const _WeatherCard({
     required this.title,
@@ -5460,109 +5419,77 @@ class _WeatherCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final decoration = BoxDecoration(
-      color: colors.surfaceContainerHigh,
-      borderRadius: BorderRadius.circular(25),
-      border: Border.all(
-        color: colors.outlineVariant.withValues(alpha: 0.18),
-        width: 0.8,
-      ),
-    );
-    final cardContent = Padding(
-      padding: const EdgeInsets.fromLTRB(19, 18, 19, 19),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                    fontSize: 10,
-                    letterSpacing: 1.2,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              if (enablePopup || onTap != null)
-                Icon(
-                  Icons.north_east_rounded,
-                  size: 14,
-                  color: colors.onSurfaceVariant.withValues(alpha: 0.55),
-                ),
-            ],
-          ),
-          const SizedBox(height: 17),
-          child,
-        ],
-      ),
-    );
 
-    final action = onTap ??
-        (enablePopup
-            ? (BuildContext sourceContext) => _showForecastPopup(
-                  sourceContext,
-                  0,
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    Widget card(BuildContext sourceContext) => Material(
+          color: colors.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(28),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap == null && !enablePopup
+                ? null
+                : () {
+                    if (onTap != null) {
+                      onTap!(sourceContext);
+                    } else {
+                      _showForecastPopup(
+                        sourceContext,
+                        0,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              style: GoogleFonts.getFont(
+                                'Google Sans',
+                                color: colors.onSurface,
+                                fontSize: 13,
+                                letterSpacing: 0.65,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            child,
+                          ],
+                        ),
+                      );
+                    }
+                  },
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Text(
-                        title,
-                        style: GoogleFonts.getFont('Google Sans',
-                          color: colors.onSurface,
-                          fontSize: 13,
-                          letterSpacing: 0.65,
-                          fontWeight: FontWeight.w800,
+                      Expanded(
+                        child: Text(
+                          _sentence(title),
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                       ),
-                      const SizedBox(height: 18),
-                      child,
+                      if (enablePopup || onTap != null)
+                        Icon(
+                          Icons.north_east_rounded,
+                          size: 14,
+                          color: colors.onSurfaceVariant.withValues(alpha: 0.55),
+                        ),
                     ],
                   ),
-                )
-            : null);
-
-    // Opaque card fill is painted as Ink on the same Material as its
-    // InkWell, so the tap splash remains visible above the card surface.
-    if (action == null) {
-      return Material(
-        color: colors.surfaceContainerHigh,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(25),
-          side: BorderSide(
-            color: colors.outlineVariant.withValues(alpha: 0.18),
-            width: 0.8,
+                  const SizedBox(height: 16),
+                  child,
+                ],
+              ),
+            ),
           ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: cardContent,
-      );
-    }
+        );
 
+    if (!enablePopup && onTap == null) return card(context);
     return _OpenSource(
-      builder: (sourceContext) => Material(
-        color: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(25),
-          side: BorderSide(
-            color: colors.outlineVariant.withValues(alpha: 0.18),
-            width: 0.8,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(25),
-          splashFactory: NoSplash.splashFactory,
-          highlightColor: Colors.transparent,
-          onTap: () => action(sourceContext),
-          child: Ink(
-            decoration: decoration,
-            child: cardContent,
-          ),
-        ),
-      ),
+      radius: 28,
+      builder: (sourceContext) => card(sourceContext),
     );
   }
 }
