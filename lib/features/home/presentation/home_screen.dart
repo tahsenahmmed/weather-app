@@ -1644,7 +1644,7 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 SizedBox(
-                  height: 78,
+                  height: 96,
                   width: double.infinity,
                   child: CustomPaint(
                     painter: _SunArcPainter(
@@ -1767,9 +1767,12 @@ class _SunArcPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final left = Offset(18, size.height - 12);
-    final right = Offset(size.width - 18, size.height - 12);
-    final control = Offset(size.width / 2, -size.height * 0.72);
+    // Keep the complete sun marker (including its halo and rays) inside the
+    // painter bounds. The previous control point placed the arc apex above
+    // the canvas, so the sun was clipped around midday.
+    final left = Offset(22, size.height - 24);
+    final right = Offset(size.width - 22, size.height - 24);
+    final control = Offset(size.width / 2, -10);
     final path = Path()
       ..moveTo(left.dx, left.dy)
       ..quadraticBezierTo(control.dx, control.dy, right.dx, right.dy);
@@ -2021,7 +2024,7 @@ class _WeatherConditionsCard extends StatelessWidget {
     Widget metricGrid(List<Widget> children) => LayoutBuilder(
       builder: (context, constraints) {
         const gap = 10.0;
-        final columns = constraints.maxWidth >= 340 ? 2 : 1;
+        final columns = constraints.maxWidth >= 286 ? 2 : 1;
         final itemWidth = columns == 1
             ? constraints.maxWidth
             : (constraints.maxWidth - gap) / 2;
@@ -2043,12 +2046,22 @@ class _WeatherConditionsCard extends StatelessWidget {
           'Weather conditions',
           style: Theme.of(context).textTheme.titleLarge,
         ),
-        const SizedBox(height: 7),
+        const SizedBox(height: 6),
         Text(
-          'The moisture, airflow and precipitation shaping conditions outside.',
+          'A closer look at the conditions around you.',
           style: TextStyle(color: colors.onSurfaceVariant, height: 1.45),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 22),
+        Text(
+          'CURRENT CONDITIONS',
+          style: TextStyle(
+            color: colors.onSurfaceVariant,
+            fontSize: 10,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.15,
+          ),
+        ),
+        const SizedBox(height: 10),
         metricGrid([
           metric(
             icon: Icons.water_drop_outlined,
@@ -2078,7 +2091,7 @@ class _WeatherConditionsCard extends StatelessWidget {
         ]),
         const SizedBox(height: 22),
         Text(
-          'ADDITIONAL DETAILS',
+          'ATMOSPHERIC DETAILS',
           style: TextStyle(
             color: colors.onSurfaceVariant,
             fontSize: 10,
@@ -2088,12 +2101,6 @@ class _WeatherConditionsCard extends StatelessWidget {
         ),
         const SizedBox(height: 9),
         metricGrid([
-          metric(
-            icon: Icons.explore_outlined,
-            label: 'WIND DIRECTION',
-            value: '${current.value('wind_direction_10m').round()}°',
-            tint: colors.secondary,
-          ),
           metric(
             icon: Icons.grain_rounded,
             label: 'PRECIPITATION',
@@ -2111,8 +2118,12 @@ class _WeatherConditionsCard extends StatelessWidget {
     );
 
     return _WeatherCard(
-      onTap: (sourceContext) =>
-          _showForecastPopup(sourceContext, current.weatherCode, details),
+      onTap: (sourceContext) => _showForecastPopup(
+        sourceContext,
+        current.weatherCode,
+        details,
+        refinedDetailMotion: true,
+      ),
       enablePopup: false,
       title: 'WEATHER CONDITIONS',
       child: Column(
@@ -2507,7 +2518,12 @@ class _AirPollutionCard extends StatelessWidget {
     const scaleWidths = [1, 1, 1, 1, 2, 1];
 
     return _WeatherCard(
-      onTap: (sourceContext) => _showForecastPopup(sourceContext, 0, details),
+      onTap: (sourceContext) => _showForecastPopup(
+        sourceContext,
+        0,
+        details,
+        refinedDetailMotion: true,
+      ),
       enablePopup: false,
         title: 'AIR QUALITY',
         child: Column(
@@ -2760,11 +2776,17 @@ class _AirPollutionDetails extends StatelessWidget {
             const SizedBox(height: 12),
             _AirPollutantGrid(airQuality: airQuality),
             const SizedBox(height: 20),
-            Row(children: [
-              Expanded(child: _AirDetailValue(label: 'US AQI', value: value?.toString() ?? '—', color: color)),
-              const SizedBox(width: 10),
-              Expanded(child: _AirDetailValue(label: 'EU AQI', value: airQuality?.values['european_aqi']?.round().toString() ?? '—', color: colors.onSurface)),
-            ],),
+            Row(
+              children: [
+                Expanded(
+                  child: _AirDetailValue(
+                    label: 'EU AIR QUALITY INDEX',
+                    value: airQuality?.values['european_aqi']?.round().toString() ?? '—',
+                    color: colors.onSurface,
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 18),
             Text(
               'AQI is an index, not a pollutant concentration. Pollutant concentrations are shown in µg/m³. These are provider model estimates and may differ from local monitoring stations.',
@@ -3789,8 +3811,9 @@ class _OpenSourceState extends State<_OpenSource> {
 Future<void> _showForecastPopup(
   BuildContext context,
   int weatherCode,
-  Widget content,
-) async {
+  Widget content, {
+  bool refinedDetailMotion = false,
+}) async {
   final source = context.findAncestorStateOfType<_OpenSourceState>();
   if (source == null ||
       !source.mounted ||
@@ -3858,10 +3881,10 @@ Future<void> _showForecastPopup(
     barrierColor: Colors.black.withValues(alpha: 0.32),
     transitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 320),
+        : Duration(milliseconds: refinedDetailMotion ? 380 : 320),
     reverseTransitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 260),
+        : Duration(milliseconds: refinedDetailMotion ? 290 : 260),
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
       final colors = roundedTheme.colorScheme;
       return Theme(
@@ -3930,8 +3953,13 @@ Future<void> _showForecastPopup(
         builder: (context, child) {
           final t = motion.value;
           final rect = Rect.lerp(origin, Offset.zero & size, t)!;
-          final pageMix = ((t - 0.12) / 0.50).clamp(0.0, 1.0).toDouble();
-          final cardMix = (1 - t / 0.42).clamp(0.0, 1.0).toDouble();
+          final pageMix = ((t - (refinedDetailMotion ? 0.07 : 0.12)) /
+                  (refinedDetailMotion ? 0.46 : 0.50))
+              .clamp(0.0, 1.0)
+              .toDouble();
+          final cardMix = (1 - t / (refinedDetailMotion ? 0.34 : 0.42))
+              .clamp(0.0, 1.0)
+              .toDouble();
           final pageScale = (rect.width / size.width).clamp(0.01, 1.0);
           return Stack(
             children: [
