@@ -36,6 +36,10 @@ ThemeData applyExpressive(ThemeData base) {
 
   final tones = base.colorScheme;
   return base.copyWith(
+    splashFactory: NoSplash.splashFactory,
+    splashColor: Colors.transparent,
+    highlightColor: Colors.transparent,
+    hoverColor: Colors.transparent,
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 16),
