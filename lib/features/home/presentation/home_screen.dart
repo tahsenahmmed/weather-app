@@ -4369,7 +4369,7 @@ Future<void> _showForecastPopup(
                   padding: const EdgeInsets.only(top: 8, right: 18),
                   child: IconButton.filledTonal(
                     tooltip: 'Close forecast details',
-                    onPressed: () => Navigator.of(context).maybePop(),
+                    onPressed: navigator.pop,
                     icon: Icon(
                       Icons.close_rounded,
                       color: colors.onSurfaceVariant,
