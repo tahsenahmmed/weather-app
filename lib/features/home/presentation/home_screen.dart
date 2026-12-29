@@ -267,11 +267,6 @@ ThemeData _weatherReactiveTheme(
     ),
     filledButtonTheme: FilledButtonThemeData(
       variant: StyleVariant.material3Expressive,
-      style: FilledButton.styleFrom(
-        backgroundColor: palette.primary,
-        foregroundColor: dark ? const Color(0xFF101522) : palette.deep,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       variant: StyleVariant.material3Expressive,
@@ -427,6 +422,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   final ValueNotifier<double> _heroCollapse = ValueNotifier<double>(0);
   final ValueNotifier<double> _refreshPull = ValueNotifier<double>(0);
   bool _refreshing = false;
+  bool _keepStale = false;
   bool _armed = false;
 
   void _handleScroll() {
@@ -451,8 +447,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     setState(() => _refreshing = true);
     try {
       await ref.refresh(weatherProvider.future).then<void>((_) {});
+      _keepStale = false;
     } catch (_) {
-      // The provider's error state reports the failure in the UI.
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Refresh failed. Showing older data.'),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _refreshing = false);
     }
@@ -526,6 +529,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final weather = ref.watch(weatherProvider);
     final wide = MediaQuery.sizeOf(context).width >= 760;
     ref.listen(selectedLocationProvider, (_, next) {
+      _keepStale = false;
       saveSelectedLocation(next);
     });
 
@@ -536,6 +540,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         weather.valueOrNull?.current,
       ),
     );
+    final hourly = weather.valueOrNull == null
+        ? const <HourForecast>[]
+        : upcomingHours(
+            weather.valueOrNull!.hourly,
+            weather.valueOrNull!.current.time,
+          );
     return AnimatedTheme(
       data: reactiveTheme,
       duration: const Duration(milliseconds: 300),
@@ -582,6 +592,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: weather.when(
                 skipLoadingOnRefresh: true,
                 skipLoadingOnReload: true,
+                skipError: _keepStale,
                 loading: () => const _WeatherInitialLoading(
                   key: ValueKey('weather-initial-loading'),
                 ),
@@ -637,14 +648,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         delay: const Duration(milliseconds: 95),
                         child: _WeatherConditionsCard(
                           current: snapshot.current,
-                          nextHour: snapshot.hourly.length > 1 ? snapshot.hourly[1] : null,
+                          nextHour: hourly.length > 1 ? hourly.elementAtOrNull(1) : null,
                         ),
                       ),
                       const SizedBox(height: 8),
                       _EntranceMotion(
                         delay: const Duration(milliseconds: 110),
                         child: _WeatherAlertStrip(
-                          items: snapshot.hourly,
+                          items: hourly,
                           current: snapshot.current,
                         ),
                       ),
@@ -678,7 +689,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             Expanded(
                               child: _EntranceMotion(
                                 delay: const Duration(milliseconds: 115),
-                                child: _HourlyCard(items: snapshot.hourly),
+                                child: _HourlyCard(items: hourly),
                               ),
                             ),
                             const SizedBox(width: 18),
@@ -726,7 +737,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       const SizedBox(height: 18),
                       _EntranceMotion(
                         delay: const Duration(milliseconds: 120),
-                        child: _RainTimelineCard(items: snapshot.hourly),
+                        child: _RainTimelineCard(items: hourly),
                       ),
                       const SizedBox(height: 18),
 
@@ -3408,7 +3419,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                     child: _RollingTemperatureText(
                                       value: temperature,
                                       style: GoogleFonts.getFont(
-                                        'Nunito',
+                                        'Nunito', fontWeight: FontWeight.w800,
                                         color: ink,
                                         fontSize: ui.lerpDouble(
                                           174,
@@ -4301,59 +4312,68 @@ Future<void> _showForecastPopup(
     opaque: false,
     barrierDismissible: true,
     barrierLabel: 'Close forecast details',
-    barrierColor: Colors.black.withValues(alpha: 0.32),
-    transitionDuration: reduceMotion
-        ? Duration.zero
-        : const Duration(milliseconds: 520),
-    reverseTransitionDuration: reduceMotion
-        ? Duration.zero
-        : const Duration(milliseconds: 520),
-    pageBuilder: (_, __, ___) => page,
-    transitionsBuilder: (_, animation, __, child) {
-      if (reduceMotion) return child;
+    barrierColor: Colors.black.withValues(alpha: 0.45),
+    transitionDuration:
+        reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
+    reverseTransitionDuration:
+        reduceMotion ? Duration.zero : const Duration(milliseconds: 300),
+    pageBuilder: (routeContext, _, __) => MediaQuery.removePadding(
+      context: routeContext,
+      removeTop: true,
+      removeBottom: true,
+      child: RepaintBoundary(child: page),
+    ),
+    transitionsBuilder: (routeContext, animation, _, child) {
+      final insets = MediaQuery.paddingOf(routeContext);
       return LayoutBuilder(
-        builder: (layoutContext, constraints) {
-          final size = constraints.biggest;
-          final fullRect = Offset.zero & size;
+        builder: (_, constraints) {
+          final screen = constraints.biggest;
+          final to = Rect.fromLTRB(
+            8,
+            insets.top + 8,
+            screen.width - 8,
+            screen.height - insets.bottom - 8,
+          );
           return AnimatedBuilder(
             animation: animation,
             child: child,
-            builder: (context, detailPage) {
-              // One eased progress drives geometry, clipping, and content.
-              // The live page is revealed inside the expanding container;
-              // no synchronous screenshot or second visual layer is needed.
-              final t = Curves.easeInOutCubic.transform(
-                animation.value.clamp(0.0, 1.0),
-              );
-              final contentT = Curves.easeInOutCubic.transform(
-                ((t - 0.04) / 0.62).clamp(0.0, 1.0),
-              );
-              final rect = Rect.lerp(from, fullRect, t)!;
-              return Positioned.fromRect(
-                rect: rect,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(
-                    source.widget.radius * (1 - t),
-                  ),
-                  child: ColoredBox(
-                    color: colors.surfaceContainerHigh,
-                    child: OverflowBox(
-                      alignment: Alignment.topLeft,
-                      minWidth: size.width,
-                      maxWidth: size.width,
-                      minHeight: size.height,
-                      maxHeight: size.height,
-                      child: SizedBox(
-                        width: size.width,
-                        height: size.height,
-                        child: Opacity(
-                          opacity: contentT,
-                          child: RepaintBoundary(child: detailPage),
+            builder: (_, detail) {
+              final curve = animation.status == AnimationStatus.reverse
+                  ? Curves.easeInCubic
+                  : Curves.easeOutCubic;
+              final t = curve.transform(animation.value.clamp(0.0, 1.0));
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  Positioned.fromRect(
+                    rect: Rect.lerp(from, to, t)!,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(
+                        ui.lerpDouble(source.widget.radius, 32, t)!,
+                      ),
+                      child: ColoredBox(
+                        color: colors.surfaceContainerHigh.withValues(
+                          alpha: const Interval(0, 0.2).transform(t),
+                        ),
+                        child: OverflowBox(
+                          alignment: Alignment.topCenter,
+                          minWidth: to.width,
+                          maxWidth: to.width,
+                          minHeight: to.height,
+                          maxHeight: to.height,
+                          child: SizedBox(
+                            width: to.width,
+                            height: to.height,
+                            child: Opacity(
+                              opacity: const Interval(0, 0.5).transform(t),
+                              child: detail,
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
+                ],
               );
             },
           );
@@ -5221,17 +5241,23 @@ class _ForecastMetricGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final columns = constraints.maxWidth >= 440 ? 3 : 2;
-        return GridView.count(
-          crossAxisCount: columns,
+        return GridView.builder(
           shrinkWrap: true,
+          padding: EdgeInsets.zero,
           physics: const NeverScrollableScrollPhysics(),
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
-          childAspectRatio: columns == 3 ? 1.42 : 1.55,
-          children: [
-            for (final metric in metrics)
-              _ForecastMetricTile(label: metric.$1, value: metric.$2, icon: metric.$3),
-          ],
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            mainAxisExtent:
+                66 + MediaQuery.textScalerOf(context).scale(40),
+          ),
+          itemCount: metrics.length,
+          itemBuilder: (_, index) => _ForecastMetricTile(
+            label: metrics[index].$1,
+            value: metrics[index].$2,
+            icon: metrics[index].$3,
+          ),
         );
       },
     );
