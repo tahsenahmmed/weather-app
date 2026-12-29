@@ -4441,19 +4441,26 @@ Future<void> _showForecastPopup(
                                 filterQuality: FilterQuality.medium,
                               ),
                             ),
-                          Transform(
+                          OverflowBox(
                             alignment: Alignment.topLeft,
-                            transform: Matrix4.diagonal3Values(
-                              contentScaleX,
-                              contentScaleY,
-                              1,
-                            ),
-                            child: SizedBox(
-                              width: fullSize.width,
-                              height: fullSize.height,
-                              child: Opacity(
-                                opacity: handoff,
-                                child: detail,
+                            minWidth: fullSize.width,
+                            maxWidth: fullSize.width,
+                            minHeight: fullSize.height,
+                            maxHeight: fullSize.height,
+                            child: Transform(
+                              alignment: Alignment.topLeft,
+                              transform: Matrix4.diagonal3Values(
+                                contentScaleX,
+                                contentScaleY,
+                                1,
+                              ),
+                              child: SizedBox(
+                                width: fullSize.width,
+                                height: fullSize.height,
+                                child: Opacity(
+                                  opacity: handoff,
+                                  child: detail,
+                                ),
                               ),
                             ),
                           ),
