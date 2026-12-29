@@ -41,7 +41,7 @@ float rainLayer(
 }
 
 void main() {
-  vec2 position = FlutterFragCoord().xy;
+  vec2 position = clamp(FlutterFragCoord().xy, vec2(0.0), uSize);
   float rain = 0.0;
 
   rain += rainLayer(position, 23.0, 260.0, 34.0, 24.0, 1.0, 0.90);
