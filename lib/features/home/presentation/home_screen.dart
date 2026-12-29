@@ -866,12 +866,19 @@ class _HeaderGlassPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final weatherTint = dark ? colors.secondary : colors.primary;
+    final tintedSurface = Color.lerp(
+      colors.surface,
+      weatherTint,
+      dark ? 0.30 : 0.16,
+    )!;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surface.withValues(alpha: dark ? 0.62 : 0.72),
+        color: tintedSurface.withValues(alpha: dark ? 0.76 : 0.82),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: colors.onSurface.withValues(alpha: dark ? 0.12 : 0.09),
+          color: Color.lerp(colors.onSurface, weatherTint, 0.42)!
+              .withValues(alpha: dark ? 0.20 : 0.16),
           width: 0.8,
         ),
       ),
@@ -1160,11 +1167,21 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
-                                style: GoogleFonts.getFont('Google Sans',
-                                  color: colors.onSurface,
+                                style: GoogleFonts.getFont('Google Sans Flex',
+                                  color: Color.lerp(
+                                    colors.onSurface,
+                                    Theme.of(context).brightness == Brightness.dark
+                                        ? colors.secondary
+                                        : colors.primary,
+                                    0.30,
+                                  )!,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: -0.2,
+                                ).copyWith(
+                                  fontVariations: const [
+                                    FontVariation('ROND', 100),
+                                  ],
                                 ),
                               ),
                             ),
@@ -3064,7 +3081,12 @@ class _FloatingWeatherBar extends StatelessWidget {
         // Keep the collapse tied to scroll progress instead of easing too early.
         final settle = Curves.easeInOutSine.transform(t);
         final isDark = Theme.of(context).brightness == Brightness.dark;
-        final foreground = isDark ? Colors.white : palette.deep;
+        final weatherInk = isDark ? palette.glow : palette.deep;
+        final foreground = Color.lerp(
+          Theme.of(context).colorScheme.onSurface,
+          weatherInk,
+          isDark ? 0.34 : 0.48,
+        )!.withValues(alpha: 0.96);
 
         final width = ui.lerpDouble(
           screenWidth - 40,
@@ -3204,6 +3226,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                                             'wght',
                                             ui.lerpDouble(300, 680, settle)!,
                                           ),
+                                          // Maximum roundedness keeps the hero numerals
+                                          // soft and friendly without changing their width.
                                           const FontVariation('ROND', 100),
                                         ],
                                       ),
