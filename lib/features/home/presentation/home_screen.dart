@@ -394,11 +394,7 @@ class _WeatherBackdrop extends StatelessWidget {
                       (rawProgress > 0 ? -rawProgress * 30 : 0.0);
                   return Transform.translate(
                     offset: Offset(0, offsetY),
-                    child: Transform.scale(
-                      scale: 1 + refreshOffset * 0.00018,
-                      alignment: Alignment.topCenter,
-                      child: scene,
-                    ),
+                    child: scene,
                   );
                 },
                 child: _WeatherScene(
@@ -424,51 +420,41 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen>
-    with SingleTickerProviderStateMixin {
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  static const double _trigger = 90;
+
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<double> _heroCollapse = ValueNotifier<double>(0);
   final ValueNotifier<double> _refreshPull = ValueNotifier<double>(0);
-  late final AnimationController _refreshReleaseController;
-  double _refreshPullStart = 0;
-
-  void _handleRefreshStretch(ScrollNotification notification) {
-    if (notification.depth != 0) return;
-    if (notification is OverscrollNotification &&
-        notification.metrics.pixels <= notification.metrics.minScrollExtent &&
-        notification.overscroll < 0) {
-      _refreshReleaseController.stop();
-      _refreshPull.value = (_refreshPull.value +
-              -notification.overscroll)
-          .clamp(0.0, 112.0)
-          .toDouble();
-    } else if (notification is ScrollUpdateNotification &&
-        notification.metrics.pixels < notification.metrics.minScrollExtent) {
-      _refreshReleaseController.stop();
-      _refreshPull.value =
-          (notification.metrics.minScrollExtent - notification.metrics.pixels)
-              .clamp(0.0, 112.0)
-              .toDouble();
-    }
-
-    if (notification is ScrollEndNotification && _refreshPull.value > 0) {
-      _refreshPullStart = _refreshPull.value;
-      _refreshReleaseController.forward(from: 0);
-    }
-  }
+  bool _refreshing = false;
+  bool _armed = false;
 
   void _handleScroll() {
     if (!_scrollController.hasClients) return;
-    // Ignore tiny touch jitter, then give the hero-to-pill transition a
-    // longer scroll runway so it feels deliberate rather than snapping in.
-    // Drive the hero directly from the finger's scroll position. No dead
-    // zone or delayed easing: the hero should move from the first pixel.
-    // Keep negative overscroll in the same signal so the floating hero can
-    // follow a hard pull, while its morph calculations continue to clamp the
-    // collapse fraction to 0..1.
-    final progress = (_scrollController.offset / 280).clamp(-0.34, 1.0);
-    if ((_heroCollapse.value - progress).abs() > 0.001) {
-      _heroCollapse.value = progress;
+    final offset = _scrollController.offset;
+    _heroCollapse.value = (offset / 280).clamp(0.0, 1.0).toDouble();
+
+    // Read the same overscroll value that positions the scrollable content.
+    // No independent accumulation, release controller, or artificial clamp.
+    final pull = math.max(0.0, -offset);
+    _refreshPull.value = pull;
+
+    final armed = pull >= _trigger;
+    if (armed && !_armed && !_refreshing) {
+      HapticFeedback.mediumImpact();
+    }
+    _armed = armed;
+  }
+
+  Future<void> _refresh() async {
+    if (_refreshing) return;
+    setState(() => _refreshing = true);
+    try {
+      await ref.refresh(weatherProvider.future);
+    } catch (_) {
+      // The provider's error state reports the failure in the UI.
+    } finally {
+      if (mounted) setState(() => _refreshing = false);
     }
   }
 
@@ -476,23 +462,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   void initState() {
     super.initState();
     _scrollController.addListener(_handleScroll);
-    _refreshReleaseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 620),
-    )..addListener(() {
-        final settle = Curves.elasticOut.transform(
-          _refreshReleaseController.value,
-        );
-        _refreshPull.value =
-            (_refreshPullStart * (1 - settle)).clamp(0.0, 112.0).toDouble();
-      });
   }
 
   @override
   void dispose() {
     _scrollController.removeListener(_handleScroll);
     _scrollController.dispose();
-    _refreshReleaseController.dispose();
     _refreshPull.dispose();
     _heroCollapse.dispose();
     super.dispose();
@@ -619,7 +594,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     children: [
                       NotificationListener<ScrollNotification>(
                         onNotification: (notification) {
-                          _handleRefreshStretch(notification);
                           if (notification is ScrollEndNotification &&
                               notification.depth == 0) {
                             Future.microtask(() {
@@ -628,19 +602,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                           }
                           return false;
                         },
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.translucent,
-                          onHorizontalDragEnd: _handleCitySwipe,
-                          child: CustomScrollView(
+                        child: Listener(
+                          onPointerUp: (_) {
+                            if (_refreshPull.value >= _trigger) _refresh();
+                          },
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.translucent,
+                            onHorizontalDragEnd: _handleCitySwipe,
+                            child: CustomScrollView(
                     controller: _scrollController,
                     physics: const BouncingScrollPhysics(
                       decelerationRate: ScrollDecelerationRate.normal,
                       parent: AlwaysScrollableScrollPhysics(),
                     ),
                     slivers: [
-                      ExpressiveRefresh(
-                        onRefresh: () => ref.refresh(weatherProvider.future),
-                      ),
                       SliverToBoxAdapter(
                         child: _CurrentWeatherHero(
                           current: snapshot.current,
@@ -760,12 +735,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ],
                   ),
                           ),
+                          ), // closes Listener
                       ), // closes NotificationListener
                       _FloatingWeatherBar(
                         current: snapshot.current,
                         progress: _heroCollapse,
                         refreshPull: _refreshPull,
                         onTap: _scrollToTop,
+                      ),
+                      _PullIndicator(
+                        pull: _refreshPull,
+                        refreshing: _refreshing,
+                        trigger: _trigger,
                       ),
                     ],
                   ),
@@ -777,6 +758,50 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ),
       ),
       ),
+      ),
+    );
+  }
+}
+
+class _PullIndicator extends StatelessWidget {
+  const _PullIndicator({
+    required this.pull,
+    required this.refreshing,
+    required this.trigger,
+  });
+
+  final ValueListenable<double> pull;
+  final bool refreshing;
+  final double trigger;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      top: MediaQuery.paddingOf(context).top + 52,
+      left: 0,
+      right: 0,
+      child: IgnorePointer(
+        child: Center(
+          child: ValueListenableBuilder<double>(
+            valueListenable: pull,
+            builder: (context, value, _) {
+              final amount = refreshing
+                  ? 1.0
+                  : (value / trigger).clamp(0.0, 1.0).toDouble();
+              if (amount == 0) return const SizedBox.shrink();
+              return Opacity(
+                opacity: amount,
+                child: Transform.scale(
+                  scale: 0.6 + 0.4 * amount,
+                  child: LoadingIndicator.contained(
+                    value: refreshing ? null : amount,
+                    semanticsLabel: 'Refreshing weather',
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
       ),
     );
   }
