@@ -3083,8 +3083,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                       decoration: BoxDecoration(
                         // Keep the floating capsule visibly glass-like at
                         // full collapse while leaving every other card opaque.
-                        color: Theme.of(context).colorScheme.surface.withValues(
-                          alpha: 0.38 * glass,
+                        color: barSurface.withValues(
+                          alpha: 0.48 * glass,
                         ),
                         borderRadius: BorderRadius.circular(radius),
                         border: Border.all(
