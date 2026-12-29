@@ -4365,8 +4365,13 @@ Future<void> _showForecastPopup(
                           child: SizedBox(
                             width: to.width,
                             height: to.height,
-                            child: Opacity(
-                              opacity: const Interval(0, 0.5).transform(t),
+                            child: Transform(
+                              alignment: Alignment.topLeft,
+                              transform: Matrix4.diagonal3Values(
+                                ui.lerpDouble(from.width / to.width, 1, t)!,
+                                ui.lerpDouble(from.height / to.height, 1, t)!,
+                                1,
+                              ),
                               child: detail,
                             ),
                           ),
