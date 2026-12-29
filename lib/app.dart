@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'features/home/presentation/home_screen.dart';
+import 'features/home/presentation/expressive.dart';
 import 'features/weather/application/weather_providers.dart';
 
 class _ElasticScrollBehavior extends MaterialScrollBehavior {
@@ -79,7 +80,7 @@ class WeatherApp extends ConsumerWidget {
     // dedicated floating controls and overlay sheets.
     final scheme = baseScheme;
 
-    return ThemeData(
+    return applyExpressive(ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
@@ -262,7 +263,7 @@ class WeatherApp extends ConsumerWidget {
                     : Typography.material2021().black.labelSmall)
                 ?.copyWith(fontWeight: FontWeight.w500),
           ),
-    );
+    ));
   }
 
   @override
