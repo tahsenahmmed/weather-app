@@ -206,6 +206,7 @@ ThemeData _weatherReactiveTheme(
     dark: dark,
   );
   final original = base.colorScheme;
+  final controlInk = dark ? palette.primary : palette.deep;
   // Keep the whole interface inside the active weather palette. Light mode
   // uses a visibly tinted pastel surface rather than near-neutral white cards;
   // dark mode retains its deeper, higher-contrast weather treatment.
@@ -227,15 +228,15 @@ ThemeData _weatherReactiveTheme(
       : Color.lerp(lightWeatherSurface, palette.deep, 0.035)!;
   final scheme = original.copyWith(
     primary: palette.primary,
-    onPrimary: dark ? const Color(0xFF101522) : Colors.white,
+    onPrimary: dark ? const Color(0xFF101522) : palette.deep,
     primaryContainer: Color.lerp(horizonSurface, palette.primary, dark ? 0.22 : 0.16)!,
     onPrimaryContainer: dark ? Colors.white : palette.deep,
     secondary: palette.secondary,
-    onSecondary: dark ? const Color(0xFF071522) : Colors.white,
+    onSecondary: dark ? const Color(0xFF071522) : palette.deep,
     secondaryContainer: Color.lerp(horizonSurface, palette.secondary, dark ? 0.20 : 0.14)!,
     onSecondaryContainer: dark ? Colors.white : palette.deep,
     tertiary: palette.tertiary,
-    onTertiary: dark ? const Color(0xFF171321) : Colors.white,
+    onTertiary: dark ? const Color(0xFF171321) : palette.deep,
     tertiaryContainer: Color.lerp(horizonSurface, palette.tertiary, dark ? 0.18 : 0.12)!,
     onTertiaryContainer: dark ? Colors.white : palette.deep,
     surface: backdropBase,
@@ -259,21 +260,21 @@ ThemeData _weatherReactiveTheme(
     ),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
-        foregroundColor: palette.primary,
+        foregroundColor: controlInk,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: palette.primary,
-        foregroundColor: dark ? const Color(0xFF101522) : Colors.white,
+        foregroundColor: dark ? const Color(0xFF101522) : palette.deep,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: palette.primary,
-        side: BorderSide(color: palette.primary.withValues(alpha: 0.58)),
+        side: BorderSide(color: controlInk.withValues(alpha: 0.58)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     ),
