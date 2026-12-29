@@ -678,7 +678,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       _EntranceMotion(
                         delay: const Duration(milliseconds: 110),
                         child: _WeatherWarningLine(
-                          items: snapshot.hourly,
+                          items: hourly,
                           current: snapshot.current,
                         ),
                       ),
@@ -716,7 +716,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         const SizedBox(height: 18),
                         _EntranceMotion(
                           delay: const Duration(milliseconds: 115),
-                          child: _HourlyCard(items: snapshot.hourly),
+                          child: _HourlyCard(items: hourly),
                         ),
                         const SizedBox(height: 18),
                         _EntranceMotion(
