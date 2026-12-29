@@ -8,7 +8,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../weather/data/weather_location.dart';
-import '../../../core/widgets/pixel_loading_indicator.dart';
+import '../../home/presentation/expressive.dart';
 
 enum _WeatherLayer { rain, clouds, temperature, wind, humidity, uv, pressure }
 
@@ -496,7 +496,7 @@ class _RadarScreenState extends State<RadarScreen> {
                         const SizedBox(
                           width: 16,
                           height: 16,
-                          child: PixelLoadingIndicator(size: 18, pixelSize: 2.4),
+                          child: LoadingIndicator(semanticsLabel: 'Loading weather layer'),
                         ),
                     ],
                   ),
@@ -641,7 +641,7 @@ class _RadarScreenState extends State<RadarScreen> {
                       ColoredBox(
                         color: colors.surfaceContainerHigh,
                         child: const Center(
-                          child: PixelLoadingIndicator(size: 34),
+                          child: LoadingIndicator(semanticsLabel: 'Loading radar'),
                         ),
                       ),
                     if (_error != null)
