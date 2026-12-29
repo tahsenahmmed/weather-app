@@ -891,9 +891,10 @@ class _HeaderGlassPill extends StatelessWidget {
 }
 
 class _LocationHeader extends ConsumerStatefulWidget {
-  const _LocationHeader({required this.location});
+  const _LocationHeader({required this.location, required this.current});
 
   final WeatherLocation location;
+  final CurrentWeather current;
 
   @override
   ConsumerState<_LocationHeader> createState() => _LocationHeaderState();
@@ -942,6 +943,16 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
   Widget build(BuildContext context) {
     final location = widget.location;
     final colors = Theme.of(context).colorScheme;
+    final weatherPalette = _baseWeatherPalette(
+      widget.current.weatherCode,
+      widget.current.isDay,
+    );
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final locationInk = Color.lerp(
+      colors.onSurface,
+      isDark ? weatherPalette.glow : weatherPalette.deep,
+      isDark ? 0.34 : 0.48,
+    )!.withValues(alpha: 0.92);
     final isSaved = ref.watch(savedLocationsProvider.notifier).contains(location);
     final savedLocations = ref.watch(savedLocationsProvider);
 
@@ -1129,7 +1140,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                   : Icon(
                                       Icons.location_on_rounded,
                                       size: 15,
-                                      color: colors.onSurface.withValues(alpha: 0.78),
+                                      color: locationInk,
                                     ),
                               const SizedBox(width: 5),
                               Flexible(
@@ -1139,13 +1150,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                   overflow: TextOverflow.ellipsis,
                                   textAlign: TextAlign.center,
                                   style: GoogleFonts.getFont('Google Sans Flex',
-                                    color: Color.lerp(
-                                      colors.onSurface,
-                                      Theme.of(context).brightness == Brightness.dark
-                                          ? colors.secondary
-                                          : colors.primary,
-                                      0.30,
-                                    )!.withValues(alpha: 0.92),
+                                    color: locationInk,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                     letterSpacing: -0.2,
@@ -1172,7 +1177,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.location_on_rounded, size: 15, color: colors.onSurface.withValues(alpha: 0.78)),
+                            Icon(Icons.location_on_rounded, size: 15, color: locationInk),
                             const SizedBox(width: 5),
                             Flexible(
                               child: Text(
@@ -1181,13 +1186,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
                                 style: GoogleFonts.getFont('Google Sans Flex',
-                                  color: Color.lerp(
-                                    colors.onSurface,
-                                    Theme.of(context).brightness == Brightness.dark
-                                        ? colors.secondary
-                                        : colors.primary,
-                                    0.30,
-                                  )!.withValues(alpha: 0.92),
+                                  color: locationInk,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: -0.2,
@@ -3379,7 +3378,7 @@ class _CurrentWeatherHero extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _LocationHeader(location: location),
+          _LocationHeader(location: location, current: current),
           const SizedBox(height: 240),
           const SizedBox(height: 1),
           const SizedBox(height: 12),
