@@ -8,7 +8,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../weather/data/weather_location.dart';
-import '../../../core/widgets/squiggly_loading_indicator.dart';
+import '../../../core/widgets/pixel_loading_indicator.dart';
 
 enum _WeatherLayer { rain, clouds, temperature, wind, humidity, uv, pressure }
 
@@ -496,7 +496,7 @@ class _RadarScreenState extends State<RadarScreen> {
                         const SizedBox(
                           width: 16,
                           height: 16,
-                          child: SquigglyLoadingIndicator(width: 28, height: 18, strokeWidth: 2),
+                          child: PixelLoadingIndicator(size: 18, pixelSize: 2.4),
                         ),
                     ],
                   ),
@@ -641,7 +641,7 @@ class _RadarScreenState extends State<RadarScreen> {
                       ColoredBox(
                         color: colors.surfaceContainerHigh,
                         child: const Center(
-                          child: SquigglyLoadingIndicator(width: 84, height: 32),
+                          child: PixelLoadingIndicator(size: 34),
                         ),
                       ),
                     if (_error != null)
