@@ -89,7 +89,6 @@ class _PixelLoadingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.shortestSide * 0.34;
-    final phase = animation.value * 2 * math.pi;
     final paint = Paint()..color = color;
     const count = 12;
     for (var i = 0; i < count; i++) {
