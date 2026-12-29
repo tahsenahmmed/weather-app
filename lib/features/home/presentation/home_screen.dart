@@ -1392,6 +1392,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
     }
     setState(() {
       _loading = true;
+      _results = [];
       _error = null;
     });
     try {
@@ -1469,67 +1470,72 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
               },
             ),
             const SizedBox(height: 12),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 260),
-              switchInCurve: Curves.easeOutCubic,
-              transitionBuilder: (child, animation) => SizeTransition(
-                sizeFactor: animation,
-                alignment: Alignment.topCenter,
-                child: FadeTransition(opacity: animation, child: child),
-              ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
               child: _loading
                   ? const SizedBox(
                       key: ValueKey('city-search-loading'),
+                      width: double.infinity,
                       height: 72,
                       child: Center(child: CupertinoActivityIndicator(radius: 13)),
                     )
                   : _error != null
-                      ? Column(
+                      ? SizedBox(
                           key: const ValueKey('city-search-error'),
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(_error!, style: TextStyle(color: colors.error)),
-                            TextButton(
-                              onPressed: () => _search(_controller.text),
-                              child: const Text('Try again'),
-                            ),
-                          ],
+                          width: double.infinity,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(_error!, style: TextStyle(color: colors.error)),
+                              TextButton(
+                                onPressed: () => _search(_controller.text),
+                                child: const Text('Try again'),
+                              ),
+                            ],
+                          ),
                         )
                       : _results.isNotEmpty
                           ? SizedBox(
                               key: ValueKey('city-search-results-${_controller.text}'),
                               height: resultHeight,
-                              child: ListView.builder(
-                                shrinkWrap: true,
-                                itemCount: _results.length,
-                                itemBuilder: (context, index) {
-                                  final city = _results[index];
-                                  return ListTile(
-                                    contentPadding: EdgeInsets.zero,
-                                    leading: Icon(Icons.location_city, color: colors.onSurfaceVariant),
-                                    title: Text(
-                                      city.name,
-                                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                        color: colors.onSurface,
-                                        fontSize: 15,
-                                        letterSpacing: 0,
+                              child: Material(
+                                color: Colors.transparent,
+                                child: ListView.builder(
+                                  padding: EdgeInsets.zero,
+                                  itemCount: _results.length,
+                                  itemBuilder: (context, index) {
+                                    final city = _results[index];
+                                    return ListTile(
+                                      tileColor: Colors.transparent,
+                                      selectedTileColor: Colors.transparent,
+                                      contentPadding: EdgeInsets.zero,
+                                      leading: Icon(Icons.location_city, color: colors.onSurfaceVariant),
+                                      title: Text(
+                                        city.name,
+                                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                          color: colors.onSurface,
+                                          fontSize: 15,
+                                          letterSpacing: 0,
+                                        ),
                                       ),
-                                    ),
-                                    subtitle: Text(
-                                      city.subtitle,
-                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                        color: colors.onSurfaceVariant,
-                                        fontSize: 13,
-                                        letterSpacing: 0,
+                                      subtitle: Text(
+                                        city.subtitle,
+                                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                          color: colors.onSurfaceVariant,
+                                          fontSize: 13,
+                                          letterSpacing: 0,
+                                        ),
                                       ),
-                                    ),
-                                    onTap: () {
-                                      ref.read(selectedLocationProvider.notifier).state = city;
-                                      ref.invalidate(weatherProvider);
-                                      Navigator.pop(context);
-                                    },
-                                  );
-                                },
+                                      onTap: () {
+                                        ref.read(selectedLocationProvider.notifier).state = city;
+                                        ref.invalidate(weatherProvider);
+                                        Navigator.pop(context);
+                                      },
+                                    );
+                                  },
+                                ),
                               ),
                             )
                           : const SizedBox.shrink(key: ValueKey('city-search-idle')),
