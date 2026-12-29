@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'core/animation/weather_animation_resources.dart';
+
 import 'features/weather/data/geocoding_service.dart';
 import 'features/weather/data/weather_location.dart';
 
@@ -61,7 +63,10 @@ Future<void> main() async {
   GoogleFonts.getFont('Google Sans');
   GoogleFonts.getFont('Google Sans Flex');
   GoogleFonts.getFont('Nunito');
-  await GoogleFonts.pendingFonts();
+  await Future.wait([
+    GoogleFonts.pendingFonts(),
+    preloadWeatherShader(),
+  ]);
   runApp(
     ProviderScope(
       overrides: [
