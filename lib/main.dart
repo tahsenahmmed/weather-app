@@ -56,9 +56,11 @@ Future<void> main() async {
   final savedLocation = await loadSelectedLocation();
   final initialLocation = savedLocation ?? await _detectStartupLocation();
   // Register both app font families before the first frame. The hero uses
-  // Google Sans Flex; all other UI text uses Google Sans.
+  // Nunito gives the hero temperature softer, rounder numerals; Google Sans
+  // remains the shared typeface for the rest of the interface.
   GoogleFonts.getFont('Google Sans');
   GoogleFonts.getFont('Google Sans Flex');
+  GoogleFonts.getFont('Nunito');
   await GoogleFonts.pendingFonts();
   runApp(
     ProviderScope(
