@@ -341,21 +341,18 @@ class _WeatherBackdrop extends StatelessWidget {
         ),
         Positioned.fill(
           child: IgnorePointer(
-            child: Opacity(
-              opacity: isDay ? 0.74 : 0.66,
-              child: RepaintBoundary(
-                child: AnimatedBuilder(
-                  animation: scrollProgress,
-                  builder: (context, scene) => Transform.translate(
-                    offset: Offset(0, -scrollProgress.value * 30),
-                    child: scene,
-                  ),
-                  child: _WeatherScene(
+            child: RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: scrollProgress,
+                builder: (context, scene) => Transform.translate(
+                  offset: Offset(0, -scrollProgress.value * 30),
+                  child: scene,
+                ),
+                child: _WeatherScene(
                   weatherCode: weatherCode,
                   isDay: isDay,
                   windSpeed: windSpeed,
                   windDirection: windDirection,
-                ),
                 ),
               ),
             ),
@@ -470,7 +467,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
     return AnimatedTheme(
       data: reactiveTheme,
-      duration: const Duration(milliseconds: 900),
+      duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
       child: AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
@@ -571,7 +568,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                       const SizedBox(height: 8),
                       _EntranceMotion(
-                        delay: const Duration(milliseconds: 125),
+                        delay: const Duration(milliseconds: 110),
                         child: _WeatherAlertStrip(
                           items: snapshot.hourly,
                           current: snapshot.current,
@@ -586,14 +583,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                       const SizedBox(height: 14),
                       _EntranceMotion(
-                        delay: const Duration(milliseconds: 145),
+                        delay: const Duration(milliseconds: 110),
                         child: RadarEntryCard(
                           location: ref.watch(selectedLocationProvider),
                         ),
                       ),
                       const SizedBox(height: 18),
                       _EntranceMotion(
-                        delay: const Duration(milliseconds: 145),
+                        delay: const Duration(milliseconds: 110),
                         child: _WeatherWarningLine(
                           items: snapshot.hourly,
                           current: snapshot.current,
@@ -606,14 +603,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           children: [
                             Expanded(
                               child: _EntranceMotion(
-                                delay: const Duration(milliseconds: 190),
+                                delay: const Duration(milliseconds: 115),
                                 child: _HourlyCard(items: snapshot.hourly),
                               ),
                             ),
                             const SizedBox(width: 18),
                             Expanded(
                               child: _EntranceMotion(
-                                delay: const Duration(milliseconds: 235),
+                                delay: const Duration(milliseconds: 120),
                                 child: _DailyCard(items: snapshot.daily, currentIsDay: snapshot.current.isDay),
                               ),
                             ),
@@ -621,7 +618,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                         const SizedBox(height: 18),
                         _EntranceMotion(
-                          delay: const Duration(milliseconds: 280),
+                          delay: const Duration(milliseconds: 120),
                           child: _DayNightCycleCard(
                             current: snapshot.current,
                             day: snapshot.daily.isEmpty
@@ -632,18 +629,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ] else ...[
                         const SizedBox(height: 18),
                         _EntranceMotion(
-                          delay: const Duration(milliseconds: 190),
+                          delay: const Duration(milliseconds: 115),
                           child: _HourlyCard(items: snapshot.hourly),
                         ),
                         const SizedBox(height: 18),
                         _EntranceMotion(
-                          delay: const Duration(milliseconds: 235),
+                          delay: const Duration(milliseconds: 120),
                           child: _DailyCard(items: snapshot.daily, currentIsDay: snapshot.current.isDay),
                         ),
                         if (snapshot.daily.isNotEmpty) ...[
                           const SizedBox(height: 18),
                           _EntranceMotion(
-                            delay: const Duration(milliseconds: 280),
+                            delay: const Duration(milliseconds: 120),
                             child: _DayNightCycleCard(
                               current: snapshot.current,
                               day: snapshot.daily.first,
@@ -654,7 +651,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ],
                       const SizedBox(height: 18),
                       _EntranceMotion(
-                        delay: const Duration(milliseconds: 360),
+                        delay: const Duration(milliseconds: 120),
                         child: _RainTimelineCard(items: snapshot.hourly),
                       ),
                       const SizedBox(height: 18),
@@ -721,7 +718,7 @@ class _EntranceMotionState extends State<_EntranceMotion>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 720),
+      duration: const Duration(milliseconds: 350),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
@@ -786,22 +783,16 @@ class _HeaderGlassSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(100),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 7, tileMode: TileMode.clamp),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: colors.surface.withValues(alpha: 0.38),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: colors.onSurface.withValues(alpha: dark ? 0.12 : 0.09),
-              width: 0.8,
-            ),
-          ),
-          child: child,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface.withValues(alpha: dark ? 0.62 : 0.72),
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: colors.onSurface.withValues(alpha: dark ? 0.12 : 0.09),
+          width: 0.8,
         ),
       ),
+      child: child,
     );
   }
 }
@@ -815,24 +806,18 @@ class _HeaderGlassPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 7, tileMode: TileMode.clamp),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: colors.surface.withValues(alpha: 0.38),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: colors.onSurface.withValues(alpha: dark ? 0.12 : 0.09),
-              width: 0.8,
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-            child: child,
-          ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface.withValues(alpha: dark ? 0.62 : 0.72),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: colors.onSurface.withValues(alpha: dark ? 0.12 : 0.09),
+          width: 0.8,
         ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+        child: child,
       ),
     );
   }
@@ -3517,7 +3502,6 @@ class _WeatherScenePainter extends CustomPainter {
     }
     paint.color = (isDay ? const Color(0xFFF5F8FC) : const Color(0xFFB9CBE2))
         .withValues(alpha: isDay ? 0.76 : 0.62);
-    canvas.drawShadow(cloud, Colors.black.withValues(alpha: 0.13), 13, false);
     canvas.drawPath(cloud, paint);
     if (flash > 0) {
       canvas.drawCircle(
