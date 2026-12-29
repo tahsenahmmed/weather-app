@@ -3292,11 +3292,6 @@ class _FloatingWeatherBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final temperature =
         formatTemperature(context, current.temperature, withUnit: false);
-    final digits = RegExp(r'\d').allMatches(temperature).length;
-    final negative =
-        temperature.startsWith('-') || temperature.startsWith('−');
-    final compactSize = (digits <= 1 ? 34.0 : digits == 2 ? 31.0 : 27.0) -
-        (negative ? 2.0 : 0.0);
     final screenWidth = math.min(MediaQuery.sizeOf(context).width, 1050.0);
     final statusTop = MediaQuery.paddingOf(context).top;
 
