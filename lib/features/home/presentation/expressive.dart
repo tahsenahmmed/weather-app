@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -89,21 +87,12 @@ class ExpressivePressable extends StatefulWidget {
 }
 
 class _ExpressivePressableState extends State<ExpressivePressable> {
-  Timer? _timer;
   Offset? _start;
   bool _pressed = false;
 
   void _release() {
-    _timer?.cancel();
-    _timer = null;
     _start = null;
     if (_pressed && mounted) setState(() => _pressed = false);
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
   }
 
   @override
@@ -112,13 +101,9 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
     return Listener(
       onPointerDown: (event) {
         _start = event.position;
-        _timer?.cancel();
-        if (reduceMotion) return;
-        _timer = Timer(const Duration(milliseconds: 110), () {
-          if (mounted && _start != null) {
-            setState(() => _pressed = true);
-          }
-        });
+        if (!reduceMotion && !_pressed) {
+          setState(() => _pressed = true);
+        }
       },
       onPointerMove: (event) {
         final start = _start;
