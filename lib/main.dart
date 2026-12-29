@@ -57,11 +57,7 @@ Future<void> main() async {
   // the first weather request so Dhaka is never shown as a startup placeholder.
   final savedLocation = await loadSelectedLocation();
   final initialLocation = savedLocation ?? await _detectStartupLocation();
-  // Register both app font families before the first frame. The hero uses
-  // Nunito gives the hero temperature softer, rounder numerals; Google Sans
-  // remains the shared typeface for the rest of the interface.
-  GoogleFonts.getFont('Google Sans');
-  GoogleFonts.getFont('Google Sans Flex');
+  // Nunito is the shared typeface across the app, including the hero.
   GoogleFonts.getFont('Nunito');
   await Future.wait([
     GoogleFonts.pendingFonts(),
