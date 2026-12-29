@@ -23,7 +23,7 @@ import '../../weather/data/geocoding_service.dart';
 import '../../weather/application/weather_providers.dart';
 import '../../weather/data/weather_models.dart';
 import '../../radar/presentation/radar_screen.dart';
-import '../../../core/widgets/squiggly_loading_indicator.dart';
+import '../../../core/widgets/pixel_loading_indicator.dart';
 
 
 
@@ -430,7 +430,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     // Keep negative overscroll in the same signal so the floating hero can
     // follow a hard pull, while its morph calculations continue to clamp the
     // collapse fraction to 0..1.
-    final progress = (_scrollController.offset / 340).clamp(-0.34, 1.0);
+    final progress = (_scrollController.offset / 280).clamp(-0.34, 1.0);
     if ((_heroCollapse.value - progress).abs() > 0.001) {
       _heroCollapse.value = progress;
     }
@@ -750,7 +750,7 @@ class _WeatherInitialLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Center(
-      child: SquigglyLoadingIndicator(width: 76, height: 30),
+      child: PixelLoadingIndicator(size: 34),
     );
   }
 }
@@ -1098,7 +1098,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                       width: 16,
                                       height: 16,
                                       child: Center(
-                                        child: SquigglyLoadingIndicator(width: 26, height: 18, strokeWidth: 2),
+                                        child: PixelLoadingIndicator(size: 16, pixelSize: 2.2),
                                       ),
                                     )
                                   : Icon(
@@ -1533,7 +1533,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                       key: ValueKey('city-search-loading'),
                       width: double.infinity,
                       height: 72,
-                      child: Center(child: SquigglyLoadingIndicator(width: 68, height: 26)),
+                      child: Center(child: PixelLoadingIndicator(size: 30)),
                     )
                   : _error != null
                       ? SizedBox(
@@ -3030,6 +3030,12 @@ class _FloatingWeatherBar extends StatelessWidget {
         final settle = Curves.easeInOutSine.transform(t);
         final isDark = Theme.of(context).brightness == Brightness.dark;
         final foreground = isDark ? Colors.white : palette.deep;
+        final weatherTint = isDark ? palette.deep : palette.primary;
+        final barSurface = Color.lerp(
+          Theme.of(context).colorScheme.surface,
+          weatherTint,
+          glass * (isDark ? 0.66 : 0.28),
+        )!;
 
         final width = ui.lerpDouble(
           screenWidth - 40,
@@ -3082,7 +3088,11 @@ class _FloatingWeatherBar extends StatelessWidget {
                         ),
                         borderRadius: BorderRadius.circular(radius),
                         border: Border.all(
-                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.12 * glass),
+                          color: Color.lerp(
+                             Theme.of(context).colorScheme.onSurface,
+                             palette.secondary,
+                             0.34,
+                           )!.withValues(alpha: 0.10 * glass),
                           width: 0.8,
                         ),
                         boxShadow: [
