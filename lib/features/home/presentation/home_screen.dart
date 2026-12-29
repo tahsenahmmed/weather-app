@@ -1112,7 +1112,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   textAlign: TextAlign.center,
-                                  style: GoogleFonts.poppins(
+                                  style: GoogleFonts.getFont('Google Sans',
                                     color: colors.onSurface,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
@@ -1141,7 +1141,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
-                                style: GoogleFonts.poppins(
+                                style: GoogleFonts.getFont('Google Sans',
                                   color: colors.onSurface,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
@@ -1959,7 +1959,7 @@ class _WeatherWarningLine extends StatelessWidget {
                   ),
                   TextSpan(
                     text: detail,
-                    style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600),
+                    style: GoogleFonts.getFont('Google Sans',color: colors.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
@@ -3130,7 +3130,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                       key: ValueKey(temperature),
                                       maxLines: 1,
                                       softWrap: false,
-                                      style: GoogleFonts.fraunces(
+                                      style: GoogleFonts.getFont('Google Sans Flex',
                                         color: foreground,
                                         fontSize: ui.lerpDouble(
                                           174,
@@ -3936,7 +3936,7 @@ Future<void> _showForecastPopup(
   final reduceMotion = MediaQuery.of(context).disableAnimations;
   final baseTheme = Theme.of(context);
   final roundedTextTheme = baseTheme.textTheme
-      .apply(fontFamily: GoogleFonts.poppins().fontFamily)
+      .apply(fontFamily: GoogleFonts.getFont('Google Sans',).fontFamily)
       .copyWith(
         displayLarge: baseTheme.textTheme.displayLarge?.copyWith(fontWeight: FontWeight.w700),
         displayMedium: baseTheme.textTheme.displayMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -4502,7 +4502,7 @@ class _HourlyDetailsSheet extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         formatTemperature(context, item.temperature, withUnit: false),
-                        style: GoogleFonts.spaceGrotesk(
+                        style: GoogleFonts.getFont('Google Sans',
                           color: colors.onSurface,
                           fontSize: 54,
                           height: 1,
@@ -4517,7 +4517,7 @@ class _HourlyDetailsSheet extends StatelessWidget {
                       'FEELS LIKE ${formatTemperature(context, item.value('apparent_temperature'))}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.getFont('Google Sans',
                         color: colors.onSurfaceVariant,
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
@@ -4713,7 +4713,7 @@ class _DailyDetailsSheet extends StatelessWidget {
                           alignment: Alignment.centerRight,
                           child: Text(
                             formatTemperature(context, item.maxTemperature, withUnit: false),
-                            style: GoogleFonts.spaceGrotesk(
+                            style: GoogleFonts.getFont('Google Sans',
                               color: colors.onSurface,
                               fontSize: 52,
                               height: 1,
@@ -4725,7 +4725,7 @@ class _DailyDetailsSheet extends StatelessWidget {
                         ),
                         Text(
                           'DAYTIME HIGH',
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.getFont('Google Sans',
                             color: colors.onSurfaceVariant,
                             fontSize: 9,
                             fontWeight: FontWeight.w800,
@@ -4807,11 +4807,11 @@ class _ForecastDetailHeading extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(eyebrow, style: GoogleFonts.poppins(color: colors.primary, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
+        Text(eyebrow, style: GoogleFonts.getFont('Google Sans',color: colors.primary, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
         const SizedBox(height: 5),
-        Text(title, style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 29, height: 1.08, fontWeight: FontWeight.w700, letterSpacing: -0.9)),
+        Text(title, style: GoogleFonts.getFont('Google Sans',color: colors.onSurface, fontSize: 29, height: 1.08, fontWeight: FontWeight.w700, letterSpacing: -0.9)),
         const SizedBox(height: 5),
-        Text(subtitle, style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w500)),
+        Text(subtitle, style: GoogleFonts.getFont('Google Sans',color: colors.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w500)),
       ],
     );
   }
@@ -4845,7 +4845,7 @@ class _ForecastSectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       label,
-      style: GoogleFonts.poppins(
+      style: GoogleFonts.getFont('Google Sans',
         color: Theme.of(context).colorScheme.onSurfaceVariant,
         fontSize: 10,
         fontWeight: FontWeight.w800,
@@ -4867,12 +4867,12 @@ class _ForecastTemperatureRange extends StatelessWidget {
     return Column(
       crossAxisAlignment: alignment,
       children: [
-        Text(label, style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1)),
+        Text(label, style: GoogleFonts.getFont('Google Sans',color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1)),
         const SizedBox(height: 3),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: alignment == CrossAxisAlignment.end ? Alignment.centerRight : Alignment.centerLeft,
-          child: Text(value, style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 21, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()])),
+          child: Text(value, style: GoogleFonts.getFont('Google Sans',color: colors.onSurface, fontSize: 21, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()])),
         ),
       ],
     );
@@ -4923,10 +4923,10 @@ class _ForecastMetricTile extends StatelessWidget {
           child: Icon(icon, size: 16, color: colors.primary),),
         const SizedBox(height: 7),
         Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.spaceGrotesk(color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.4, fontFeatures: const [FontFeature.tabularFigures()]),),
+          style: GoogleFonts.getFont('Google Sans',color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.4, fontFeatures: const [FontFeature.tabularFigures()]),),
         const SizedBox(height: 2),
         Text(label.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.poppins(color: colors.onSurfaceVariant, fontSize: 8, fontWeight: FontWeight.w700, letterSpacing: 0.55),),
+          style: GoogleFonts.getFont('Google Sans',color: colors.onSurfaceVariant, fontSize: 8, fontWeight: FontWeight.w700, letterSpacing: 0.55),),
       ],),
     );
   }
@@ -5065,7 +5065,7 @@ class _WeatherCard extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.getFont('Google Sans',
                           color: colors.onSurface,
                           fontSize: 13,
                           letterSpacing: 0.65,
