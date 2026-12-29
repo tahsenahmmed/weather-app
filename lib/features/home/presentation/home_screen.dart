@@ -3264,6 +3264,7 @@ class _RollingTemperatureTextState extends State<_RollingTemperatureText> {
                   key: ValueKey(glyphs[index]),
                   maxLines: 1,
                   softWrap: false,
+                  textAlign: TextAlign.center,
                   style: style,
                 ),
               ),
@@ -3289,8 +3290,11 @@ class _FloatingWeatherBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final temperature =
-        formatTemperature(context, current.temperature, withUnit: false);
+    final temperature = formatTemperature(
+      context,
+      current.temperature,
+      withUnit: false,
+    ).replaceAll('°', '').trim();
     final digits = RegExp(r'\d').allMatches(temperature).length;
     final negative =
         temperature.startsWith('-') || temperature.startsWith('−');
