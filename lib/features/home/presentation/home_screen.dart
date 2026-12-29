@@ -4895,13 +4895,30 @@ class _BlurredSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    // The route owns sheet movement and timing. Keep this wrapper focused
-    // on clipping and the opaque surface so it cannot animate twice.
+    // Search and settings are control surfaces, not weather cards.
+    // Keep them translucent so the backdrop remains visible without making
+    // the panel look like an opaque gray slab while search results update.
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-      child: ColoredBox(
-        color: colors.surfaceContainerHigh,
-        child: child,
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(
+          sigmaX: 16,
+          sigmaY: 16,
+          tileMode: TileMode.clamp,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surface.withValues(alpha: dark ? 0.78 : 0.72),
+            border: Border(
+              top: BorderSide(
+                color: colors.onSurface.withValues(alpha: dark ? 0.14 : 0.10),
+                width: 0.8,
+              ),
+            ),
+          ),
+          child: child,
+        ),
       ),
     );
   }
