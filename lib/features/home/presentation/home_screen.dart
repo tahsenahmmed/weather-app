@@ -23,6 +23,7 @@ import '../../weather/data/geocoding_service.dart';
 import '../../weather/application/weather_providers.dart';
 import '../../weather/data/weather_models.dart';
 import '../../radar/presentation/radar_screen.dart';
+import '../../../core/widgets/squiggly_loading_indicator.dart';
 
 
 
@@ -749,7 +750,7 @@ class _WeatherInitialLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Center(
-      child: CupertinoActivityIndicator(radius: 16),
+      child: SquigglyLoadingIndicator(width: 76, height: 30),
     );
   }
 }
@@ -1097,7 +1098,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                       width: 16,
                                       height: 16,
                                       child: Center(
-                                        child: CupertinoActivityIndicator(radius: 8),
+                                        child: SquigglyLoadingIndicator(width: 26, height: 18, strokeWidth: 2),
                                       ),
                                     )
                                   : Icon(
@@ -1532,7 +1533,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                       key: ValueKey('city-search-loading'),
                       width: double.infinity,
                       height: 72,
-                      child: Center(child: CupertinoActivityIndicator(radius: 13)),
+                      child: Center(child: SquigglyLoadingIndicator(width: 68, height: 26)),
                     )
                   : _error != null
                       ? SizedBox(
