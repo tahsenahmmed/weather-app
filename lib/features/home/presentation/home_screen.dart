@@ -639,9 +639,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ),
                     slivers: [
                       ExpressiveRefresh(
-                        onRefresh: () async {
-                          await ref.refresh(weatherProvider.future);
-                        },
+                        onRefresh: () => ref.refresh(weatherProvider.future),
                       ),
                       SliverToBoxAdapter(
                         child: _CurrentWeatherHero(
@@ -2466,7 +2464,7 @@ class _WeatherAlertStrip extends StatelessWidget {
       (highest, item) => math.max(highest, item.precipitationProbability),
     );
     final isStorm = current.weatherCode >= 95;
-    final isSnowCode = (int code) =>
+    bool isSnowCode(int code) =>
         (code >= 71 && code <= 77) || code == 85 || code == 86;
     final isSnowNow = isSnowCode(current.weatherCode);
     final snowLikely = upcoming.any(
