@@ -76,8 +76,8 @@ class WeatherApp extends ConsumerWidget {
             onErrorContainer: Color(0xFF111111),
           );
 
-    // Keep theme surfaces fully opaque. Glass effects are applied only by
-    // dedicated floating controls and overlay sheets.
+    // Overcast-inspired soft sage surfaces. Blur is restricted to forecast
+    // cards so the atmospheric background remains lightweight to render.
     final scheme = baseScheme;
 
     return applyExpressive(ThemeData(
