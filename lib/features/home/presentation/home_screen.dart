@@ -897,6 +897,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
   final GlobalKey _searchButtonKey = GlobalKey();
   late final AnimationController _menuEntrance;
   bool _searchPopupOpen = false;
+  bool _menuOpen = false;
   bool _isLocating = false;
 
   Alignment _searchOriginAlignment() {
@@ -945,13 +946,17 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
             child: MenuAnchor(
               alignmentOffset: const Offset(0, 9),
               onOpen: () {
+                if (mounted) setState(() => _menuOpen = true);
                 if (MediaQuery.of(context).disableAnimations) {
                   _menuEntrance.value = 1;
                 } else {
                   _menuEntrance.forward(from: 0);
                 }
               },
-              onClose: () => _menuEntrance.value = 0,
+              onClose: () {
+                _menuEntrance.value = 0;
+                if (mounted) setState(() => _menuOpen = false);
+              },
               style: MenuStyle(
                 backgroundColor: WidgetStatePropertyAll(colors.surfaceContainerHigh),
                 elevation: const WidgetStatePropertyAll(14),
@@ -975,7 +980,21 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                   tapTargetSize: MaterialTapTargetSize.padded,
                 ),
                 onPressed: () => controller.isOpen ? controller.close() : controller.open(),
-                icon: const Icon(Icons.menu_rounded, size: 22),
+                icon: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 230),
+                  reverseDuration: const Duration(milliseconds: 190),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) => RotationTransition(
+                    turns: Tween<double>(begin: -0.10, end: 0).animate(animation),
+                    child: ScaleTransition(scale: animation, child: child),
+                  ),
+                  child: Icon(
+                    _menuOpen ? Icons.close_rounded : Icons.menu_rounded,
+                    key: ValueKey<bool>(_menuOpen),
+                    size: 22,
+                  ),
+                ),
               ),
               menuChildren: [
                 if (savedLocations.isEmpty)
@@ -1171,7 +1190,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
               ),
               onPressed: () {
                 if (_searchPopupOpen) return;
-                _searchPopupOpen = true;
+                setState(() => _searchPopupOpen = true);
                 final origin = _searchOriginAlignment();
                 showGeneralDialog<void>(
                 context: context,
@@ -1225,10 +1244,24 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                   );
                 },
               ).whenComplete(() {
-                _searchPopupOpen = false;
+                if (mounted) setState(() => _searchPopupOpen = false);
               });
               },
-              icon: const Icon(Icons.search_rounded, size: 22),
+              icon: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 230),
+                reverseDuration: const Duration(milliseconds: 190),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) => RotationTransition(
+                  turns: Tween<double>(begin: -0.10, end: 0).animate(animation),
+                  child: ScaleTransition(scale: animation, child: child),
+                ),
+                child: Icon(
+                  _searchPopupOpen ? Icons.close_rounded : Icons.search_rounded,
+                  key: ValueKey<bool>(_searchPopupOpen),
+                  size: 22,
+                ),
+              ),
             ),
           ),
 
