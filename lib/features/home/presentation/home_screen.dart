@@ -505,7 +505,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ? (direction > 0 ? 0 : locations.length - 1)
         : (currentIndex + direction + locations.length) % locations.length;
     ref.read(selectedLocationProvider.notifier).state = locations[nextIndex];
-    ref.invalidate(weatherProvider);
   }
 
   @override
