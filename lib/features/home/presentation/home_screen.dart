@@ -3185,7 +3185,7 @@ class _RollingTemperatureTextState extends State<_RollingTemperatureText> {
   int _rollDirection = -1;
 
   double? _numericValue(String value) {
-    final match = RegExp(r'-?\\d+(?:[.,]\\d+)?').firstMatch(value);
+    final match = RegExp(r'-?\d+(?:[.,]\d+)?').firstMatch(value);
     if (match == null) return null;
     return double.tryParse(match.group(0)!.replaceAll(',', '.'));
   }
@@ -3197,7 +3197,7 @@ class _RollingTemperatureTextState extends State<_RollingTemperatureText> {
     final newValue = _numericValue(widget.value);
     if (oldValue != null && newValue != null && oldValue != newValue) {
       // Rising temperatures roll upward; falling temperatures roll downward.
-      _rollDirection = newValue > oldValue ? -1 : 1;
+      _rollDirection = newValue > oldValue ? 1 : -1;
     }
   }
 
