@@ -57,9 +57,19 @@ Future<void> main() async {
   // the first weather request so Dhaka is never shown as a startup placeholder.
   final savedLocation = await loadSelectedLocation();
   final initialLocation = savedLocation ?? await _detectStartupLocation();
-  // Resolve every Nunito weight used by the UI before the first frame.
-  // Preloading only the regular face allowed bold hero and card text to paint
-  // with the platform fallback, then swap to Nunito a moment later.
+  // Preload the full display/body family before the first frame to prevent
+  // fallback-font flashes when weather data and animated surfaces appear.
+  for (final weight in const [
+    FontWeight.w300,
+    FontWeight.w400,
+    FontWeight.w500,
+    FontWeight.w600,
+    FontWeight.w700,
+    FontWeight.w800,
+  ]) {
+    GoogleFonts.getFont('Plus Jakarta Sans', fontWeight: weight);
+  }
+  // Keep Nunito available for existing hand-tuned hero labels during migration.
   for (final weight in const [
     FontWeight.w300,
     FontWeight.w400,
