@@ -838,6 +838,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
   final GlobalKey _searchButtonKey = GlobalKey();
   late final AnimationController _menuEntrance;
   bool _searchPopupOpen = false;
+  bool _isLocating = false;
 
   Alignment _searchOriginAlignment() {
     final renderObject =
@@ -1034,7 +1035,11 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.location_on_rounded, size: 15, color: colors.onSurface.withValues(alpha: 0.78)),
+                              _isLocating
+                                  ? const SizedBox(width: 16, height: 16, child: Center(child: CupertinoActivityIndicator(radius: 8)))
+                                  : _isLocating
+                                ? const SizedBox(width: 16, height: 16, child: Center(child: CupertinoActivityIndicator(radius: 8)))
+                                : Icon(Icons.location_on_rounded, size: 15, color: colors.onSurface.withValues(alpha: 0.78)),
                               const SizedBox(width: 5),
                               Flexible(
                                 child: Text(
@@ -1168,20 +1173,8 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
   }
 
   Future<void> _useCurrentLocation(BuildContext context, WidgetRef ref) async {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      const SnackBar(
-        duration: Duration(seconds: 30),
-        content: Row(
-          children: [
-            CupertinoActivityIndicator(radius: 10),
-            SizedBox(width: 12),
-            Text('Finding your current location…'),
-          ],
-        ),
-      ),
-    );
+    if (_isLocating) return;
+    setState(() => _isLocating = true);
     try {
       final enabled = await Geolocator.isLocationServiceEnabled();
       if (!enabled) throw Exception('Turn on location services and try again.');
@@ -1191,8 +1184,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
       }
       if (permission == LocationPermission.deniedForever) {
         if (!context.mounted) return;
-        messenger.hideCurrentSnackBar();
-        messenger.showSnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text('Location permission is blocked. Enable it in app settings.'),
             action: SnackBarAction(
@@ -1210,13 +1202,13 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
       if (!context.mounted) return;
       ref.read(selectedLocationProvider.notifier).state = location;
       ref.invalidate(weatherProvider);
-      messenger.hideCurrentSnackBar();
     } catch (error) {
       if (!context.mounted) return;
-      messenger.hideCurrentSnackBar();
-      messenger.showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
       );
+    } finally {
+      if (mounted) setState(() => _isLocating = false);
     }
   }
 }
