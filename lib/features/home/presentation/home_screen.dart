@@ -1053,7 +1053,9 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                   ? PopupMenuButton<WeatherLocation>(
                       tooltip: 'Switch city',
                       elevation: 16,
-                      color: colors.surfaceContainerHigh,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.black
+                          : colors.surfaceContainerHigh,
                       surfaceTintColor: Colors.transparent,
                       shadowColor: Colors.black.withValues(alpha: 0.22),
                       shape: RoundedRectangleBorder(
@@ -3291,20 +3293,21 @@ Future<void> _showForecastPopup(
   final page = Theme(
     data: detailTheme,
     child: Material(
-      color: colors.surfaceContainerHigh,
+      color: Theme.of(context).brightness == Brightness.dark
+          ? Colors.black
+          : colors.surfaceContainerHigh,
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color.alphaBlend(
-                colors.primary.withValues(alpha: 0.0),
-                colors.surfaceContainerHigh,
-              ),
-              colors.surfaceContainerHigh,
-              colors.surfaceContainerLow,
-            ],
+            colors: Theme.of(context).brightness == Brightness.dark
+                ? const [Colors.black, Colors.black, Colors.black]
+                : [
+                    colors.surfaceContainerHigh,
+                    colors.surfaceContainerHigh,
+                    colors.surfaceContainerLow,
+                  ],
             stops: const [0, 0.42, 1],
           ),
         ),
@@ -4342,7 +4345,7 @@ class _BlurredSheet extends StatelessWidget {
         ),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: colors.surface.withValues(alpha: dark ? 0.78 : 0.72),
+            color: dark ? Colors.black : colors.surface.withValues(alpha: 0.72),
             border: Border(
               top: BorderSide(
                 color: colors.onSurface.withValues(alpha: dark ? 0.14 : 0.10),
