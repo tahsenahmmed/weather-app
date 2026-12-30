@@ -5433,6 +5433,7 @@ class _WeatherCard extends StatelessWidget {
     required this.child,
     this.enablePopup = true,
     this.onTap,
+    this.heroTag,
   });
 
   final String title;
@@ -5526,9 +5527,8 @@ class _WeatherCard extends StatelessWidget {
     return _OpenSource(
       builder: (sourceContext) {
         final sourceCard = card(sourceContext);
-        if (heroTag == null) return sourceCard;
         return Hero(
-          tag: heroTag!,
+          tag: heroTag ?? 'forecast-card-$title',
           createRectTween: (begin, end) => MaterialRectArcTween(
             begin: begin,
             end: end,
