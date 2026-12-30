@@ -14,6 +14,9 @@ class WeatherCache {
 
   static const _prefix = 'weather_snapshot_v1_';
 
+  /// Ignore cached forecasts older than six hours.
+  static const maxAge = Duration(hours: 6);
+
   static String _key(WeatherLocation location) {
     final latitude = location.latitude.toStringAsFixed(3);
     final longitude = location.longitude.toStringAsFixed(3);
@@ -27,6 +30,11 @@ class WeatherCache {
       if (raw == null) return null;
       final decoded = jsonDecode(raw);
       if (decoded is! Map<String, dynamic> || decoded['schema'] != 1) {
+        return null;
+      }
+      final savedAt = DateTime.tryParse(decoded['savedAt'] as String? ?? '');
+      if (savedAt == null ||
+          DateTime.now().toUtc().difference(savedAt) > maxAge) {
         return null;
       }
       return _snapshotFromJson(
