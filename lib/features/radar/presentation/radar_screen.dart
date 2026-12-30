@@ -8,6 +8,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../weather/data/weather_location.dart';
+import 'wind_particle_layer.dart';
 
 enum _WeatherLayer { rain, clouds, temperature, wind, humidity, uv, pressure }
 
@@ -30,22 +31,39 @@ class _RadarFrame {
 }
 
 class _RadarData {
-  const _RadarData({required this.host, required this.frames});
+  const _RadarData({
+    required this.host,
+    required this.frames,
+    required this.source,
+    required this.maxNativeZoom,
+  });
 
   final String host;
   final List<_RadarFrame> frames;
+  final String source;
+  final int maxNativeZoom;
 
-  factory _RadarData.fromJson(Map<String, dynamic> json) {
+  factory _RadarData.fromJson(
+    Map<String, dynamic> json, {
+    required String source,
+    required int maxNativeZoom,
+    bool includeNowcast = false,
+  }) {
     final radar = json['radar'] as Map<String, dynamic>? ?? {};
-    final rawFrames = radar['past'] as List<dynamic>? ?? [];
+    final rawFrames = <dynamic>[
+      ...(radar['past'] as List<dynamic>? ?? []),
+      if (includeNowcast) ...(radar['nowcast'] as List<dynamic>? ?? []),
+    ];
     final frames = rawFrames
         .whereType<Map<String, dynamic>>()
         .map(_RadarFrame.fromJson)
         .toList()
       ..sort((a, b) => a.time.compareTo(b.time));
     return _RadarData(
-      host: json['host'] as String? ?? 'https://tilecache.rainviewer.com',
+      host: json['host'] as String,
       frames: frames,
+      source: source,
+      maxNativeZoom: maxNativeZoom,
     );
   }
 }
@@ -113,7 +131,7 @@ class RadarEntryCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Live map · 2-hour radar loop',
+                      'Live map · observed rain and short-range nowcast',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -145,7 +163,9 @@ class RadarScreen extends StatefulWidget {
 }
 
 class _RadarScreenState extends State<RadarScreen> {
-  static const _apiUrl =
+  static const _libreWxrApiUrl =
+      'https://api.librewxr.net/public/weather-maps.json';
+  static const _rainViewerApiUrl =
       'https://api.rainviewer.com/public/weather-maps.json';
   static const _animationStep = Duration(milliseconds: 650);
 
@@ -186,17 +206,66 @@ class _RadarScreenState extends State<RadarScreen> {
       _error = null;
     });
     try {
-      final response = await _dio.get<Map<String, dynamic>>(_apiUrl);
-      final payload = response.data;
-      if (payload == null) throw const FormatException('Empty radar response');
-      final data = _RadarData.fromJson(payload);
-      if (data.frames.isEmpty) {
-        throw const FormatException('No radar frames are currently available.');
+      _RadarData? data;
+      Object? primaryError;
+
+      // LibreWXR provides observed frames and a short nowcast. RainViewer
+      // remains a compatible fallback if LibreWXR metadata is unavailable.
+      try {
+        final response = await _dio.get<Map<String, dynamic>>(
+          _libreWxrApiUrl,
+        );
+        final payload = response.data;
+        if (payload == null) {
+          throw const FormatException('Empty LibreWXR response');
+        }
+        final candidate = _RadarData.fromJson(
+          payload,
+          source: 'LibreWXR',
+          maxNativeZoom: 12,
+          includeNowcast: true,
+        );
+        if (candidate.frames.isEmpty) {
+          throw const FormatException('LibreWXR returned no radar frames');
+        }
+        data = candidate;
+      } catch (error) {
+        primaryError = error;
+      }
+
+      if (data == null) {
+        final response = await _dio.get<Map<String, dynamic>>(
+          _rainViewerApiUrl,
+        );
+        final payload = response.data;
+        if (payload == null) {
+          throw FormatException('Both radar feeds returned empty responses: $primaryError');
+        }
+        final candidate = _RadarData.fromJson(
+          payload,
+          source: 'RainViewer fallback',
+          maxNativeZoom: 7,
+        );
+        if (candidate.frames.isEmpty) {
+          throw const FormatException('RainViewer returned no radar frames');
+        }
+        data = candidate;
+      }
+
+      final resolvedData = data;
+      if (resolvedData == null) {
+        throw const FormatException('No radar provider returned usable frames');
       }
       if (!mounted) return;
       setState(() {
-        _data = data;
-        _frameIndex = data.frames.length - 1;
+        _data = resolvedData;
+        final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+        final latestObserved = resolvedData.frames.lastIndexWhere(
+          (frame) => frame.time <= now,
+        );
+        _frameIndex = latestObserved < 0
+            ? resolvedData.frames.length - 1
+            : latestObserved;
         _loading = false;
       });
     } catch (error) {
@@ -313,7 +382,7 @@ class _RadarScreenState extends State<RadarScreen> {
 
   String get _layerDescription {
     switch (_selectedLayer) {
-      case _WeatherLayer.rain: return 'Observed precipitation · RainViewer';
+      case _WeatherLayer.rain: return 'Observed rain + nowcast · ${_data?.source ?? 'radar feeds'}';
       case _WeatherLayer.clouds: return 'Cloud cover · percentage';
       case _WeatherLayer.temperature: return 'Air temperature · °C';
       case _WeatherLayer.wind: return 'Wind speed · km/h';
@@ -534,15 +603,18 @@ class _RadarScreenState extends State<RadarScreen> {
                             key: ValueKey(selectedFrame.path),
                             urlTemplate: '${data.host}${selectedFrame.path}/256/{z}/{x}/{y}/2/1_1.png',
                             userAgentPackageName: 'com.example.weather_app',
-                            maxNativeZoom: 7,
-                            maxZoom: 7,
+                            maxNativeZoom: data.maxNativeZoom,
+                            maxZoom: data.maxNativeZoom,
                             tileBuilder: (context, tileWidget, tile) => AnimatedOpacity(
                               opacity: 0.78,
                               duration: const Duration(milliseconds: 280),
                               child: tileWidget,
                             ),
                           ),
-                        if (_selectedLayer != _WeatherLayer.rain)
+                        if (_selectedLayer == _WeatherLayer.wind)
+                          const WindParticleLayer(),
+                        if (_selectedLayer != _WeatherLayer.rain &&
+                            _selectedLayer != _WeatherLayer.wind)
                           PolygonLayer(
                             polygons: _weatherGrid.map((sample) {
                               const half = 0.11;
@@ -889,9 +961,9 @@ class _RadarScreenState extends State<RadarScreen> {
               spacing: 14,
               children: [
                 TextButton.icon(
-                  onPressed: () => launchUrl(Uri.parse('https://www.rainviewer.com/')),
+                  onPressed: () => launchUrl(Uri.parse('https://librewxr.net/')),
                   icon: const Icon(Icons.open_in_new_rounded, size: 15),
-                  label: const Text('RainViewer'),
+                  label: const Text('LibreWXR'),
                 ),
                 TextButton.icon(
                   onPressed: () => launchUrl(Uri.parse('https://www.openstreetmap.org/copyright')),
@@ -913,7 +985,7 @@ class _RadarScreenState extends State<RadarScreen> {
                 Expanded(
                   child: Text(
                     _selectedLayer == _WeatherLayer.rain
-                        ? 'Radar shows observed precipitation, not a rain forecast. Coverage and update availability vary by region. Radar source: RainViewer.'
+                        ? 'Radar source: ${data?.source ?? 'LibreWXR / RainViewer'}. Forecast frames are short-range extrapolations, not guaranteed rainfall. LibreWXR data is provided under CC BY 4.0; RainViewer is used only if the primary feed is unavailable.'
                         : 'Weather layers are model-based estimates sampled across the surrounding area, not direct radar or satellite observations. Source: Open-Meteo.',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
