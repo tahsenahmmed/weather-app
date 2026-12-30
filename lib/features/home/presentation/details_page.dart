@@ -1,4 +1,4 @@
-import 'package:flutter/services.dart';
+import '../../../core/feedback/app_haptics.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -152,7 +152,7 @@ class _DetailsPageState extends State<_DetailsPage> {
         child: NotificationListener<ScrollUpdateNotification>(
           onNotification: (n) {
             if (n.dragDetails != null && n.metrics.pixels < -80) {
-              HapticFeedback.lightImpact();
+              AppHaptics.lightImpact();
               _close();
             }
             return false;
