@@ -4395,15 +4395,12 @@ Future<void> _showForecastPopup(
         curve: motionCurve,
         reverseCurve: reverseCurve,
       );
+      // Keep the forecast route stationary. The Weather Conditions card
+      // opens without a directional page movement, so hourly and daily
+      // forecast details use the same restrained fade transition.
       return FadeTransition(
         opacity: curved,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0.075, 0),
-            end: Offset.zero,
-          ).animate(curved),
-          child: child,
-        ),
+        child: child,
       );
     },
   );
