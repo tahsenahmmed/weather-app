@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../weather/data/weather_models.dart';
+import '../../weather/application/weather_providers.dart';
 import 'ios_expand.dart';
 
 /// Pill at the bottom of the home page. The details page grows out of it.
