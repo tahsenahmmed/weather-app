@@ -584,7 +584,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1050),
               child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 420),
+                duration: const Duration(milliseconds: 460),
                 switchInCurve: Curves.easeOutCubic,
                 switchOutCurve: Curves.easeInCubic,
                 transitionBuilder: (child, animation) => FadeTransition(
@@ -882,7 +882,7 @@ class _EntranceMotionState extends State<_EntranceMotion>
       opacity: motion,
       child: SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(0, 0.035),
+          begin: const Offset(0, 0.065),
           end: Offset.zero,
         ).animate(motion),
         child: ScaleTransition(
@@ -1281,10 +1281,10 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                               Flexible(
                                 child: _LocationNameLabel(
                                   name: location.name,
-                                  style: GoogleFonts.getFont('Plus Jakarta Sans',
+                                  style: GoogleFonts.getFont('Manrope',
                                     color: locationInk,
                                     fontSize: 14,
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w400,
                                     letterSpacing: -0.2,
                                   ).copyWith(
                                     fontVariations: const [
@@ -1325,10 +1325,10 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                             Flexible(
                               child: _LocationNameLabel(
                                 name: location.name,
-                                style: GoogleFonts.getFont('Plus Jakarta Sans',
+                                style: GoogleFonts.getFont('Manrope',
                                   color: locationInk,
                                   fontSize: 14,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w400,
                                   letterSpacing: -0.2,
                                 ).copyWith(
                                   fontVariations: const [
@@ -1571,7 +1571,7 @@ class _SettingsSheet extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text('Settings', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700))),
+                Expanded(child: Text('Settings', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w400))),
               ],
             ),
             const SizedBox(height: 22),
@@ -1579,7 +1579,7 @@ class _SettingsSheet extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('APPEARANCE', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+                  Text('APPEARANCE', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.1)),
                   const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
@@ -1602,7 +1602,7 @@ class _SettingsSheet extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('TEMPERATURE UNIT', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+                  Text('TEMPERATURE UNIT', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.1)),
                   const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
@@ -1927,10 +1927,10 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(uv?.toStringAsFixed(1) ?? '—',
-                            style: TextStyle(color: colors.onSurface, fontSize: 13, fontWeight: FontWeight.w800),
+                            style: TextStyle(color: colors.onSurface, fontSize: 13, fontWeight: FontWeight.w400),
                         ),
                         Text('UV $uvLabel',
-                            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w600),
+                            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w400),
                         ),
                       ],
                     ),
@@ -1964,7 +1964,7 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
                     children: [
                       Text(
                          phase,
-                         style: TextStyle(color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w600),
+                         style: TextStyle(color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w400),
                        ),
                       const SizedBox(height: 5),
                       Text('${(illumination * 100).round()}% illuminated',
@@ -2163,11 +2163,11 @@ class _WeatherWarningLine extends StatelessWidget {
                 children: [
                   TextSpan(
                     text: '$title  ',
-                    style: TextStyle(color: colors.onSurface, fontSize: 12, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: colors.onSurface, fontSize: 12, fontWeight: FontWeight.w400),
                   ),
                   TextSpan(
                     text: detail,
-                    style: GoogleFonts.getFont('Plus Jakarta Sans',color: colors.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600),
+                    style: GoogleFonts.getFont('Manrope',color: colors.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w400),
                   ),
                 ],
               ),
@@ -2206,11 +2206,11 @@ class _RainTimelineCard extends StatelessWidget {
           Expanded(child: Text(
             firstRain == null ? 'No significant rain expected'
                 : 'Rain possible from ${DateFormat('h a').format(firstRain.time)}',
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w400),
           ),),
           Text(
             '$peak% peak',
-            style: TextStyle(color: Theme.of(context).colorScheme.secondary, fontSize: 12, fontWeight: FontWeight.w700),
+            style: TextStyle(color: Theme.of(context).colorScheme.secondary, fontSize: 12, fontWeight: FontWeight.w400),
           ),
         ],),
         const SizedBox(height: 14),
@@ -2319,7 +2319,7 @@ class _WeatherConditionsCard extends StatelessWidget {
           style: TextStyle(
             color: colors.onSurfaceVariant,
             fontSize: 10,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w400,
             letterSpacing: 1.15,
           ),
         ),
@@ -2357,7 +2357,7 @@ class _WeatherConditionsCard extends StatelessWidget {
           style: TextStyle(
             color: colors.onSurfaceVariant,
             fontSize: 10,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w400,
             letterSpacing: 1.1,
           ),
         ),
@@ -2546,7 +2546,7 @@ class _WeatherAlertStrip extends StatelessWidget {
                 color: colors.onSurfaceVariant,
                 fontSize: 11,
                 height: 1.35,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w400,
               ),
             ),
           ),
@@ -2560,7 +2560,7 @@ class _WeatherAlertStrip extends StatelessWidget {
                 style: TextStyle(
                   color: colors.onSurface,
                   fontSize: 17,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w400,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
@@ -2569,7 +2569,7 @@ class _WeatherAlertStrip extends StatelessWidget {
                 style: TextStyle(
                   color: colors.onSurfaceVariant,
                   fontSize: 8,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w400,
                   letterSpacing: 0.55,
                 ),
               ),
@@ -2695,7 +2695,7 @@ class _ConditionMetric extends StatelessWidget {
               style: TextStyle(
                 color: colors.onSurface,
                 fontSize: 24,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w400,
               ),
             ),
           ),
@@ -2796,7 +2796,7 @@ class _AirPollutionCard extends StatelessWidget {
                     color: Colors.transparent,
                     child: Text(
                       value?.toString() ?? '—',
-                      style: TextStyle(color: colors.onSurface, fontSize: 52, height: 0.98, fontWeight: FontWeight.w700, letterSpacing: -2.8),
+                      style: TextStyle(color: colors.onSurface, fontSize: 52, height: 0.98, fontWeight: FontWeight.w400, letterSpacing: -2.8),
                     ),
                   ),
                 ),
@@ -2809,11 +2809,11 @@ class _AirPollutionCard extends StatelessWidget {
                         tag: 'air-quality-category',
                         child: Material(
                           color: Colors.transparent,
-                          child: Text(_category(value), style: TextStyle(color: tint, fontSize: 16, fontWeight: FontWeight.w700)),
+                          child: Text(_category(value), style: TextStyle(color: tint, fontSize: 16, fontWeight: FontWeight.w400)),
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text('US AQI', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
+                      Text('US AQI', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 0.8)),
                     ],
                   ),
                 ),
@@ -2892,7 +2892,7 @@ class _AirPollutionCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(pollutants[i].$1, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w700)),
+                          Text(pollutants[i].$1, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400)),
                           const SizedBox(height: 5),
                           FittedBox(
                             fit: BoxFit.scaleDown,
@@ -2901,7 +2901,7 @@ class _AirPollutionCard extends StatelessWidget {
                               airQuality?.values[pollutants[i].$2] == null
                                   ? '—'
                                   : airQuality!.values[pollutants[i].$2]!.toStringAsFixed(1),
-                              style: TextStyle(color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w700),
+                              style: TextStyle(color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w400),
                             ),
                           ),
                           Text('µg/m³', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9)),
@@ -2925,7 +2925,7 @@ class _AirPollutionCard extends StatelessWidget {
                     style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10),
                   ),
                 ),
-                Text('Full report', style: TextStyle(color: colors.primary, fontSize: 10, fontWeight: FontWeight.w700)),
+                Text('Full report', style: TextStyle(color: colors.primary, fontSize: 10, fontWeight: FontWeight.w400)),
                 const SizedBox(width: 3),
                 Icon(Icons.arrow_forward_rounded, color: colors.primary, size: 13),
               ],
@@ -2970,9 +2970,9 @@ class _AirPollutionDetails extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('AIR QUALITY REPORT', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
+            Text('AIR QUALITY REPORT', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.4)),
             const SizedBox(height: 7),
-            Text('Air pollution', style: TextStyle(color: colors.onSurface, fontSize: 27, fontWeight: FontWeight.w700, letterSpacing: -0.8)),
+            Text('Air pollution', style: TextStyle(color: colors.onSurface, fontSize: 27, fontWeight: FontWeight.w400, letterSpacing: -0.8)),
             const SizedBox(height: 20),
             Container(
               width: double.infinity,
@@ -2983,7 +2983,7 @@ class _AirPollutionDetails extends StatelessWidget {
                 border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.35)),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('CURRENT US AQI', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.1)),
+                Text('CURRENT US AQI', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.1)),
                 const SizedBox(height: 8),
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Hero(
@@ -3000,7 +3000,7 @@ class _AirPollutionDetails extends StatelessWidget {
                       tag: 'air-quality-category',
                       child: Material(
                         color: Colors.transparent,
-                        child: Text(category, style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w700)),
+                        child: Text(category, style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w400)),
                       ),
                     ),
                   ),
@@ -3057,7 +3057,7 @@ class _AirPollutionDetails extends StatelessWidget {
               ],),
             ),
             const SizedBox(height: 24),
-            Text('POLLUTANT LEVELS', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
+            Text('POLLUTANT LEVELS', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.2)),
             const SizedBox(height: 12),
             _AirPollutantGrid(airQuality: airQuality),
             const SizedBox(height: 20),
@@ -3131,9 +3131,9 @@ class _AirPollutantGrid extends StatelessWidget {
                   border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.35)),
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(pollutant.$1, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w600)),
+                  Text(pollutant.$1, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400)),
                   const SizedBox(height: 6),
-                  Text(airQuality!.values[pollutant.$2]!.toStringAsFixed(1), style: TextStyle(color: colors.onSurface, fontSize: 19, fontWeight: FontWeight.w700)),
+                  Text(airQuality!.values[pollutant.$2]!.toStringAsFixed(1), style: TextStyle(color: colors.onSurface, fontSize: 19, fontWeight: FontWeight.w400)),
                   Text('µg/m³', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9)),
                 ],),
               ),
@@ -3150,7 +3150,7 @@ class _AirDetailValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: colors.surfaceContainerLow, border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.35)), borderRadius: BorderRadius.circular(17)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w700)), const SizedBox(height: 5), Text(value, style: TextStyle(color: color, fontSize: 25, fontWeight: FontWeight.w700))]));
+    return Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: colors.surfaceContainerLow, border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.35)), borderRadius: BorderRadius.circular(17)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400)), const SizedBox(height: 5), Text(value, style: TextStyle(color: color, fontSize: 25, fontWeight: FontWeight.w400))]));
   }
 }
 class _MoonPhasePainter extends CustomPainter {
@@ -3413,8 +3413,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                     child: BackdropFilter(
                       enabled: glass > 0,
                       filter: ui.ImageFilter.blur(
-                        sigmaX: 16 * glass,
-                        sigmaY: 16 * glass,
+                        sigmaX: 24 * glass,
+                        sigmaY: 24 * glass,
                         tileMode: TileMode.clamp,
                       ),
                       child: DecoratedBox(
@@ -3425,18 +3425,18 @@ class _FloatingWeatherBar extends StatelessWidget {
                             end: Alignment.centerRight,
                             colors: [
                               colors.primaryContainer
-                                  .withValues(alpha: 0.84 * glass),
+                                  .withValues(alpha: 0.30 * glass),
                               Color.lerp(
                                 colors.primaryContainer,
                                 colors.tertiaryContainer,
                                 0.6,
                               )!
-                                  .withValues(alpha: 0.78 * glass),
+                                  .withValues(alpha: 0.24 * glass),
                             ],
                           ),
                           border: Border.all(
                             color: colors.primary
-                                .withValues(alpha: 0.28 * glass),
+                                .withValues(alpha: 0.22 * glass),
                           ),
                         ),
                         child: Padding(
@@ -3457,7 +3457,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                     child: _RollingTemperatureText(
                                       value: temperature,
                                       style: GoogleFonts.getFont(
-                                        'Plus Jakarta Sans', fontWeight: FontWeight.w800,
+                                        'Manrope', fontWeight: FontWeight.w400,
                                         color: ink,
                                         fontSize: ui.lerpDouble(
                                           174,
@@ -3477,7 +3477,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                         fontVariations: [
                                           FontVariation(
                                             'wght',
-                                            ui.lerpDouble(300, 800, settle)!,
+                                            ui.lerpDouble(300, 500, settle)!,
                                           ),
                                         ],
                                       ),
@@ -3518,7 +3518,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                                 12,
                                                 settle,
                                               )!,
-                                              fontWeight: FontWeight.w700,
+                                              fontWeight: FontWeight.w400,
                                             ),
                                           ),
                                         ),
@@ -3599,7 +3599,7 @@ class _CurrentWeatherHero extends StatelessWidget {
                     style: TextStyle(
                       color: colors.onSurface.withValues(alpha: 0.90),
                       fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w400,
                       letterSpacing: -0.25,
                     ),
                   ),
@@ -4308,11 +4308,11 @@ Future<void> _showForecastPopup(
   final navigator = Navigator.of(context, rootNavigator: true);
   final baseTheme = Theme.of(context);
   final text = baseTheme.textTheme
-      .apply(fontFamily: GoogleFonts.getFont('Plus Jakarta Sans').fontFamily);
+      .apply(fontFamily: GoogleFonts.getFont('Manrope').fontFamily);
   TextStyle? bold(TextStyle? style) =>
-      style?.copyWith(fontWeight: FontWeight.w700);
+      style?.copyWith(fontWeight: FontWeight.w400);
   TextStyle? semi(TextStyle? style) =>
-      style?.copyWith(fontWeight: FontWeight.w600);
+      style?.copyWith(fontWeight: FontWeight.w400);
   final detailTheme = baseTheme.copyWith(
     textTheme: text.copyWith(
       displayLarge: bold(text.displayLarge),
@@ -4510,7 +4510,7 @@ class _HourlyCard extends StatelessWidget {
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colors.onSurfaceVariant,
                   fontSize: 10,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w400,
                   letterSpacing: 0.75,
                 ),
               ),
@@ -4526,7 +4526,7 @@ class _HourlyCard extends StatelessWidget {
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colors.onSurfaceVariant.withValues(alpha: 0.8),
                   fontSize: 10,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
             ],
@@ -4702,7 +4702,7 @@ class _HourlyCard extends StatelessWidget {
                     color: isCurrent ? colors.primary : colors.onSurface,
                     fontSize: 15,
                     height: 1,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w400,
                     letterSpacing: -0.65,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
@@ -4727,7 +4727,7 @@ class _HourlyCard extends StatelessWidget {
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colors.secondary,
                           fontSize: 9,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w400,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
@@ -4874,11 +4874,11 @@ class _HourlyDetailsSheet extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         formatTemperature(context, item.temperature, withUnit: false),
-                        style: GoogleFonts.getFont('Plus Jakarta Sans',
+                        style: GoogleFonts.getFont('Manrope',
                           color: colors.onSurface,
                           fontSize: 54,
                           height: 1,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w400,
                           letterSpacing: -2.2,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
@@ -4889,10 +4889,10 @@ class _HourlyDetailsSheet extends StatelessWidget {
                       'FEELS LIKE ${formatTemperature(context, item.value('apparent_temperature'))}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.getFont('Plus Jakarta Sans',
+                      style: GoogleFonts.getFont('Manrope',
                         color: colors.onSurfaceVariant,
                         fontSize: 10,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w400,
                         letterSpacing: 0.35,
                       ),
                     ),
@@ -5117,11 +5117,11 @@ class _DailyDetailsSheet extends StatelessWidget {
                           alignment: Alignment.centerRight,
                           child: Text(
                             formatTemperature(context, item.maxTemperature, withUnit: false),
-                            style: GoogleFonts.getFont('Plus Jakarta Sans',
+                            style: GoogleFonts.getFont('Manrope',
                               color: colors.onSurface,
                               fontSize: 52,
                               height: 1,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w400,
                               letterSpacing: -2,
                               fontFeatures: const [FontFeature.tabularFigures()],
                             ),
@@ -5129,10 +5129,10 @@ class _DailyDetailsSheet extends StatelessWidget {
                         ),
                         Text(
                           'DAYTIME HIGH',
-                          style: GoogleFonts.getFont('Plus Jakarta Sans',
+                          style: GoogleFonts.getFont('Manrope',
                             color: colors.onSurfaceVariant,
                             fontSize: 9,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w400,
                             letterSpacing: 0.8,
                           ),
                         ),
@@ -5212,11 +5212,11 @@ class _ForecastDetailHeading extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(eyebrow, style: GoogleFonts.getFont('Plus Jakarta Sans',color: colors.primary, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
+        Text(eyebrow, style: GoogleFonts.getFont('Manrope',color: colors.primary, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.4)),
         const SizedBox(height: 5),
-        Text(title, style: GoogleFonts.getFont('Plus Jakarta Sans',color: colors.onSurface, fontSize: 29, height: 1.08, fontWeight: FontWeight.w700, letterSpacing: -0.9)),
+        Text(title, style: GoogleFonts.getFont('Manrope',color: colors.onSurface, fontSize: 29, height: 1.08, fontWeight: FontWeight.w400, letterSpacing: -0.9)),
         const SizedBox(height: 5),
-        Text(subtitle, style: GoogleFonts.getFont('Plus Jakarta Sans',color: colors.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w500)),
+        Text(subtitle, style: GoogleFonts.getFont('Manrope',color: colors.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w400)),
       ],
     );
   }
@@ -5250,10 +5250,10 @@ class _ForecastSectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       label,
-      style: GoogleFonts.getFont('Plus Jakarta Sans',
+      style: GoogleFonts.getFont('Manrope',
         color: Theme.of(context).colorScheme.onSurfaceVariant,
         fontSize: 10,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w400,
         letterSpacing: 1.35,
       ),
     );
@@ -5272,12 +5272,12 @@ class _ForecastTemperatureRange extends StatelessWidget {
     return Column(
       crossAxisAlignment: alignment,
       children: [
-        Text(label, style: GoogleFonts.getFont('Plus Jakarta Sans',color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: 1)),
+        Text(label, style: GoogleFonts.getFont('Manrope',color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w400, letterSpacing: 1)),
         const SizedBox(height: 3),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: alignment == CrossAxisAlignment.end ? Alignment.centerRight : Alignment.centerLeft,
-          child: Text(value, style: GoogleFonts.getFont('Plus Jakarta Sans',color: colors.onSurface, fontSize: 21, fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()])),
+          child: Text(value, style: GoogleFonts.getFont('Manrope',color: colors.onSurface, fontSize: 21, fontWeight: FontWeight.w400, fontFeatures: const [FontFeature.tabularFigures()])),
         ),
       ],
     );
@@ -5334,10 +5334,10 @@ class _ForecastMetricTile extends StatelessWidget {
           child: Icon(icon, size: 16, color: colors.primary),),
         const SizedBox(height: 7),
         Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.getFont('Plus Jakarta Sans',color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.4, fontFeatures: const [FontFeature.tabularFigures()]),),
+          style: GoogleFonts.getFont('Manrope',color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w400, letterSpacing: -0.4, fontFeatures: const [FontFeature.tabularFigures()]),),
         const SizedBox(height: 2),
         Text(label.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.getFont('Plus Jakarta Sans',color: colors.onSurfaceVariant, fontSize: 8, fontWeight: FontWeight.w700, letterSpacing: 0.55),),
+          style: GoogleFonts.getFont('Manrope',color: colors.onSurfaceVariant, fontSize: 8, fontWeight: FontWeight.w400, letterSpacing: 0.55),),
       ],),
     );
   }
@@ -5364,7 +5364,7 @@ class _SunTimeTile extends StatelessWidget {
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
               ),
               Text(DateFormat('h:mm a').format(time), maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w400),
               ),
             ],
           ),
@@ -5437,9 +5437,9 @@ class _WeatherCard extends StatelessWidget {
     Widget card(BuildContext sourceContext) => ClipRRect(
           borderRadius: BorderRadius.circular(28),
           child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            filter: ui.ImageFilter.blur(sigmaX: 2, sigmaY: 2),
             child: Material(
-          color: colors.surfaceContainerHigh.withValues(alpha: 0.76),
+          color: colors.surface.withValues(alpha: 0.045),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28),
             side: BorderSide(
@@ -5463,11 +5463,11 @@ class _WeatherCard extends StatelessWidget {
                             Text(
                               title,
                               style: GoogleFonts.getFont(
-                                'Plus Jakarta Sans',
+                                'Manrope',
                                 color: colors.onSurface,
                                 fontSize: 13,
                                 letterSpacing: 0.65,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w400,
                               ),
                             ),
                             const SizedBox(height: 18),
@@ -5491,7 +5491,7 @@ class _WeatherCard extends StatelessWidget {
                           style: Theme.of(context)
                               .textTheme
                               .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w800),
+                              ?.copyWith(fontWeight: FontWeight.w400),
                         ),
                       ),
                       if (enablePopup || onTap != null)
