@@ -4274,39 +4274,28 @@ class _WeatherCard extends StatelessWidget {
     required this.title,
     required this.child,
     this.enablePopup = true,
-    this.onTap,
-    this.heroTag,
   });
 
   final String title;
   final Widget child;
   final bool enablePopup;
-  final ValueChanged<BuildContext>? onTap;
-  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final tappable = enablePopup || onTap != null;
 
     Widget card(BuildContext sourceContext) => Material(
           color: colors.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(24),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: !tappable
-                ? null
-                : () {
-                    if (onTap != null) {
-                      onTap!(sourceContext);
-                    } else {
-                      _showForecastPopup(
-                        sourceContext,
-                        child,
-                        heroTag: heroTag ?? title,
-                      );
-                    }
-                  },
+            onTap: enablePopup
+                ? () => _showForecastPopup(
+                      sourceContext,
+                      child,
+                      heroTag: title,
+                    )
+                : null,
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -4327,7 +4316,7 @@ class _WeatherCard extends StatelessWidget {
           ),
         );
 
-    return tappable ? _OpenSource(builder: card) : card(context);
+    return enablePopup ? _OpenSource(builder: card) : card(context);
   }
 }
 
