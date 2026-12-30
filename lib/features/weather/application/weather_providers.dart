@@ -11,6 +11,7 @@ import '../data/weather_service.dart';
 final weatherServiceProvider = Provider<WeatherService>((ref) => WeatherService());
 
 const _selectedKey = 'selected_weather_location';
+const _useCurrentLocationKey = 'use_current_weather_location';
 
 Map<String, Object?> _toJson(WeatherLocation item) => {
       'name': item.name,
@@ -42,6 +43,25 @@ Future<WeatherLocation?> loadSelectedLocation() async {
   }
 }
 
+/// Whether the selected location should follow the device GPS position.
+Future<bool?> loadUsesCurrentLocation() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_useCurrentLocationKey);
+  } catch (_) {
+    return null;
+  }
+}
+
+Future<void> saveUsesCurrentLocation(bool value) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_useCurrentLocationKey, value);
+  } catch (_) {
+    // Location mode remains usable for the current session.
+  }
+}
+
 /// Persists the currently selected city between app launches.
 Future<void> saveSelectedLocation(WeatherLocation location) async {
   try {
@@ -53,6 +73,12 @@ Future<void> saveSelectedLocation(WeatherLocation location) async {
 }
 
 final initialLocationProvider = Provider<WeatherLocation?>((ref) => null);
+
+final initialUsesCurrentLocationProvider = Provider<bool>((ref) => false);
+
+final usesCurrentLocationProvider = StateProvider<bool>((ref) {
+  return ref.watch(initialUsesCurrentLocationProvider);
+});
 
 final selectedLocationProvider = StateProvider<WeatherLocation>((ref) {
   return ref.watch(initialLocationProvider) ?? const WeatherLocation(
