@@ -130,7 +130,7 @@ class RadarEntryCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Live map · observed rain and short-range nowcast',
+                      'Live map · ${_data?.source == 'LibreWXR' ? 'observed rain + short-range nowcast' : 'observed rain radar'}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -381,7 +381,9 @@ class _RadarScreenState extends State<RadarScreen> {
 
   String get _layerDescription {
     switch (_selectedLayer) {
-      case _WeatherLayer.rain: return 'Observed rain + nowcast · ${_data?.source ?? 'radar feeds'}';
+      case _WeatherLayer.rain: return _data?.source == 'LibreWXR'
+          ? 'Observed rain + short-range nowcast · LibreWXR'
+          : 'Observed rain · ${_data?.source ?? 'radar feed'}';
       case _WeatherLayer.clouds: return 'Cloud cover · percentage';
       case _WeatherLayer.temperature: return 'Air temperature · °C';
       case _WeatherLayer.wind: return 'Wind speed · km/h';
@@ -510,7 +512,7 @@ class _RadarScreenState extends State<RadarScreen> {
             const SizedBox(height: 3),
             Text(
               _selectedLayer == _WeatherLayer.rain
-                  ? 'Precipitation radar · Past 2 hours'
+                  ? 'Precipitation · observed frames${data?.source == 'LibreWXR' ? ' + short-range nowcast' : ''}'
                   : 'Live modelled conditions around this location',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: colors.onSurfaceVariant,
@@ -870,7 +872,8 @@ class _RadarScreenState extends State<RadarScreen> {
                           child: Text(
                             selectedFrame == null
                                 ? 'Radar timeline'
-                                : _formatFrameTime(selectedFrame.time),
+                                : '${_formatFrameTime(selectedFrame.time)}'
+                                    '${selectedFrame.time * 1000 > DateTime.now().millisecondsSinceEpoch ? ' · forecast' : ''}',
                             style: Theme.of(context)
                                 .textTheme
                                 .titleMedium
