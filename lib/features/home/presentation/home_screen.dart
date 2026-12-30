@@ -1400,7 +1400,6 @@ class _SettingsSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
     final themeMode = ref.watch(themeModeProvider);
-    final unit = ref.watch(temperatureUnitProvider);
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(22, 24, 22, 30),
@@ -3936,8 +3935,8 @@ class _HourlyDetailsSheet extends StatelessWidget {
       ('Feels like', formatTemperature(context, item.value('apparent_temperature')), Icons.thermostat_rounded),
       ('Humidity', '${item.value('relative_humidity_2m').round()}%', Icons.water_drop_rounded),
       ('Rain chance', '${item.precipitationProbability}%', Icons.umbrella_rounded),
-      ('Wind', '${item.value('wind_speed_10m').round()} km/h', Icons.air_rounded),
-      ('Wind gusts', '${item.value('wind_gusts_10m').round()} km/h', Icons.wind_power_rounded),
+      ('Wind', formatWindSpeed(context, item.value('wind_speed_10m')), Icons.air_rounded),
+      ('Wind gusts', formatWindSpeed(context, item.value('wind_gusts_10m')), Icons.wind_power_rounded),
       ('UV index', item.value('uv_index').toStringAsFixed(1), Icons.wb_sunny_rounded),
     ];
     final isNow = label == 'Now';
@@ -4176,7 +4175,7 @@ class _DailyDetailsSheet extends StatelessWidget {
     final sunset = parse(item.sunset);
     final metrics = <(String, String, IconData)>[
       ('Rain chance', '${item.value('precipitation_probability_max').round()}%', Icons.umbrella_rounded),
-      ('Rain amount', '${formatPrecipitation(context, item.value('precipitation_sum'))}', Icons.water_drop_rounded),
+      ('Rain amount', formatPrecipitation(context, item.value('precipitation_sum')), Icons.water_drop_rounded),
       ('Max wind', '${formatWindSpeed(context, item.value('wind_speed_10m_max'))}', Icons.air_rounded),
       ('UV index', item.value('uv_index_max').toStringAsFixed(1), Icons.wb_sunny_rounded),
     ];
