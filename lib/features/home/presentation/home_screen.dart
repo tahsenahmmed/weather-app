@@ -286,7 +286,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         }
       }
 
-      await ref.refresh(weatherProvider.future).then<void>((_) {});
+      await ref.read(weatherProvider.notifier).refresh();
       _keepStale = false;
       if (gpsUpdateFailed && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
