@@ -1677,7 +1677,7 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final time = widget.current.time;
-    final referenceNewMoon = DateTime.utc(2000, 1, 6, 18, 14);
+    const referenceNewMoon = DateTime.utc(2000, 1, 6, 18, 14);
     const synodicMonthDays = 29.530588853;
     final age = ((time.toUtc().difference(referenceNewMoon).inMilliseconds /
       Duration.millisecondsPerDay) % synodicMonthDays + synodicMonthDays) % synodicMonthDays;
@@ -1696,7 +1696,7 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
     final uv = widget.current.values['uv_index'];
     final uvLabel = uv == null ? 'Unavailable' : uv < 3 ? 'Low' : uv < 6 ? 'Moderate'
       : uv < 8 ? 'High' : uv < 11 ? 'Very high' : 'Extreme';
-    final tag = 'sun-moon-\${time.year}-\${time.month}-\${time.day}';
+    final tag = 'sun-moon-${time.year}-${time.month}-${time.day}';
 
     return _OpenSource(
       builder: (tapContext) => Hero(
@@ -1760,9 +1760,9 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
                       crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(phase, style: TextStyle(color: colors.onSurface, fontSize: 17)),
                         const SizedBox(height: 5),
-                        Text('\${(illumination * 100).round()}% illuminated',
+                        Text('${(illumination * 100).round()}% illuminated',
                           style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
-                        Text('\${waxing ? 'Waxing' : 'Waning'} · Day \${age.floor() + 1}',
+                        Text('${waxing ? 'Waxing' : 'Waning'} · Day ${age.floor() + 1}',
                           style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10)),
                       ])),
                     Icon(Icons.chevron_left_rounded, color: colors.onSurfaceVariant, size: 22),
@@ -1835,21 +1835,21 @@ class _SunMoonDetailsSheet extends StatelessWidget {
     final noon = daylight == null ? null : sunrise!.add(daylight ~/ 2);
     final metrics = isMoon
       ? <(String, String, IconData)>[
-          ('Illumination', '\${(illumination * 100).round()}%', Icons.brightness_5_rounded),
-          ('Lunar age', '\${age.toStringAsFixed(1)} days', Icons.timelapse_rounded),
-          ('Cycle progress', '\${(age / 29.530588853 * 100).round()}%', Icons.autorenew_rounded),
+          ('Illumination', '${(illumination * 100).round()}%', Icons.brightness_5_rounded),
+          ('Lunar age', '${age.toStringAsFixed(1)} days', Icons.timelapse_rounded),
+          ('Cycle progress', '${(age / 29.530588853 * 100).round()}%', Icons.autorenew_rounded),
           ('Direction', waxing ? 'Waxing' : 'Waning', Icons.trending_up_rounded),
         ]
       : <(String, String, IconData)>[
           ('UV right now', current.values['uv_index']?.toStringAsFixed(1) ?? '—', Icons.wb_sunny_rounded),
           ('UV category', uvLabel, Icons.shield_moon_rounded),
           ('Peak UV', day?.values['uv_index_max']?.toStringAsFixed(1) ?? '—', Icons.wb_twilight_rounded),
-          ('Daylight', daylight == null ? '—' : '\${daylight.inHours}h \${daylight.inMinutes.remainder(60)}m', Icons.schedule_rounded),
+          ('Daylight', daylight == null ? '—' : '${daylight.inHours}h ${daylight.inMinutes.remainder(60)}m', Icons.schedule_rounded),
         ];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _ForecastDetailHeading(eyebrow: isMoon ? 'LUNAR DETAILS' : 'SOLAR DETAILS',
         title: isMoon ? phase : 'The sun today',
-        subtitle: isMoon ? '\${waxing ? 'Waxing' : 'Waning'} · \${(illumination * 100).round()}% illuminated'
+        subtitle: isMoon ? '${waxing ? 'Waxing' : 'Waning'} · ${(illumination * 100).round()}% illuminated'
           : 'Sunrise, sunset, daylight and ultraviolet levels'),
       const SizedBox(height: 20),
       _ForecastHeroPanel(child: Column(children: [
