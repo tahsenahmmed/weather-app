@@ -1,19 +1,10 @@
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:material_ui/material_ui.dart';
 
-/// Critically damped spring: fast response, soft landing, no bounce.
-class _SpringCurve extends Curve {
-  const _SpringCurve();
-  static const double _w = 9.5;
-
-  double _raw(double t) => 1 - (1 + _w * t) * math.exp(-_w * t);
-
-  @override
-  double transformInternal(double t) => _raw(t) / _raw(1);
-}
+/// iOS-like ease: a gentle start and a long, soft landing.
+const Curve _motion = Cubic(0.32, 0.72, 0, 1);
 
 /// Wraps a tappable card. The opened page grows out of it and shrinks back.
 class ExpandSource extends StatefulWidget {
@@ -103,7 +94,7 @@ class ExpandSourceState extends State<ExpandSource> {
   }
 }
 
-const Duration _duration = Duration(milliseconds: 420);
+const Duration _duration = Duration(milliseconds: 460);
 
 class _ExpandRoute extends PageRouteBuilder<void> {
   _ExpandRoute({
@@ -160,8 +151,8 @@ class _ExpandTransition extends StatefulWidget {
 class _ExpandTransitionState extends State<_ExpandTransition> {
   late final CurvedAnimation _curved = CurvedAnimation(
     parent: widget.animation,
-    curve: const _SpringCurve(),
-    reverseCurve: const _SpringCurve().flipped,
+    curve: _motion,
+    reverseCurve: _motion.flipped,
   );
 
   bool _closing = false;
