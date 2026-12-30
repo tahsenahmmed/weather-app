@@ -32,8 +32,7 @@ void main() {
         },
       }),
     });
-    return WeatherCache.read(city) != null &&
-        await WeatherCache.read(city) != null;
+    return await WeatherCache.read(city) != null;
   }
 
   test('uses a recent cached forecast', () async {
