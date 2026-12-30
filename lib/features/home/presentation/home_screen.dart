@@ -2478,7 +2478,6 @@ class _FloatingWeatherBar extends StatelessWidget {
                                         fontFeatures: const [
                                           FontFeature.tabularFigures(),
                                         ],
-                                      ).copyWith(
                                       ),
                                     ),
                                   ),
