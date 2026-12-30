@@ -130,6 +130,8 @@ class _DetailsPageState extends State<_DetailsPage> {
     }
 
     final visibility = read('visibility');
+    final gusts = read('wind_gusts_10m');
+    final pressure = read('pressure_msl');
 
     final sections = <(String, List<(IconData, String, String?)>)>[
       ('Temperature', [
@@ -139,7 +141,7 @@ class _DetailsPageState extends State<_DetailsPage> {
       ]),
       ('Wind', [
         (Icons.air_rounded, 'Speed', formatWindSpeed(context, current.windSpeed)),
-        (Icons.wind_power_rounded, 'Gusts', formatWindSpeed(context, read('wind_gusts_10m'))),
+        (Icons.wind_power_rounded, 'Gusts', gusts == null ? null : formatWindSpeed(context, gusts)),
         (Icons.explore_outlined, 'From', compass(read('wind_direction_10m'))),
       ]),
       ('Rain and moisture', [
@@ -149,7 +151,7 @@ class _DetailsPageState extends State<_DetailsPage> {
         (Icons.grain_rounded, 'Precipitation', formatPrecipitation(context, current.precipitation)),
       ]),
       ('Sky and air', [
-        (Icons.speed_rounded, 'Pressure', formatPressure(context, read('pressure_msl'))),
+        (Icons.speed_rounded, 'Pressure', pressure == null ? null : formatPressure(context, pressure)),
         (Icons.cloud_outlined, 'Cloud cover', unit(read('cloud_cover'), '%')),
         (Icons.visibility_outlined, 'Visibility',
             visibility == null ? null : formatVisibility(context, visibility)),
