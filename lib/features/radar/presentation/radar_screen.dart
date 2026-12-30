@@ -8,6 +8,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../weather/data/weather_location.dart';
+import '../../home/presentation/expressive.dart';
 
 enum _WeatherLayer { rain, clouds, temperature, wind, humidity, uv, pressure }
 
@@ -80,16 +81,17 @@ class RadarEntryCard extends StatelessWidget {
       color: colors.surfaceContainerHigh,
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => Theme(
-              data: Theme.of(context),
-              child: RadarScreen(location: location),
+      child: ExpressivePressable(
+        child: InkWell(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => Theme(
+                data: Theme.of(context),
+                child: RadarScreen(location: location),
+              ),
             ),
           ),
-        ),
-        child: Padding(
+          child: Padding(
           padding: const EdgeInsets.all(18),
           child: Row(
             children: [
@@ -147,6 +149,7 @@ class RadarEntryCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }
