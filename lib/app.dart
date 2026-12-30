@@ -17,6 +17,7 @@ class WeatherApp extends ConsumerWidget {
 
   ThemeData _buildTheme(Brightness brightness) {
     final dark = brightness == Brightness.dark;
+    final typography = Typography.material2021(platform: defaultTargetPlatform);
     final baseScheme = dark
         ? const ColorScheme.dark(
             primary: Color(0xFF9B9EAC),
@@ -190,73 +191,73 @@ class WeatherApp extends ConsumerWidget {
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
-      textTheme: (dark ? Typography.material2021().white : Typography.material2021().black)
+      textTheme: (dark ? typography.white : typography.black)
           .apply(
             bodyColor: scheme.onSurface,
             displayColor: scheme.onSurface,
           )
           .copyWith(
             displayLarge: (dark
-                    ? Typography.material2021().white.displayLarge
-                    : Typography.material2021().black.displayLarge)
+                    ? typography.white.displayLarge
+                    : typography.black.displayLarge)
                 ?.copyWith(
               fontWeight: FontWeight.w300,
               letterSpacing: -1.5,
               height: 1.04,
             ),
             displayMedium: (dark
-                    ? Typography.material2021().white.displayMedium
-                    : Typography.material2021().black.displayMedium)
+                    ? typography.white.displayMedium
+                    : typography.black.displayMedium)
                 ?.copyWith(
               fontWeight: FontWeight.w400,
               letterSpacing: -1.0,
               height: 1.08,
             ),
             headlineLarge: (dark
-                    ? Typography.material2021().white.headlineLarge
-                    : Typography.material2021().black.headlineLarge)
+                    ? typography.white.headlineLarge
+                    : typography.black.headlineLarge)
                 ?.copyWith(
               fontWeight: FontWeight.w400,
               letterSpacing: -0.6,
             ),
             titleLarge: (dark
-                    ? Typography.material2021().white.titleLarge
-                    : Typography.material2021().black.titleLarge)
+                    ? typography.white.titleLarge
+                    : typography.black.titleLarge)
                 ?.copyWith(
               fontWeight: FontWeight.w400,
               letterSpacing: -0.35,
             ),
             titleMedium: (dark
-                    ? Typography.material2021().white.titleMedium
-                    : Typography.material2021().black.titleMedium)
+                    ? typography.white.titleMedium
+                    : typography.black.titleMedium)
                 ?.copyWith(fontWeight: FontWeight.w400),
             labelLarge: (dark
-                    ? Typography.material2021().white.labelLarge
-                    : Typography.material2021().black.labelLarge)
+                    ? typography.white.labelLarge
+                    : typography.black.labelLarge)
                 ?.copyWith(fontWeight: FontWeight.w400),
             bodyLarge: (dark
-                    ? Typography.material2021().white.bodyLarge
-                    : Typography.material2021().black.bodyLarge)
+                    ? typography.white.bodyLarge
+                    : typography.black.bodyLarge)
                 ?.copyWith(height: 1.42, fontWeight: FontWeight.w400),
             bodyMedium: (dark
-                    ? Typography.material2021().white.bodyMedium
-                    : Typography.material2021().black.bodyMedium)
+                    ? typography.white.bodyMedium
+                    : typography.black.bodyMedium)
                 ?.copyWith(height: 1.38, fontWeight: FontWeight.w400),
             bodySmall: (dark
-                    ? Typography.material2021().white.bodySmall
-                    : Typography.material2021().black.bodySmall)
+                    ? typography.white.bodySmall
+                    : typography.black.bodySmall)
                 ?.copyWith(fontWeight: FontWeight.w400),
             titleSmall: (dark
-                    ? Typography.material2021().white.titleSmall
-                    : Typography.material2021().black.titleSmall)
+                    ? typography.white.titleSmall
+                    : typography.black.titleSmall)
                 ?.copyWith(fontWeight: FontWeight.w400),
             labelMedium: (dark
-                    ? Typography.material2021().white.labelMedium
-                    : Typography.material2021().black.labelMedium)
+                    ? typography.white.labelMedium
+                    : typography.black.labelMedium)
                 ?.copyWith(fontWeight: FontWeight.w400),
             labelSmall: (dark
-                    ? Typography.material2021().white.labelSmall
-                    : Typography.material2021().black.labelSmall)
+                    ? typography.white.labelSmall
+                    : typography.black.labelSmall)
                 ?.copyWith(fontWeight: FontWeight.w400),
           )
     ));
