@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/weather_models.dart';
 import '../data/weather_location.dart';
+import '../data/weather_cache.dart';
 import '../data/weather_service.dart';
 
 final weatherServiceProvider = Provider<WeatherService>((ref) => WeatherService());
@@ -139,13 +141,102 @@ final savedLocationsProvider =
   return notifier;
 });
 
-final weatherProvider = FutureProvider<WeatherSnapshot>((ref) {
-  final location = ref.watch(selectedLocationProvider);
-  return ref.watch(weatherServiceProvider).fetchWeather(
-        latitude: location.latitude,
-        longitude: location.longitude,
-      );
-});
+class WeatherNotifier extends AsyncNotifier<WeatherSnapshot> {
+  int _requestGeneration = 0;
+
+  @override
+  Future<WeatherSnapshot> build() async {
+    final location = ref.watch(selectedLocationProvider);
+    final generation = ++_requestGeneration;
+    final cached = await WeatherCache.read(location);
+
+    if (!ref.mounted || generation != _requestGeneration) {
+      // The selected location changed while the cache was being read.
+      return ref.read(weatherServiceProvider).fetchWeather(
+            latitude: ref.read(selectedLocationProvider).latitude,
+            longitude: ref.read(selectedLocationProvider).longitude,
+          );
+    }
+
+    if (cached != null) {
+      // Render the last saved forecast immediately, then quietly replace it
+      // with fresh data when the network request completes.
+      unawaited(_revalidate(location, generation));
+      return cached;
+    }
+
+    final fresh = await _fetch(location);
+    await WeatherCache.write(location, fresh);
+    return fresh;
+  }
+
+  Future<WeatherSnapshot> _fetch(WeatherLocation location) {
+    return ref.read(weatherServiceProvider).fetchWeather(
+          latitude: location.latitude,
+          longitude: location.longitude,
+        );
+  }
+
+  Future<void> _revalidate(
+    WeatherLocation location,
+    int generation,
+  ) async {
+    try {
+      final fresh = await _fetch(location);
+      if (!ref.mounted ||
+          generation != _requestGeneration ||
+          !_isSelected(location)) {
+        return;
+      }
+      await WeatherCache.write(location, fresh);
+      if (ref.mounted &&
+          generation == _requestGeneration &&
+          _isSelected(location)) {
+        state = AsyncData(fresh);
+      }
+    } catch (_) {
+      // Keep the cached forecast visible when the network is unavailable.
+    }
+  }
+
+  bool _isSelected(WeatherLocation location) {
+    final selected = ref.read(selectedLocationProvider);
+    return selected.latitude == location.latitude &&
+        selected.longitude == location.longitude;
+  }
+
+  /// Forces a network refresh while preserving the currently displayed data.
+  Future<void> refresh() async {
+    final location = ref.read(selectedLocationProvider);
+    final generation = ++_requestGeneration;
+    final previous = state;
+    state = AsyncLoading<WeatherSnapshot>().copyWithPrevious(previous);
+
+    try {
+      final fresh = await _fetch(location);
+      if (!ref.mounted ||
+          generation != _requestGeneration ||
+          !_isSelected(location)) {
+        return;
+      }
+      await WeatherCache.write(location, fresh);
+      if (ref.mounted && generation == _requestGeneration) {
+        state = AsyncData(fresh);
+      }
+    } catch (error, stackTrace) {
+      if (ref.mounted && generation == _requestGeneration) {
+        state = AsyncError<WeatherSnapshot>(error, stackTrace)
+            .copyWithPrevious(previous);
+      }
+      rethrow;
+    }
+  }
+}
+
+final weatherProvider =
+    AsyncNotifierProvider<WeatherNotifier, WeatherSnapshot>(
+  WeatherNotifier.new,
+);
 
 
 class ThemeModeNotifier extends StateNotifier<ThemeMode> {
