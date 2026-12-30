@@ -1418,43 +1418,25 @@ class _SettingsSheet extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('APPEARANCE', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.1)),
+                  Text('UNIT SYSTEM', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.1)),
+                  const SizedBox(height: 6),
+                  Text('Choose how weather measurements are displayed.', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
                   const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
-                    child: SegmentedButton<ThemeMode>(
+                    child: SegmentedButton<WeatherUnitSystem>(
                       showSelectedIcon: false,
                       segments: const [
-                        ButtonSegment(value: ThemeMode.system, label: Text('System'), icon: Icon(Icons.brightness_auto_rounded)),
-                        ButtonSegment(value: ThemeMode.light, label: Text('Light'), icon: Icon(Icons.light_mode_outlined)),
-                        ButtonSegment(value: ThemeMode.dark, label: Text('Dark'), icon: Icon(Icons.dark_mode_outlined)),
+                        ButtonSegment(value: WeatherUnitSystem.metric, label: Text('Metric'), icon: Icon(Icons.straighten_rounded)),
+                        ButtonSegment(value: WeatherUnitSystem.imperial, label: Text('Imperial'), icon: Icon(Icons.swap_horiz_rounded)),
                       ],
-                      selected: {themeMode},
-                      onSelectionChanged: (value) => ref.read(themeModeProvider.notifier).setMode(value.first),
+                      selected: {ref.watch(weatherUnitSystemProvider)},
+                      onSelectionChanged: (value) => ref.read(weatherUnitSystemProvider.notifier).setSystem(value.first),
                     ),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            _SettingsGlassPanel(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('TEMPERATURE UNIT', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.1)),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: SegmentedButton<TemperatureUnit>(
-                      showSelectedIcon: false,
-                      segments: const [
-                        ButtonSegment(value: TemperatureUnit.celsius, label: Text('Celsius  °C')),
-                        ButtonSegment(value: TemperatureUnit.fahrenheit, label: Text('Fahrenheit  °F')),
-                      ],
-                      selected: {unit},
-                      onSelectionChanged: (value) => ref.read(temperatureUnitProvider.notifier).setUnit(value.first),
-                    ),
-                  ),
+                  const SizedBox(height: 8),
+                  Text(ref.watch(weatherUnitSystemProvider) == WeatherUnitSystem.metric ? '°C · km/h · mm · hPa · km' : '°F · mph · in · inHg · mi',
+                    style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)),
                 ],
               ),
             ),
@@ -4194,8 +4176,8 @@ class _DailyDetailsSheet extends StatelessWidget {
     final sunset = parse(item.sunset);
     final metrics = <(String, String, IconData)>[
       ('Rain chance', '${item.value('precipitation_probability_max').round()}%', Icons.umbrella_rounded),
-      ('Rain amount', '${item.value('precipitation_sum').toStringAsFixed(1)} mm', Icons.water_drop_rounded),
-      ('Max wind', '${item.value('wind_speed_10m_max').round()} km/h', Icons.air_rounded),
+      ('Rain amount', '${formatPrecipitation(context, item.value('precipitation_sum'))}', Icons.water_drop_rounded),
+      ('Max wind', '${formatWindSpeed(context, item.value('wind_speed_10m_max'))}', Icons.air_rounded),
       ('UV index', item.value('uv_index_max').toStringAsFixed(1), Icons.wb_sunny_rounded),
     ];
 
