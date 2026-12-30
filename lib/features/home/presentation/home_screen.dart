@@ -2462,7 +2462,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                       value: temperature,
                                       hapticValue: current.temperature,
                                       style: GoogleFonts.getFont(
-                                        'Manrope', fontWeight: FontWeight.w300,
+                                        'Rubik Bubbles',
                                         color: ink,
                                         fontSize: ui.lerpDouble(
                                           174,
@@ -2479,12 +2479,6 @@ class _FloatingWeatherBar extends StatelessWidget {
                                           FontFeature.tabularFigures(),
                                         ],
                                       ).copyWith(
-                                        fontVariations: [
-                                          FontVariation(
-                                            'wght',
-                                            ui.lerpDouble(300, 600, settle)!,
-                                          ),
-                                        ],
                                       ),
                                     ),
                                   ),
