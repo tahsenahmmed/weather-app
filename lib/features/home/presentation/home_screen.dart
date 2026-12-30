@@ -5486,6 +5486,7 @@ class _WeatherCard extends StatelessWidget {
                             child,
                           ],
                         ),
+                        heroTag: heroTag ?? 'forecast-card-$title',
                       );
                     }
                   },
