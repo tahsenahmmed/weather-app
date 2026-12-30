@@ -130,7 +130,7 @@ class RadarEntryCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Live map · ${_data?.source == 'LibreWXR' ? 'observed rain + short-range nowcast' : 'observed rain radar'}',
+                      'Live radar · local weather model layers',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -251,10 +251,7 @@ class _RadarScreenState extends State<RadarScreen> {
         data = candidate;
       }
 
-      final resolvedData = data;
-      if (resolvedData == null) {
-        throw const FormatException('No radar provider returned usable frames');
-      }
+      final resolvedData = data!;
       if (!mounted) return;
       setState(() {
         _data = resolvedData;
@@ -605,7 +602,7 @@ class _RadarScreenState extends State<RadarScreen> {
                             urlTemplate: '${data.host}${selectedFrame.path}/256/{z}/{x}/{y}/2/1_1.png',
                             userAgentPackageName: 'com.example.weather_app',
                             maxNativeZoom: data.maxNativeZoom,
-                            maxZoom: data.maxNativeZoom,
+                            maxZoom: data.maxNativeZoom.toDouble(),
                             tileBuilder: (context, tileWidget, tile) => AnimatedOpacity(
                               opacity: 0.78,
                               duration: const Duration(milliseconds: 280),
