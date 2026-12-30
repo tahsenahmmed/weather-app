@@ -2285,11 +2285,30 @@ class _MoonPhasePainter extends CustomPainter {
       oldDelegate.lightColor != lightColor;
 }
 
-class _RollingTemperatureText extends StatelessWidget {
-  const _RollingTemperatureText({required this.value, required this.style});
+class _RollingTemperatureText extends StatefulWidget {
+  const _RollingTemperatureText({
+    required this.value,
+    required this.style,
+    required this.hapticValue,
+  });
 
   final String value;
   final TextStyle style;
+  final double hapticValue;
+
+  @override
+  State<_RollingTemperatureText> createState() =>
+      _RollingTemperatureTextState();
+}
+
+class _RollingTemperatureTextState extends State<_RollingTemperatureText> {
+  @override
+  void didUpdateWidget(covariant _RollingTemperatureText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.hapticValue != widget.hapticValue) {
+      AppHaptics.selection();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -2299,7 +2318,12 @@ class _RollingTemperatureText extends StatelessWidget {
       switchOutCurve: Curves.easeIn,
       transitionBuilder: (child, animation) =>
           FadeTransition(opacity: animation, child: child),
-      child: Text(value, key: ValueKey(value), maxLines: 1, style: style),
+      child: Text(
+        widget.value,
+        key: ValueKey(widget.value),
+        maxLines: 1,
+        style: widget.style,
+      ),
     );
   }
 }
@@ -2436,6 +2460,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                     fit: BoxFit.scaleDown,
                                     child: _RollingTemperatureText(
                                       value: temperature,
+                                      hapticValue: current.temperature,
                                       style: GoogleFonts.getFont(
                                         'Manrope', fontWeight: FontWeight.w300,
                                         color: ink,
@@ -4352,11 +4377,14 @@ class _WeatherCard extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: enablePopup
-                ? () => _showForecastPopup(
+                ? () {
+                    AppHaptics.selection();
+                    _showForecastPopup(
                       sourceContext,
                       child,
                       heroTag: title,
-                    )
+                    );
+                  }
                 : null,
             child: Padding(
               padding: const EdgeInsets.all(20),
