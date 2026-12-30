@@ -2434,7 +2434,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                     child: _RollingTemperatureText(
                                       value: temperature,
                                       style: GoogleFonts.getFont(
-                                        'Manrope', fontWeight: FontWeight.w400,
+                                        'Manrope', fontWeight: FontWeight.w300,
                                         color: ink,
                                         fontSize: ui.lerpDouble(
                                           174,
@@ -2454,7 +2454,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                         fontVariations: [
                                           FontVariation(
                                             'wght',
-                                            ui.lerpDouble(300, 500, settle)!,
+                                            ui.lerpDouble(300, 600, settle)!,
                                           ),
                                         ],
                                       ),
