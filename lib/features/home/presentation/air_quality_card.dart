@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../weather/data/weather_models.dart';
+import 'aqi_trend.dart';
 const _green=Color(0xFF5B9A78),_lime=Color(0xFF8AA568),_yellow=Color(0xFFC2A659),_orange=Color(0xFFC4854F),_red=Color(0xFFBA625E),_purple=Color(0xFF85709E),_brown=Color(0xFF7A625A);
 const _usColors=[_green,_yellow,_orange,_red,_purple,_brown];
 const _usNames=['Good','Moderate','Unhealthy for sensitive groups','Unhealthy','Very unhealthy','Hazardous'];
@@ -20,6 +21,7 @@ class AirQualityCard extends StatelessWidget{
    Row(children:[Text(us?.round().toString()??'—',style:TextStyle(color:colors.onSurface,fontSize:52,height:1,letterSpacing:-2)),const SizedBox(width:14),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[_Status(text:ub==null?'Unavailable':_usNames[ub],color:ub==null?colors.outlineVariant:_usColors[ub],size:15),const SizedBox(height:3),Text('US AQI',style:muted)]))]),
    const SizedBox(height:14),SizedBox(height:12,child:Stack(alignment:Alignment.center,children:[Row(children:[for(var i=0;i<6;i++)Expanded(flex:i==4?2:1,child:Container(height:4,margin:const EdgeInsets.symmetric(horizontal:1),color:_usColors[i]))]),if(us!=null)Align(alignment:Alignment((us/350).clamp(0.0,1.0)*2-1,0),child:Container(width:12,height:12,decoration:BoxDecoration(color:colors.onSurface,shape:BoxShape.circle,border:Border.all(color:colors.surfaceContainerHigh,width:2))))])),
    if(ub!=null)...[const SizedBox(height:10),Text(_usAdvice[ub],style:muted.copyWith(fontSize:12))],
+   if(airQuality!=null)AqiTrend(airQuality:airQuality!),
    const SizedBox(height:18),LayoutBuilder(builder:(context,box)=>Wrap(spacing:8,runSpacing:8,children:[for(final p in _pollutants)SizedBox(width:(box.maxWidth-8)/2,child:_Tile(label:p.$1,value:airQuality?.values[p.$2]?.toDouble(),limits:p.$3))])),
    const SizedBox(height:14),Row(children:[Text('European AQI ',style:muted),Expanded(child:_Status(text:eb==null?'—':'${eu!.round()} · ${_euNames[eb]}',color:eb==null?colors.outlineVariant:_euColors[eb],size:11)),if(airQuality!=null)Text(DateFormat('h:mm a').format(airQuality!.time),style:muted)]),
    const SizedBox(height:8),Text('Model estimates. Pollutant colours use European index bands.',style:muted.copyWith(fontSize:10)),

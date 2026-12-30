@@ -156,6 +156,7 @@ class _ExpandTransitionState extends State<_ExpandTransition> {
   );
 
   bool _closing = false;
+  bool _wasOpen = false;
   late Rect _cardRect = widget.begin;
 
   @override
@@ -166,8 +167,10 @@ class _ExpandTransitionState extends State<_ExpandTransition> {
   }
 
   void _onStatus(AnimationStatus status) {
-    // Also handles a close gesture that interrupts the opening animation.
-    _closing = status == AnimationStatus.reverse;
+    if (status == AnimationStatus.completed) _wasOpen = true;
+    // A close that interrupts opening just plays backwards. Swapping the fade
+    // mapping halfway would make the card blink.
+    _closing = _wasOpen && status == AnimationStatus.reverse;
     if (_closing) {
       // Re-measure after the source card's press-scale has settled.
       _cardRect = widget.measure();
