@@ -189,7 +189,7 @@ class WeatherNotifier extends AsyncNotifier<WeatherSnapshot> {
   ) async {
     try {
       final fresh = await _fetch(location);
-      if (!ref.mounted ||
+      if (_disposed ||
           generation != _requestGeneration ||
           !_isSelected(location)) {
         return;
@@ -220,7 +220,7 @@ class WeatherNotifier extends AsyncNotifier<WeatherSnapshot> {
 
     try {
       final fresh = await _fetch(location);
-      if (!ref.mounted ||
+      if (_disposed ||
           generation != _requestGeneration ||
           !_isSelected(location)) {
         return;
@@ -230,7 +230,7 @@ class WeatherNotifier extends AsyncNotifier<WeatherSnapshot> {
         state = AsyncData(fresh);
       }
     } catch (error, stackTrace) {
-      if (ref.mounted && generation == _requestGeneration) {
+      if (!_disposed && generation == _requestGeneration) {
         state = AsyncError<WeatherSnapshot>(error, stackTrace)
             .copyWithPrevious(previous);
       }
