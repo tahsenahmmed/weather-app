@@ -1677,7 +1677,7 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final time = widget.current.time;
-    const referenceNewMoon = DateTime.utc(2000, 1, 6, 18, 14);
+    final referenceNewMoon = DateTime.utc(2000, 1, 6, 18, 14);
     const synodicMonthDays = 29.530588853;
     final age = ((time.toUtc().difference(referenceNewMoon).inMilliseconds /
       Duration.millisecondsPerDay) % synodicMonthDays + synodicMonthDays) % synodicMonthDays;
