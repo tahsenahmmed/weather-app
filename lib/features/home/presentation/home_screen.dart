@@ -211,6 +211,7 @@ class _WeatherBackdrop extends StatelessWidget {
                     isDay: isDay,
                     windSpeed: windSpeed,
                     windDirection: windDirection,
+                    isDark: Theme.of(context).brightness == Brightness.dark,
                   ),
                 ),
               ),
