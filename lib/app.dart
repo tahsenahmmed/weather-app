@@ -262,7 +262,10 @@ class WeatherApp extends ConsumerWidget {
                     ? Typography.material2021().white.labelSmall
                     : Typography.material2021().black.labelSmall)
                 ?.copyWith(fontWeight: FontWeight.w400),
-          ),
+          )
+          // Reapply after copyWith: the styles above are rebuilt from the
+          // raw Material typography and would otherwise lose the font family.
+          .apply(fontFamily: GoogleFonts.getFont('Rubik Mono One').fontFamily),
     ));
   }
 
