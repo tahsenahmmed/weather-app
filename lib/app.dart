@@ -270,7 +270,7 @@ class WeatherApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
-    final temperatureUnit = ref.watch(temperatureUnitProvider);
+    final unitSystem = ref.watch(weatherUnitSystemProvider);
     return MaterialApp(
       title: 'Atmos Weather',
       debugShowCheckedModeBanner: false,
@@ -279,8 +279,8 @@ class WeatherApp extends ConsumerWidget {
       darkTheme: _buildTheme(Brightness.dark),
       builder: (context, child) => ScrollConfiguration(
         behavior: _ElasticScrollBehavior(),
-        child: TemperatureUnitScope(
-          unit: temperatureUnit,
+        child: WeatherUnitSystemScope(
+          system: unitSystem,
           child: child ?? const SizedBox.shrink(),
         ),
       ),
