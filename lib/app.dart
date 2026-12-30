@@ -85,7 +85,7 @@ class WeatherApp extends ConsumerWidget {
       brightness: brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: dark ? const Color(0xFF0D1925) : const Color(0xFFDBE7DF),
-      fontFamily: GoogleFonts.getFont('Plus Jakarta Sans').fontFamily,
+      fontFamily: GoogleFonts.getFont('Manrope').fontFamily,
       visualDensity: VisualDensity.standard,
       splashFactory: InkSparkle.splashFactory,
       appBarTheme: AppBarTheme(
@@ -133,7 +133,7 @@ class WeatherApp extends ConsumerWidget {
           foregroundColor: scheme.onPrimary,
           backgroundColor: scheme.primary.withValues(alpha: 0.90),
           shape: const StadiumBorder(),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(fontWeight: FontWeight.w400),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -196,7 +196,7 @@ class WeatherApp extends ConsumerWidget {
           .apply(
             bodyColor: scheme.onSurface,
             displayColor: scheme.onSurface,
-            fontFamily: GoogleFonts.getFont('Plus Jakarta Sans').fontFamily,
+            fontFamily: GoogleFonts.getFont('Manrope').fontFamily,
           )
           .copyWith(
             displayLarge: (dark
@@ -219,49 +219,49 @@ class WeatherApp extends ConsumerWidget {
                     ? Typography.material2021().white.headlineLarge
                     : Typography.material2021().black.headlineLarge)
                 ?.copyWith(
-              fontFamily: GoogleFonts.getFont('Nunito').fontFamily,
-              fontWeight: FontWeight.w600,
+              fontFamily: GoogleFonts.getFont('Manrope').fontFamily,
+              fontWeight: FontWeight.w400,
               letterSpacing: -0.6,
             ),
             titleLarge: (dark
                     ? Typography.material2021().white.titleLarge
                     : Typography.material2021().black.titleLarge)
                 ?.copyWith(
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w400,
               letterSpacing: -0.35,
             ),
             titleMedium: (dark
                     ? Typography.material2021().white.titleMedium
                     : Typography.material2021().black.titleMedium)
-                ?.copyWith(fontWeight: FontWeight.w600),
+                ?.copyWith(fontWeight: FontWeight.w400),
             labelLarge: (dark
                     ? Typography.material2021().white.labelLarge
                     : Typography.material2021().black.labelLarge)
-                ?.copyWith(fontWeight: FontWeight.w600),
+                ?.copyWith(fontWeight: FontWeight.w400),
             bodyLarge: (dark
                     ? Typography.material2021().white.bodyLarge
                     : Typography.material2021().black.bodyLarge)
-                ?.copyWith(height: 1.42, fontWeight: FontWeight.w500),
+                ?.copyWith(height: 1.42, fontWeight: FontWeight.w400),
             bodyMedium: (dark
                     ? Typography.material2021().white.bodyMedium
                     : Typography.material2021().black.bodyMedium)
-                ?.copyWith(height: 1.38, fontWeight: FontWeight.w500),
+                ?.copyWith(height: 1.38, fontWeight: FontWeight.w400),
             bodySmall: (dark
                     ? Typography.material2021().white.bodySmall
                     : Typography.material2021().black.bodySmall)
-                ?.copyWith(fontWeight: FontWeight.w500),
+                ?.copyWith(fontWeight: FontWeight.w400),
             titleSmall: (dark
                     ? Typography.material2021().white.titleSmall
                     : Typography.material2021().black.titleSmall)
-                ?.copyWith(fontWeight: FontWeight.w600),
+                ?.copyWith(fontWeight: FontWeight.w400),
             labelMedium: (dark
                     ? Typography.material2021().white.labelMedium
                     : Typography.material2021().black.labelMedium)
-                ?.copyWith(fontWeight: FontWeight.w500),
+                ?.copyWith(fontWeight: FontWeight.w400),
             labelSmall: (dark
                     ? Typography.material2021().white.labelSmall
                     : Typography.material2021().black.labelSmall)
-                ?.copyWith(fontWeight: FontWeight.w500),
+                ?.copyWith(fontWeight: FontWeight.w400),
           ),
     ));
   }
