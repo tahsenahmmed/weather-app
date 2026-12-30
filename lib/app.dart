@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -83,6 +84,9 @@ class WeatherApp extends ConsumerWidget {
     return applyExpressive(ThemeData(
       useMaterial3: true,
       brightness: brightness,
+      fontFamily: defaultTargetPlatform == TargetPlatform.android
+          ? 'sans-serif-rounded'
+          : null,
       colorScheme: scheme,
       scaffoldBackgroundColor: dark ? const Color(0xFF101214) : const Color(0xFFF5F6F7),
       visualDensity: VisualDensity.standard,
