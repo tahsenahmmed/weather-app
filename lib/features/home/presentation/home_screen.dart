@@ -11,6 +11,8 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+
+import '../../../core/feedback/app_haptics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
@@ -248,7 +250,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final armed = pull >= _trigger;
     if (armed && !_armed && !_refreshing) {
-      HapticFeedback.mediumImpact();
+      AppHaptics.mediumImpact();
     }
     _armed = armed;
   }
@@ -314,7 +316,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _scrollToTop() {
-    HapticFeedback.selectionClick();
+    AppHaptics.selection();
     if (!_scrollController.hasClients) return;
     if (MediaQuery.of(context).disableAnimations) {
       _scrollController.jumpTo(0);
@@ -343,7 +345,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final nextIndex = currentIndex < 0
         ? (direction > 0 ? 0 : locations.length - 1)
         : (currentIndex + direction + locations.length) % locations.length;
-    HapticFeedback.selectionClick();
+    AppHaptics.selection();
     ref.read(selectedLocationProvider.notifier).state = locations[nextIndex];
   }
 
@@ -3252,7 +3254,7 @@ Future<void> _showForecastPopup(
                     if (notification.depth == 0 &&
                         notification.dragDetails != null &&
                         notification.metrics.pixels < -80) {
-                      HapticFeedback.lightImpact();
+                      AppHaptics.lightImpact();
                       close();
                     }
                     return false;
