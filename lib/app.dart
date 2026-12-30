@@ -85,7 +85,7 @@ class WeatherApp extends ConsumerWidget {
       brightness: brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: dark ? const Color(0xFF101214) : const Color(0xFFF5F6F7),
-      fontFamily: GoogleFonts.getFont('Manrope').fontFamily,
+      fontFamily: GoogleFonts.getFont('Rubik Mono One').fontFamily,
       visualDensity: VisualDensity.standard,
       splashFactory: NoSplash.splashFactory,
       appBarTheme: AppBarTheme(
@@ -196,7 +196,7 @@ class WeatherApp extends ConsumerWidget {
           .apply(
             bodyColor: scheme.onSurface,
             displayColor: scheme.onSurface,
-            fontFamily: GoogleFonts.getFont('Manrope').fontFamily,
+            fontFamily: GoogleFonts.getFont('Rubik Mono One').fontFamily,
           )
           .copyWith(
             displayLarge: (dark
@@ -219,7 +219,7 @@ class WeatherApp extends ConsumerWidget {
                     ? Typography.material2021().white.headlineLarge
                     : Typography.material2021().black.headlineLarge)
                 ?.copyWith(
-              fontFamily: GoogleFonts.getFont('Manrope').fontFamily,
+              fontFamily: GoogleFonts.getFont('Rubik Mono One').fontFamily,
               fontWeight: FontWeight.w400,
               letterSpacing: -0.6,
             ),
