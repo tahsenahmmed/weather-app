@@ -143,14 +143,20 @@ final savedLocationsProvider =
 
 class WeatherNotifier extends AsyncNotifier<WeatherSnapshot> {
   int _requestGeneration = 0;
+  bool _disposed = false;
+  bool _disposeHookRegistered = false;
 
   @override
   Future<WeatherSnapshot> build() async {
+    if (!_disposeHookRegistered) {
+      ref.onDispose(() => _disposed = true);
+      _disposeHookRegistered = true;
+    }
     final location = ref.watch(selectedLocationProvider);
     final generation = ++_requestGeneration;
     final cached = await WeatherCache.read(location);
 
-    if (!ref.mounted || generation != _requestGeneration) {
+    if (_disposed || generation != _requestGeneration) {
       // The selected location changed while the cache was being read.
       return ref.read(weatherServiceProvider).fetchWeather(
             latitude: ref.read(selectedLocationProvider).latitude,
@@ -189,7 +195,7 @@ class WeatherNotifier extends AsyncNotifier<WeatherSnapshot> {
         return;
       }
       await WeatherCache.write(location, fresh);
-      if (ref.mounted &&
+      if (!_disposed &&
           generation == _requestGeneration &&
           _isSelected(location)) {
         state = AsyncData(fresh);
@@ -220,7 +226,7 @@ class WeatherNotifier extends AsyncNotifier<WeatherSnapshot> {
         return;
       }
       await WeatherCache.write(location, fresh);
-      if (ref.mounted && generation == _requestGeneration) {
+      if (!_disposed && generation == _requestGeneration) {
         state = AsyncData(fresh);
       }
     } catch (error, stackTrace) {
