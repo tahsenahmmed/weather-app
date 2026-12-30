@@ -590,6 +590,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           child: _DayNightCycleCard(
                             current: snapshot.current,
                             day: snapshot.daily.first,
+                            days: snapshot.daily,
                           ),
                         ),
                       ],
@@ -1650,9 +1651,10 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
 
 
 class _DayNightCycleCard extends StatefulWidget {
-  const _DayNightCycleCard({required this.current, required this.day});
+  const _DayNightCycleCard({required this.current, required this.day, required this.days});
   final CurrentWeather current;
   final DayForecast? day;
+  final List<DayForecast> days;
   @override
   State<_DayNightCycleCard> createState() => _DayNightCycleCardState();
 }
@@ -1707,7 +1709,8 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
           onTap: () => _showForecastPopup(tapContext,
             _SunMoonDetailsSheet(current: widget.current, day: widget.day,
               isMoon: _page == 1, phase: phase, age: age,
-              illumination: illumination, waxing: waxing, uvLabel: uvLabel),
+              illumination: illumination, waxing: waxing, uvLabel: uvLabel,
+              days: widget.days),
             heroTag: tag),
           child: _WeatherCard(
             enablePopup: false,
@@ -1733,11 +1736,10 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
                 children: [
                   Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                     SizedBox(height: 96, width: double.infinity,
-                      child: CustomPaint(painter: _SunArcPainter(
-                        progress: progress,
+                      child: _AnimatedSunArc(progress: progress,
                         trackColor: colors.outlineVariant.withValues(alpha: 0.72),
                         sunColor: const Color(0xFFCBA062),
-                        glowColor: const Color(0xFFCBA062).withValues(alpha: 0.12)))),
+                        glowColor: const Color(0xFFCBA062).withValues(alpha: 0.12))),
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                       Text(sunrise == null ? 'Sunrise —' : DateFormat('h:mm a').format(sunrise),
                         style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10)),
@@ -1751,10 +1753,9 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
                     ]),
                   ]),
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    SizedBox(width: 82, height: 82, child: CustomPaint(
-                      painter: _MoonPhasePainter(illumination: illumination, waxing: waxing,
-                        shadowColor: colors.surfaceContainerHighest,
-                        lightColor: const Color(0xFFF4E9C9)))),
+                    SizedBox(width: 82, height: 82, child: _AnimatedMoonDisc(illumination: illumination,
+                      waxing: waxing, shadowColor: colors.surfaceContainerHighest,
+                      lightColor: const Color(0xFFF4E9C9))),
                     const SizedBox(width: 18),
                     Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1814,7 +1815,7 @@ class _SunMoonTab extends StatelessWidget {
 class _SunMoonDetailsSheet extends StatelessWidget {
   const _SunMoonDetailsSheet({required this.current, required this.day, required this.isMoon,
     required this.phase, required this.age, required this.illumination,
-    required this.waxing, required this.uvLabel});
+    required this.waxing, required this.uvLabel, required this.days});
   final CurrentWeather current;
   final DayForecast? day;
   final bool isMoon;
@@ -1823,6 +1824,7 @@ class _SunMoonDetailsSheet extends StatelessWidget {
   final double illumination;
   final bool waxing;
   final String uvLabel;
+  final List<DayForecast> days;
 
   @override
   Widget build(BuildContext context) {
@@ -1833,12 +1835,21 @@ class _SunMoonDetailsSheet extends StatelessWidget {
     final daylight = sunrise != null && sunset != null && sunset.isAfter(sunrise)
       ? sunset.difference(sunrise) : null;
     final noon = daylight == null ? null : sunrise!.add(daylight ~/ 2);
+    final phaseMarks = <(double, String)>[(7.3826, 'First quarter'), (14.7653, 'Full moon'), (22.1479, 'Last quarter'), (29.5306, 'New moon')];
+    final nextPhase = phaseMarks.firstWhere((mark) => mark.$1 > age,
+      orElse: () => (29.5306 + 7.3826, 'First quarter'));
+    final daysToNextPhase = nextPhase.$1 > 29.5306
+      ? nextPhase.$1 - age : nextPhase.$1 - age;
     final metrics = isMoon
       ? <(String, String, IconData)>[
           ('Illumination', '${(illumination * 100).round()}%', Icons.brightness_5_rounded),
           ('Lunar age', '${age.toStringAsFixed(1)} days', Icons.timelapse_rounded),
           ('Cycle progress', '${(age / 29.530588853 * 100).round()}%', Icons.autorenew_rounded),
           ('Direction', waxing ? 'Waxing' : 'Waning', Icons.trending_up_rounded),
+          ('Next major phase', nextPhase.$2, Icons.event_rounded),
+          ('Days to next phase', '${daysToNextPhase.toStringAsFixed(1)} days', Icons.hourglass_bottom_rounded),
+          ('Lunar cycle', '29.53 days', Icons.autorenew_rounded),
+          ('Visible disc', '${(illumination * 100).round()}%', Icons.circle_rounded),
         ]
       : <(String, String, IconData)>[
           ('UV right now', current.values['uv_index']?.toStringAsFixed(1) ?? '—', Icons.wb_sunny_rounded),
@@ -1854,15 +1865,15 @@ class _SunMoonDetailsSheet extends StatelessWidget {
       const SizedBox(height: 20),
       _ForecastHeroPanel(child: Column(children: [
         if (isMoon)
-          SizedBox(height: 150, child: Center(child: CustomPaint(size: const Size(132, 132),
-            painter: _MoonPhasePainter(illumination: illumination, waxing: waxing,
-              shadowColor: colors.surfaceContainerHighest, lightColor: const Color(0xFFF4E9C9)))))
+          SizedBox(height: 150, child: Center(child: _AnimatedMoonDisc(size: 132,
+            illumination: illumination, waxing: waxing,
+            shadowColor: colors.surfaceContainerHighest, lightColor: const Color(0xFFF4E9C9))))
         else
-          SizedBox(height: 150, child: CustomPaint(painter: _SunArcPainter(
+          SizedBox(height: 150, child: _AnimatedSunArc(
             progress: daylight == null ? 0.5 : (current.time.difference(sunrise!).inSeconds /
               daylight.inSeconds).clamp(0.0, 1.0).toDouble(),
             trackColor: colors.outlineVariant.withValues(alpha: 0.72),
-            sunColor: const Color(0xFFCBA062), glowColor: const Color(0xFFCBA062).withValues(alpha: 0.14)))),
+            sunColor: const Color(0xFFCBA062), glowColor: const Color(0xFFCBA062).withValues(alpha: 0.14))),
         if (!isMoon) ...[
           Row(children: [
             Expanded(child: _SunTimeTile(label: 'Sunrise', time: sunrise ?? current.time, icon: Icons.wb_twilight_rounded)),
@@ -1870,12 +1881,24 @@ class _SunMoonDetailsSheet extends StatelessWidget {
           ]),
           if (noon != null) ...[const SizedBox(height: 14),
             _SunTimeTile(label: 'Solar noon', time: noon, icon: Icons.wb_sunny_rounded)],
+          const SizedBox(height: 14),
+          _SunTimeTile(label: 'Day length', time: current.time,
+            icon: Icons.light_mode_rounded, trailing: daylight == null
+              ? 'Unavailable' : '${daylight.inHours}h ${daylight.inMinutes.remainder(60)}m'),
         ],
       ])),
       const SizedBox(height: 22),
       _ForecastSectionLabel(label: isMoon ? 'MOON AT A GLANCE' : 'SUN AT A GLANCE'),
       const SizedBox(height: 11),
       _ForecastMetricGrid(metrics: metrics),
+      if (!isMoon) ...[
+        const SizedBox(height: 22),
+        _ForecastSectionLabel(label: 'UV INDEX · NEXT 7 DAYS'),
+        const SizedBox(height: 7),
+        Text('Daily peak UV forecast', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)),
+        const SizedBox(height: 12),
+        _UvWeekChart(days: days.take(7).toList(growable: false)),
+      ],
       if (isMoon) ...[
         const SizedBox(height: 20),
         Text('Lunar phase is estimated from the current date and the average 29.53-day synodic cycle.',
@@ -1885,15 +1908,123 @@ class _SunMoonDetailsSheet extends StatelessWidget {
   }
 }
 
+
+class _AnimatedSunArc extends StatefulWidget {
+  const _AnimatedSunArc({required this.progress, required this.trackColor,
+    required this.sunColor, required this.glowColor});
+  final double progress;
+  final Color trackColor, sunColor, glowColor;
+  @override
+  State<_AnimatedSunArc> createState() => _AnimatedSunArcState();
+}
+class _AnimatedSunArcState extends State<_AnimatedSunArc> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 4200))..repeat();
+  }
+  @override
+  void dispose() { _controller.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    builder: (context, _) => CustomPaint(
+      painter: _SunArcPainter(progress: widget.progress, trackColor: widget.trackColor,
+        sunColor: widget.sunColor, glowColor: widget.glowColor,
+        pulse: 0.5 + 0.5 * math.sin(_controller.value * 2 * math.pi),
+        rayRotation: _controller.value * math.pi / 4),
+    ),
+  );
+}
+
+class _AnimatedMoonDisc extends StatefulWidget {
+  const _AnimatedMoonDisc({required this.illumination, required this.waxing,
+    required this.shadowColor, required this.lightColor, this.size = 82});
+  final double illumination;
+  final bool waxing;
+  final Color shadowColor, lightColor;
+  final double size;
+  @override
+  State<_AnimatedMoonDisc> createState() => _AnimatedMoonDiscState();
+}
+class _AnimatedMoonDiscState extends State<_AnimatedMoonDisc> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 5200))..repeat();
+  }
+  @override
+  void dispose() { _controller.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    builder: (context, _) {
+      final pulse = 1 + 0.018 * math.sin(_controller.value * 2 * math.pi);
+      return Transform.scale(scale: pulse, child: CustomPaint(
+        size: Size.square(widget.size),
+        painter: _MoonPhasePainter(illumination: widget.illumination, waxing: widget.waxing,
+          shadowColor: widget.shadowColor, lightColor: widget.lightColor,
+          glow: 0.72 + 0.28 * math.sin(_controller.value * 2 * math.pi)),
+      ));
+    },
+  );
+}
+
+class _UvWeekChart extends StatelessWidget {
+  const _UvWeekChart({required this.days});
+  final List<DayForecast> days;
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    if (days.isEmpty || days.every((day) => !day.values.containsKey('uv_index_max'))) {
+      return Text('7-day UV forecast is unavailable from the current weather source.',
+        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12));
+    }
+    final values = days.map((day) => day.values['uv_index_max']).toList();
+    final maxUv = values.whereType<double>().fold<double>(1, math.max).clamp(1.0, 11.0);
+    return SizedBox(height: 126, child: Row(crossAxisAlignment: CrossAxisAlignment.end,
+      children: List.generate(days.length, (index) {
+        final value = values[index];
+        final height = value == null ? 3.0 : 68 * value.clamp(0.0, 11.0) / 11;
+        final label = value == null ? '—' : value.toStringAsFixed(0);
+        final uvColor = value == null ? colors.outlineVariant
+          : value < 3 ? const Color(0xFF70A88B)
+          : value < 6 ? const Color(0xFFD4B45E)
+          : value < 8 ? const Color(0xFFD99153)
+          : value < 11 ? const Color(0xFFC96D58) : const Color(0xFF9C5D83);
+        return Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 3),
+          child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+            Text(label, style: TextStyle(color: colors.onSurface, fontSize: 10, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 5),
+            TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: height),
+              duration: const Duration(milliseconds: 650), curve: Curves.easeOutCubic,
+              builder: (context, h, _) => Container(height: h, decoration: BoxDecoration(
+                color: uvColor, borderRadius: BorderRadius.circular(6)))),
+            const SizedBox(height: 7),
+            Text(index == 0 ? 'Today' : DateFormat('EE').format(days[index].date),
+              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9)),
+          ]),
+        ));
+      }),
+    ));
+  }
+}
+
 class _SunArcPainter extends CustomPainter {
   const _SunArcPainter({
     required this.progress,
     required this.trackColor,
     required this.sunColor,
     required this.glowColor,
+    this.pulse = 0.0,
+    this.rayRotation = 0.0,
   });
 
   final double progress;
+  final double pulse;
+  final double rayRotation;
   final Color trackColor;
   final Color sunColor;
   final Color glowColor;
@@ -1946,7 +2077,7 @@ class _SunArcPainter extends CustomPainter {
     final center = Offset(x.toDouble(), y.toDouble());
     // Soft halo, crisp corona, and eight short rays give the sun a
     // consistent silhouette at every point along the arc.
-    canvas.drawCircle(center, 19, Paint()..color = glowColor);
+    canvas.drawCircle(center, 17 + pulse * 4, Paint()..color = glowColor.withValues(alpha: 0.55 + pulse * 0.45));
     canvas.drawCircle(
       center,
       12,
@@ -1960,7 +2091,7 @@ class _SunArcPainter extends CustomPainter {
       ..strokeWidth = 1.8
       ..strokeCap = StrokeCap.round;
     for (var i = 0; i < 8; i++) {
-      final angle = i * math.pi / 4;
+      final angle = i * math.pi / 4 + rayRotation;
       final inner = Offset(
         center.dx + math.cos(angle) * 10,
         center.dy + math.sin(angle) * 10,
@@ -1984,7 +2115,9 @@ class _SunArcPainter extends CustomPainter {
       oldDelegate.progress != progress ||
       oldDelegate.trackColor != trackColor ||
       oldDelegate.sunColor != sunColor ||
-      oldDelegate.glowColor != glowColor;
+      oldDelegate.glowColor != glowColor ||
+      oldDelegate.pulse != pulse ||
+      oldDelegate.rayRotation != rayRotation;
 }
 
 
@@ -2265,8 +2398,10 @@ class _MoonPhasePainter extends CustomPainter {
     required this.waxing,
     required this.shadowColor,
     required this.lightColor,
+    this.glow = 1.0,
   });
 
+  final double glow;
   final double illumination;
   final bool waxing;
   final Color shadowColor;
@@ -2281,7 +2416,7 @@ class _MoonPhasePainter extends CustomPainter {
       center,
       radius + 5,
       Paint()
-        ..color = lightColor.withValues(alpha: 0.10)
+        ..color = lightColor.withValues(alpha: 0.07 + 0.06 * glow)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
     );
     // A dark lunar disc underneath the illuminated portion keeps the phase
@@ -2327,7 +2462,8 @@ class _MoonPhasePainter extends CustomPainter {
       oldDelegate.illumination != illumination ||
       oldDelegate.waxing != waxing ||
       oldDelegate.shadowColor != shadowColor ||
-      oldDelegate.lightColor != lightColor;
+      oldDelegate.lightColor != lightColor ||
+      oldDelegate.glow != glow;
 }
 
 class _RollingTemperatureText extends StatefulWidget {
