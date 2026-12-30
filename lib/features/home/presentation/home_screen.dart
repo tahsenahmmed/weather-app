@@ -206,7 +206,7 @@ class _WeatherBackdrop extends StatelessWidget {
             child: IgnorePointer(
               child: RepaintBoundary(
                 child: Opacity(
-                  opacity: 0.35,
+                  opacity: 0.56,
                   child: _WeatherScene(
                     weatherCode: weatherCode,
                     isDay: isDay,
@@ -2766,7 +2766,7 @@ class _WeatherScenePainter extends CustomPainter {
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round
         ..color = Colors.white.withValues(alpha: opacity);
-      final drift = math.sin(progress * math.pi * 2) * 7;
+      final drift = math.sin(progress * math.pi * 2) * 13;
       for (var i = 0; i < 3; i++) {
         final y = size.height * (0.25 + i * 0.13);
         canvas.drawLine(
@@ -2784,7 +2784,7 @@ class _WeatherScenePainter extends CustomPainter {
     final windSideways =
         (-math.sin(windDirection * math.pi / 180) * windFactor).toDouble();
     final drift = (math.sin(progress * math.pi * 2) *
-        (12 + (windSpeed / 3).clamp(0.0, 18.0))).toDouble();
+        (18 + (windSpeed / 2.5).clamp(0.0, 24.0))).toDouble();
     final cloudCenter = Offset(
       size.width * 0.79 + drift + windSideways * 8,
       size.height * 0.27,
@@ -3034,7 +3034,7 @@ class _WeatherScenePainter extends CustomPainter {
 
     final paint = Paint()..style = PaintingStyle.fill;
     if (cloudy) {
-      paint.color = Colors.white.withValues(alpha: isDay ? 0.075 : 0.045);
+      paint.color = Colors.white.withValues(alpha: isDay ? 0.12 : 0.075);
       for (var i = 0; i < 3; i++) {
         final phase = (slow * (i == 1 ? 2 : 1) + i * 0.37) % 1.0;
         final cloudCenter = Offset(
