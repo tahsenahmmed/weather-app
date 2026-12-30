@@ -890,7 +890,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
     super.initState();
     _menuEntrance = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 460),
+      duration: const Duration(milliseconds: 560),
     );
   }
 
@@ -1329,8 +1329,35 @@ class _MenuEntrance extends StatelessWidget {
   final double start;
 
   @override
-  Widget build(BuildContext context) =>
-      FadeTransition(opacity: animation, child: child);
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+
+    final begin = start.clamp(0.0, 0.72);
+    final end = (begin + 0.28).clamp(begin + 0.01, 1.0);
+    final entrance = CurvedAnimation(
+      parent: animation,
+      curve: Interval(begin, end, curve: Curves.easeOutBack),
+    );
+    final fade = CurvedAnimation(
+      parent: animation,
+      curve: Interval(begin, end, curve: Curves.easeOutCubic),
+    );
+
+    return FadeTransition(
+      opacity: fade,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, -0.12),
+          end: Offset.zero,
+        ).animate(entrance),
+        child: ScaleTransition(
+          alignment: Alignment.topLeft,
+          scale: Tween<double>(begin: 0.88, end: 1).animate(entrance),
+          child: child,
+        ),
+      ),
+    );
+  }
 }
 
 class _SettingsGlassPanel extends StatelessWidget {
