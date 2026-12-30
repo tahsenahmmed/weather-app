@@ -194,7 +194,13 @@ class _DetailsPageState extends State<_DetailsPage> {
                 ),
                 Material(
                   color: colors.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(24),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    side: BorderSide(
+                      color: colors.outlineVariant.withValues(alpha: 0.42),
+                    ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
                     child: Column(
