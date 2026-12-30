@@ -1400,7 +1400,6 @@ class _SettingsSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
-    final themeMode = ref.watch(themeModeProvider);
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(22, 24, 22, 30),
@@ -4184,7 +4183,7 @@ class _DailyDetailsSheet extends StatelessWidget {
     final metrics = <(String, String, IconData)>[
       ('Rain chance', '${item.value('precipitation_probability_max').round()}%', Icons.umbrella_rounded),
       ('Rain amount', formatPrecipitation(context, item.value('precipitation_sum')), Icons.water_drop_rounded),
-      ('Max wind', '${formatWindSpeed(context, item.value('wind_speed_10m_max'))}', Icons.air_rounded),
+      ('Max wind', formatWindSpeed(context, item.value('wind_speed_10m_max')), Icons.air_rounded),
       ('UV index', item.value('uv_index_max').toStringAsFixed(1), Icons.wb_sunny_rounded),
     ];
 
