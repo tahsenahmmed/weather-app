@@ -112,10 +112,9 @@ ThemeData _weatherReactiveTheme(
   int? weatherCode,
   bool isDay = true,
 }) {
-  if (current == null && weatherCode == null) return base;
   final dark = base.brightness == Brightness.dark;
   final palette = _weatherPalette(
-    current?.weatherCode ?? weatherCode!,
+    current?.weatherCode ?? weatherCode ?? -1,
     current?.isDay ?? isDay,
     dark: dark,
   );
@@ -2015,7 +2014,6 @@ class _RainTimelineCard extends StatelessWidget {
           ? item.precipitationProbability
           : value,
     );
-    if (peak < 20) return const SizedBox.shrink();
     final rainHours = next.where((item) => item.precipitationProbability >= 30).toList();
     final firstRain = rainHours.isEmpty ? null : rainHours.first;
     return _WeatherCard(
