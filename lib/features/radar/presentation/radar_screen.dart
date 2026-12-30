@@ -8,7 +8,6 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../weather/data/weather_location.dart';
-import 'wind_particle_layer.dart';
 
 enum _WeatherLayer { rain, clouds, temperature, wind, humidity, uv, pressure }
 
@@ -589,7 +588,7 @@ class _RadarScreenState extends State<RadarScreen> {
                         ),
                         initialZoom: 5.5,
                         minZoom: 3,
-                        maxZoom: 7,
+                        maxZoom: data?.maxNativeZoom.toDouble() ?? 7,
                       ),
                       children: [
                         TileLayer(
@@ -611,10 +610,7 @@ class _RadarScreenState extends State<RadarScreen> {
                               child: tileWidget,
                             ),
                           ),
-                        if (_selectedLayer == _WeatherLayer.wind)
-                          const WindParticleLayer(),
-                        if (_selectedLayer != _WeatherLayer.rain &&
-                            _selectedLayer != _WeatherLayer.wind)
+                        if (_selectedLayer != _WeatherLayer.rain)
                           PolygonLayer(
                             polygons: _weatherGrid.map((sample) {
                               const half = 0.11;
