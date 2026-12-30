@@ -205,7 +205,7 @@ class _WeatherBackdrop extends StatelessWidget {
             child: IgnorePointer(
               child: RepaintBoundary(
                 child: Opacity(
-                  opacity: 0.76,
+                  opacity: Theme.of(context).brightness == Brightness.dark ? 0.76 : 0.92,
                   child: _WeatherScene(
                     weatherCode: weatherCode,
                     isDay: isDay,
@@ -2782,12 +2782,14 @@ class _WeatherScene extends StatefulWidget {
     required this.isDay,
     required this.windSpeed,
     required this.windDirection,
+    required this.isDark,
   });
 
   final int weatherCode;
   final bool isDay;
   final double windSpeed;
   final double windDirection;
+  final bool isDark;
 
   @override
   State<_WeatherScene> createState() => _WeatherSceneState();
@@ -2853,6 +2855,7 @@ class _WeatherSceneState extends State<_WeatherScene>
             isDay: widget.isDay,
             windSpeed: widget.windSpeed,
             windDirection: widget.windDirection,
+            isDark: Theme.of(context).brightness == Brightness.dark,
           ),
         ),
       ),
@@ -2870,6 +2873,7 @@ class _WeatherScenePainter extends CustomPainter {
     required this.isDay,
     required this.windSpeed,
     required this.windDirection,
+    required this.isDark,
   });
 
   final double progress;
@@ -2880,6 +2884,7 @@ class _WeatherScenePainter extends CustomPainter {
   final bool isDay;
   final double windSpeed;
   final double windDirection;
+  final bool isDark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -2936,7 +2941,7 @@ class _WeatherScenePainter extends CustomPainter {
               0.5 + 0.5 * math.sin(progress * math.pi * 4 + i);
           paint
             ..style = PaintingStyle.fill
-            ..color = Colors.white.withValues(alpha: 0.2 + 0.5 * glow);
+            ..color = (isDark ? Colors.white : const Color(0xFF53657C)).withValues(alpha: (isDark ? 0.2 : 0.16) + (isDark ? 0.5 : 0.22) * glow);
           canvas.drawCircle(star, i % 5 == 0 ? 1.6 : 0.9, paint);
         }
       }
@@ -2948,7 +2953,7 @@ class _WeatherScenePainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round
-        ..color = Colors.white.withValues(alpha: opacity);
+        ..color = (isDark ? Colors.white : const Color(0xFF71869A)).withValues(alpha: isDark ? opacity : 0.30);
       final drift = math.sin(progress * math.pi * 2) * 13;
       for (var i = 0; i < 3; i++) {
         final y = size.height * (0.25 + i * 0.13);
@@ -3063,8 +3068,9 @@ class _WeatherScenePainter extends CustomPainter {
       canvas.drawPath(cloud, paint);
       canvas.restore();
     }
-    paint.color = (isDay ? const Color(0xFFF5F8FC) : const Color(0xFFB9CBE2))
-        .withValues(alpha: isDay ? 0.90 : 0.78);
+    paint.color = isDark
+        ? (isDay ? const Color(0xFFF5F8FC) : const Color(0xFFB9CBE2)).withValues(alpha: isDay ? 0.90 : 0.78)
+        : const Color(0xFFB8C9D9).withValues(alpha: 0.58);
     canvas.drawPath(cloud, paint);
     if (flash > 0) {
       canvas.drawCircle(
@@ -3217,7 +3223,7 @@ class _WeatherScenePainter extends CustomPainter {
 
     final paint = Paint()..style = PaintingStyle.fill;
     if (cloudy) {
-      paint.color = Colors.white.withValues(alpha: isDay ? 0.19 : 0.13);
+      paint.color = (isDark ? Colors.white : const Color(0xFF8298AD)).withValues(alpha: isDark ? (isDay ? 0.19 : 0.13) : 0.16);
       for (var i = 0; i < 3; i++) {
         final phase = (slow * (i == 1 ? 2 : 1) + i * 0.37) % 1.0;
         final cloudCenter = Offset(
@@ -3262,7 +3268,7 @@ class _WeatherScenePainter extends CustomPainter {
       if (snow) {
         paint
           ..style = PaintingStyle.fill
-          ..color = Colors.white.withValues(alpha: 0.38);
+          ..color = (isDark ? Colors.white : const Color(0xFF8CA4BB)).withValues(alpha: isDark ? 0.38 : 0.42);
         canvas.drawCircle(
           Offset(x, y),
           1.1 + (i % 3) * 0.45,
@@ -3291,6 +3297,7 @@ class _WeatherScenePainter extends CustomPainter {
       oldDelegate.isDay != isDay ||
       oldDelegate.windSpeed != windSpeed ||
       oldDelegate.windDirection != windDirection ||
+      oldDelegate.isDark != isDark ||
       oldDelegate.rainShader != rainShader;
 }
 
