@@ -273,6 +273,36 @@ final themeModeProvider =
   return ThemeModeNotifier();
 });
 
+enum WeatherUnitSystem { metric, imperial }
+
+class WeatherUnitSystemNotifier extends StateNotifier<WeatherUnitSystem> {
+  WeatherUnitSystemNotifier() : super(WeatherUnitSystem.metric) { _load(); }
+  static const _key = 'pasos_weather_unit_system';
+  Future<void> _load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      state = prefs.getString(_key) == 'imperial' ? WeatherUnitSystem.imperial : WeatherUnitSystem.metric;
+    } catch (_) {}
+  }
+  Future<void> setSystem(WeatherUnitSystem value) async {
+    state = value;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_key, value.name);
+    } catch (_) {}
+  }
+}
+
+final weatherUnitSystemProvider = StateNotifierProvider<WeatherUnitSystemNotifier, WeatherUnitSystem>((ref) => WeatherUnitSystemNotifier());
+
+class WeatherUnitSystemScope extends InheritedWidget {
+  const WeatherUnitSystemScope({required this.system, required super.child, super.key});
+  final WeatherUnitSystem system;
+  static WeatherUnitSystem of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<WeatherUnitSystemScope>()?.system ?? WeatherUnitSystem.metric;
+  @override
+  bool updateShouldNotify(WeatherUnitSystemScope oldWidget) => system != oldWidget.system;
+}
+
 enum TemperatureUnit { celsius, fahrenheit }
 
 class TemperatureUnitNotifier extends StateNotifier<TemperatureUnit> {
@@ -320,7 +350,26 @@ class TemperatureUnitScope extends InheritedWidget {
 }
 
 String formatTemperature(BuildContext context, num celsius, {bool withUnit = true}) {
-  final fahrenheit = TemperatureUnitScope.of(context) == TemperatureUnit.fahrenheit;
+  final fahrenheit = WeatherUnitSystemScope.of(context) == WeatherUnitSystem.imperial;
   final value = fahrenheit ? (celsius * 9 / 5) + 32 : celsius.toDouble();
   return '${value.round()}${withUnit ? (fahrenheit ? '°F' : '°C') : '°'}';
+}
+
+String formatWindSpeed(BuildContext context, num kmh) {
+  final imperial = WeatherUnitSystemScope.of(context) == WeatherUnitSystem.imperial;
+  return '${(imperial ? kmh * 0.621371 : kmh).round()} ${imperial ? 'mph' : 'km/h'}';
+}
+String formatPrecipitation(BuildContext context, num mm) {
+  final imperial = WeatherUnitSystemScope.of(context) == WeatherUnitSystem.imperial;
+  return '${(imperial ? mm / 25.4 : mm).toStringAsFixed(1)} ${imperial ? 'in' : 'mm'}';
+}
+String formatPressure(BuildContext context, num hpa) {
+  final imperial = WeatherUnitSystemScope.of(context) == WeatherUnitSystem.imperial;
+  final value = imperial ? hpa * 0.029529983 : hpa;
+  return '${value.toStringAsFixed(imperial ? 2 : 0)} ${imperial ? 'inHg' : 'hPa'}';
+}
+String formatVisibility(BuildContext context, num meters) {
+  final imperial = WeatherUnitSystemScope.of(context) == WeatherUnitSystem.imperial;
+  final km = meters / 1000;
+  return '${(imperial ? km * 0.621371 : km).toStringAsFixed(1)} ${imperial ? 'mi' : 'km'}';
 }
