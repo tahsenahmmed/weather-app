@@ -69,7 +69,7 @@ class DetailsButton extends StatelessWidget {
     final base = Theme.of(context);
     // The new route sits outside the weather theme, so carry it across.
     final theme = base.copyWith(
-      textTheme: base.textTheme.apply(fontFamily: GoogleFonts.getFont('Manrope').fontFamily),
+      textTheme: base.textTheme.apply(fontFamily: GoogleFonts.getFont('Rubik Mono One').fontFamily),
     );
     context.findAncestorStateOfType<ExpandSourceState>()?.open(
           Theme(
