@@ -216,7 +216,7 @@ class WeatherNotifier extends AsyncNotifier<WeatherSnapshot> {
     final location = ref.read(selectedLocationProvider);
     final generation = ++_requestGeneration;
     final previous = state;
-    state = AsyncLoading<WeatherSnapshot>().copyWithPrevious(previous);
+    state = const AsyncLoading<WeatherSnapshot>().copyWithPrevious(previous);
 
     try {
       final fresh = await _fetch(location);
