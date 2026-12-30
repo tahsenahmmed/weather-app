@@ -6,47 +6,96 @@ import 'package:vibration/vibration.dart';
 
 /// Centralized tactile feedback for intentional app interactions.
 ///
-/// Android uses the device vibrator directly so feedback is not dependent on
-/// Flutter's more subtle view-level haptic mapping. Other platforms retain
-/// Flutter's native haptic implementation.
+/// Android uses the device vibrator directly, checking hardware capabilities
+/// before selecting an amplitude. Other platforms use Flutter's native
+/// haptic mapping so the operating system can choose the appropriate effect.
 abstract final class AppHaptics {
+  static Future<bool>? _androidHasVibrator;
+  static Future<bool>? _androidHasAmplitudeControl;
+
+  /// A distinct but brief tick for selections, tabs, and card taps.
   static void selection() {
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      unawaited(_androidPulse(14, 85, HapticFeedback.selectionClick));
-    } else {
-      HapticFeedback.selectionClick();
-    }
+    _dispatch(
+      duration: 28,
+      amplitude: 190,
+      fallback: HapticFeedback.selectionClick,
+    );
   }
 
+  /// A noticeable soft tap for dismissals and secondary interactions.
   static void lightImpact() {
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      unawaited(_androidPulse(20, 115, HapticFeedback.lightImpact));
-    } else {
-      HapticFeedback.lightImpact();
-    }
+    _dispatch(
+      duration: 38,
+      amplitude: 220,
+      fallback: HapticFeedback.lightImpact,
+    );
   }
 
+  /// A firm confirmation for threshold actions such as pull-to-refresh.
   static void mediumImpact() {
+    _dispatch(
+      duration: 52,
+      amplitude: 245,
+      fallback: HapticFeedback.mediumImpact,
+    );
+  }
+
+  static void _dispatch({
+    required int duration,
+    required int amplitude,
+    required Future<void> Function() fallback,
+  }) {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      unawaited(_androidPulse(28, 155, HapticFeedback.mediumImpact));
+      unawaited(_androidPulse(
+        duration: duration,
+        amplitude: amplitude,
+        fallback: fallback,
+      ));
     } else {
-      HapticFeedback.mediumImpact();
+      unawaited(_safeFallback(fallback));
     }
   }
 
-  static Future<void> _androidPulse(
-    int duration,
-    int amplitude,
+  static Future<void> _androidPulse({
+    required int duration,
+    required int amplitude,
+    required Future<void> Function() fallback,
+  }) async {
+    try {
+      // Cache capability checks so every tap can vibrate immediately without
+      // repeating platform-channel capability queries.
+      final hasVibrator =
+          await (_androidHasVibrator ??= Vibration.hasVibrator());
+      if (!hasVibrator) {
+        await _safeFallback(fallback);
+        return;
+      }
+
+      final hasAmplitudeControl = await (_androidHasAmplitudeControl ??=
+          Vibration.hasAmplitudeControl());
+
+      if (hasAmplitudeControl) {
+        await Vibration.vibrate(
+          duration: duration,
+          amplitude: amplitude,
+        );
+      } else {
+        // Older/basic vibration motors cannot scale amplitude. Use a
+        // duration-only pulse instead of relying on unsupported intensity.
+        await Vibration.vibrate(duration: duration);
+      }
+    } catch (_) {
+      await _safeFallback(fallback);
+    }
+  }
+
+  static Future<void> _safeFallback(
     Future<void> Function() fallback,
   ) async {
     try {
-      await Vibration.vibrate(duration: duration, amplitude: amplitude);
+      await fallback();
     } catch (_) {
-      try {
-        await fallback();
-      } catch (_) {
-        // Haptics must never interrupt the interaction they accompany.
-      }
+      // Haptic feedback must never interrupt the interaction it accompanies.
     }
   }
 }
