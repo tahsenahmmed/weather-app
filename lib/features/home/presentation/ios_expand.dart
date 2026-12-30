@@ -47,10 +47,11 @@ class ExpandSourceState extends State<ExpandSource> {
 
       final navigatorObject = navigator.context.findRenderObject();
       if (navigatorObject == null) return;
-      final begin = MatrixUtils.transformRect(
-        boundary.getTransformTo(navigatorObject),
-        Offset.zero & boundary.size,
-      );
+      Rect measure() => MatrixUtils.transformRect(
+            boundary.getTransformTo(navigatorObject),
+            Offset.zero & boundary.size,
+          );
+      final begin = measure();
 
       try {
         snapshot = boundary.toImageSync(
@@ -63,14 +64,26 @@ class ExpandSourceState extends State<ExpandSource> {
       final route = _ExpandRoute(
         page: page,
         begin: begin,
+        measure: () => mounted && boundary.attached ? measure() : begin,
         radius: widget.radius,
         snapshot: snapshot,
         still: MediaQuery.of(context).disableAnimations,
       );
       navigator.push<void>(route);
+      void restoreSource(AnimationStatus status) {
+        if (status == AnimationStatus.dismissed && mounted) {
+          setState(() => _hidden = false);
+        }
+      }
+
+      route.animation!.addStatusListener(restoreSource);
       if (mounted) setState(() => _hidden = true);
-      // Wait until the closing transition has completely finished.
-      await route.completed;
+      try {
+        // Wait until the closing transition has completely finished.
+        await route.completed;
+      } finally {
+        route.animation?.removeStatusListener(restoreSource);
+      }
     } finally {
       snapshot?.dispose();
       _busy = false;
@@ -96,6 +109,7 @@ class _ExpandRoute extends PageRouteBuilder<void> {
   _ExpandRoute({
     required Widget page,
     required Rect begin,
+    required ValueGetter<Rect> measure,
     required double radius,
     required ui.Image? snapshot,
     required bool still,
@@ -114,6 +128,7 @@ class _ExpandRoute extends PageRouteBuilder<void> {
           transitionsBuilder: (_, animation, __, child) => _ExpandTransition(
             animation: animation,
             begin: begin,
+            measure: measure,
             radius: radius,
             snapshot: snapshot,
             child: child,
@@ -125,6 +140,7 @@ class _ExpandTransition extends StatefulWidget {
   const _ExpandTransition({
     required this.animation,
     required this.begin,
+    required this.measure,
     required this.radius,
     required this.snapshot,
     required this.child,
@@ -132,6 +148,7 @@ class _ExpandTransition extends StatefulWidget {
 
   final Animation<double> animation;
   final Rect begin;
+  final ValueGetter<Rect> measure;
   final double radius;
   final ui.Image? snapshot;
   final Widget child;
@@ -148,6 +165,7 @@ class _ExpandTransitionState extends State<_ExpandTransition> {
   );
 
   bool _closing = false;
+  late Rect _cardRect = widget.begin;
 
   @override
   void initState() {
@@ -159,6 +177,10 @@ class _ExpandTransitionState extends State<_ExpandTransition> {
   void _onStatus(AnimationStatus status) {
     // Also handles a close gesture that interrupts the opening animation.
     _closing = status == AnimationStatus.reverse;
+    if (_closing) {
+      // Re-measure after the source card's press-scale has settled.
+      _cardRect = widget.measure();
+    }
   }
 
   @override
@@ -182,7 +204,7 @@ class _ExpandTransitionState extends State<_ExpandTransition> {
           child: widget.child,
           builder: (context, page) {
             final t = _curved.value.clamp(0.0, 1.0).toDouble();
-            final rect = Rect.lerp(widget.begin, Offset.zero & screen, t)!;
+            final rect = Rect.lerp(_cardRect, Offset.zero & screen, t)!;
             final radius =
                 ui.lerpDouble(widget.radius, 0, _span(t, 0.85, 1))!;
             // Measure fade progress from the active endpoint so both
