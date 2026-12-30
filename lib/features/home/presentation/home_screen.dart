@@ -2382,7 +2382,9 @@ class _WeatherConditionsCard extends StatelessWidget {
       onTap: (sourceContext) => _showForecastPopup(
         sourceContext,
         details,
+        heroTag: 'forecast-weather-conditions',
       ),
+      heroTag: 'forecast-weather-conditions',
       enablePopup: false,
       title: 'WEATHER CONDITIONS',
       child: Column(
@@ -2776,7 +2778,9 @@ class _AirPollutionCard extends StatelessWidget {
       onTap: (sourceContext) => _showForecastPopup(
         sourceContext,
         details,
+        heroTag: 'forecast-air-quality',
       ),
+      heroTag: 'forecast-air-quality',
       enablePopup: false,
         title: 'AIR QUALITY',
         child: Column(
@@ -4292,8 +4296,9 @@ class _OpenSource extends StatelessWidget {
 
 Future<void> _showForecastPopup(
   BuildContext context,
-  Widget content,
-) async {
+  Widget content, {
+  required Object heroTag,
+}) async {
   final navigator = Navigator.of(context, rootNavigator: true);
   final reduceMotion = MediaQuery.of(context).disableAnimations;
   final baseTheme = Theme.of(context);
@@ -4387,7 +4392,14 @@ Future<void> _showForecastPopup(
     reverseTransitionDuration: reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 350),
-    pageBuilder: (_, __, ___) => page,
+    pageBuilder: (_, __, ___) => Hero(
+      tag: heroTag,
+      createRectTween: (begin, end) => MaterialRectArcTween(
+        begin: begin,
+        end: end,
+      ),
+      child: page,
+    ),
     transitionsBuilder: (routeContext, animation, secondaryAnimation, child) {
       if (reduceMotion) return child;
       final curved = CurvedAnimation(
@@ -4636,8 +4648,15 @@ class _HourlyCard extends StatelessWidget {
             onTap: () => _showForecastPopup(
               tapContext,
               _HourlyDetailsSheet(item: item, label: label),
+              heroTag: 'forecast-hour-${item.time.millisecondsSinceEpoch}',
             ),
-            child: Stack(
+            child: Hero(
+              tag: 'forecast-hour-${item.time.millisecondsSinceEpoch}',
+              createRectTween: (begin, end) => MaterialRectArcTween(
+                begin: begin,
+                end: end,
+              ),
+              child: Stack(
             children: [
               if (isCurrent)
                 Positioned.fill(
@@ -4728,6 +4747,7 @@ class _HourlyCard extends StatelessWidget {
                   ),
                 ),
             ],
+              ),
             ),
           ),
         ),
@@ -4947,8 +4967,15 @@ class _DailyCard extends StatelessWidget {
                       isToday: i == 0,
                       isDay: i == 0 ? currentIsDay : true,
                     ),
+                    heroTag: 'forecast-day-${items[i].date.millisecondsSinceEpoch}',
                   ),
-                  child: ConstrainedBox(
+                  child: Hero(
+                    tag: 'forecast-day-${items[i].date.millisecondsSinceEpoch}',
+                    createRectTween: (begin, end) => MaterialRectArcTween(
+                      begin: begin,
+                      end: end,
+                    ),
+                    child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 52),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -5033,6 +5060,7 @@ class _DailyCard extends StatelessWidget {
                         ],
                       ),
                     ),
+                  ),
                   ),
                 ),
                 ),
@@ -5411,6 +5439,7 @@ class _WeatherCard extends StatelessWidget {
   final Widget child;
   final bool enablePopup;
   final ValueChanged<BuildContext>? onTap;
+  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -5495,7 +5524,18 @@ class _WeatherCard extends StatelessWidget {
 
     if (!enablePopup && onTap == null) return card(context);
     return _OpenSource(
-      builder: (sourceContext) => card(sourceContext),
+      builder: (sourceContext) {
+        final sourceCard = card(sourceContext);
+        if (heroTag == null) return sourceCard;
+        return Hero(
+          tag: heroTag!,
+          createRectTween: (begin, end) => MaterialRectArcTween(
+            begin: begin,
+            end: end,
+          ),
+          child: sourceCard,
+        );
+      },
     );
   }
 }
