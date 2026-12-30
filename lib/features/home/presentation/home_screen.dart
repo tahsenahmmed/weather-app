@@ -70,124 +70,34 @@ class _WeatherPalette {
 }
 
 _WeatherPalette _baseWeatherPalette(int code, bool isDay) {
-  // Saturated colors are sampled from the visual character of each sky:
-  // golden sunlight, cyan cloud breaks, steel-blue overcast, teal rain,
-  // glacial snow and electric violet storm light.
+  // A single quiet accent adapts to the sky; the rest of the UI stays neutral.
+  final Color accent;
   if (code == 0 || code == 1) {
-    return isDay
-        ? const _WeatherPalette(
-            primary: Color(0xFFFFB52E),
-            secondary: Color(0xFF20A8FF),
-            tertiary: Color(0xFFFF7043),
-            deep: Color(0xFF8C4D12),
-            glow: Color(0xFFFFD166),
-          )
-        : const _WeatherPalette(
-            primary: Color(0xFF9B91FF),
-            secondary: Color(0xFF4C8DFF),
-            tertiary: Color(0xFFFFA6D5),
-            deep: Color(0xFF27265F),
-            glow: Color(0xFF8D9BFF),
-          );
+    accent = isDay ? const Color(0xFFB08342) : const Color(0xFF7A7FA8);
+  } else if (code >= 95) {
+    accent = const Color(0xFF777099);
+  } else if (code >= 51) {
+    accent = const Color(0xFF527A9E);
+  } else {
+    accent = const Color(0xFF64808C);
   }
-  if (code == 2) {
-    return isDay
-        ? const _WeatherPalette(
-            primary: Color(0xFF24C5D8),
-            secondary: Color(0xFFFFB547),
-            tertiary: Color(0xFF6B8DFF),
-            deep: Color(0xFF075B78),
-            glow: Color(0xFF65E5E8),
-          )
-        : const _WeatherPalette(
-            primary: Color(0xFF8C8CFF),
-            secondary: Color(0xFF40C5D8),
-            tertiary: Color(0xFFFF9DCA),
-            deep: Color(0xFF292D70),
-            glow: Color(0xFF8D9BFF),
-          );
-  }
-  if (code == 3) {
-    return const _WeatherPalette(
-      primary: Color(0xFF729DCC),
-      secondary: Color(0xFFB2C9E8),
-      tertiary: Color(0xFF8D8CEB),
-      deep: Color(0xFF304D75),
-      glow: Color(0xFF91B8E8),
-    );
-  }
-  if (code == 45 || code == 48) {
-    return const _WeatherPalette(
-      primary: Color(0xFF8DCFCB),
-      secondary: Color(0xFFB7A8F4),
-      tertiary: Color(0xFFE3D9FF),
-      deep: Color(0xFF426D78),
-      glow: Color(0xFFA5E7DE),
-    );
-  }
-  if (code >= 51 && code <= 57) {
-    return const _WeatherPalette(
-      primary: Color(0xFF28C6C8),
-      secondary: Color(0xFF55A8FF),
-      tertiary: Color(0xFF8BE8D5),
-      deep: Color(0xFF075D70),
-      glow: Color(0xFF48E0D2),
-    );
-  }
-  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) {
-    return const _WeatherPalette(
-      primary: Color(0xFF348BFF),
-      secondary: Color(0xFF22D0E8),
-      tertiary: Color(0xFF7A8CFF),
-      deep: Color(0xFF123E83),
-      glow: Color(0xFF4DBBFF),
-    );
-  }
-  if ((code >= 71 && code <= 77) || code == 85 || code == 86) {
-    return const _WeatherPalette(
-      primary: Color(0xFF8BCBFF),
-      secondary: Color(0xFFC2B8FF),
-      tertiary: Color(0xFF65E0E8),
-      deep: Color(0xFF3B6092),
-      glow: Color(0xFFB5E6FF),
-    );
-  }
-  if (code >= 95 && code <= 99) {
-    return const _WeatherPalette(
-      primary: Color(0xFF9B72FF),
-      secondary: Color(0xFF39C9FF),
-      tertiary: Color(0xFFFFD34E),
-      deep: Color(0xFF35206F),
-      glow: Color(0xFFB18AFF),
-    );
-  }
-  return const _WeatherPalette(
-    primary: Color(0xFF42B8E8),
-    secondary: Color(0xFF8D9BFF),
-    tertiary: Color(0xFFFFC36B),
-    deep: Color(0xFF245C80),
-    glow: Color(0xFF62D5F2),
+  return _WeatherPalette(
+    primary: accent,
+    secondary: accent,
+    tertiary: accent,
+    deep: Color.lerp(accent, Colors.black, 0.35)!,
+    glow: Color.lerp(accent, Colors.white, 0.35)!,
   );
 }
 
 _WeatherPalette _weatherPalette(int code, bool isDay, {bool dark = false}) {
   final base = _baseWeatherPalette(code, isDay);
-  // Keep each WMO condition recognizable while tuning contrast for the
-  // selected app appearance (independent of whether the sun is up).
-  if (dark) {
-    return _WeatherPalette(
-      primary: Color.lerp(base.primary, Colors.white, 0.07)!,
-      secondary: Color.lerp(base.secondary, Colors.white, 0.05)!,
-      tertiary: Color.lerp(base.tertiary, Colors.white, 0.02)!,
-      deep: Color.lerp(base.deep, const Color(0xFF070D18), 0.24)!,
-      glow: Color.lerp(base.glow, Colors.white, 0.10)!,
-    );
-  }
+  if (!dark) return base;
   return _WeatherPalette(
-    primary: Color.lerp(base.primary, Colors.white, 0.025)!,
-    secondary: Color.lerp(base.secondary, Colors.white, 0.02)!,
-    tertiary: Color.lerp(base.tertiary, Colors.white, 0.06)!,
-    deep: Color.lerp(base.deep, Colors.black, 0.10)!,
+    primary: base.glow,
+    secondary: base.glow,
+    tertiary: base.glow,
+    deep: base.deep,
     glow: base.glow,
   );
 }
@@ -205,88 +115,51 @@ ThemeData _weatherReactiveTheme(
     current?.isDay ?? isDay,
     dark: dark,
   );
-  final original = base.colorScheme;
-  final controlInk = dark ? palette.primary : palette.deep;
-  // Keep the whole interface inside the active weather palette. Light mode
-  // uses a visibly tinted pastel surface rather than near-neutral white cards;
-  // dark mode retains its deeper, higher-contrast weather treatment.
-  final backdropBase = dark
-      ? const Color(0xFF080F1D)
-      : const Color(0xFFDBE7DF);
-  final horizonSurface = Color.lerp(
-    backdropBase,
-    palette.primary,
-    dark ? 0.46 : 0.38,
-  )!;
-  final lightWeatherSurface = Color.lerp(
-    backdropBase,
-    palette.primary,
-    0.15,
-  )!;
-  final cardSurface = dark
-      ? Color.lerp(backdropBase, palette.deep, 0.46)!
-      : Color.lerp(lightWeatherSurface, palette.deep, 0.035)!;
-  final scheme = original.copyWith(
-    // Keep light-mode accent text dark enough against pale weather surfaces.
-    primary: dark ? palette.primary : palette.deep,
-    onPrimary: dark ? const Color(0xFF101522) : Colors.white,
-    primaryContainer: Color.lerp(horizonSurface, palette.primary, dark ? 0.22 : 0.16)!,
-    onPrimaryContainer: dark ? Colors.white : palette.deep,
-    secondary: palette.secondary,
-    onSecondary: dark ? const Color(0xFF071522) : palette.deep,
-    secondaryContainer: Color.lerp(horizonSurface, palette.secondary, dark ? 0.20 : 0.14)!,
-    onSecondaryContainer: dark ? Colors.white : palette.deep,
-    tertiary: palette.tertiary,
-    onTertiary: dark ? const Color(0xFF171321) : palette.deep,
-    tertiaryContainer: Color.lerp(horizonSurface, palette.tertiary, dark ? 0.18 : 0.12)!,
-    onTertiaryContainer: dark ? Colors.white : palette.deep,
-    surface: backdropBase,
-    surfaceContainerLowest: Color.lerp(cardSurface, backdropBase, 0.12)!,
-    surfaceContainerLow: Color.lerp(cardSurface, backdropBase, 0.10)!,
-    surfaceContainer: cardSurface,
-    surfaceContainerHigh: Color.lerp(cardSurface, palette.deep, 0.018)!,
-    surfaceContainerHighest: Color.lerp(cardSurface, palette.deep, 0.045)!,
-    outlineVariant: dark
-        ? Color.lerp(original.outlineVariant, palette.secondary, 0.20)!
-        : Color.lerp(const Color(0xFFD8C8B1), palette.secondary, 0.19)!,
+  const lightBackground = Color(0xFFF5F6F7);
+  const darkBackground = Color(0xFF101214);
+  final background = dark ? darkBackground : lightBackground;
+  final card = dark ? const Color(0xFF191C1F) : Colors.white;
+  final soft = dark ? const Color(0xFF212529) : const Color(0xFFEEF0F2);
+  final ink = dark ? const Color(0xFFECEEF0) : const Color(0xFF191C1F);
+  final muted = dark ? const Color(0xFF9AA0A6) : const Color(0xFF686E75);
+  final line = dark ? const Color(0xFF2B3035) : const Color(0xFFE3E6E9);
+  final accent = dark ? palette.primary : palette.deep;
+  final onAccent = dark ? background : Colors.white;
+  final scheme = base.colorScheme.copyWith(
+    primary: accent,
+    onPrimary: onAccent,
+    primaryContainer: card,
+    onPrimaryContainer: ink,
+    secondary: accent,
+    onSecondary: onAccent,
+    secondaryContainer: soft,
+    onSecondaryContainer: ink,
+    tertiary: accent,
+    onTertiary: onAccent,
+    tertiaryContainer: card,
+    onTertiaryContainer: ink,
+    surface: background,
+    onSurface: ink,
+    onSurfaceVariant: muted,
+    surfaceContainerLowest: card,
+    surfaceContainerLow: soft,
+    surfaceContainer: card,
+    surfaceContainerHigh: card,
+    surfaceContainerHighest: soft,
+    outlineVariant: line,
   );
   return base.copyWith(
     colorScheme: scheme,
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,
-    scaffoldBackgroundColor: scheme.surface,
-    cardTheme: base.cardTheme.copyWith(
-      color: scheme.surfaceContainerHigh,
-      shadowColor: palette.deep.withValues(alpha: dark ? 0.48 : 0.10),
-    ),
+    scaffoldBackgroundColor: background,
     iconButtonTheme: IconButtonThemeData(
       variant: StyleVariant.material3Expressive,
-      style: IconButton.styleFrom(
-        foregroundColor: controlInk,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      ),
+      style: IconButton.styleFrom(foregroundColor: ink),
     ),
-    filledButtonTheme: FilledButtonThemeData(
-      variant: StyleVariant.material3Expressive,
-    ),
-    outlinedButtonTheme: OutlinedButtonThemeData(
-      variant: StyleVariant.material3Expressive,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: controlInk,
-        side: BorderSide(color: controlInk.withValues(alpha: 0.58)),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      ),
-    ),
-    textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        foregroundColor: controlInk,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ),
-    ),
-    progressIndicatorTheme: ProgressIndicatorThemeData(color: palette.primary),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: accent),
   );
 }
-
 
 class _WeatherBackdrop extends StatelessWidget {
   const _WeatherBackdrop({
@@ -313,98 +186,31 @@ class _WeatherBackdrop extends StatelessWidget {
   final ValueListenable<double> scrollProgress;
   final ValueListenable<double> refreshPull;
 
-  double _twilightStrength(DateTime? now, String? eventTime) {
-    if (now == null || eventTime == null) return 0;
-    final event = DateTime.tryParse(eventTime);
-    if (event == null) return 0;
-    return (1 - now.difference(event).inMinutes.abs() / 45)
-        .clamp(0.0, 1.0)
-        .toDouble();
-  }
-
   @override
   Widget build(BuildContext context) {
-    // Open-Meteo returns the current time and solar events in the selected
-    // city's local wall-clock time. Parse them consistently on this device.
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final rawAtmosphere =
-        _weatherPalette(weatherCode, isDay, dark: isDark).primary;
-    final twilight = math.max(
-      _twilightStrength(weatherTime, sunrise),
-      _twilightStrength(weatherTime, sunset),
-    ).toDouble();
-    final atmosphere = Color.lerp(
-      rawAtmosphere,
-      const Color(0xFFFFA45B),
-      twilight * 0.4,
-    )!;
-    final base = isDark ? const Color(0xFF080F1D) : const Color(0xFFDBE7DF);
-    final palette = _weatherPalette(weatherCode, isDay, dark: isDark);
-    // Keep the very top neutral so the expanded hero stays visually clean,
-    // then let the assigned condition palette become clearly visible across
-    // the forecast background instead of appearing only near the bottom.
-    final weatherHorizon = Color.lerp(
-      base,
-      atmosphere,
-      isDark ? 0.82 : 0.46,
-    )!;
-    final weatherDepth = Color.lerp(
-      weatherHorizon,
-      palette.deep,
-      isDark ? 0.32 : 0.12,
-    )!;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 1100),
-          curve: Curves.easeInOutCubic,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Theme.of(context).colorScheme.surface,
-                weatherHorizon,
-                weatherDepth,
-              ],
-              // Preserve the clean expanded hero while giving the forecast
-              // area a stronger, condition-specific atmosphere.
-              stops: const [0, 0.40, 1],
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: IgnorePointer(
-            child: RepaintBoundary(
-              child: AnimatedBuilder(
-                animation: Listenable.merge([scrollProgress, refreshPull]),
-                builder: (context, scene) {
-                  final rawProgress = scrollProgress.value;
-                  final refreshOffset = refreshPull.value;
-                  // During a hard pull-down, keep the weather artwork attached
-                  // to the floating temperature hero instead of leaving it
-                  // visually behind. Normal upward scrolling retains its
-                  // subtle parallax movement.
-                  final offsetY = refreshOffset +
-                      (rawProgress > 0 ? -rawProgress * 30 : 0.0);
-                  return Transform.translate(
-                    offset: Offset(0, offsetY),
-                    child: scene,
-                  );
-                },
-                child: _WeatherScene(
-                  weatherCode: weatherCode,
-                  isDay: isDay,
-                  windSpeed: windSpeed,
-                  windDirection: windDirection,
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surface,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: RepaintBoundary(
+                child: Opacity(
+                  opacity: 0.35,
+                  child: _WeatherScene(
+                    weatherCode: weatherCode,
+                    isDay: isDay,
+                    windSpeed: windSpeed,
+                    windDirection: windDirection,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        child,
-      ],
+          child,
+        ],
+      ),
     );
   }
 }
@@ -833,10 +639,7 @@ class _WeatherInitialLoading extends StatelessWidget {
 }
 
 class _EntranceMotion extends StatefulWidget {
-  const _EntranceMotion({
-    required this.child,
-    required this.delay,
-  });
+  const _EntranceMotion({required this.child, required this.delay});
 
   final Widget child;
   final Duration delay;
@@ -847,21 +650,19 @@ class _EntranceMotion extends StatefulWidget {
 
 class _EntranceMotionState extends State<_EntranceMotion>
     with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
-  late final AnimationController _controller;
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 280),
+  )..forward();
+  late final CurvedAnimation _fade =
+      CurvedAnimation(parent: _controller, curve: Curves.easeOut);
 
   @override
   bool get wantKeepAlive => true;
 
   @override
-  void initState() {
-    super.initState();
-    final total = widget.delay + const Duration(milliseconds: 460);
-    _controller = AnimationController(vsync: this, duration: total);
-    _controller.forward();
-  }
-
-  @override
   void dispose() {
+    _fade.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -870,24 +671,7 @@ class _EntranceMotionState extends State<_EntranceMotion>
   Widget build(BuildContext context) {
     super.build(context);
     if (MediaQuery.of(context).disableAnimations) return widget.child;
-
-    final delayMs = widget.delay.inMilliseconds;
-    final totalMs = delayMs + 460;
-    final start = totalMs == 0 ? 0.0 : delayMs / totalMs;
-    final motion = CurvedAnimation(
-      parent: _controller,
-      curve: Interval(start, 1, curve: Curves.easeOutCubic),
-    );
-    return FadeTransition(
-      opacity: motion,
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0, 0.065),
-          end: Offset.zero,
-        ).animate(motion),
-        child: RepaintBoundary(child: widget.child),
-      ),
-    );
+    return FadeTransition(opacity: _fade, child: widget.child);
   }
 }
 
@@ -1495,30 +1279,8 @@ class _MenuEntrance extends StatelessWidget {
   final double start;
 
   @override
-  Widget build(BuildContext context) {
-    final motion = CurvedAnimation(
-      parent: animation,
-      curve: Interval(
-        start.clamp(0.0, 0.82).toDouble(),
-        1.0,
-        curve: const Cubic(0.16, 1.0, 0.3, 1.0),
-      ),
-    );
-    return FadeTransition(
-      opacity: motion,
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0, 0.10),
-          end: Offset.zero,
-        ).animate(motion),
-        child: ScaleTransition(
-          alignment: Alignment.topCenter,
-          scale: Tween<double>(begin: 0.94, end: 1).animate(motion),
-          child: child,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      FadeTransition(opacity: animation, child: child);
 }
 
 class _SettingsGlassPanel extends StatelessWidget {
@@ -1909,8 +1671,8 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
                     painter: _SunArcPainter(
                       progress: progress,
                       trackColor: colors.outlineVariant.withValues(alpha: 0.72),
-                      sunColor: const Color(0xFFFFC45C),
-                      glowColor: const Color(0xFFFFC45C).withValues(alpha: 0.12),
+                      sunColor: const Color(0xFFCBA062),
+                      glowColor: const Color(0xFFCBA062).withValues(alpha: 0.12),
                     ),
                   ),
                 ),
@@ -2223,7 +1985,7 @@ class _RainTimelineCard extends StatelessWidget {
                   ),
                   duration: MediaQuery.of(context).disableAnimations
                       ? Duration.zero
-                      : Duration(milliseconds: 650 + (next.indexOf(item) * 45)),
+                      : const Duration(milliseconds: 300),
                   curve: Curves.easeOutCubic,
                   builder: (context, height, _) => Container(
                     height: height,
@@ -2345,7 +2107,7 @@ class _WeatherConditionsCard extends StatelessWidget {
             icon: Icons.umbrella_outlined,
             label: 'RAIN · NEXT HOUR',
             value: '$rain%',
-            tint: const Color(0xFF55A8FF),
+            tint: colors.primary,
           ),
         ]),
         const SizedBox(height: 22),
@@ -2433,7 +2195,7 @@ class _WeatherConditionsCard extends StatelessWidget {
                       icon: Icons.umbrella_outlined,
                       label: 'RAIN · NEXT HOUR',
                       value: '$rain%',
-                      tint: const Color(0xFF55A8FF),
+                      tint: colors.primary,
                     ),
                   ),
                 ],
@@ -2505,7 +2267,7 @@ class _WeatherAlertStrip extends StatelessWidget {
                             : 'No significant precipitation is expected soon.';
     final tint = isStorm || laterMax >= 60
         ? const Color(0xFFE6A34A)
-        : const Color(0xFF55A8FF);
+        : colors.primary;
 
     return Container(
       width: double.infinity,
@@ -2668,7 +2430,7 @@ class _ConditionMetric extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: Color.alphaBlend(
-              tint.withValues(alpha: 0.14),
+              tint.withValues(alpha: 0.05),
               colors.surfaceContainerHigh,
             ),
             borderRadius: BorderRadius.circular(22),
@@ -2718,12 +2480,12 @@ class _AirPollutionCard extends StatelessWidget {
 
   Color _color(BuildContext context, int? value) {
     if (value == null) return Theme.of(context).colorScheme.onSurfaceVariant;
-    if (value <= 50) return const Color(0xFF36A66A);
-    if (value <= 100) return const Color(0xFFE2B83F);
-    if (value <= 150) return const Color(0xFFE58A36);
-    if (value <= 200) return const Color(0xFFD9534F);
-    if (value <= 300) return const Color(0xFF8B63B6);
-    return const Color(0xFF795548);
+    if (value <= 50) return const Color(0xFF5B9A78);
+    if (value <= 100) return const Color(0xFFC2A659);
+    if (value <= 150) return const Color(0xFFC4854F);
+    if (value <= 200) return const Color(0xFFBA625E);
+    if (value <= 300) return const Color(0xFF85709E);
+    return const Color(0xFF7A625A);
   }
 
   String _category(int? value) {
@@ -2763,12 +2525,12 @@ class _AirPollutionCard extends StatelessWidget {
       ('O₃', 'ozone'),
     ];
     const scaleColors = [
-      Color(0xFF36A66A),
-      Color(0xFFE2B83F),
-      Color(0xFFE58A36),
-      Color(0xFFD9534F),
-      Color(0xFF8B63B6),
-      Color(0xFF795548),
+      Color(0xFF5B9A78),
+      Color(0xFFC2A659),
+      Color(0xFFC4854F),
+      Color(0xFFBA625E),
+      Color(0xFF85709E),
+      Color(0xFF7A625A),
     ];
     const scaleWidths = [1, 1, 1, 1, 2, 1];
 
@@ -2951,12 +2713,12 @@ class _AirPollutionDetails extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final value = airQuality?.values['us_aqi']?.round();
     const scaleColors = [
-      Color(0xFF36A66A),
-      Color(0xFFE2B83F),
-      Color(0xFFE58A36),
-      Color(0xFFD9534F),
-      Color(0xFF8B63B6),
-      Color(0xFF795548),
+      Color(0xFF5B9A78),
+      Color(0xFFC2A659),
+      Color(0xFFC4854F),
+      Color(0xFFBA625E),
+      Color(0xFF85709E),
+      Color(0xFF7A625A),
     ];
 
     const scaleWidths = [1, 1, 1, 1, 2, 1];    final marker = ((value ?? 0).clamp(0, 350) / 350).toDouble();
@@ -3221,102 +2983,21 @@ class _MoonPhasePainter extends CustomPainter {
       oldDelegate.lightColor != lightColor;
 }
 
-class _RollingTemperatureText extends StatefulWidget {
-  const _RollingTemperatureText({
-    required this.value,
-    required this.style,
-  });
+class _RollingTemperatureText extends StatelessWidget {
+  const _RollingTemperatureText({required this.value, required this.style});
 
   final String value;
   final TextStyle style;
 
   @override
-  State<_RollingTemperatureText> createState() => _RollingTemperatureTextState();
-}
-
-class _RollingTemperatureTextState extends State<_RollingTemperatureText> {
-  int _rollDirection = -1;
-
-  double? _numericValue(String value) {
-    final match = RegExp(r'-?\d+(?:[.,]\d+)?').firstMatch(value);
-    if (match == null) return null;
-    return double.tryParse(match.group(0)!.replaceAll(',', '.'));
-  }
-
-  @override
-  void didUpdateWidget(covariant _RollingTemperatureText oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    final oldValue = _numericValue(oldWidget.value);
-    final newValue = _numericValue(widget.value);
-    if (oldValue != null && newValue != null && oldValue != newValue) {
-      // Rising temperatures roll upward; falling temperatures roll downward.
-      _rollDirection = newValue > oldValue ? 1 : -1;
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final glyphs = widget.value.split('');
-    final style = widget.style;
-
-    return AnimatedSize(
-      duration: const Duration(milliseconds: 360),
-      curve: Curves.easeInOutCubicEmphasized,
-      alignment: Alignment.center,
-      child: ClipRect(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            for (var index = 0; index < glyphs.length; index++)
-              AnimatedSwitcher(
-                key: ValueKey('temperature-glyph-$index'),
-                duration: const Duration(milliseconds: 520),
-                reverseDuration: const Duration(milliseconds: 460),
-                switchInCurve: Curves.easeOutQuart,
-                switchOutCurve: Curves.easeInCubic,
-                layoutBuilder: (currentChild, previousChildren) => Stack(
-                  alignment: Alignment.center,
-                  clipBehavior: Clip.none,
-                  children: [
-                    ...previousChildren,
-                    if (currentChild != null) currentChild,
-                  ],
-                ),
-                transitionBuilder: (child, animation) => AnimatedBuilder(
-                  animation: animation,
-                  child: child,
-                  builder: (context, child) {
-                    final leaving = animation.status == AnimationStatus.reverse;
-                    final progress = Curves.easeOutQuart.transform(
-                      animation.value.clamp(0.0, 1.0),
-                    );
-                    final distance = (1 - progress) * 0.82;
-                    final verticalOffset = leaving
-                        ? -_rollDirection * distance
-                        : _rollDirection * distance;
-                    return Opacity(
-                      opacity: animation.value.clamp(0.0, 1.0),
-                      child: FractionalTranslation(
-                        translation: Offset(0, verticalOffset),
-                        child: child,
-                      ),
-                    );
-                  },
-                ),
-                child: Text(
-                  glyphs[index],
-                  key: ValueKey(glyphs[index]),
-                  maxLines: 1,
-                  softWrap: false,
-                  textAlign: TextAlign.center,
-                  style: style,
-                ),
-              ),
-          ],
-        ),
-      ),
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      transitionBuilder: (child, animation) =>
+          FadeTransition(opacity: animation, child: child),
+      child: Text(value, key: ValueKey(value), maxLines: 1, style: style),
     );
   }
 }
@@ -3397,7 +3078,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                     boxShadow: [
                       BoxShadow(
                         color: colors.primary.withValues(
-                          alpha: (dark ? 0.28 : 0.20) * glass,
+                          alpha: (dark ? 0.0 : 0.0) * glass,
                         ),
                         blurRadius: 20 * glass,
                         offset: Offset(0, 6 * glass),
@@ -3410,8 +3091,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                     child: BackdropFilter(
                       enabled: glass > 0,
                       filter: ui.ImageFilter.blur(
-                        sigmaX: 24 * glass,
-                        sigmaY: 24 * glass,
+                        sigmaX: 12 * glass,
+                        sigmaY: 12 * glass,
                         tileMode: TileMode.clamp,
                       ),
                       child: DecoratedBox(
@@ -3428,7 +3109,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                 colors.tertiaryContainer,
                                 0.6,
                               )!
-                                  .withValues(alpha: 0.24 * glass),
+                                  .withValues(alpha: 0.12 * glass),
                             ],
                           ),
                           border: Border.all(
@@ -4128,23 +3809,7 @@ class _WeatherScenePainter extends CustomPainter {
       oldDelegate.rainShader != rainShader;
 }
 
-String _skeuomorphicWeatherSlug(int code, {required bool isDay}) {
-  // Keep the mapping aligned with the Icons8 Skeuomorphism weather family.
-  // WMO codes stay distinct so rain, snow, fog and storms never share a glyph.
-  return switch (code) {
-    0 || 1 => isDay ? 'sun' : 'night',
-    2 => isDay ? 'partly-cloudy-day' : 'partly-cloudy-night',
-    3 => 'cloud',
-    45 || 48 => 'fog',
-    51 || 53 || 55 || 56 || 57 => 'drizzle',
-    61 => 'rain',
-    63 || 66 || 80 || 81 => 'rain',
-    65 || 67 || 82 => 'heavy-rain',
-    71 || 73 || 75 || 77 || 85 || 86 => 'snow',
-    95 || 96 || 99 => 'stormy-weather',
-    _ => 'cloud',
-  };
-}
+
 
 class PulsarWeatherIcon extends StatelessWidget {
   const PulsarWeatherIcon({
@@ -4161,62 +3826,11 @@ class PulsarWeatherIcon extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) {
-    final slug = _skeuomorphicWeatherSlug(weatherCode, isDay: isDay);
-    const pixels = 100;
-    final url = 'https://img.icons8.com/skeuomorphism/$pixels/$slug.png';
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 280),
-      reverseDuration: const Duration(milliseconds: 200),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
-      transitionBuilder: (child, animation) => FadeTransition(
-        opacity: animation,
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 0.94, end: 1).animate(animation),
-          child: child,
-        ),
-      ),
-      child: Image.network(
-      url,
-      key: ValueKey('$slug-$isDay'),
-      width: size,
-      height: size,
-      fit: BoxFit.contain,
-      filterQuality: FilterQuality.medium,
-      cacheWidth: pixels,
-      cacheHeight: pixels,
-      gaplessPlayback: true,
-      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-        if (wasSynchronouslyLoaded) return child;
-        return AnimatedOpacity(
-          opacity: frame == null ? 0 : 1,
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          child: child,
-        );
-      },
-      loadingBuilder: (context, child, progress) => progress == null
-          ? child
-          : SizedBox(
-              width: size,
-              height: size,
-              child: Center(
-                child: Icon(
-                  _fallbackWeatherIcon(weatherCode, isDay: isDay),
-                  size: size * 0.82,
-                  color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-      errorBuilder: (context, error, stackTrace) => Icon(
+  Widget build(BuildContext context) => Icon(
         _fallbackWeatherIcon(weatherCode, isDay: isDay),
         size: size,
         color: color ?? Theme.of(context).colorScheme.onSurface,
-      ),
-      ),
-    );
-  }
+      );
 }
 
 IconData _fallbackWeatherIcon(int code, {required bool isDay}) {
@@ -4349,7 +3963,7 @@ Future<void> _showForecastPopup(
             end: Alignment.bottomCenter,
             colors: [
               Color.alphaBlend(
-                colors.primary.withValues(alpha: 0.12),
+                colors.primary.withValues(alpha: 0.0),
                 colors.surfaceContainerHigh,
               ),
               colors.surfaceContainerHigh,
@@ -4776,7 +4390,7 @@ class _HourlyTemperatureCurvePainter extends CustomPainter {
     }
 
     final glowPaint = Paint()
-      ..color = color.withValues(alpha: 0.16)
+      ..color = color.withValues(alpha: 0.0)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 8
       ..strokeCap = StrokeCap.round
@@ -5430,48 +5044,23 @@ class _WeatherCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final tappable = enablePopup || onTap != null;
 
-    Widget card(BuildContext sourceContext) => ClipRRect(
-          borderRadius: BorderRadius.circular(28),
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-            child: Material(
-          color: colors.surface.withValues(alpha: 0.045),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-            side: BorderSide(
-              color: colors.outlineVariant.withValues(alpha: 0.42),
-              width: 0.8,
-            ),
-          ),
+    Widget card(BuildContext sourceContext) => Material(
+          color: colors.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(24),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: onTap == null && !enablePopup
+            onTap: !tappable
                 ? null
                 : () {
                     if (onTap != null) {
                       onTap!(sourceContext);
                     } else {
                       _showForecastPopup(
-        sourceContext,
-        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: GoogleFonts.getFont(
-                                'Manrope',
-                                color: colors.onSurface,
-                                fontSize: 13,
-                                letterSpacing: 0.65,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                            const SizedBox(height: 18),
-                            child,
-                          ],
-                        ),
-                        heroTag: heroTag ?? 'forecast-card-$title',
+                        sourceContext,
+                        child,
+                        heroTag: heroTag ?? title,
                       );
                     }
                   },
@@ -5480,37 +5069,22 @@ class _WeatherCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _sentence(title),
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w400),
-                        ),
-                      ),
-                      if (enablePopup || onTap != null)
-                        Icon(
-                          Icons.north_east_rounded,
-                          size: 14,
-                          color: colors.onSurfaceVariant.withValues(alpha: 0.55),
-                        ),
-                    ],
+                  Text(
+                    _sentence(title),
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleSmall
+                        ?.copyWith(color: colors.onSurfaceVariant),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   child,
                 ],
               ),
             ),
           ),
-            ),
-          ),
         );
 
-    if (!enablePopup && onTap == null) return card(context);
-    return _OpenSource(builder: card);
+    return tappable ? _OpenSource(builder: card) : card(context);
   }
 }
 
