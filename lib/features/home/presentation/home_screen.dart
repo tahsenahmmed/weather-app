@@ -1129,12 +1129,6 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                     fontSize: 14,
                                     fontWeight: FontWeight.w400,
                                     letterSpacing: -0.2,
-                                  ).copyWith(
-                                    fontVariations: const [
-                                      // Libre Baskerville is a single-weight display face; the
-                                      // remaining axes belonged to Google Sans Flex.
-                                      FontVariation('wght', 540),
-                                    ],
                                   ),
                                 ),
                               ),
@@ -1173,12 +1167,6 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                                   fontSize: 14,
                                   fontWeight: FontWeight.w400,
                                   letterSpacing: -0.2,
-                                ).copyWith(
-                                  fontVariations: const [
-                                      // Libre Baskerville is a single-weight display face; the
-                                      // remaining axes belonged to Google Sans Flex.
-                                      FontVariation('wght', 540),
-                                    ],
                                 ),
                               ),
                             ),
