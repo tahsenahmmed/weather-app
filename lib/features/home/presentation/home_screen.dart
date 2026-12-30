@@ -233,6 +233,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _refreshing = false;
   bool _keepStale = false;
   bool _armed = false;
+  DateTime? _leftAt;
+  late final AppLifecycleListener _lifecycle;
 
   void _handleScroll() {
     if (!_scrollController.hasClients) return;
@@ -275,6 +277,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     _scrollController.addListener(_handleScroll);
+    // Refresh when the user returns after 15 minutes or more.
+    _lifecycle = AppLifecycleListener(
+      onHide: () => _leftAt = DateTime.now(),
+      onShow: () {
+        final left = _leftAt;
+        if (left != null &&
+            DateTime.now().difference(left) >= const Duration(minutes: 15)) {
+          _refresh();
+        }
+      },
+    );
   }
 
   @override
@@ -283,6 +296,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _scrollController.dispose();
     _refreshPull.dispose();
     _heroCollapse.dispose();
+    _lifecycle.dispose();
     super.dispose();
   }
 
