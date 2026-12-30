@@ -73,30 +73,8 @@ Future<void> main() async {
       ? await _detectStartupLocation()
       : null;
   final initialLocation = detectedLocation ?? savedLocation;
-  // Preload the full display/body family before the first frame to prevent
-  // fallback-font flashes when weather data and animated surfaces appear.
-  for (final weight in const [
-    FontWeight.w300,
-    FontWeight.w400,
-    FontWeight.w500,
-    FontWeight.w600,
-    FontWeight.w700,
-    FontWeight.w800,
-  ]) {
-    GoogleFonts.getFont('Plus Jakarta Sans', fontWeight: weight);
-  }
-  // Keep Nunito available for existing hand-tuned hero labels during migration.
-  for (final weight in const [
-    FontWeight.w300,
-    FontWeight.w400,
-    FontWeight.w500,
-    FontWeight.w600,
-    FontWeight.w700,
-    FontWeight.w800,
-    FontWeight.w900,
-  ]) {
-    GoogleFonts.getFont('Nunito', fontWeight: weight);
-  }
+  // Preload the hero display face before the first frame to avoid a font swap.
+  GoogleFonts.getFont('Rubik Bubbles');
   await Future.wait([
     GoogleFonts.pendingFonts(),
     preloadWeatherShader(),
