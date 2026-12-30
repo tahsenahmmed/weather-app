@@ -1,8 +1,8 @@
+import 'dart:ui' as ui;
+
 import '../../../core/feedback/app_haptics.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'dart:ui' as ui;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../weather/data/weather_models.dart';
