@@ -317,6 +317,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     _scrollController.addListener(_handleScroll);
+    if (ref.read(startupGpsPendingProvider)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _refresh();
+      });
+    }
     // Refresh when the user returns after 15 minutes or more.
     _lifecycle = AppLifecycleListener(
       onHide: () => _leftAt = DateTime.now(),
@@ -2463,22 +2468,37 @@ class _RollingTemperatureText extends StatefulWidget {
 }
 
 class _RollingTemperatureTextState extends State<_RollingTemperatureText> {
+  bool _rising = true;
+
   @override
   void didUpdateWidget(covariant _RollingTemperatureText oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.hapticValue != widget.hapticValue) {
+      _rising = widget.hapticValue > oldWidget.hapticValue;
       AppHaptics.selection();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final still = MediaQuery.of(context).disableAnimations;
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
-      switchInCurve: Curves.easeOut,
-      switchOutCurve: Curves.easeIn,
-      transitionBuilder: (child, animation) =>
-          FadeTransition(opacity: animation, child: child),
+      duration: still ? Duration.zero : const Duration(milliseconds: 320),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) {
+        // Warmer rolls upward, cooler rolls downward.
+        final incoming = child.key == ValueKey(widget.value);
+        final dy = (_rising == incoming) ? 0.22 : -0.22;
+        return FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween<Offset>(begin: Offset(0, dy), end: Offset.zero)
+                .animate(animation),
+            child: child,
+          ),
+        );
+      },
       child: Text(
         widget.value,
         key: ValueKey(widget.value),
