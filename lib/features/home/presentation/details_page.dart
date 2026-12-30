@@ -1,6 +1,8 @@
 import '../../../core/feedback/app_haptics.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'dart:ui' as ui;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../weather/data/weather_models.dart';
@@ -27,21 +29,31 @@ class DetailsButton extends StatelessWidget {
     return ExpandSource(
       radius: 26,
       child: Builder(
-        builder: (inner) => Material(
-          color: colors.surfaceContainerHigh,
-          shape: StadiumBorder(side: BorderSide(color: colors.outlineVariant)),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => _open(inner),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('All details', style: TextStyle(color: colors.onSurface, fontSize: 14)),
-                  const SizedBox(width: 8),
-                  Icon(Icons.arrow_forward_rounded, size: 18, color: colors.primary),
-                ],
+        builder: (inner) => ClipRRect(
+          borderRadius: BorderRadius.circular(26),
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+            child: Material(
+              color: colors.surface.withValues(
+                alpha: Theme.of(context).brightness == Brightness.dark ? 0.34 : 0.42,
+              ),
+              shape: StadiumBorder(
+                side: BorderSide(color: colors.onSurface.withValues(alpha: 0.12)),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => _open(inner),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('All details', style: TextStyle(color: colors.onSurface, fontSize: 14, fontWeight: FontWeight.w500)),
+                      const SizedBox(width: 8),
+                      Icon(Icons.arrow_forward_rounded, size: 18, color: colors.onSurface),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
