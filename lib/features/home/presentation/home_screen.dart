@@ -1651,10 +1651,8 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
 
 class _DayNightCycleCard extends StatefulWidget {
   const _DayNightCycleCard({required this.current, required this.day});
-
   final CurrentWeather current;
   final DayForecast? day;
-
   @override
   State<_DayNightCycleCard> createState() => _DayNightCycleCardState();
 }
@@ -1662,17 +1660,17 @@ class _DayNightCycleCard extends StatefulWidget {
 class _DayNightCycleCardState extends State<_DayNightCycleCard> {
   late final PageController _pageController;
   int _page = 0;
-
   @override
-  void initState() {
-    super.initState();
-    _pageController = PageController();
-  }
-
+  void initState() { super.initState(); _pageController = PageController(); }
   @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
+  void dispose() { _pageController.dispose(); super.dispose(); }
+
+  void _selectPage(int page) {
+    if (page == _page) return;
+    AppHaptics.selection();
+    _pageController.animateToPage(page,
+      duration: const Duration(milliseconds: 360),
+      curve: Curves.easeInOutCubicEmphasized);
   }
 
   @override
@@ -1682,177 +1680,208 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
     final referenceNewMoon = DateTime.utc(2000, 1, 6, 18, 14);
     const synodicMonthDays = 29.530588853;
     final age = ((time.toUtc().difference(referenceNewMoon).inMilliseconds /
-                    Duration.millisecondsPerDay) %
-                synodicMonthDays +
-            synodicMonthDays) %
-        synodicMonthDays;
+      Duration.millisecondsPerDay) % synodicMonthDays + synodicMonthDays) % synodicMonthDays;
     final cycle = age / synodicMonthDays;
     final illumination = (1 - math.cos(2 * math.pi * cycle)) / 2;
     final waxing = age < synodicMonthDays / 2;
-    final phase = age < 1.85
-        ? 'New moon'
-        : age < 5.54
-            ? 'Waxing crescent'
-            : age < 9.23
-                ? 'First quarter'
-                : age < 12.92
-                    ? 'Waxing gibbous'
-                    : age < 16.61
-                        ? 'Full moon'
-                        : age < 20.30
-                            ? 'Waning gibbous'
-                            : age < 23.99
-                                ? 'Last quarter'
-                                : age < 27.68
-                                    ? 'Waning crescent'
-                                    : 'New moon';
+    final phase = age < 1.85 ? 'New moon' : age < 5.54 ? 'Waxing crescent'
+      : age < 9.23 ? 'First quarter' : age < 12.92 ? 'Waxing gibbous'
+      : age < 16.61 ? 'Full moon' : age < 20.30 ? 'Waning gibbous'
+      : age < 23.99 ? 'Last quarter' : age < 27.68 ? 'Waning crescent' : 'New moon';
     final sunrise = widget.day?.sunrise == null ? null : DateTime.tryParse(widget.day!.sunrise!);
     final sunset = widget.day?.sunset == null ? null : DateTime.tryParse(widget.day!.sunset!);
     final valid = sunrise != null && sunset != null && sunset.isAfter(sunrise);
-    final progress = valid
-        ? (time.difference(sunrise).inSeconds / sunset.difference(sunrise).inSeconds)
-            .clamp(0.0, 1.0).toDouble()
-        : 0.5;
+    final progress = valid ? (time.difference(sunrise).inSeconds /
+      sunset.difference(sunrise).inSeconds).clamp(0.0, 1.0).toDouble() : 0.5;
     final uv = widget.current.values['uv_index'];
-    final uvLabel = uv == null
-        ? 'Unavailable'
-        : uv < 3
-            ? 'Low'
-            : uv < 6
-                ? 'Moderate'
-                : uv < 8
-                    ? 'High'
-                    : uv < 11
-                        ? 'Very high'
-                        : 'Extreme';
+    final uvLabel = uv == null ? 'Unavailable' : uv < 3 ? 'Low' : uv < 6 ? 'Moderate'
+      : uv < 8 ? 'High' : uv < 11 ? 'Very high' : 'Extreme';
+    final tag = 'sun-moon-\${time.year}-\${time.month}-\${time.day}';
 
-    return _WeatherCard(
-      enablePopup: false,
-      title: _page == 1 ? 'MOON PHASE' : 'SUN POSITION',
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            // Reserve enough vertical room for the sun arc and its labels;
-            // the old 116px viewport clipped the marker near the top/bottom.
-            height: 140,
-            child: PageView(
-              controller: _pageController,
-          physics: const PageScrollPhysics(),
-          onPageChanged: (page) {
-            if (page != _page) AppHaptics.selection();
-            setState(() => _page = page);
-          },
-          children: [
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox(
-                  height: 96,
-                  width: double.infinity,
-                  child: CustomPaint(
-                    painter: _SunArcPainter(
-                      progress: progress,
-                      trackColor: colors.outlineVariant.withValues(alpha: 0.72),
-                      sunColor: const Color(0xFFCBA062),
-                      glowColor: const Color(0xFFCBA062).withValues(alpha: 0.12),
-                    ),
-                  ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(sunrise == null ? 'Sunrise —' : DateFormat('h:mm a').format(sunrise),
-                        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10),
-                    ),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
+    return _OpenSource(
+      builder: (tapContext) => Hero(
+        tag: tag,
+        createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
+        child: _ForecastTapFeedback(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () => _showForecastPopup(tapContext,
+            _SunMoonDetailsSheet(current: widget.current, day: widget.day,
+              isMoon: _page == 1, phase: phase, age: age,
+              illumination: illumination, waxing: waxing, uvLabel: uvLabel),
+            heroTag: tag),
+          child: _WeatherCard(
+            enablePopup: false,
+            title: _page == 1 ? 'MOON PHASE' : 'SUN POSITION',
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Row(children: [
+                _SunMoonTab(label: 'Sun', icon: Icons.wb_sunny_rounded,
+                  selected: _page == 0, onTap: () => _selectPage(0)),
+                const SizedBox(width: 8),
+                _SunMoonTab(label: 'Moon', icon: Icons.nightlight_round,
+                  selected: _page == 1, onTap: () => _selectPage(1)),
+                const Spacer(),
+                Text('TAP FOR DETAILS', style: TextStyle(
+                  color: colors.onSurfaceVariant, fontSize: 8, letterSpacing: 0.8)),
+              ]),
+              const SizedBox(height: 10),
+              SizedBox(height: 140, child: PageView(
+                controller: _pageController,
+                onPageChanged: (page) {
+                  if (page != _page) AppHaptics.selection();
+                  setState(() => _page = page);
+                },
+                children: [
+                  Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    SizedBox(height: 96, width: double.infinity,
+                      child: CustomPaint(painter: _SunArcPainter(
+                        progress: progress,
+                        trackColor: colors.outlineVariant.withValues(alpha: 0.72),
+                        sunColor: const Color(0xFFCBA062),
+                        glowColor: const Color(0xFFCBA062).withValues(alpha: 0.12)))),
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      Text(sunrise == null ? 'Sunrise —' : DateFormat('h:mm a').format(sunrise),
+                        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10)),
+                      Column(mainAxisSize: MainAxisSize.min, children: [
                         Text(uv?.toStringAsFixed(1) ?? '—',
-                            style: TextStyle(color: colors.onSurface, fontSize: 13, fontWeight: FontWeight.w400),
-                        ),
-                        Text('UV $uvLabel',
-                            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w400),
-                        ),
-                      ],
-                    ),
-                    Text(sunset == null ? 'Sunset —' : DateFormat('h:mm a').format(sunset),
-                        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox(
-                  width: 82,
-                  height: 82,
-                  child: CustomPaint(
-                    painter: _MoonPhasePainter(
-                      illumination: illumination,
-                      waxing: waxing,
-                      shadowColor: colors.surfaceContainerHighest,
-                      lightColor: const Color(0xFFF4E9C9),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 18),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                         phase,
-                         style: TextStyle(color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w400),
-                       ),
-                      const SizedBox(height: 5),
-                      Text('${(illumination * 100).round()}% illuminated',
-                          style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
-                       ),
-                    ],
-                  ),
-                ),
-                Icon(Icons.chevron_left_rounded, color: colors.onSurfaceVariant, size: 22),
-              ],
-            ),
-          ],
-            ),
+                          style: TextStyle(color: colors.onSurface, fontSize: 13)),
+                        Text('UV $uvLabel', style: TextStyle(
+                          color: colors.onSurfaceVariant, fontSize: 9))]),
+                      Text(sunset == null ? 'Sunset —' : DateFormat('h:mm a').format(sunset),
+                        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10)),
+                    ]),
+                  ]),
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    SizedBox(width: 82, height: 82, child: CustomPaint(
+                      painter: _MoonPhasePainter(illumination: illumination, waxing: waxing,
+                        shadowColor: colors.surfaceContainerHighest,
+                        lightColor: const Color(0xFFF4E9C9)))),
+                    const SizedBox(width: 18),
+                    Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(phase, style: TextStyle(color: colors.onSurface, fontSize: 17)),
+                        const SizedBox(height: 5),
+                        Text('\${(illumination * 100).round()}% illuminated',
+                          style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
+                        Text('\${waxing ? 'Waxing' : 'Waning'} · Day \${age.floor() + 1}',
+                          style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10)),
+                      ])),
+                    Icon(Icons.chevron_left_rounded, color: colors.onSurfaceVariant, size: 22),
+                  ]),
+                ],
+              )),
+              const SizedBox(height: 5),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                for (var page = 0; page < 2; page++)
+                  Padding(padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: InkWell(onTap: () => _selectPage(page),
+                      borderRadius: BorderRadius.circular(8),
+                      child: AnimatedContainer(duration: const Duration(milliseconds: 180),
+                        width: _page == page ? 14 : 5, height: 5,
+                        decoration: BoxDecoration(color: _page == page ? colors.primary
+                          : colors.onSurfaceVariant.withValues(alpha: 0.42),
+                          borderRadius: BorderRadius.circular(8))))),
+              ]),
+            ]),
           ),
-          const SizedBox(height: 5),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var page = 0; page < 2; page++)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: () => _pageController.animateToPage(
-                      page,
-                      duration: const Duration(milliseconds: 260),
-                      curve: Curves.easeOutCubic,
-                    ),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      width: _page == page ? 14 : 5,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: _page == page
-                            ? colors.primary
-                            : colors.onSurfaceVariant.withValues(alpha: 0.42),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
+  }
+}
+
+class _SunMoonTab extends StatelessWidget {
+  const _SunMoonTab({required this.label, required this.icon, required this.selected, required this.onTap});
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(color: selected ? colors.secondaryContainer : Colors.transparent,
+      borderRadius: BorderRadius.circular(30),
+      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(30),
+        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 14, color: selected ? colors.primary : colors.onSurfaceVariant),
+            const SizedBox(width: 5),
+            Text(label, style: TextStyle(color: selected ? colors.onSurface : colors.onSurfaceVariant,
+              fontSize: 11, fontWeight: selected ? FontWeight.w600 : FontWeight.w400)),
+          ]))));
+  }
+}
+
+class _SunMoonDetailsSheet extends StatelessWidget {
+  const _SunMoonDetailsSheet({required this.current, required this.day, required this.isMoon,
+    required this.phase, required this.age, required this.illumination,
+    required this.waxing, required this.uvLabel});
+  final CurrentWeather current;
+  final DayForecast? day;
+  final bool isMoon;
+  final String phase;
+  final double age;
+  final double illumination;
+  final bool waxing;
+  final String uvLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    DateTime? parse(String? value) => value == null ? null : DateTime.tryParse(value);
+    final sunrise = parse(day?.sunrise);
+    final sunset = parse(day?.sunset);
+    final daylight = sunrise != null && sunset != null && sunset.isAfter(sunrise)
+      ? sunset.difference(sunrise) : null;
+    final noon = daylight == null ? null : sunrise!.add(daylight ~/ 2);
+    final metrics = isMoon
+      ? <(String, String, IconData)>[
+          ('Illumination', '\${(illumination * 100).round()}%', Icons.brightness_5_rounded),
+          ('Lunar age', '\${age.toStringAsFixed(1)} days', Icons.timelapse_rounded),
+          ('Cycle progress', '\${(age / 29.530588853 * 100).round()}%', Icons.autorenew_rounded),
+          ('Direction', waxing ? 'Waxing' : 'Waning', Icons.trending_up_rounded),
+        ]
+      : <(String, String, IconData)>[
+          ('UV right now', current.values['uv_index']?.toStringAsFixed(1) ?? '—', Icons.wb_sunny_rounded),
+          ('UV category', uvLabel, Icons.shield_moon_rounded),
+          ('Peak UV', day?.values['uv_index_max']?.toStringAsFixed(1) ?? '—', Icons.wb_twilight_rounded),
+          ('Daylight', daylight == null ? '—' : '\${daylight.inHours}h \${daylight.inMinutes.remainder(60)}m', Icons.schedule_rounded),
+        ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _ForecastDetailHeading(eyebrow: isMoon ? 'LUNAR DETAILS' : 'SOLAR DETAILS',
+        title: isMoon ? phase : 'The sun today',
+        subtitle: isMoon ? '\${waxing ? 'Waxing' : 'Waning'} · \${(illumination * 100).round()}% illuminated'
+          : 'Sunrise, sunset, daylight and ultraviolet levels'),
+      const SizedBox(height: 20),
+      _ForecastHeroPanel(child: Column(children: [
+        if (isMoon)
+          SizedBox(height: 150, child: Center(child: CustomPaint(size: const Size(132, 132),
+            painter: _MoonPhasePainter(illumination: illumination, waxing: waxing,
+              shadowColor: colors.surfaceContainerHighest, lightColor: const Color(0xFFF4E9C9)))))
+        else
+          SizedBox(height: 150, child: CustomPaint(painter: _SunArcPainter(
+            progress: daylight == null ? 0.5 : (current.time.difference(sunrise!).inSeconds /
+              daylight.inSeconds).clamp(0.0, 1.0).toDouble(),
+            trackColor: colors.outlineVariant.withValues(alpha: 0.72),
+            sunColor: const Color(0xFFCBA062), glowColor: const Color(0xFFCBA062).withValues(alpha: 0.14)))),
+        if (!isMoon) ...[
+          Row(children: [
+            Expanded(child: _SunTimeTile(label: 'Sunrise', time: sunrise ?? current.time, icon: Icons.wb_twilight_rounded)),
+            Expanded(child: _SunTimeTile(label: 'Sunset', time: sunset ?? current.time, icon: Icons.nights_stay_outlined)),
+          ]),
+          if (noon != null) ...[const SizedBox(height: 14),
+            _SunTimeTile(label: 'Solar noon', time: noon, icon: Icons.wb_sunny_rounded)],
+        ],
+      ])),
+      const SizedBox(height: 22),
+      _ForecastSectionLabel(label: isMoon ? 'MOON AT A GLANCE' : 'SUN AT A GLANCE'),
+      const SizedBox(height: 11),
+      _ForecastMetricGrid(metrics: metrics),
+      if (isMoon) ...[
+        const SizedBox(height: 20),
+        Text('Lunar phase is estimated from the current date and the average 29.53-day synodic cycle.',
+          style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12, height: 1.5)),
+      ],
+    ]);
   }
 }
 
