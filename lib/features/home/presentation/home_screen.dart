@@ -1721,7 +1721,10 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
             child: PageView(
               controller: _pageController,
           physics: const PageScrollPhysics(),
-          onPageChanged: (page) => setState(() => _page = page),
+          onPageChanged: (page) {
+            if (page != _page) AppHaptics.selection();
+            setState(() => _page = page);
+          },
           children: [
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -3178,7 +3181,10 @@ class _ForecastTapFeedbackState extends State<_ForecastTapFeedback> {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           borderRadius: widget.borderRadius,
-          onTap: widget.onTap,
+          onTap: () {
+            AppHaptics.selection();
+            widget.onTap();
+          },
           onTapDown: (_) => _setPressed(true),
           onTapUp: (_) => _setPressed(false),
           onTapCancel: () => _setPressed(false),
