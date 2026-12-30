@@ -4228,6 +4228,54 @@ IconData _fallbackWeatherIcon(int code, {required bool isDay}) {
   return Icons.cloud_outlined;
 }
 
+class _ForecastTapFeedback extends StatefulWidget {
+  const _ForecastTapFeedback({
+    required this.onTap,
+    required this.child,
+    required this.borderRadius,
+  });
+
+  final VoidCallback onTap;
+  final Widget child;
+  final BorderRadius borderRadius;
+
+  @override
+  State<_ForecastTapFeedback> createState() => _ForecastTapFeedbackState();
+}
+
+class _ForecastTapFeedbackState extends State<_ForecastTapFeedback> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed != value) setState(() => _pressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    return AnimatedScale(
+      scale: _pressed && !reduceMotion ? 0.975 : 1,
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 150),
+      curve: Curves.easeOutCubic,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: widget.borderRadius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: widget.borderRadius,
+          onTap: widget.onTap,
+          onTapDown: (_) => _setPressed(true),
+          onTapUp: (_) => _setPressed(false),
+          onTapCancel: () => _setPressed(false),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
 class _OpenSource extends StatelessWidget {
   const _OpenSource({required this.builder});
 
@@ -4586,7 +4634,7 @@ class _HourlyCard extends StatelessWidget {
         child: _OpenSource(
           builder: (tapContext) => Material(
           color: Colors.transparent,
-          child: InkWell(
+          child: _ForecastTapFeedback(
             borderRadius: BorderRadius.circular(15),
             onTap: () => _showForecastPopup(
               tapContext,
@@ -4893,7 +4941,7 @@ class _DailyCard extends StatelessWidget {
                 builder: (tapContext) => Material(
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(12),
-                child: InkWell(
+                child: _ForecastTapFeedback(
                   borderRadius: BorderRadius.circular(12),
                   onTap: () => _showForecastPopup(
                     tapContext,
