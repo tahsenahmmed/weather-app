@@ -25,6 +25,7 @@ import '../../weather/application/weather_providers.dart';
 import '../../weather/data/weather_models.dart';
 import '../../radar/presentation/radar_screen.dart';
 import 'expressive.dart';
+import 'ios_expand.dart';
 
 
 
@@ -4287,9 +4288,11 @@ class _OpenSource extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExpressivePressable(
-        child: Material(
-          type: MaterialType.transparency,
-          child: Builder(builder: builder),
+        child: ExpandSource(
+          child: Material(
+            type: MaterialType.transparency,
+            child: Builder(builder: builder),
+          ),
         ),
       );
 }
@@ -4299,8 +4302,10 @@ Future<void> _showForecastPopup(
   Widget content, {
   required Object heroTag,
 }) async {
+  final source = context.findAncestorStateOfType<ExpandSourceState>();
+  if (source == null) return;
+
   final navigator = Navigator.of(context, rootNavigator: true);
-  final reduceMotion = MediaQuery.of(context).disableAnimations;
   final baseTheme = Theme.of(context);
   final text = baseTheme.textTheme
       .apply(fontFamily: GoogleFonts.getFont('Plus Jakarta Sans').fontFamily);
@@ -4328,6 +4333,13 @@ Future<void> _showForecastPopup(
     ),
   );
   final colors = detailTheme.colorScheme;
+  var closing = false;
+
+  void close() {
+    if (closing) return;
+    closing = true;
+    navigator.maybePop();
+  }
 
   final page = Theme(
     data: detailTheme,
@@ -4358,7 +4370,7 @@ Future<void> _showForecastPopup(
                   padding: const EdgeInsets.only(top: 8, right: 18),
                   child: IconButton.filledTonal(
                     tooltip: 'Close forecast details',
-                    onPressed: navigator.pop,
+                    onPressed: close,
                     icon: Icon(
                       Icons.close_rounded,
                       color: colors.onSurfaceVariant,
@@ -4367,10 +4379,23 @@ Future<void> _showForecastPopup(
                 ),
               ),
               Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),
-                  child: content,
+                child: NotificationListener<ScrollUpdateNotification>(
+                  onNotification: (notification) {
+                    if (notification.depth == 0 &&
+                        notification.dragDetails != null &&
+                        notification.metrics.pixels < -80) {
+                      HapticFeedback.lightImpact();
+                      close();
+                    }
+                    return false;
+                  },
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
+                    ),
+                    padding: const EdgeInsets.fromLTRB(22, 8, 22, 32),
+                    child: content,
+                  ),
                 ),
               ),
             ],
@@ -4380,44 +4405,7 @@ Future<void> _showForecastPopup(
     ),
   );
 
-  const motionCurve = Cubic(0.25, 0.46, 0.45, 0.94);
-  const reverseCurve = Cubic(0.55, 0.0, 0.75, 0.54);
-  final route = PageRouteBuilder<void>(
-    settings: const RouteSettings(name: '/forecast-details'),
-    allowSnapshotting: false,
-    opaque: true,
-    transitionDuration: reduceMotion
-        ? Duration.zero
-        : const Duration(milliseconds: 350),
-    reverseTransitionDuration: reduceMotion
-        ? Duration.zero
-        : const Duration(milliseconds: 350),
-    pageBuilder: (_, __, ___) => Hero(
-      tag: heroTag,
-      createRectTween: (begin, end) => MaterialRectArcTween(
-        begin: begin,
-        end: end,
-      ),
-      child: page,
-    ),
-    transitionsBuilder: (routeContext, animation, secondaryAnimation, child) {
-      if (reduceMotion) return child;
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: motionCurve,
-        reverseCurve: reverseCurve,
-      );
-      // Keep the forecast route stationary. The Weather Conditions card
-      // opens without a directional page movement, so hourly and daily
-      // forecast details use the same restrained fade transition.
-      return FadeTransition(
-        opacity: curved,
-        child: child,
-      );
-    },
-  );
-
-  await navigator.push<void>(route);
+  await source.open(page);
 }
 
 class _HourlyWeatherIcon extends StatelessWidget {
@@ -5525,19 +5513,7 @@ class _WeatherCard extends StatelessWidget {
         );
 
     if (!enablePopup && onTap == null) return card(context);
-    return _OpenSource(
-      builder: (sourceContext) {
-        final sourceCard = card(sourceContext);
-        return Hero(
-          tag: heroTag ?? 'forecast-card-$title',
-          createRectTween: (begin, end) => MaterialRectArcTween(
-            begin: begin,
-            end: end,
-          ),
-          child: sourceCard,
-        );
-      },
-    );
+    return _OpenSource(builder: card);
   }
 }
 
