@@ -1124,14 +1124,14 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                               Flexible(
                                 child: _LocationNameLabel(
                                   name: location.name,
-                                  style: GoogleFonts.getFont('Rubik Mono One',
+                                  style: GoogleFonts.getFont('Libre Baskerville',
                                     color: locationInk,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w400,
                                     letterSpacing: -0.2,
                                   ).copyWith(
                                     fontVariations: const [
-                                      // Rubik Mono One is a single-weight display face; the
+                                      // Libre Baskerville is a single-weight display face; the
                                       // remaining axes belonged to Google Sans Flex.
                                       FontVariation('wght', 540),
                                     ],
@@ -1168,14 +1168,14 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                             Flexible(
                               child: _LocationNameLabel(
                                 name: location.name,
-                                style: GoogleFonts.getFont('Rubik Mono One',
+                                style: GoogleFonts.getFont('Libre Baskerville',
                                   color: locationInk,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w400,
                                   letterSpacing: -0.2,
                                 ).copyWith(
                                   fontVariations: const [
-                                      // Rubik Mono One is a single-weight display face; the
+                                      // Libre Baskerville is a single-weight display face; the
                                       // remaining axes belonged to Google Sans Flex.
                                       FontVariation('wght', 540),
                                     ],
@@ -1993,7 +1993,7 @@ class _WeatherWarningLine extends StatelessWidget {
                   ),
                   TextSpan(
                     text: detail,
-                    style: GoogleFonts.getFont('Rubik Mono One',color: colors.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w400),
+                    style: GoogleFonts.getFont('Libre Baskerville',color: colors.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w400),
                   ),
                 ],
               ),
@@ -2462,7 +2462,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                       value: temperature,
                                       hapticValue: current.temperature,
                                       style: GoogleFonts.getFont(
-                                        'Rubik Bubbles',
+                                        'Playfair Display',
                                         color: ink,
                                         fontSize: ui.lerpDouble(
                                           174,
@@ -3242,7 +3242,7 @@ Future<void> _showForecastPopup(
   final navigator = Navigator.of(context, rootNavigator: true);
   final baseTheme = Theme.of(context);
   final text = baseTheme.textTheme
-      .apply(fontFamily: GoogleFonts.getFont('Rubik Mono One').fontFamily);
+      .apply(fontFamily: GoogleFonts.getFont('Libre Baskerville').fontFamily);
   TextStyle? bold(TextStyle? style) =>
       style?.copyWith(fontWeight: FontWeight.w400);
   TextStyle? semi(TextStyle? style) =>
@@ -3808,7 +3808,7 @@ class _HourlyDetailsSheet extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         formatTemperature(context, item.temperature, withUnit: false),
-                        style: GoogleFonts.getFont('Rubik Mono One',
+                        style: GoogleFonts.getFont('Libre Baskerville',
                           color: colors.onSurface,
                           fontSize: 54,
                           height: 1,
@@ -3823,7 +3823,7 @@ class _HourlyDetailsSheet extends StatelessWidget {
                       'FEELS LIKE ${formatTemperature(context, item.value('apparent_temperature'))}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.getFont('Rubik Mono One',
+                      style: GoogleFonts.getFont('Libre Baskerville',
                         color: colors.onSurfaceVariant,
                         fontSize: 10,
                         fontWeight: FontWeight.w400,
@@ -4051,7 +4051,7 @@ class _DailyDetailsSheet extends StatelessWidget {
                           alignment: Alignment.centerRight,
                           child: Text(
                             formatTemperature(context, item.maxTemperature, withUnit: false),
-                            style: GoogleFonts.getFont('Rubik Mono One',
+                            style: GoogleFonts.getFont('Libre Baskerville',
                               color: colors.onSurface,
                               fontSize: 52,
                               height: 1,
@@ -4063,7 +4063,7 @@ class _DailyDetailsSheet extends StatelessWidget {
                         ),
                         Text(
                           'DAYTIME HIGH',
-                          style: GoogleFonts.getFont('Rubik Mono One',
+                          style: GoogleFonts.getFont('Libre Baskerville',
                             color: colors.onSurfaceVariant,
                             fontSize: 9,
                             fontWeight: FontWeight.w400,
@@ -4146,11 +4146,11 @@ class _ForecastDetailHeading extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(eyebrow, style: GoogleFonts.getFont('Rubik Mono One',color: colors.primary, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.4)),
+        Text(eyebrow, style: GoogleFonts.getFont('Libre Baskerville',color: colors.primary, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.4)),
         const SizedBox(height: 5),
-        Text(title, style: GoogleFonts.getFont('Rubik Mono One',color: colors.onSurface, fontSize: 29, height: 1.08, fontWeight: FontWeight.w400, letterSpacing: -0.9)),
+        Text(title, style: GoogleFonts.getFont('Libre Baskerville',color: colors.onSurface, fontSize: 29, height: 1.08, fontWeight: FontWeight.w400, letterSpacing: -0.9)),
         const SizedBox(height: 5),
-        Text(subtitle, style: GoogleFonts.getFont('Rubik Mono One',color: colors.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w400)),
+        Text(subtitle, style: GoogleFonts.getFont('Libre Baskerville',color: colors.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w400)),
       ],
     );
   }
@@ -4184,7 +4184,7 @@ class _ForecastSectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       label,
-      style: GoogleFonts.getFont('Rubik Mono One',
+      style: GoogleFonts.getFont('Libre Baskerville',
         color: Theme.of(context).colorScheme.onSurfaceVariant,
         fontSize: 10,
         fontWeight: FontWeight.w400,
@@ -4206,12 +4206,12 @@ class _ForecastTemperatureRange extends StatelessWidget {
     return Column(
       crossAxisAlignment: alignment,
       children: [
-        Text(label, style: GoogleFonts.getFont('Rubik Mono One',color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w400, letterSpacing: 1)),
+        Text(label, style: GoogleFonts.getFont('Libre Baskerville',color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w400, letterSpacing: 1)),
         const SizedBox(height: 3),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: alignment == CrossAxisAlignment.end ? Alignment.centerRight : Alignment.centerLeft,
-          child: Text(value, style: GoogleFonts.getFont('Rubik Mono One',color: colors.onSurface, fontSize: 21, fontWeight: FontWeight.w400, fontFeatures: const [FontFeature.tabularFigures()])),
+          child: Text(value, style: GoogleFonts.getFont('Libre Baskerville',color: colors.onSurface, fontSize: 21, fontWeight: FontWeight.w400, fontFeatures: const [FontFeature.tabularFigures()])),
         ),
       ],
     );
@@ -4268,10 +4268,10 @@ class _ForecastMetricTile extends StatelessWidget {
           child: Icon(icon, size: 16, color: colors.primary),),
         const SizedBox(height: 7),
         Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.getFont('Rubik Mono One',color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w400, letterSpacing: -0.4, fontFeatures: const [FontFeature.tabularFigures()]),),
+          style: GoogleFonts.getFont('Libre Baskerville',color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w400, letterSpacing: -0.4, fontFeatures: const [FontFeature.tabularFigures()]),),
         const SizedBox(height: 2),
         Text(label.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.getFont('Rubik Mono One',color: colors.onSurfaceVariant, fontSize: 8, fontWeight: FontWeight.w400, letterSpacing: 0.55),),
+          style: GoogleFonts.getFont('Libre Baskerville',color: colors.onSurfaceVariant, fontSize: 8, fontWeight: FontWeight.w400, letterSpacing: 0.55),),
       ],),
     );
   }
