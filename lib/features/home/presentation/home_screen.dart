@@ -855,7 +855,7 @@ class _EntranceMotionState extends State<_EntranceMotion>
   @override
   void initState() {
     super.initState();
-    final total = widget.delay + const Duration(milliseconds: 420);
+    final total = widget.delay + const Duration(milliseconds: 460);
     _controller = AnimationController(vsync: this, duration: total);
     _controller.forward();
   }
@@ -872,7 +872,7 @@ class _EntranceMotionState extends State<_EntranceMotion>
     if (MediaQuery.of(context).disableAnimations) return widget.child;
 
     final delayMs = widget.delay.inMilliseconds;
-    final totalMs = delayMs + 420;
+    final totalMs = delayMs + 460;
     final start = totalMs == 0 ? 0.0 : delayMs / totalMs;
     final motion = CurvedAnimation(
       parent: _controller,
@@ -885,10 +885,7 @@ class _EntranceMotionState extends State<_EntranceMotion>
           begin: const Offset(0, 0.065),
           end: Offset.zero,
         ).animate(motion),
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 0.985, end: 1).animate(motion),
-          child: RepaintBoundary(child: widget.child),
-        ),
+        child: RepaintBoundary(child: widget.child),
       ),
     );
   }
@@ -1050,7 +1047,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
     super.initState();
     _menuEntrance = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 420),
+      duration: const Duration(milliseconds: 460),
     );
   }
 
@@ -1104,7 +1101,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                 shape: WidgetStatePropertyAll(
                   RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(22),
-                    side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.42), width: 0.7),
+                    side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.24), width: 0.7),
                   ),
                 ),
               ),
@@ -3276,7 +3273,7 @@ class _RollingTemperatureTextState extends State<_RollingTemperatureText> {
               AnimatedSwitcher(
                 key: ValueKey('temperature-glyph-$index'),
                 duration: const Duration(milliseconds: 520),
-                reverseDuration: const Duration(milliseconds: 420),
+                reverseDuration: const Duration(milliseconds: 460),
                 switchInCurve: Curves.easeOutQuart,
                 switchOutCurve: Curves.easeInCubic,
                 layoutBuilder: (currentChild, previousChildren) => Stack(
