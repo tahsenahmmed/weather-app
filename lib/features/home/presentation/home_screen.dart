@@ -1983,7 +1983,6 @@ class _UvWeekChart extends StatelessWidget {
         style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12));
     }
     final values = days.map((day) => day.values['uv_index_max']).toList();
-    final maxUv = values.whereType<double>().fold<double>(1, math.max).clamp(1.0, 11.0);
     return SizedBox(height: 126, child: Row(crossAxisAlignment: CrossAxisAlignment.end,
       children: List.generate(days.length, (index) {
         final value = values[index];
@@ -4463,11 +4462,12 @@ class _ForecastMetricTile extends StatelessWidget {
 }
 
 class _SunTimeTile extends StatelessWidget {
-  const _SunTimeTile({required this.label, required this.time, required this.icon});
+  const _SunTimeTile({required this.label, required this.time, required this.icon, this.trailing});
 
   final String label;
   final DateTime time;
   final IconData icon;
+  final String? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -4482,7 +4482,7 @@ class _SunTimeTile extends StatelessWidget {
               Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
               ),
-              Text(DateFormat('h:mm a').format(time), maxLines: 1, overflow: TextOverflow.ellipsis,
+              Text(trailing ?? DateFormat('h:mm a').format(time), maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w400),
               ),
             ],
