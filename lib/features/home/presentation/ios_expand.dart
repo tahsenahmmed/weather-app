@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:material_ui/material_ui.dart';
 
-/// Critically damped spring: fast response, soft landing, no bounce.
+/// A normalized, critically damped response with a soft landing.
 class _SpringCurve extends Curve {
   const _SpringCurve();
 
@@ -16,7 +16,7 @@ class _SpringCurve extends Curve {
   double transformInternal(double t) => _raw(t) / _raw(1);
 }
 
-/// Captures a tappable source and expands the destination page from its bounds.
+/// Captures a tappable source and expands a full-size destination from its bounds.
 class ExpandSource extends StatefulWidget {
   const ExpandSource({super.key, required this.child, this.radius = 28});
 
@@ -57,7 +57,7 @@ class ExpandSourceState extends State<ExpandSource> {
           pixelRatio: MediaQuery.devicePixelRatioOf(context),
         );
       } catch (_) {
-        // The geometric expansion remains usable without a captured card.
+        // The geometric transition remains usable without a snapshot.
       }
 
       final route = _ExpandRoute(
@@ -98,14 +98,12 @@ class _ExpandRoute extends PageRouteBuilder<void> {
     required bool still,
   }) : super(
           settings: const RouteSettings(name: '/forecast-details'),
-          // Reveal the home screen behind the expanding source until the
-          // destination surface itself fills the viewport.
           opaque: false,
           allowSnapshotting: false,
           transitionDuration:
               still ? Duration.zero : const Duration(milliseconds: 480),
           reverseTransitionDuration:
-              still ? Duration.zero : const Duration(milliseconds: 400),
+              still ? Duration.zero : const Duration(milliseconds: 480),
           pageBuilder: (_, __, ___) =>
               RepaintBoundary(child: HeroMode(enabled: false, child: page)),
           transitionsBuilder: (_, animation, __, child) => _ExpandTransition(
@@ -141,7 +139,8 @@ class _ExpandTransitionState extends State<_ExpandTransition> {
   late final CurvedAnimation _curved = CurvedAnimation(
     parent: widget.animation,
     curve: const _SpringCurve(),
-    reverseCurve: const _SpringCurve(),
+    // This makes the reverse path the exact temporal retrace of opening.
+    reverseCurve: const _SpringCurve().flipped,
   );
 
   @override
@@ -159,18 +158,21 @@ class _ExpandTransitionState extends State<_ExpandTransition> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final screen = constraints.biggest;
+        final fullRect = Offset.zero & screen;
         return AnimatedBuilder(
           animation: _curved,
           child: widget.child,
           builder: (context, page) {
             final t = _curved.value.clamp(0.0, 1.0).toDouble();
-            final rect = Rect.lerp(widget.begin, Offset.zero & screen, t)!;
+            final rect = Rect.lerp(widget.begin, fullRect, t)!;
             final radius = t < 0.9
                 ? ui.lerpDouble(widget.radius, 38, t / 0.9)!
                 : ui.lerpDouble(38, 0, _span(t, 0.9, 1))!;
-            final pageOpacity = _span(t, 0.06, 0.42);
-            final cardOpacity = 1 - _span(t, 0.0, 0.30);
-            final scale = rect.width / screen.width;
+
+            // Keep the destination at its real viewport size. Only its
+            // clipping window grows; typography and icons are never scaled.
+            final pageOpacity = _span(t, 0.72, 0.96);
+            final snapshotOpacity = 1 - _span(t, 0.72, 0.96);
 
             return Stack(
               children: [
@@ -184,33 +186,30 @@ class _ExpandTransitionState extends State<_ExpandTransition> {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(radius),
                     child: ColoredBox(
-                      color: surface.withValues(alpha: _span(t, 0, 0.15)),
+                      color: surface,
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          Opacity(
-                            opacity: pageOpacity,
-                            child: OverflowBox(
-                              alignment: Alignment.topCenter,
-                              minWidth: screen.width,
-                              maxWidth: screen.width,
-                              minHeight: screen.height,
-                              maxHeight: screen.height,
-                              child: Transform.scale(
-                                scale: scale,
-                                alignment: Alignment.topCenter,
+                          if (pageOpacity > 0)
+                            Opacity(
+                              opacity: pageOpacity,
+                              child: OverflowBox(
+                                alignment: Alignment.topLeft,
+                                minWidth: screen.width,
+                                maxWidth: screen.width,
+                                minHeight: screen.height,
+                                maxHeight: screen.height,
                                 child: page,
                               ),
                             ),
-                          ),
-                          if (widget.snapshot != null && cardOpacity > 0)
+                          if (widget.snapshot != null && snapshotOpacity > 0)
                             IgnorePointer(
                               child: Opacity(
-                                opacity: cardOpacity,
+                                opacity: snapshotOpacity,
                                 child: RawImage(
                                   image: widget.snapshot,
-                                  fit: BoxFit.fitWidth,
-                                  alignment: Alignment.topCenter,
+                                  fit: BoxFit.fill,
+                                  filterQuality: FilterQuality.medium,
                                 ),
                               ),
                             ),
