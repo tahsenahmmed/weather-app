@@ -1,7 +1,6 @@
 import 'dart:ui' as ui;
 
 import '../../../core/feedback/app_haptics.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,9 +67,7 @@ class DetailsButton extends StatelessWidget {
   void _open(BuildContext context) {
     final base = Theme.of(context);
     // The new route sits outside the weather theme, so carry it across.
-    final theme = base.copyWith(
-      textTheme: base.textTheme.apply(fontFamily: GoogleFonts.getFont('Libre Baskerville').fontFamily),
-    );
+    final theme = base;
     context.findAncestorStateOfType<ExpandSourceState>()?.open(
           Theme(
             data: theme,
