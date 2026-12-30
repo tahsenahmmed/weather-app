@@ -2479,7 +2479,11 @@ class _FloatingWeatherBar extends StatelessWidget {
                                       hapticValue: current.temperature,
                                       style: TextStyle(
                                         color: ink.withValues(alpha: 0.84),
-                                        fontWeight: FontWeight.w900,
+                                        fontWeight: FontWeight.lerp(
+                                          FontWeight.w300,
+                                          FontWeight.w900,
+                                          settle,
+                                        )!,
                                         fontSize: ui.lerpDouble(
                                           174,
                                           compactSize,
