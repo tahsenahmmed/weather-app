@@ -69,22 +69,34 @@ Future<void> main() async {
   // A GPS-selected location follows the device on every cold launch. A
   // manually selected city remains fixed until the user chooses GPS again.
   final useCurrentLocation = savedGpsMode ?? (savedLocation == null);
-  final detectedLocation = useCurrentLocation
+  // Returning users see their saved location immediately; refresh GPS after
+  // the first frame instead of blocking startup on a location request.
+  final gpsPending = useCurrentLocation && savedLocation != null;
+  final detectedLocation = useCurrentLocation && savedLocation == null
       ? await _detectStartupLocation()
       : null;
+  if (detectedLocation != null) {
+    await saveSelectedLocation(detectedLocation);
+    await saveUsesCurrentLocation(true);
+  }
   final initialLocation = detectedLocation ?? savedLocation;
   // Preload the hero display face before the first frame to avoid a font swap.
   GoogleFonts.getFont('Libre Baskerville');
   GoogleFonts.getFont('Playfair Display');
-  await Future.wait([
-    GoogleFonts.pendingFonts(),
-    preloadWeatherShader(),
-  ]);
+  try {
+    await Future.wait([
+      GoogleFonts.pendingFonts(),
+      preloadWeatherShader(),
+    ]).timeout(const Duration(seconds: 3));
+  } catch (_) {
+    // Offline or slow font/shader loading must not block app startup.
+  }
   runApp(
     ProviderScope(
       overrides: [
         initialLocationProvider.overrideWithValue(initialLocation),
         initialUsesCurrentLocationProvider.overrideWithValue(useCurrentLocation),
+        startupGpsPendingProvider.overrideWithValue(gpsPending),
       ],
       child: const WeatherApp(),
     ),
