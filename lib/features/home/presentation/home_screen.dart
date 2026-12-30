@@ -259,9 +259,42 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (_refreshing) return;
     setState(() => _refreshing = true);
     _keepStale = true;
+    var gpsUpdateFailed = false;
     try {
+      // GPS mode is live: resolve the device again before requesting weather.
+      // A location failure must not prevent refreshing the last known position.
+      if (ref.read(usesCurrentLocationProvider)) {
+        try {
+          if (await Geolocator.isLocationServiceEnabled()) {
+            final permission = await Geolocator.checkPermission();
+            if (permission == LocationPermission.whileInUse ||
+                permission == LocationPermission.always) {
+              final latestLocation = await _resolveDeviceLocation();
+              if (mounted) {
+                ref.read(selectedLocationProvider.notifier).state =
+                    latestLocation;
+                _keepStale = true;
+              }
+            } else {
+              gpsUpdateFailed = true;
+            }
+          } else {
+            gpsUpdateFailed = true;
+          }
+        } catch (_) {
+          gpsUpdateFailed = true;
+        }
+      }
+
       await ref.refresh(weatherProvider.future).then<void>((_) {});
       _keepStale = false;
+      if (gpsUpdateFailed && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not update GPS location. Refreshed the last known location.'),
+          ),
+        );
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -346,6 +379,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ? (direction > 0 ? 0 : locations.length - 1)
         : (currentIndex + direction + locations.length) % locations.length;
     AppHaptics.selection();
+    ref.read(usesCurrentLocationProvider.notifier).state = false;
     ref.read(selectedLocationProvider.notifier).state = locations[nextIndex];
   }
 
@@ -355,8 +389,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final weather = ref.watch(weatherProvider);
     final wide = MediaQuery.sizeOf(context).width >= 760;
     ref.listen(selectedLocationProvider, (_, next) {
-      _keepStale = false;
       saveSelectedLocation(next);
+    });
+    ref.listen(usesCurrentLocationProvider, (_, next) {
+      saveUsesCurrentLocation(next);
     });
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -959,6 +995,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                         leadingIcon: const Icon(Icons.place_outlined, size: 18),
                         onPressed: () {
                           final city = savedLocations[i];
+                          ref.read(usesCurrentLocationProvider.notifier).state = false;
                           ref.read(selectedLocationProvider.notifier).state = city;
                         },
                         child: Text(savedLocations[i].name),
@@ -1028,6 +1065,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                       ),
                       menuPadding: const EdgeInsets.symmetric(vertical: 8),
                       onSelected: (selection) {
+                        ref.read(usesCurrentLocationProvider.notifier).state = false;
                         ref.read(selectedLocationProvider.notifier).state = selection;
                       },
                       itemBuilder: (context) => [
@@ -1277,6 +1315,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
       }
       final location = await _resolveDeviceLocation();
       if (!context.mounted) return;
+      ref.read(usesCurrentLocationProvider.notifier).state = true;
       ref.read(selectedLocationProvider.notifier).state = location;
     } catch (error) {
       if (!context.mounted) return;
@@ -1572,6 +1611,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                                         ),
                                       ),
                                       onTap: () {
+                                        ref.read(usesCurrentLocationProvider.notifier).state = false;
                                         ref.read(selectedLocationProvider.notifier).state = city;
                                         Navigator.pop(context);
                                       },
