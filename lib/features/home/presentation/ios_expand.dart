@@ -141,7 +141,7 @@ class _ExpandTransitionState extends State<_ExpandTransition> {
   late final CurvedAnimation _curved = CurvedAnimation(
     parent: widget.animation,
     curve: const _SpringCurve(),
-    reverseCurve: const _SpringCurve().flipped,
+    reverseCurve: const _SpringCurve(),
   );
 
   @override
