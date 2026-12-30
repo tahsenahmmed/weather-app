@@ -78,6 +78,9 @@ final initialLocationProvider = Provider<WeatherLocation?>((ref) => null);
 
 final initialUsesCurrentLocationProvider = Provider<bool>((ref) => false);
 
+/// True when startup has a saved GPS location that should be refreshed after first frame.
+final startupGpsPendingProvider = Provider<bool>((ref) => false);
+
 final usesCurrentLocationProvider = StateProvider<bool>((ref) {
   return ref.watch(initialUsesCurrentLocationProvider);
 });
