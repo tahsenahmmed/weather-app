@@ -98,7 +98,9 @@ class _ExpandRoute extends PageRouteBuilder<void> {
     required bool still,
   }) : super(
           settings: const RouteSettings(name: '/forecast-details'),
-          opaque: true,
+          // Reveal the home screen behind the expanding source until the
+          // destination surface itself fills the viewport.
+          opaque: false,
           allowSnapshotting: false,
           transitionDuration:
               still ? Duration.zero : const Duration(milliseconds: 480),
