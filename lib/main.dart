@@ -31,10 +31,19 @@ Future<WeatherLocation?> _detectStartupLocation() async {
         timeLimit: Duration(seconds: 15),
       ),
     );
-    return await GeocodingService().reverseGeocode(
-      latitude: position.latitude,
-      longitude: position.longitude,
-    );
+    try {
+      return await GeocodingService().reverseGeocode(
+        latitude: position.latitude,
+        longitude: position.longitude,
+      );
+    } catch (_) {
+      return WeatherLocation(
+        name: 'Current location',
+        country: '',
+        latitude: position.latitude,
+        longitude: position.longitude,
+      );
+    }
   } catch (_) {
     return null;
   }
@@ -56,7 +65,14 @@ Future<void> main() async {
   // Load the saved choice first; otherwise resolve the device location before
   // the first weather request so Dhaka is never shown as a startup placeholder.
   final savedLocation = await loadSelectedLocation();
-  final initialLocation = savedLocation ?? await _detectStartupLocation();
+  final savedGpsMode = await loadUsesCurrentLocation();
+  // A GPS-selected location follows the device on every cold launch. A
+  // manually selected city remains fixed until the user chooses GPS again.
+  final useCurrentLocation = savedGpsMode ?? (savedLocation == null);
+  final detectedLocation = useCurrentLocation
+      ? await _detectStartupLocation()
+      : null;
+  final initialLocation = detectedLocation ?? savedLocation;
   // Preload the full display/body family before the first frame to prevent
   // fallback-font flashes when weather data and animated surfaces appear.
   for (final weight in const [
@@ -89,6 +105,7 @@ Future<void> main() async {
     ProviderScope(
       overrides: [
         initialLocationProvider.overrideWithValue(initialLocation),
+        initialUsesCurrentLocationProvider.overrideWithValue(useCurrentLocation),
       ],
       child: const WeatherApp(),
     ),
