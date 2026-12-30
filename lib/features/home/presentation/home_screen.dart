@@ -3178,11 +3178,11 @@ class _ForecastTapFeedbackState extends State<_ForecastTapFeedback> {
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
     return AnimatedScale(
-      scale: _pressed && !reduceMotion ? 0.975 : 1,
+      scale: _pressed && !reduceMotion ? 0.965 : 1,
       duration: reduceMotion
           ? Duration.zero
-          : const Duration(milliseconds: 150),
-      curve: Curves.easeOutCubic,
+          : Duration(milliseconds: _pressed ? 105 : 440),
+      curve: _pressed ? Curves.easeOutCubic : Curves.elasticOut,
       child: Material(
         color: Colors.transparent,
         borderRadius: widget.borderRadius,
