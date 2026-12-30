@@ -63,48 +63,39 @@ class ExpressivePressable extends StatefulWidget {
 }
 
 class _ExpressivePressableState extends State<ExpressivePressable> {
-  Timer? _timer;
   Offset? _start;
   bool _pressed = false;
 
   void _release() {
-    _timer?.cancel();
-    _timer = null;
     _start = null;
     if (_pressed && mounted) setState(() => _pressed = false);
   }
 
   @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    return Listener(
+      onPointerDown: (event) {
+        if (reduceMotion) return;
+        _start = event.position;
+        setState(() => _pressed = true);
+      },
+      onPointerMove: (event) {
+        final start = _start;
+        if (start != null && (event.position - start).distance > 8) {
+          _release();
+        }
+      },
+      onPointerUp: (_) => _release(),
+      onPointerCancel: (_) => _release(),
+      child: AnimatedScale(
+        scale: _pressed && !reduceMotion ? 0.965 : 1,
+        duration: reduceMotion
+            ? Duration.zero
+            : Duration(milliseconds: _pressed ? 105 : 440),
+        curve: _pressed ? Curves.easeOutCubic : Curves.elasticOut,
+        child: widget.child,
+      ),
+    );
   }
-
-  @override
-  Widget build(BuildContext context) => Listener(
-        onPointerDown: (event) {
-          if (MediaQuery.of(context).disableAnimations) return;
-          _start = event.position;
-          _timer?.cancel();
-          _timer = Timer(const Duration(milliseconds: 110), () {
-            if (mounted && _start != null) {
-              setState(() => _pressed = true);
-            }
-          });
-        },
-        onPointerMove: (event) {
-          final start = _start;
-          if (start != null && (event.position - start).distance > 8) {
-            _release();
-          }
-        },
-        onPointerUp: (_) => _release(),
-        onPointerCancel: (_) => _release(),
-        child: AnimatedScale(
-          scale: _pressed ? 0.975 : 1,
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-          child: widget.child,
-        ),
-      );
 }
