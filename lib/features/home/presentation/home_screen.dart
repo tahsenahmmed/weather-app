@@ -1986,7 +1986,7 @@ class _UvWeekChart extends StatelessWidget {
     return SizedBox(height: 126, child: Row(crossAxisAlignment: CrossAxisAlignment.end,
       children: List.generate(days.length, (index) {
         final value = values[index];
-        final height = value == null ? 3.0 : 68 * value.clamp(0.0, 11.0) / 11;
+        final height = value == null ? 3.0 : (68 * value.clamp(0.0, 11.0) / 11).toDouble();
         final label = value == null ? '—' : value.toStringAsFixed(0);
         final uvColor = value == null ? colors.outlineVariant
           : value < 3 ? const Color(0xFF70A88B)
