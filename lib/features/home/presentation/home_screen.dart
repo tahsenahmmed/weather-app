@@ -2023,6 +2023,138 @@ class _RainTimelineCard extends StatelessWidget {
 }
 
 
+class _WeatherAlertStrip extends StatelessWidget {
+  const _WeatherAlertStrip({required this.items, required this.current});
+
+  final List<HourForecast> items;
+  final CurrentWeather current;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final upcoming = items
+        .where((item) => item.time.isAfter(current.time))
+        .take(6)
+        .toList(growable: false);
+    final next = upcoming.isNotEmpty
+        ? upcoming.first
+        : (items.isNotEmpty ? items.first : null);
+    final hasNextHourChance =
+        next?.values.containsKey('precipitation_probability') ?? false;
+    final chance = hasNextHourChance
+        ? next!.precipitationProbability
+        : current.values.containsKey('precipitation_probability')
+            ? current.value('precipitation_probability').round()
+            : null;
+    final laterMax = upcoming.fold<int>(
+      chance ?? 0,
+      (highest, item) => math.max(highest, item.precipitationProbability),
+    );
+    final isStorm = current.weatherCode >= 95;
+    bool isSnowCode(int code) =>
+        (code >= 71 && code <= 77) || code == 85 || code == 86;
+    final isSnowNow = isSnowCode(current.weatherCode);
+    final snowMax = upcoming
+        .where((item) => isSnowCode(item.weatherCode))
+        .fold<int>(
+          0,
+          (highest, item) =>
+              math.max(highest, item.precipitationProbability),
+        );
+    final snowLikely = snowMax >= 30;
+    final isWetNow = (current.weatherCode >= 51 &&
+            current.weatherCode <= 67) ||
+        (current.weatherCode >= 80 && current.weatherCode <= 82);
+    final message = isStorm
+        ? 'Thunderstorm conditions are active.'
+        : isSnowNow
+            ? 'Snow is being reported now.'
+            : isWetNow
+                ? 'Wet conditions are being reported now.'
+                : snowLikely
+                    ? snowMax >= 60
+                        ? 'Snow is likely within the next few hours.'
+                        : 'Snow may develop within the next few hours.'
+                    : laterMax >= 60
+                        ? 'Rain is likely within the next few hours.'
+                        : laterMax >= 30
+                            ? 'A chance of showers is developing.'
+                            : 'No significant precipitation is expected soon.';
+    final tint = isStorm || laterMax >= 60
+        ? const Color(0xFFE6A34A)
+        : colors.primary;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(
+          tint.withValues(alpha: 0.075),
+          colors.surface,
+        ),
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(
+          color: tint.withValues(alpha: 0.20),
+          width: 0.8,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Icon(
+            isStorm
+                ? Icons.thunderstorm_rounded
+                : (isSnowNow || snowLikely)
+                    ? Icons.ac_unit_rounded
+                    : Icons.info_outline_rounded,
+            size: 18,
+            color: tint,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                fontSize: 11,
+                height: 1.35,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                chance == null ? '—' : '$chance%',
+                style: TextStyle(
+                  color: colors.onSurface,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w400,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              Text(
+                'PRECIP · 1H',
+                style: TextStyle(
+                  color: colors.onSurfaceVariant,
+                  fontSize: 8,
+                  fontWeight: FontWeight.w400,
+                  letterSpacing: 0.55,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _MoonPhasePainter extends CustomPainter {
   const _MoonPhasePainter({
     required this.illumination,
