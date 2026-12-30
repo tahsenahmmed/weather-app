@@ -17,7 +17,7 @@ class WeatherCache {
   static String _key(WeatherLocation location) {
     final latitude = location.latitude.toStringAsFixed(3);
     final longitude = location.longitude.toStringAsFixed(3);
-    return '${_prefix}${latitude}_${longitude}';
+    return '$_prefix${latitude}_$longitude';
   }
 
   static Future<WeatherSnapshot?> read(WeatherLocation location) async {
