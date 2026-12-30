@@ -511,6 +511,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                         sliver: SliverList(
                           delegate: SliverChildListDelegate([
+                      // Keep every active or upcoming weather warning
+                      // immediately below the current-weather hero.
+                      _EntranceMotion(
+                        delay: const Duration(milliseconds: 90),
+                        child: _WeatherWarningLine(
+                          items: hourly,
+                          current: snapshot.current,
+                        ),
+                      ),
+                      _EntranceMotion(
+                        delay: const Duration(milliseconds: 100),
+                        child: _WeatherAlertStrip(
+                          items: hourly,
+                          current: snapshot.current,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
                       _EntranceMotion(
                         delay: const Duration(milliseconds: 105),
                         child: _RainTimelineCard(items: hourly),
@@ -562,26 +579,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       const SizedBox(height: 14),
                       _EntranceMotion(
                         delay: const Duration(milliseconds: 110),
-                        child: _WeatherAlertStrip(
-                          items: hourly,
-                          current: snapshot.current,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      _EntranceMotion(
-                        delay: const Duration(milliseconds: 110),
                         child: RadarEntryCard(
                           location: ref.watch(selectedLocationProvider),
                         ),
                       ),
                       const SizedBox(height: 18),
-                      _EntranceMotion(
-                        delay: const Duration(milliseconds: 110),
-                        child: _WeatherWarningLine(
-                          items: hourly,
-                          current: snapshot.current,
-                        ),
-                      ),
                       if (snapshot.daily.isNotEmpty) ...[
                         const SizedBox(height: 18),
                         _EntranceMotion(
