@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:weather_app/app.dart';
 import 'package:weather_app/features/weather/application/weather_providers.dart';
+import 'package:weather_app/features/weather/data/weather_models.dart';
 
 void main() {
   testWidgets('shows a recoverable error when weather loading fails',
@@ -11,7 +12,7 @@ void main() {
       ProviderScope(
         overrides: [
           weatherProvider.overrideWith(
-            (ref) async => throw StateError('Simulated network failure'),
+            _FailingWeatherNotifier.new,
           ),
         ],
         child: const WeatherApp(),
@@ -26,4 +27,11 @@ void main() {
     expect(find.text('Weather data could not be loaded.'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
   });
+}
+
+class _FailingWeatherNotifier extends WeatherNotifier {
+  @override
+  Future<WeatherSnapshot> build() async {
+    throw StateError('Simulated network failure');
+  }
 }
