@@ -74,6 +74,7 @@ Future<void> main() async {
       : null;
   final initialLocation = detectedLocation ?? savedLocation;
   // Preload the hero display face before the first frame to avoid a font swap.
+  GoogleFonts.getFont('Rubik Mono One');
   GoogleFonts.getFont('Rubik Bubbles');
   await Future.wait([
     GoogleFonts.pendingFonts(),
