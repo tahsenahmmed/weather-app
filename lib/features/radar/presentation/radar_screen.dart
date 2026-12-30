@@ -251,7 +251,7 @@ class _RadarScreenState extends State<RadarScreen> {
         data = candidate;
       }
 
-      final resolvedData = data!;
+      final resolvedData = data;
       if (!mounted) return;
       setState(() {
         _data = resolvedData;
