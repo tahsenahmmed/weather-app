@@ -120,13 +120,19 @@ ThemeData _weatherReactiveTheme(
     dark: dark,
   );
   const lightBackground = Color(0xFFF5F6F7);
-  const darkBackground = Color(0xFF101214);
+  const darkBackground = Color(0xFF000000);
   final background = dark ? darkBackground : lightBackground;
-  final card = dark ? const Color(0xFF191C1F) : Colors.white;
-  final soft = dark ? const Color(0xFF212529) : const Color(0xFFEEF0F2);
+  final card = dark
+      ? Color.alphaBlend(palette.primary.withValues(alpha: 0.13), darkBackground)
+      : Colors.white;
+  final soft = dark
+      ? Color.alphaBlend(palette.primary.withValues(alpha: 0.075), darkBackground)
+      : const Color(0xFFEEF0F2);
   final ink = dark ? const Color(0xFFECEEF0) : const Color(0xFF191C1F);
   final muted = dark ? const Color(0xFF9AA0A6) : const Color(0xFF686E75);
-  final line = dark ? const Color(0xFF2B3035) : const Color(0xFFE3E6E9);
+  final line = dark
+      ? Color.alphaBlend(palette.primary.withValues(alpha: 0.20), darkBackground)
+      : const Color(0xFFE3E6E9);
   final accent = dark ? palette.primary : palette.deep;
   final onAccent = dark ? background : Colors.white;
   final scheme = base.colorScheme.copyWith(
@@ -507,17 +513,59 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         sliver: SliverList(
                           delegate: SliverChildListDelegate([
                       _EntranceMotion(
-                        delay: const Duration(milliseconds: 110),
-                        child: _WeatherAlertStrip(
-                          items: hourly,
-                          current: snapshot.current,
-                        ),
+                        delay: const Duration(milliseconds: 105),
+                        child: _RainTimelineCard(items: hourly),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 18),
+                      if (wide) ...[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: _EntranceMotion(
+                                delay: const Duration(milliseconds: 115),
+                                child: _HourlyCard(items: hourly),
+                              ),
+                            ),
+                            const SizedBox(width: 18),
+                            Expanded(
+                              child: _EntranceMotion(
+                                delay: const Duration(milliseconds: 120),
+                                child: _DailyCard(
+                                  items: snapshot.daily,
+                                  currentIsDay: snapshot.current.isDay,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ] else ...[
+                        _EntranceMotion(
+                          delay: const Duration(milliseconds: 115),
+                          child: _HourlyCard(items: hourly),
+                        ),
+                        const SizedBox(height: 18),
+                        _EntranceMotion(
+                          delay: const Duration(milliseconds: 120),
+                          child: _DailyCard(
+                            items: snapshot.daily,
+                            currentIsDay: snapshot.current.isDay,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 18),
                       _EntranceMotion(
                         delay: const Duration(milliseconds: 108),
                         child: AirQualityCard(
                           airQuality: snapshot.airQuality,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      _EntranceMotion(
+                        delay: const Duration(milliseconds: 110),
+                        child: _WeatherAlertStrip(
+                          items: hourly,
+                          current: snapshot.current,
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -535,64 +583,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           current: snapshot.current,
                         ),
                       ),
-                      if (wide) ...[
-                        const SizedBox(height: 18),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: _EntranceMotion(
-                                delay: const Duration(milliseconds: 115),
-                                child: _HourlyCard(items: hourly),
-                              ),
-                            ),
-                            const SizedBox(width: 18),
-                            Expanded(
-                              child: _EntranceMotion(
-                                delay: const Duration(milliseconds: 120),
-                                child: _DailyCard(items: snapshot.daily, currentIsDay: snapshot.current.isDay),
-                              ),
-                            ),
-                          ],
-                        ),
+                      if (snapshot.daily.isNotEmpty) ...[
                         const SizedBox(height: 18),
                         _EntranceMotion(
                           delay: const Duration(milliseconds: 120),
                           child: _DayNightCycleCard(
                             current: snapshot.current,
-                            day: snapshot.daily.isEmpty
-                                ? null
-                                : snapshot.daily.first,
+                            day: snapshot.daily.first,
                           ),
                         ),
-                      ] else ...[
-                        const SizedBox(height: 18),
-                        _EntranceMotion(
-                          delay: const Duration(milliseconds: 115),
-                          child: _HourlyCard(items: hourly),
-                        ),
-                        const SizedBox(height: 18),
-                        _EntranceMotion(
-                          delay: const Duration(milliseconds: 120),
-                          child: _DailyCard(items: snapshot.daily, currentIsDay: snapshot.current.isDay),
-                        ),
-                        if (snapshot.daily.isNotEmpty) ...[
-                          const SizedBox(height: 18),
-                          _EntranceMotion(
-                            delay: const Duration(milliseconds: 120),
-                            child: _DayNightCycleCard(
-                              current: snapshot.current,
-                              day: snapshot.daily.first,
-                            ),
-                          ),
-
-                        ],
                       ],
-                      const SizedBox(height: 18),
-                      _EntranceMotion(
-                        delay: const Duration(milliseconds: 120),
-                        child: _RainTimelineCard(items: hourly),
-                      ),
                       const SizedBox(height: 18),
 
                           ]),
