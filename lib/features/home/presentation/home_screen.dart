@@ -206,7 +206,7 @@ class _WeatherBackdrop extends StatelessWidget {
             child: IgnorePointer(
               child: RepaintBoundary(
                 child: Opacity(
-                  opacity: 0.56,
+                  opacity: 0.76,
                   child: _WeatherScene(
                     weatherCode: weatherCode,
                     isDay: isDay,
@@ -2734,7 +2734,7 @@ class _WeatherScenePainter extends CustomPainter {
     final isFog = code == 45 || code == 48;
     final isClear = code == 0 || code == 1;
     final isPartlyCloudy = code == 2;
-    final opacity = isDay ? 0.40 : 0.32;
+    final opacity = isDay ? 0.56 : 0.46;
     final paint = Paint()..style = PaintingStyle.fill;
     final center = Offset(size.width * 0.80, size.height * 0.22);
 
@@ -2906,7 +2906,7 @@ class _WeatherScenePainter extends CustomPainter {
       canvas.restore();
     }
     paint.color = (isDay ? const Color(0xFFF5F8FC) : const Color(0xFFB9CBE2))
-        .withValues(alpha: isDay ? 0.76 : 0.62);
+        .withValues(alpha: isDay ? 0.90 : 0.78);
     canvas.drawPath(cloud, paint);
     if (flash > 0) {
       canvas.drawCircle(
@@ -3037,7 +3037,7 @@ class _WeatherScenePainter extends CustomPainter {
       color.r,
       color.g,
       color.b,
-      drizzle ? 0.45 : 0.65,
+      drizzle ? 0.58 : 0.82,
     ];
     for (var i = 0; i < values.length; i++) {
       shader.setFloat(i, values[i]);
@@ -3059,7 +3059,7 @@ class _WeatherScenePainter extends CustomPainter {
 
     final paint = Paint()..style = PaintingStyle.fill;
     if (cloudy) {
-      paint.color = Colors.white.withValues(alpha: isDay ? 0.12 : 0.075);
+      paint.color = Colors.white.withValues(alpha: isDay ? 0.19 : 0.13);
       for (var i = 0; i < 3; i++) {
         final phase = (slow * (i == 1 ? 2 : 1) + i * 0.37) % 1.0;
         final cloudCenter = Offset(
@@ -3092,7 +3092,7 @@ class _WeatherScenePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..color = (isDay ? const Color(0xFF52779B) : Colors.white)
-          .withValues(alpha: 0.28);
+          .withValues(alpha: 0.38);
     for (var i = 0; i < 48; i++) {
       final x0 = random.nextDouble() * size.width;
       final phase = (slow * (snow ? 1 : drizzle ? 4 : 5) +
@@ -3116,7 +3116,7 @@ class _WeatherScenePainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = drizzle ? 1.0 : 1.35
           ..color = (isDay ? const Color(0xFF52779B) : Colors.white)
-              .withValues(alpha: drizzle ? 0.22 : 0.30);
+              .withValues(alpha: drizzle ? 0.30 : 0.40);
         canvas.drawLine(
           Offset(x, y),
           Offset(x + wind * length * 0.7, y + length),
