@@ -42,7 +42,10 @@ class DetailsButton extends StatelessWidget {
               ),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: () => _open(inner),
+                onTap: () {
+                  AppHaptics.selection();
+                  _open(inner);
+                },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
                   child: Row(
