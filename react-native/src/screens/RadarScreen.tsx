@@ -128,7 +128,7 @@ export function RadarScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Refresh radar"
                 onPress={() => void loadRadar()}
-                style={[styles.refreshButton, { backgroundColor: palette.cardElevated }]}
+                style={[styles.refreshButton, { backgroundColor: palette.secondary }]}
               >
                 <Text style={[styles.refreshText, { color: palette.foreground }]}>Refresh</Text>
               </Pressable>
