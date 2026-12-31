@@ -1,5 +1,6 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -7,23 +8,43 @@ import {
   View,
 } from 'react-native';
 import { ForecastCard } from '../components/ForecastCard';
-import { getWeatherPalette } from '../theme/weatherPalette';
-
-const DEMO_WEATHER = {
-  location: 'Dhaka',
-  temperature: 28,
-  condition: 'Partly cloudy',
-  feelsLike: 31,
-  weatherCode: 2,
-  isDay: true,
-};
-
+import { fetchWeath
 export function HomeScreen() {
+  const [snapshot, setSnapshot] = useState<WeatherSnapshot | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const dark = true;
+
+  useEffect(() => {
+    let active = true;
+    fetchWeather(23.8103, 90.4125)
+      .then(result => {
+        if (active) {
+          setSnapshot(result);
+          setError(null);
+        }
+      })
+      .catch(reason => {
+        if (active) {
+          setError(reason instanceof Error ? reason.message : 'Unable to load weather');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const weatherCode = snapshot?.current.weatherCode ?? 2;
+  const isDay = snapshot?.current.isDay ?? true;
   const palette = useMemo(
-    () => getWeatherPalette(DEMO_WEATHER.weatherCode, DEMO_WEATHER.isDay, dark),
-    [dark],
+    () => getWeatherPalette(weatherCode, isDay, dark),
+    [weatherCode, isDay, dark],
   );
+  const current = snapshot?.current;
+  const condition = current ? describeWeather(current.weatherCode) : 'Loading conditions…';
+  const nextHour = snapshot?.hourly[1] ?? snapshot?.hourly[0];
+  const firstDay = snapshot?.daily[0];
+  const aqi = snapshot?.airQuality?.europeanAqi;
+  const aqiLabel = aqi == null ? 'Unavailable' : aqi <= 20 ? 'Good' : aqi <= 40 ? 'Fair' : aqi <= 60 ? 'Moderate' : 'Poor';
 
   return (
     <View style={[styles.screen, { backgroundColor: palette.background }]}>
@@ -34,8 +55,8 @@ export function HomeScreen() {
       >
         <View style={styles.header}>
           <Text style={[styles.eyebrow, { color: palette.muted }]}>ATMOS WEATHER</Text>
-          <Text style={[styles.location, { color: palette.foreground }]}>{DEMO_WEATHER.location}</Text>
-          <Text style={[styles.condition, { color: palette.muted }]}>{DEMO_WEATHER.condition}</Text>
+          <Text style={[styles.location, { color: palette.foreground }]}>Dhaka</Text>
+          <Text style={[styles.condition, { color: palette.muted }]}>{condition}</Text>
         </View>
 
         <View style={[styles.hero, { backgroundColor: palette.card }]}>
@@ -44,16 +65,26 @@ export function HomeScreen() {
             <View style={[styles.weatherDot, { backgroundColor: palette.accent }]} />
           </View>
           <Text style={[styles.temperature, { color: palette.foreground }]}>
-            {DEMO_WEATHER.temperature}°
+            {current ? `${Math.round(current.temperature)}°` : '--°'}
           </Text>
           <Text style={[styles.feelsLike, { color: palette.muted }]}>
-            Feels like {DEMO_WEATHER.feelsLike}°
+            {current ? `Feels like ${Math.round(current.feelsLike)}° · Humidity ${current.humidity}%` : 'Connecting to Open-Meteo…'}
           </Text>
           <View style={[styles.floatingBar, { backgroundColor: palette.accent }]}>
-            <Text style={styles.floatingBarText}>{DEMO_WEATHER.condition}</Text>
-            <Text style={styles.floatingBarText}>{DEMO_WEATHER.temperature}°</Text>
+            <Text style={styles.floatingBarText}>{condition}</Text>
+            <Text style={styles.floatingBarText}>{current ? `${Math.round(current.temperature)}°` : '—'}</Text>
           </View>
         </View>
+
+        {!snapshot && !error ? (
+          <View style={styles.loading}>
+            <ActivityIndicator color={palette.accent} />
+            <Text style={[styles.loadingText, { color: palette.muted }]}>Fetching live forecast</Text>
+          </View>
+        ) : null}
+        {error ? (
+          <Text style={[styles.error, { color: '#FF8A80' }]}>{error}</Text>
+        ) : null}
 
         <View style={styles.sectionHeading}>
           <Text style={[styles.sectionTitle, { color: palette.foreground }]}>Your forecast</Text>
@@ -61,31 +92,31 @@ export function HomeScreen() {
         </View>
 
         <ForecastCard
-          title="HOURLY FORECAST"
-          value="30°"
-          detail="Peak temperature at 2 PM"
+          title="NEXT HOUR"
+          value={nextHour ? `${Math.round(nextHour.temperature)}°` : '—'}
+          detail={nextHour ? `${nextHour.precipitationProbability}% chance of rain` : 'Hourly forecast'}
           color={palette.secondary}
           foreground={palette.foreground}
           muted={palette.muted}
         />
         <ForecastCard
-          title="RAIN OUTLOOK"
-          value="20%"
-          detail="Low chance of precipitation"
+          title="TODAY'S RANGE"
+          value={firstDay ? `${Math.round(firstDay.maxTemperature)}° / ${Math.round(firstDay.minTemperature)}°` : '—'}
+          detail="High / low temperature"
           color={palette.card}
           foreground={palette.foreground}
           muted={palette.muted}
         />
         <ForecastCard
           title="AIR QUALITY"
-          value="Good"
-          detail="Air quality index · 34"
+          value={aqiLabel}
+          detail={aqi == null ? 'Air quality feed unavailable' : `European AQI · ${Math.round(aqi)}`}
           color={palette.tertiary}
           foreground={palette.foreground}
           muted={palette.muted}
         />
         <Text style={[styles.disclaimer, { color: palette.muted }]}>
-          Migration preview · Sample weather data only
+          Live forecast · Open-Meteo · Dhaka
         </Text>
       </ScrollView>
     </View>
@@ -95,6 +126,9 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 48, gap: 14 },
+  loading: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
+  loadingText: { fontSize: 13, fontWeight: '600' },
+  error: { fontSize: 13, fontWeight: '600', paddingVertical: 8 },
   header: { paddingTop: 12, paddingBottom: 10, gap: 5 },
   eyebrow: { fontSize: 11, fontWeight: '800', letterSpacing: 2 },
   location: { fontSize: 30, fontWeight: '800', letterSpacing: -1 },
