@@ -20,6 +20,16 @@ type Props = {
   onBack: () => void;
 };
 
+function weatherSymbol(code: number, isDay = true): string {
+  if (code === 0) return isDay ? '☀' : '☾';
+  if (code === 1 || code === 2) return isDay ? '⛅' : '☁';
+  if (code === 3 || code === 45 || code === 48) return '☁';
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return '☂';
+  if (code >= 71 && code <= 86) return '❄';
+  if (code >= 95) return 'ϟ';
+  return '☀';
+}
+
 export function ForecastDetailScreen(props: Props) {
   const [period, setPeriod] = useState<'hourly' | 'daily'>('hourly');
   const temp = (value: number) => formatTemperature(value, props.units.temperature);
@@ -109,11 +119,19 @@ export function ForecastDetailScreen(props: Props) {
             </View>
             {props.snapshot.hourly.map((item, index) => (
               <View key={item.time} style={[styles.dataRow, index > 0 && { borderTopColor: props.secondary, borderTopWidth: StyleSheet.hairlineWidth }]}>
-                <View style={styles.timeCopy}>
+                <View style={styles.hourTimeGroup}>
+                  <Text style={styles.weatherGlyph}>{weatherSymbol(item.weatherCode, item.isDay)}</Text>
+                  <View style={styles.timeCopy}>
                   <Text style={[styles.mainText, { color: props.foreground }]}>{hour(item.time, index)}</Text>
                   <Text style={[styles.subText, { color: props.muted }]}>{describeWeather(item.weatherCode)}</Text>
+                  </View>
                 </View>
-                <Text style={[styles.dataText, { color: props.foreground }]}>{temp(item.temperature)}</Text>
+                <View style={styles.hourValueGroup}>
+                  <Text style={[styles.dataText, { color: props.foreground }]}>{temp(item.temperature)}</Text>
+                  <View style={[styles.rainTrack, { backgroundColor: props.secondary }]}>
+                    <View style={[styles.rainFill, { width: item.precipitationProbability + '%', backgroundColor: props.accent }]} />
+                  </View>
+                </View>
                 <Text style={[styles.dataText, { color: props.accent }]}>{item.precipitationProbability}%</Text>
                 <Text style={[styles.dataText, { color: props.foreground }]}>{item.uvIndex == null ? '—' : item.uvIndex.toFixed(1)}</Text>
               </View>
@@ -124,9 +142,12 @@ export function ForecastDetailScreen(props: Props) {
             {props.snapshot.daily.map((item, index) => (
               <View key={item.date} style={[styles.dayBlock, index > 0 && { borderTopColor: props.secondary, borderTopWidth: StyleSheet.hairlineWidth }]}>
                 <View style={styles.dayTop}>
+                  <View style={styles.dayTitleGroup}>
+                  <Text style={styles.dayGlyph}>{weatherSymbol(item.weatherCode)}</Text>
                   <View style={styles.timeCopy}>
                     <Text style={[styles.mainText, { color: props.foreground }]}>{day(item.date, index)}</Text>
                     <Text style={[styles.subText, { color: props.muted }]}>{describeWeather(item.weatherCode)}</Text>
+                  </View>
                   </View>
                   <Text style={[styles.dayTemp, { color: props.foreground }]}>{temp(item.maxTemperature)} / {temp(item.minTemperature)}</Text>
                 </View>
@@ -182,9 +203,16 @@ const styles = StyleSheet.create({
   title: { fontSize: 34, fontWeight: fontWeight.heavy, letterSpacing: -1.5 },
   subtitle: { fontSize: typeScale.caption + 1 },
   switcher: { flexDirection: 'row', padding: 5, borderRadius: 19, gap: 5 },
-  switch: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 15 },
+  switch: { flex: 1, minHeight: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 15 },
   switchText: { fontSize: typeScale.caption + 1, fontWeight: fontWeight.heavy },
   list: { borderRadius: 27, overflow: 'hidden', paddingHorizontal: 18, paddingVertical: 8 },
+  hourTimeGroup: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  weatherGlyph: { width: 28, textAlign: 'center', fontSize: 20, color: '#FFFFFF' },
+  hourValueGroup: { width: 48, alignItems: 'flex-end', gap: 5 },
+  rainTrack: { width: 34, height: 3, borderRadius: 2, overflow: 'hidden' },
+  rainFill: { height: 3, borderRadius: 2 },
+  dayTitleGroup: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 11 },
+  dayGlyph: { width: 30, textAlign: 'center', fontSize: 23, color: '#FFFFFF' },
   columnHeader: { flexDirection: 'row', alignItems: 'center', minHeight: 38, gap: spacing.sm },
   columnText: { width: 48, fontSize: 9, fontWeight: fontWeight.heavy, letterSpacing: 0.8, textAlign: 'right' },
   timeColumn: { flex: 1, width: undefined, textAlign: 'left' },
