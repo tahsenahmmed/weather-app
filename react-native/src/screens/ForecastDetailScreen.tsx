@@ -47,6 +47,34 @@ export function ForecastDetailScreen(props: Props) {
         <Text style={[styles.title, { color: props.foreground }]}>Forecast details</Text>
         <Text style={[styles.subtitle, { color: props.muted }]}>{props.location} · Open-Meteo</Text>
 
+        {props.snapshot ? (
+          <View style={[styles.overview, { backgroundColor: props.secondary }]}>
+            <View style={styles.overviewTop}>
+              <View style={{ flex: 1, gap: 5 }}>
+                <Text style={[styles.overviewEyebrow, { color: props.muted }]}>CURRENT CONDITIONS</Text>
+                <Text style={[styles.overviewCondition, { color: props.foreground }]}>{describeWeather(props.snapshot.current.weatherCode)}</Text>
+                <Text style={[styles.overviewLocation, { color: props.muted }]}>{props.location}</Text>
+              </View>
+              <Text style={[styles.overviewTemperature, { color: props.foreground }]}>{temp(props.snapshot.current.temperature)}</Text>
+            </View>
+            <View style={[styles.overviewDivider, { backgroundColor: props.muted }]} />
+            <View style={styles.overviewStats}>
+              <View style={styles.overviewStat}>
+                <Text style={[styles.overviewStatLabel, { color: props.muted }]}>FEELS LIKE</Text>
+                <Text style={[styles.overviewStatValue, { color: props.foreground }]}>{temp(props.snapshot.current.feelsLike)}</Text>
+              </View>
+              <View style={styles.overviewStat}>
+                <Text style={[styles.overviewStatLabel, { color: props.muted }]}>HUMIDITY</Text>
+                <Text style={[styles.overviewStatValue, { color: props.foreground }]}>{props.snapshot.current.humidity}%</Text>
+              </View>
+              <View style={styles.overviewStat}>
+                <Text style={[styles.overviewStatLabel, { color: props.muted }]}>WIND</Text>
+                <Text style={[styles.overviewStatValue, { color: props.foreground }]}>{Math.round(props.snapshot.current.windSpeed)} km/h</Text>
+              </View>
+            </View>
+          </View>
+        ) : null}
+
         <View style={[styles.switcher, { backgroundColor: props.card }]}>
           <Pressable accessibilityRole="tab" accessibilityState={{ selected: period === 'hourly' }} onPress={() => setPeriod('hourly')} style={[styles.switch, period === 'hourly' && { backgroundColor: props.accent }]}>
             <Text style={[styles.switchText, { color: period === 'hourly' ? '#101318' : props.foreground }]}>Hourly</Text>
@@ -110,24 +138,35 @@ export function ForecastDetailScreen(props: Props) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: layout.screenGutter, paddingTop: 28, paddingBottom: 48, gap: 14 },
+  content: { padding: layout.screenGutter, paddingTop: 22, paddingBottom: 56, gap: 17 },
+  overview: { borderRadius: 30, padding: 21, gap: 18, marginTop: 3, marginBottom: 3 },
+  overviewTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  overviewEyebrow: { fontSize: 9, fontWeight: fontWeight.heavy, letterSpacing: 1.7 },
+  overviewCondition: { fontSize: 21, fontWeight: fontWeight.heavy, letterSpacing: -0.6 },
+  overviewLocation: { fontSize: 12, fontWeight: fontWeight.medium },
+  overviewTemperature: { fontSize: 54, lineHeight: 60, fontWeight: '300', letterSpacing: -3 },
+  overviewDivider: { height: StyleSheet.hairlineWidth, opacity: 0.35 },
+  overviewStats: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
+  overviewStat: { flex: 1, gap: 5 },
+  overviewStatLabel: { fontSize: 8, fontWeight: fontWeight.heavy, letterSpacing: 1 },
+  overviewStatValue: { fontSize: 13, fontWeight: fontWeight.heavy },
   back: { alignSelf: 'flex-start', paddingHorizontal: spacing.md, paddingVertical: 9, minHeight: layout.minimumTouchTarget, borderRadius: radii.md },
   backText: { fontSize: typeScale.caption + 1, fontWeight: fontWeight.bold },
-  title: { fontSize: typeScale.headline + 4, fontWeight: fontWeight.heavy, letterSpacing: -1 },
+  title: { fontSize: 34, fontWeight: fontWeight.heavy, letterSpacing: -1.5 },
   subtitle: { fontSize: typeScale.caption + 1 },
-  switcher: { flexDirection: 'row', padding: spacing.xs, borderRadius: radii.md, gap: spacing.xs },
-  switch: { flex: 1, minHeight: layout.minimumTouchTarget, alignItems: 'center', justifyContent: 'center', borderRadius: radii.sm },
+  switcher: { flexDirection: 'row', padding: 5, borderRadius: 19, gap: 5 },
+  switch: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 15 },
   switchText: { fontSize: typeScale.caption + 1, fontWeight: fontWeight.heavy },
-  list: { borderRadius: radii.xl, overflow: 'hidden', paddingHorizontal: spacing.md },
+  list: { borderRadius: 27, overflow: 'hidden', paddingHorizontal: 18, paddingVertical: 8 },
   columnHeader: { flexDirection: 'row', alignItems: 'center', minHeight: 38, gap: spacing.sm },
   columnText: { width: 48, fontSize: 9, fontWeight: fontWeight.heavy, letterSpacing: 0.8, textAlign: 'right' },
   timeColumn: { flex: 1, width: undefined, textAlign: 'left' },
-  dataRow: { minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
+  dataRow: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 9 },
   timeCopy: { flex: 1, gap: 3 },
   mainText: { fontSize: typeScale.caption + 1, fontWeight: fontWeight.heavy },
   subText: { fontSize: 10 },
   dataText: { width: 48, textAlign: 'right', fontSize: typeScale.caption, fontWeight: fontWeight.bold, fontVariant: ['tabular-nums'] },
-  dayBlock: { paddingVertical: 17, gap: 14 },
+  dayBlock: { paddingVertical: 20, gap: 16 },
   dayTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   dayTemp: { fontSize: typeScale.caption + 1, fontWeight: fontWeight.heavy },
   dayMetrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
