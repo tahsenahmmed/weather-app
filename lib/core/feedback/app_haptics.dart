@@ -2,87 +2,85 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vibration/vibration.dart';
 
+enum HapticStrength { off, normal, strong }
+
 /// Centralized tactile feedback for intentional app interactions.
-///
-/// Android uses the device vibrator directly, checking hardware capabilities
-/// before selecting an amplitude. Other platforms use Flutter's native
-/// haptic mapping so the operating system can choose the appropriate effect.
 abstract final class AppHaptics {
-  static Future<bool>? _androidHasVibrator;
-  static Future<bool>? _androidHasAmplitudeControl;
+  static const _key = 'haptic_strength';
+  static final strength = ValueNotifier(HapticStrength.strong);
+  static Future<bool>? _hasVibrator;
+  static Future<bool>? _hasAmplitude;
+  static DateTime _lastTick = DateTime.fromMillisecondsSinceEpoch(0);
 
-  /// A distinct but brief tick for selections, tabs, and card taps.
-  static void selection() {
-    _dispatch(
-      duration: 28,
-      amplitude: 190,
-      fallback: HapticFeedback.selectionClick,
-    );
-  }
-
-  /// A noticeable soft tap for dismissals and secondary interactions.
-  static void lightImpact() {
-    _dispatch(
-      duration: 38,
-      amplitude: 220,
-      fallback: HapticFeedback.lightImpact,
-    );
-  }
-
-  /// A firm confirmation for threshold actions such as pull-to-refresh.
-  static void mediumImpact() {
-    _dispatch(
-      duration: 52,
-      amplitude: 245,
-      fallback: HapticFeedback.mediumImpact,
-    );
-  }
-
-  static void _dispatch({
-    required int duration,
-    required int amplitude,
-    required Future<void> Function() fallback,
-  }) {
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      unawaited(_androidPulse(
-        duration: duration,
-        amplitude: amplitude,
-        fallback: fallback,
-      ));
-    } else {
-      unawaited(_safeFallback(fallback));
+  static Future<void> load() async {
+    try {
+      final name = (await SharedPreferences.getInstance()).getString(_key);
+      strength.value = HapticStrength.values.firstWhere(
+        (value) => value.name == name,
+        orElse: () => HapticStrength.strong,
+      );
+    } catch (_) {
+      // Keep the default if preferences are unavailable.
     }
   }
 
-  static Future<void> _androidPulse({
-    required int duration,
-    required int amplitude,
-    required Future<void> Function() fallback,
-  }) async {
+  static Future<void> setStrength(HapticStrength value) async {
+    strength.value = value;
+    if (value != HapticStrength.off) mediumImpact();
     try {
-      // Cache capability checks so every tap can vibrate immediately without
-      // repeating platform-channel capability queries.
-      final hasVibrator =
-          await (_androidHasVibrator ??= Vibration.hasVibrator());
-      if (!hasVibrator) {
-        await _safeFallback(fallback);
-        return;
-      }
+      await (await SharedPreferences.getInstance()).setString(_key, value.name);
+    } catch (_) {
+      // The setting still applies for this session.
+    }
+  }
 
-      final hasAmplitudeControl = await (_androidHasAmplitudeControl ??=
-          Vibration.hasAmplitudeControl());
+  static void selection() {
+    final now = DateTime.now();
+    if (now.difference(_lastTick) < const Duration(milliseconds: 55)) return;
+    _lastTick = now;
+    _play([0, 35], HapticFeedback.selectionClick);
+  }
 
-      if (hasAmplitudeControl) {
-        await Vibration.vibrate(
-          duration: duration,
-          amplitude: amplitude,
-        );
+  static void lightImpact() => _play([0, 45], HapticFeedback.lightImpact);
+  static void mediumImpact() => _play([0, 70], HapticFeedback.mediumImpact);
+  static void heavyImpact() => _play([0, 110], HapticFeedback.heavyImpact);
+  static void success() => _play([0, 40, 80, 90], HapticFeedback.heavyImpact);
+  static void error() => _play([0, 80, 60, 80, 60, 120], HapticFeedback.vibrate);
+
+  static void _play(List<int> pattern, Future<void> Function() fallback) {
+    if (strength.value == HapticStrength.off) return;
+    unawaited(_run(pattern, fallback));
+  }
+
+  static Future<void> _run(
+    List<int> pattern,
+    Future<void> Function() fallback,
+  ) async {
+    try {
+      if (!kIsWeb &&
+          defaultTargetPlatform == TargetPlatform.android &&
+          await (_hasVibrator ??= Vibration.hasVibrator())) {
+        final strong = strength.value == HapticStrength.strong;
+        final timed = [
+          for (var i = 0; i < pattern.length; i++)
+            i.isOdd && !strong ? (pattern[i] * 0.6).round() : pattern[i],
+        ];
+        if (await (_hasAmplitude ??= Vibration.hasAmplitudeControl())) {
+          await Vibration.vibrate(
+            pattern: timed,
+            intensities: [
+              for (var i = 0; i < timed.length; i++)
+                i.isOdd ? (strong ? 255 : 170) : 0,
+            ],
+          );
+        } else {
+          await Vibration.vibrate(pattern: timed);
+        }
       } else {
-        // Older/basic vibration motors cannot scale amplitude. Use a
-        // duration-only pulse instead of relying on unsupported intensity.
-        await Vibration.vibrate(duration: duration);
+        await _safeFallback(fallback);
       }
     } catch (_) {
       await _safeFallback(fallback);
@@ -95,7 +93,7 @@ abstract final class AppHaptics {
     try {
       await fallback();
     } catch (_) {
-      // Haptic feedback must never interrupt the interaction it accompanies.
+      // Haptics must never interrupt the interaction they accompany.
     }
   }
 }
