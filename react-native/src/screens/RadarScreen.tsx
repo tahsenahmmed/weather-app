@@ -145,7 +145,7 @@ export function RadarScreen() {
                   ? 'Fetching the latest radar frames…'
                   : error
                     ? 'Radar imagery could not be loaded. Check your connection and retry.'
-                    : `${feed?.source ?? 'Radar'} · ${frame ? formatFrameTime(frame.time) : ''}`}
+                    : `${feed?.source ?? 'Radar'} · ${frame?.kind === 'nowcast' ? 'Forecast' : 'Observed'} · ${frame ? formatFrameTime(frame.time) : ''}`}
               </Text>
             </View>
             {loading ? (
@@ -215,7 +215,7 @@ export function RadarScreen() {
                   <Pressable
                     key={item.time}
                     accessibilityRole="button"
-                    accessibilityLabel={`Show radar frame ${formatFrameTime(item.time)}`}
+                    accessibilityLabel={`Show ${item.kind === 'nowcast' ? 'forecast' : 'observed'} radar frame ${item.kind === 'nowcast' ? 'FCST' : 'OBS'} · {formatFrameTime(item.time)}`}
                     onPress={() => selectFrame(index)}
                     style={[
                       styles.timelineItem,
