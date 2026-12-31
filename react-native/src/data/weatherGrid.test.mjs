@@ -65,3 +65,15 @@ test('weather layer color scales and labels cover all six model layers', () => {
     assert.ok(weatherLayerLegend(layer).length >= 3);
   }
 });
+
+
+test('keeps weather grid coordinates inside valid latitude and longitude ranges', () => {
+  const northPole = buildWeatherGridCoordinates(90, 181);
+  const southPole = buildWeatherGridCoordinates(-90, -181);
+  assert.ok(northPole.latitudes.every(value => value >= -90 && value <= 90));
+  assert.ok(southPole.latitudes.every(value => value >= -90 && value <= 90));
+  assert.ok(northPole.longitudes.every(value => value >= -180 && value < 180));
+  assert.ok(southPole.longitudes.every(value => value >= -180 && value < 180));
+  assert.equal(northPole.longitudes[40], -179);
+  assert.equal(southPole.longitudes[40], 179);
+});
