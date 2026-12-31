@@ -10,8 +10,10 @@ type WeatherDataValue = {
   error: string | null;
   refreshing: boolean;
   location: WeatherLocation;
+  gpsLocation: WeatherLocation;
   loadWeather: () => Promise<void>;
   selectLocation: (location: WeatherLocation) => Promise<void>;
+  refreshCurrentLocation: () => Promise<void>;
 };
 
 type WeatherPreferencesValue = {
@@ -29,6 +31,9 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [location, setLocation] = useState<WeatherLocation>({
+    latitude: 23.8103, longitude: 90.4125, label: 'Dhaka',
+  });
+  const [gpsLocation, setGpsLocation] = useState<WeatherLocation>({
     latitude: 23.8103, longitude: 90.4125, label: 'Dhaka',
   });
   const [dark, setDark] = useState(true);
@@ -55,10 +60,18 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
     await loadForLocation(selected);
   }, [loadForLocation]);
 
+  const refreshCurrentLocation = useCallback(async () => {
+    const resolved = await resolveCurrentLocation();
+    setGpsLocation(resolved);
+    setLocation(resolved);
+    await loadForLocation(resolved);
+  }, [loadForLocation]);
+
   useEffect(() => {
     let active = true;
     resolveCurrentLocation().then(async resolved => {
       if (!active) return;
+      setGpsLocation(resolved);
       setLocation(resolved);
       const cached = await readWeatherCache(resolved.latitude, resolved.longitude);
       if (active && cached) setSnapshot(cached);
@@ -111,8 +124,8 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const weatherData = useMemo(() => ({
-    snapshot, error, refreshing, location, loadWeather, selectLocation,
-  }), [snapshot, error, refreshing, location, loadWeather, selectLocation]);
+    snapshot, error, refreshing, location, gpsLocation, loadWeather, selectLocation, refreshCurrentLocation,
+  }), [snapshot, error, refreshing, location, gpsLocation, loadWeather, selectLocation, refreshCurrentLocation]);
   const preferences = useMemo(() => ({
     dark, units, toggleTheme, updateUnit,
   }), [dark, units, toggleTheme, updateUnit]);
