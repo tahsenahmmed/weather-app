@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { describeWeather } from './weatherApi.ts';
 import {
   formatTemperature,
   formatWind,
@@ -27,4 +28,15 @@ test('pressure formatting converts hPa to inHg', () => {
 test('precipitation formatting converts millimeters to inches', () => {
   assert.equal(formatPrecipitation(25.4, 'mm'), '25.4 mm');
   assert.equal(formatPrecipitation(25.4, 'inch'), '1.0 in');
+});
+
+test('weather codes are classified across major condition groups', () => {
+  assert.equal(describeWeather(0), 'Clear sky');
+  assert.equal(describeWeather(2), 'Partly cloudy');
+  assert.equal(describeWeather(48), 'Foggy');
+  assert.equal(describeWeather(55), 'Drizzle');
+  assert.equal(describeWeather(63), 'Rain');
+  assert.equal(describeWeather(75), 'Snow');
+  assert.equal(describeWeather(95), 'Thunderstorm');
+  assert.equal(describeWeather(999), 'Current conditions');
 });
