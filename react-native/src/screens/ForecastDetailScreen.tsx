@@ -120,20 +120,28 @@ export function ForecastDetailScreen(props: Props) {
             {props.snapshot.hourly.map((item, index) => (
               <View key={item.time} style={[styles.dataRow, index > 0 && { borderTopColor: props.secondary, borderTopWidth: StyleSheet.hairlineWidth }]}>
                 <View style={styles.hourTimeGroup}>
-                  <Text style={styles.weatherGlyph}>{weatherSymbol(item.weatherCode, item.isDay)}</Text>
+                  <View style={[styles.hourGlyphWrap, { backgroundColor: props.secondary }]}>
+                    <Text style={[styles.weatherGlyph, { color: props.accent }]}>{weatherSymbol(item.weatherCode, item.isDay)}</Text>
+                  </View>
                   <View style={styles.timeCopy}>
-                  <Text style={[styles.mainText, { color: props.foreground }]}>{hour(item.time, index)}</Text>
-                  <Text style={[styles.subText, { color: props.muted }]}>{describeWeather(item.weatherCode)}</Text>
+                    <Text style={[styles.mainText, { color: props.foreground }]}>{hour(item.time, index)}</Text>
+                    <Text style={[styles.subText, { color: props.muted }]} numberOfLines={1}>{describeWeather(item.weatherCode)}</Text>
                   </View>
                 </View>
                 <View style={styles.hourValueGroup}>
                   <Text style={[styles.dataText, { color: props.foreground }]}>{temp(item.temperature)}</Text>
                   <View style={[styles.rainTrack, { backgroundColor: props.secondary }]}>
-                    <View style={[styles.rainFill, { width: item.precipitationProbability + '%', backgroundColor: props.accent }]} />
+                    <View style={[styles.rainFill, { width: `${Math.max(0, Math.min(100, item.precipitationProbability))}%`, backgroundColor: props.accent }]} />
                   </View>
                 </View>
-                <Text style={[styles.dataText, { color: props.accent }]}>{item.precipitationProbability}%</Text>
-                <Text style={[styles.dataText, { color: props.foreground }]}>{item.uvIndex == null ? '—' : item.uvIndex.toFixed(1)}</Text>
+                <View style={styles.hourRainValue}>
+                  <Text style={[styles.dataText, { color: props.accent }]}>{item.precipitationProbability}%</Text>
+                  <Text style={[styles.columnSubText, { color: props.muted }]}>RAIN</Text>
+                </View>
+                <View style={styles.hourUvValue}>
+                  <Text style={[styles.dataText, { color: props.foreground }]}>{item.uvIndex == null ? '—' : item.uvIndex.toFixed(1)}</Text>
+                  <Text style={[styles.columnSubText, { color: props.muted }]}>UV</Text>
+                </View>
               </View>
             ))}
           </View>
@@ -143,13 +151,18 @@ export function ForecastDetailScreen(props: Props) {
               <View key={item.date} style={[styles.dayBlock, index > 0 && { borderTopColor: props.secondary, borderTopWidth: StyleSheet.hairlineWidth }]}>
                 <View style={styles.dayTop}>
                   <View style={styles.dayTitleGroup}>
-                  <Text style={styles.dayGlyph}>{weatherSymbol(item.weatherCode)}</Text>
-                  <View style={styles.timeCopy}>
-                    <Text style={[styles.mainText, { color: props.foreground }]}>{day(item.date, index)}</Text>
-                    <Text style={[styles.subText, { color: props.muted }]}>{describeWeather(item.weatherCode)}</Text>
+                    <View style={[styles.dayGlyphWrap, { backgroundColor: props.secondary }]}>
+                      <Text style={[styles.dayGlyph, { color: props.accent }]}>{weatherSymbol(item.weatherCode)}</Text>
+                    </View>
+                    <View style={styles.timeCopy}>
+                      <Text style={[styles.mainText, { color: props.foreground }]}>{day(item.date, index)}</Text>
+                      <Text style={[styles.subText, { color: props.muted }]}>{describeWeather(item.weatherCode)}</Text>
+                    </View>
                   </View>
+                  <View style={styles.dayTempGroup}>
+                    <Text style={[styles.dayTemp, { color: props.foreground }]}>{temp(item.maxTemperature)}</Text>
+                    <Text style={[styles.dayLowTemp, { color: props.muted }]}>{temp(item.minTemperature)}</Text>
                   </View>
-                  <Text style={[styles.dayTemp, { color: props.foreground }]}>{temp(item.maxTemperature)} / {temp(item.minTemperature)}</Text>
                 </View>
                 <View
                   accessible
@@ -172,7 +185,13 @@ export function ForecastDetailScreen(props: Props) {
                   <Text style={[styles.metric, { color: props.muted }]}>Sunset  <Text style={{ color: props.foreground }}>{formatTime(item.sunset)}</Text></Text>
                   <Text style={[styles.metric, { color: props.muted }]}>Daylight  <Text style={{ color: props.foreground }}>{formatDuration(item.daylightSeconds)}</Text></Text>
                   <Text style={[styles.metric, { color: props.muted }]}>Max UV  <Text style={{ color: props.foreground }}>{item.uvIndexMax == null ? '—' : item.uvIndexMax.toFixed(1) + ' · ' + uvLabel(item.uvIndexMax)}</Text></Text>
-                  <Text style={[styles.metric, { color: props.muted }]}>Rain chance  <Text style={{ color: props.foreground }}>{item.precipitationProbabilityMax == null ? '—' : Math.round(item.precipitationProbabilityMax) + '%'}</Text></Text>
+                </View>
+                <View style={styles.dayRainRow}>
+                  <Text style={[styles.dayRainLabel, { color: props.muted }]}>RAIN CHANCE</Text>
+                  <View style={[styles.dayRainTrack, { backgroundColor: props.secondary }]}>
+                    <View style={[styles.dayRainFill, { backgroundColor: props.accent, width: `${Math.max(0, Math.min(100, item.precipitationProbabilityMax ?? 0))}%` }]} />
+                  </View>
+                  <Text style={[styles.dayRainValue, { color: props.accent }]}>{item.precipitationProbabilityMax == null ? '—' : Math.round(item.precipitationProbabilityMax) + '%'}</Text>
                 </View>
               </View>
             ))}
@@ -207,11 +226,18 @@ const styles = StyleSheet.create({
   switchText: { fontSize: typeScale.caption + 1, fontWeight: fontWeight.heavy },
   list: { borderRadius: 27, overflow: 'hidden', paddingHorizontal: 18, paddingVertical: 8 },
   hourTimeGroup: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  weatherGlyph: { width: 28, textAlign: 'center', fontSize: 20, color: '#FFFFFF' },
-  hourValueGroup: { width: 48, alignItems: 'flex-end', gap: 5 },
-  rainTrack: { width: 34, height: 3, borderRadius: 2, overflow: 'hidden' },
-  rainFill: { height: 3, borderRadius: 2 },
+  weatherGlyph: { width: 28, textAlign: 'center', fontSize: 20 },
+  hourGlyphWrap: { width: 42, height: 42, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  hourValueGroup: { width: 54, alignItems: 'flex-end', gap: 5 },
+  hourRainValue: { width: 43, alignItems: 'flex-end', gap: 2 },
+  hourUvValue: { width: 32, alignItems: 'flex-end', gap: 2 },
+  columnSubText: { fontSize: 7, fontWeight: fontWeight.heavy, letterSpacing: 0.6 },
+  rainTrack: { width: 42, height: 4, borderRadius: 2, overflow: 'hidden' },
+  rainFill: { height: 4, borderRadius: 2 },
   dayTitleGroup: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 11 },
+  dayGlyphWrap: { width: 44, height: 44, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  dayTempGroup: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  dayLowTemp: { fontSize: typeScale.caption, fontWeight: fontWeight.semibold, fontVariant: ['tabular-nums'] },
   dayGlyph: { width: 30, textAlign: 'center', fontSize: 23, color: '#FFFFFF' },
   columnHeader: { flexDirection: 'row', alignItems: 'center', minHeight: 38, gap: spacing.sm },
   columnText: { width: 48, fontSize: 9, fontWeight: fontWeight.heavy, letterSpacing: 0.8, textAlign: 'right' },
@@ -223,7 +249,12 @@ const styles = StyleSheet.create({
   dataText: { width: 48, textAlign: 'right', fontSize: typeScale.caption, fontWeight: fontWeight.bold, fontVariant: ['tabular-nums'] },
   dayBlock: { paddingVertical: 20, gap: 16 },
   dayTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  dayTemp: { fontSize: typeScale.caption + 1, fontWeight: fontWeight.heavy },
+  dayTemp: { fontSize: 16, fontWeight: fontWeight.heavy, fontVariant: ['tabular-nums'] },
+  dayRainRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  dayRainLabel: { fontSize: 8, fontWeight: fontWeight.heavy, letterSpacing: 0.8 },
+  dayRainTrack: { flex: 1, height: 5, borderRadius: 3, overflow: 'hidden' },
+  dayRainFill: { height: 5, borderRadius: 3 },
+  dayRainValue: { width: 34, textAlign: 'right', fontSize: 10, fontWeight: fontWeight.heavy, fontVariant: ['tabular-nums'] },
   temperatureTrack: { height: 6, borderRadius: 4, overflow: 'hidden', position: 'relative', marginTop: -5 },
   temperatureRange: { position: 'absolute', top: 0, bottom: 0, borderRadius: 4, minWidth: 8 },
   dayMetrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
