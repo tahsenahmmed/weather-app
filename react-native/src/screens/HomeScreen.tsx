@@ -14,6 +14,7 @@ import {
 import { ForecastCard } from '../components/ForecastCard';
 import { describeWeather } from '../data/weatherApi';
 import { summarizeRainWindow } from '../data/rainSummary';
+import { getEuropeanAqiInfo } from '../data/airQuality';
 import { buildWeatherNotices } from '../data/weatherNotices';
 import { useWeather } from '../state/WeatherProvider';
 import { selectionHaptic } from '../feedback/haptics';
@@ -60,10 +61,13 @@ export function HomeScreen() {
     index === 0 ? 'Today' : new Date(`${value}T12:00:00`).toLocaleDateString([], { weekday: 'short' });
   const weatherNotices = useMemo(() => buildWeatherNotices(snapshot, units), [snapshot, units]);
 
-  const aqi = snapshot?.airQuality?.europeanAqi;
-  const aqiLabel = aqi == null
-    ? 'Unavailable'
-    : aqi <= 20 ? 'Good' : aqi <= 40 ? 'Fair' : aqi <= 60 ? 'Moderate' : aqi <= 80 ? 'Poor' : 'Very poor';
+  const airQuality = snapshot?.airQuality;
+  const aqi = airQuality?.europeanAqi ?? null;
+  const aqiInfo = getEuropeanAqiInfo(aqi);
+  const pm25 = airQuality?.pm25 ?? null;
+  const airQualityTime = airQuality?.time
+    ? new Date(airQuality.time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+    : null;
 
   return (
     <View style={[styles.screen, { backgroundColor: palette.background }]}>
@@ -288,17 +292,43 @@ export function HomeScreen() {
           <Text style={[styles.sectionTitle, { color: palette.foreground }]}>Air quality</Text>
           <Text style={[styles.sectionHint, { color: palette.muted }]}>EUROPEAN AQI</Text>
         </View>
-        <ForecastCard
-          title="AIR QUALITY"
-          value={aqiLabel}
-          detail={aqi == null
-            ? 'Air quality feed unavailable'
-            : `European AQI · ${Math.round(aqi)} · PM2.5 ${snapshot?.airQuality?.pm25 == null ? '—' : Math.round(snapshot.airQuality.pm25) + ' µg/m³'}`}
-          color={palette.tertiary}
-          iconBackground={palette.secondary}
-          foreground={palette.foreground}
-          muted={palette.muted}
-        />
+        <View style={[styles.airQualityCard, { backgroundColor: palette.card }]}>
+          <View style={styles.airQualityTop}>
+            <View style={styles.airQualityMain}>
+              <Text style={[styles.airQualityLabel, { color: palette.muted }]}>OVERALL AIR QUALITY</Text>
+              <Text style={[styles.airQualityValue, { color: palette.foreground }]}>
+                {aqi == null ? 'Unavailable' : Math.round(aqi)}
+              </Text>
+              <Text style={[styles.airQualityCategory, { color: aqiInfo.color }]}>
+                {aqiInfo.label}
+              </Text>
+            </View>
+            <View style={[styles.aqiIndicator, { backgroundColor: aqiInfo.color }]} />
+          </View>
+          <Text style={[styles.airQualityAdvice, { color: palette.foreground }]}>
+            {aqiInfo.advice}
+          </Text>
+          <View style={[styles.airQualityDivider, { backgroundColor: palette.muted }]} />
+          <View style={styles.pmRow}>
+            <View style={styles.pmCopy}>
+              <Text style={[styles.pmLabel, { color: palette.muted }]}>FINE PARTICLES · PM2.5</Text>
+              <Text style={[styles.pmValue, { color: palette.foreground }]}>
+                {pm25 == null ? 'Unavailable' : `${pm25.toFixed(1)} µg/m³`}
+              </Text>
+            </View>
+            <Text style={[styles.pmNote, { color: palette.muted }]}>
+              {pm25 == null ? 'No PM2.5 reading received' : 'Tiny airborne particles'}
+            </Text>
+          </View>
+          <Text style={[styles.airQualityFootnote, { color: palette.muted }]}>
+            {aqi == null && pm25 == null
+              ? 'Air-quality data is not available for this location right now.'
+              : `Short-term estimate · ${airQualityTime ? `updated ${airQualityTime}` : 'update time unavailable'}`}
+          </Text>
+          <Text style={[styles.airQualityFootnote, { color: palette.muted }]}>
+            European AQI reflects the worst of several pollutants; PM2.5 is one pollutant, not the overall index.
+          </Text>
+        </View>
 
         <View style={styles.sectionHeading}>
           <Text style={[styles.sectionTitle, { color: palette.foreground }]}>More conditions</Text>
@@ -411,6 +441,21 @@ const styles = StyleSheet.create({
   dailyTemperature: { fontSize: typeScale.caption, fontWeight: fontWeight.heavy, fontVariant: ['tabular-nums'] },
   dailyRangeTrack: { height: 4, borderRadius: 3, marginLeft: 77, marginRight: 2, overflow: 'hidden' },
   dailyRangeFill: { position: 'absolute', top: 0, bottom: 0, borderRadius: 3 },
+  airQualityCard: { borderRadius: radii.xl, padding: spacing.lg, gap: 12 },
+  airQualityTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  airQualityMain: { gap: 3 },
+  airQualityLabel: { fontSize: 10, fontWeight: fontWeight.heavy, letterSpacing: 1.1 },
+  airQualityValue: { fontSize: 34, lineHeight: 39, fontWeight: fontWeight.heavy, fontVariant: ['tabular-nums'] },
+  airQualityCategory: { fontSize: typeScale.body, fontWeight: fontWeight.heavy },
+  aqiIndicator: { width: 14, height: 54, borderRadius: 7 },
+  airQualityAdvice: { fontSize: typeScale.caption, lineHeight: 18, fontWeight: fontWeight.semibold },
+  airQualityDivider: { height: StyleSheet.hairlineWidth, opacity: 0.35 },
+  pmRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  pmCopy: { gap: 4 },
+  pmLabel: { fontSize: 10, fontWeight: fontWeight.heavy, letterSpacing: 0.8 },
+  pmValue: { fontSize: typeScale.title, fontWeight: fontWeight.heavy, fontVariant: ['tabular-nums'] },
+  pmNote: { flex: 1, textAlign: 'right', fontSize: 10, fontWeight: fontWeight.medium },
+  airQualityFootnote: { fontSize: 10, lineHeight: 14 },
   metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   metricCard: { width: '48%', minHeight: 82, borderRadius: radii.lg, padding: 14, justifyContent: 'center', gap: 5 },
   metricLabel: { fontSize: 10, fontWeight: fontWeight.heavy, letterSpacing: 1 },
