@@ -1,6 +1,6 @@
 import type { WeatherSnapshot } from './weatherApi';
 import type { WeatherUnits } from './weatherUnits.ts';
-import { formatTemperature } from './weatherUnits';
+import { formatTemperature } from './weatherUnits.ts';
 
 export type WeatherNotice = {
   title: string;
