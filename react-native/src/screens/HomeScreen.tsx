@@ -10,7 +10,12 @@ import {
   View,
 } from 'react-native';
 import { ForecastCard } from '../components/ForecastCard';
-import { fetchWeath
+import { fetchWeather, describeWeather, type WeatherSnapshot } from '../data/weatherApi';
+import { readWeatherCache, writeWeatherCache } from '../data/weatherCache';
+import { resolveCurrentLocation, type WeatherLocation } from '../location/currentLocation';
+import { selectionHaptic } from '../feedback/haptics';
+import { getWeatherPalette } from '../theme/weatherPalette';
+
 export function HomeScreen() {
   const [snapshot, setSnapshot] = useState<WeatherSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -72,14 +77,19 @@ export function HomeScreen() {
   const condition = current ? describeWeather(current.weatherCode) : 'Loading conditions…';
   const nextHour = snapshot?.hourly[1] ?? snapshot?.hourly[0];
   const firstDay = snapshot?.daily[0];
-  const temperature = (value: number) => Math.round(imperial ? value * 9 / 5 + 32 : value);
-  const temperatureUnit = imperial ? '°F' : '°C';
+  const formatTemperature = (value: number) =>
+    `${Math.round(imperial ? value * 9 / 5 + 32 : value)}°${imperial ? 'F' : 'C'}`;
   const aqi = snapshot?.airQuality?.europeanAqi;
-  const aqiLabel = aqi == null ? 'Unavailable' : aqi <= 20 ? 'Good' : aqi <= 40 ? 'Fair' : aqi <= 60 ? 'Moderate' : 'Poor';
+  const aqiLabel = aqi == null
+    ? 'Unavailable'
+    : aqi <= 20 ? 'Good' : aqi <= 40 ? 'Fair' : aqi <= 60 ? 'Moderate' : 'Poor';
 
   return (
     <View style={[styles.screen, { backgroundColor: palette.background }]}>
-      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} backgroundColor={palette.background} />
+      <StatusBar
+        barStyle={dark ? 'light-content' : 'dark-content'}
+        backgroundColor={palette.background}
+      />
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -100,18 +110,34 @@ export function HomeScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Toggle temperature units"
-                onPress={() => { selectionHaptic(); setImperial(value => !value); }}
-                style={[styles.control, { backgroundColor: palette.secondary }]}
+                onPress={() => {
+                  selectionHaptic();
+                  setImperial(value => !value);
+                }}
+                style={({ pressed }) => [
+                  styles.control,
+                  { backgroundColor: palette.secondary, opacity: pressed ? 0.78 : 1 },
+                ]}
               >
-                <Text style={[styles.controlText, { color: palette.foreground }]}>{temperatureUnit}</Text>
+                <Text style={[styles.controlText, { color: palette.foreground }]}>
+                  {imperial ? '°F' : '°C'}
+                </Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Toggle light and dark theme"
-                onPress={() => { selectionHaptic(); setDark(value => !value); }}
-                style={[styles.control, { backgroundColor: palette.secondary }]}
+                onPress={() => {
+                  selectionHaptic();
+                  setDark(value => !value);
+                }}
+                style={({ pressed }) => [
+                  styles.control,
+                  { backgroundColor: palette.secondary, opacity: pressed ? 0.78 : 1 },
+                ]}
               >
-                <Text style={[styles.controlText, { color: palette.foreground }]}>{dark ? 'Dark' : 'Light'}</Text>
+                <Text style={[styles.controlText, { color: palette.foreground }]}>
+                  {dark ? 'Dark' : 'Light'}
+                </Text>
               </Pressable>
             </View>
           </View>
@@ -125,26 +151,30 @@ export function HomeScreen() {
             <View style={[styles.weatherDot, { backgroundColor: palette.accent }]} />
           </View>
           <Text style={[styles.temperature, { color: palette.foreground }]}>
-            {current ? `${Math.round(current.temperature)}°` : '--°'}
+            {current ? formatTemperature(current.temperature) : '--°'}
           </Text>
           <Text style={[styles.feelsLike, { color: palette.muted }]}>
-            {current ? `Feels like ${Math.round(current.feelsLike)}° · Humidity ${current.humidity}%` : 'Connecting to Open-Meteo…'}
+            {current
+              ? `Feels like ${formatTemperature(current.feelsLike)} · Humidity ${current.humidity}%`
+              : 'Connecting to Open-Meteo…'}
           </Text>
           <View style={[styles.floatingBar, { backgroundColor: palette.accent }]}>
             <Text style={styles.floatingBarText}>{condition}</Text>
-            <Text style={styles.floatingBarText}>{current ? `${Math.round(current.temperature)}°` : '—'}</Text>
+            <Text style={styles.floatingBarText}>
+              {current ? formatTemperature(current.temperature) : '—'}
+            </Text>
           </View>
         </View>
 
         {!snapshot && !error ? (
           <View style={styles.loading}>
             <ActivityIndicator color={palette.accent} />
-            <Text style={[styles.loadingText, { color: palette.muted }]}>Fetching live forecast</Text>
+            <Text style={[styles.loadingText, { color: palette.muted }]}>
+              Fetching live forecast
+            </Text>
           </View>
         ) : null}
-        {error ? (
-          <Text style={[styles.error, { color: '#FF8A80' }]}>{error}</Text>
-        ) : null}
+        {error ? <Text style={styles.error}>{error}</Text> : null}
 
         <View style={styles.sectionHeading}>
           <Text style={[styles.sectionTitle, { color: palette.foreground }]}>Your forecast</Text>
@@ -153,7 +183,7 @@ export function HomeScreen() {
 
         <ForecastCard
           title="NEXT HOUR"
-          value={nextHour ? `${Math.round(nextHour.temperature)}°` : '—'}
+          value={nextHour ? formatTemperature(nextHour.temperature) : '—'}
           detail={nextHour ? `${nextHour.precipitationProbability}% chance of rain` : 'Hourly forecast'}
           color={palette.secondary}
           foreground={palette.foreground}
@@ -161,7 +191,9 @@ export function HomeScreen() {
         />
         <ForecastCard
           title="TODAY'S RANGE"
-          value={firstDay ? `${Math.round(firstDay.maxTemperature)}° / ${Math.round(firstDay.minTemperature)}°` : '—'}
+          value={firstDay
+            ? `${formatTemperature(firstDay.maxTemperature)} / ${formatTemperature(firstDay.minTemperature)}`
+            : '—'}
           detail="High / low temperature"
           color={palette.card}
           foreground={palette.foreground}
@@ -188,7 +220,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 48, gap: 14 },
   loading: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
   loadingText: { fontSize: 13, fontWeight: '600' },
-  error: { fontSize: 13, fontWeight: '600', paddingVertical: 8 },
+  error: { color: '#FF8A80', fontSize: 13, fontWeight: '600', paddingVertical: 8 },
   header: { paddingTop: 12, paddingBottom: 10, gap: 5 },
   headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   controls: { flexDirection: 'row', gap: 8 },
