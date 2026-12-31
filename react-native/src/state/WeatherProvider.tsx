@@ -5,20 +5,24 @@ import { readWeatherCache, writeWeatherCache } from '../data/weatherCache';
 import { DEFAULT_WEATHER_UNITS, type WeatherUnits } from '../data/weatherUnits';
 import { resolveCurrentLocation, type WeatherLocation } from '../location/currentLocation';
 
-type WeatherContextValue = {
+type WeatherDataValue = {
   snapshot: WeatherSnapshot | null;
   error: string | null;
   refreshing: boolean;
   location: WeatherLocation;
-  dark: boolean;
-  units: WeatherUnits;
   loadWeather: () => Promise<void>;
   selectLocation: (location: WeatherLocation) => Promise<void>;
+};
+
+type WeatherPreferencesValue = {
+  dark: boolean;
+  units: WeatherUnits;
   toggleTheme: () => void;
   updateUnit: (key: keyof WeatherUnits) => void;
 };
 
-const WeatherContext = createContext<WeatherContextValue | null>(null);
+const WeatherDataContext = createContext<WeatherDataValue | null>(null);
+const WeatherPreferencesContext = createContext<WeatherPreferencesValue | null>(null);
 
 export function WeatherProvider({ children }: { children: React.ReactNode }) {
   const [snapshot, setSnapshot] = useState<WeatherSnapshot | null>(null);
@@ -88,6 +92,7 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
     return () => { active = false; };
   }, []);
 
+  const toggleTheme = useCallback(() => setDark(current => !current), []);
   const updateUnit = useCallback((key: keyof WeatherUnits) => {
     setUnits(previous => {
       const next: WeatherUnits = {
@@ -105,16 +110,34 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const value = useMemo(() => ({
-    snapshot, error, refreshing, location, dark, units, loadWeather, selectLocation,
-    toggleTheme: () => setDark(current => !current), updateUnit,
-  }), [snapshot, error, refreshing, location, dark, units, loadWeather, selectLocation, updateUnit]);
+  const weatherData = useMemo(() => ({
+    snapshot, error, refreshing, location, loadWeather, selectLocation,
+  }), [snapshot, error, refreshing, location, loadWeather, selectLocation]);
+  const preferences = useMemo(() => ({
+    dark, units, toggleTheme, updateUnit,
+  }), [dark, units, toggleTheme, updateUnit]);
 
-  return <WeatherContext.Provider value={value}>{children}</WeatherContext.Provider>;
+  return (
+    <WeatherDataContext.Provider value={weatherData}>
+      <WeatherPreferencesContext.Provider value={preferences}>
+        {children}
+      </WeatherPreferencesContext.Provider>
+    </WeatherDataContext.Provider>
+  );
+}
+
+export function useWeatherData() {
+  const value = useContext(WeatherDataContext);
+  if (!value) throw new Error('useWeatherData must be used inside WeatherProvider');
+  return value;
+}
+
+export function useWeatherPreferences() {
+  const value = useContext(WeatherPreferencesContext);
+  if (!value) throw new Error('useWeatherPreferences must be used inside WeatherProvider');
+  return value;
 }
 
 export function useWeather() {
-  const value = useContext(WeatherContext);
-  if (!value) throw new Error('useWeather must be used inside WeatherProvider');
-  return value;
+  return { ...useWeatherData(), ...useWeatherPreferences() };
 }
