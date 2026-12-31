@@ -500,6 +500,7 @@ const styles = StyleSheet.create({
   noticeSectionTitle: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4 },
   noticeMeta: { fontSize: 10, fontWeight: '800', letterSpacing: 1.1 },
   noticeCard: { borderRadius: 18, borderLeftWidth: 4, paddingHorizontal: 14, paddingVertical: 13, gap: 6 },
+  noticeTitle: { fontSize: 14, fontWeight: '800' },
   noticeTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   noticeDot: { width: 8, height: 8, borderRadius: 4 },
   noticeDetail: { fontSize: 12, lineHeight: 18, fontWeight: '500' },
