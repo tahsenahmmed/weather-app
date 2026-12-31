@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { ForecastCard } from '../components/ForecastCard';
 import { describeWeather } from '../data/weatherApi';
+import { buildWeatherNotices } from '../data/weatherNotices';
 import { useWeather } from '../state/WeatherProvider';
 import { selectionHaptic } from '../feedback/haptics';
 import { getWeatherPalette } from '../theme/weatherPalette';
@@ -57,58 +58,7 @@ export function HomeScreen() {
     new Date(value).toLocaleTimeString([], { hour: 'numeric' });
   const formatDay = (value: string, index: number) =>
     index === 0 ? 'Today' : new Date(`${value}T12:00:00`).toLocaleDateString([], { weekday: 'short' });
-  const weatherNotices = useMemo(() => {
-    if (!snapshot) return [];
-    const notices: { title: string; detail: string; level: 'severe' | 'caution' }[] = [];
-    const nearHours = snapshot.hourly.slice(0, 6);
-    const thunderstorm = nearHours.find(hour => [95, 96, 99].includes(hour.weatherCode));
-    if ([95, 96, 99].includes(snapshot.current.weatherCode) || thunderstorm) {
-      notices.push({
-        title: 'Thunderstorm risk',
-        detail: 'Thunderstorm conditions appear in the current or upcoming hourly forecast. Seek shelter if thunder is heard.',
-        level: 'severe',
-      });
-    }
-    const heavyRain = nearHours.find(hour =>
-      [65, 67, 82].includes(hour.weatherCode) || hour.precipitationProbability >= 80,
-    );
-    if (heavyRain && !thunderstorm) {
-      notices.push({
-        title: [65, 67, 82].includes(heavyRain.weatherCode) ? 'Heavy rain possible' : 'Rain likely',
-        detail: `The forecast indicates a high chance of rain around ${formatHour(heavyRain.time)}. Plan for wet conditions.`,
-        level: 'caution',
-      });
-    }
-    const peakUv = snapshot.daily.reduce((peak, day) => Math.max(peak, day.uvIndexMax ?? 0), 0);
-    if (peakUv >= 11) {
-      notices.push({
-        title: 'Extreme UV forecast',
-        detail: `UV index may reach ${Math.round(peakUv)} during the forecast period. Limit midday sun exposure and use sun protection.`,
-        level: 'severe',
-      });
-    } else if (peakUv >= 8) {
-      notices.push({
-        title: 'Very high UV forecast',
-        detail: `UV index may reach ${Math.round(peakUv)}. Shade and sun protection are recommended around midday.`,
-        level: 'caution',
-      });
-    }
-    const peakHeat = snapshot.daily.reduce((peak, day) => Math.max(peak, day.maxTemperature), -Infinity);
-    if (peakHeat >= 40) {
-      notices.push({
-        title: 'Extreme heat forecast',
-        detail: `Daytime temperatures may reach ${Math.round(peakHeat)}°C. Stay hydrated and reduce strenuous outdoor activity during the hottest hours.`,
-        level: 'severe',
-      });
-    } else if (peakHeat >= 37) {
-      notices.push({
-        title: 'High heat forecast',
-        detail: `Daytime temperatures may reach ${Math.round(peakHeat)}°C. Take breaks and stay hydrated.`,
-        level: 'caution',
-      });
-    }
-    return notices.slice(0, 4);
-  }, [snapshot]);
+  const weatherNotices = useMemo(() => buildWeatherNotices(snapshot, units), [snapshot, units]);
 
   const aqi = snapshot?.airQuality?.europeanAqi;
   const aqiLabel = aqi == null
@@ -196,7 +146,14 @@ export function HomeScreen() {
             <Text style={[styles.loadingText, { color: palette.muted }]}>Fetching live forecast</Text>
           </View>
         ) : null}
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {error ? (
+          <View style={styles.errorRow}>
+            <Text style={styles.error}>{error}</Text>
+            <Pressable onPress={() => { void loadWeather(); }} disabled={refreshing} style={styles.retryButton}>
+              <Text style={styles.retryText}>{refreshing ? 'Retrying…' : 'Retry'}</Text>
+            </Pressable>
+          </View>
+        ) : null}
 
         {weatherNotices.length > 0 ? (
           <View style={styles.noticeSection}>
@@ -268,7 +225,7 @@ export function HomeScreen() {
               <Text style={[styles.hourLabel, { color: palette.muted }]}>
                 {index === 0 ? 'Now' : formatHour(hour.time)}
               </Text>
-              <Text style={styles.hourSymbol}>{weatherSymbol(hour.weatherCode, isDay)}</Text>
+              <Text style={styles.hourSymbol}>{weatherSymbol(hour.weatherCode, hour.isDay)}</Text>
               <Text style={[styles.hourTemperature, { color: palette.foreground }]}>
                 {formatTemp(hour.temperature)}
               </Text>
@@ -354,7 +311,10 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 48, gap: 14 },
   loading: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
   loadingText: { fontSize: 13, fontWeight: '600' },
-  error: { color: '#FF8A80', fontSize: 13, fontWeight: '600', paddingVertical: 8 },
+  error: { color: '#FF8A80', fontSize: 13, fontWeight: '600', paddingVertical: 8, flex: 1 },
+  errorRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  retryButton: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 16, backgroundColor: '#39201E' },
+  retryText: { color: '#FFB4A9', fontSize: 12, fontWeight: '800' },
   header: { paddingTop: 12, paddingBottom: 10, gap: 5 },
   headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   topActions: { flexDirection: 'row', gap: 8 },
