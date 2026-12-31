@@ -1885,11 +1885,21 @@ class _SunMoonDetailsSheet extends StatelessWidget {
             illumination: illumination, waxing: waxing,
             shadowColor: colors.surfaceContainerHighest, lightColor: const Color(0xFFF4E9C9))))
         else
-          SizedBox(height: 150, child: _AnimatedSunArc(
-            progress: daylight == null ? 0.5 : (current.time.difference(sunrise!).inSeconds /
-              daylight.inSeconds).clamp(0.0, 1.0).toDouble(),
-            trackColor: colors.outlineVariant.withValues(alpha: 0.72),
-            sunColor: const Color(0xFFCBA062), glowColor: const Color(0xFFCBA062).withValues(alpha: 0.14))),
+          SizedBox(
+            width: double.infinity,
+            height: 150,
+            child: _AnimatedSunArc(
+              progress: daylight == null
+                  ? 0.5
+                  : (current.time.difference(sunrise!).inSeconds /
+                          daylight.inSeconds)
+                      .clamp(0.0, 1.0)
+                      .toDouble(),
+              trackColor: colors.outlineVariant.withValues(alpha: 0.72),
+              sunColor: const Color(0xFFCBA062),
+              glowColor: const Color(0xFFCBA062).withValues(alpha: 0.14),
+            ),
+          ),
         if (!isMoon) ...[
           Row(children: [
             Expanded(child: _SunTimeTile(label: 'Sunrise', time: sunrise ?? current.time, icon: Icons.wb_twilight_rounded)),
