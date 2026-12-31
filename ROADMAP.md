@@ -6,7 +6,8 @@ This document is the source of truth for the native Android migration.
 
 - Keep all work in the existing `tahsenahmmed/weather-app` repository.
 - Develop the Kotlin application in `native-android/`, separate from the existing Flutter application.
-- Leave the Flutter application and its files untouched during the native migration.
+- Kotlin is the authoritative future application and may be rewritten from the ground up; the existing Kotlin scaffold is disposable.
+- The Flutter project is retained as a read-only product/design reference while its complete feature inventory and visual language are audited. The user has authorized removal or replacement of obsolete legacy files when they are no longer needed; do not delete the Flutter reference before the audit and migration acceptance checks are complete.
 - Build a native Android application with Kotlin and Jetpack Compose.
 - No Rust, JNI, custom backend, or backend-dependent services.
 - Use GitHub and GitHub Actions as the development and APK delivery path.
@@ -80,6 +81,10 @@ The initial repository documentation lists or the home screen imports additional
 - Any notifications, widgets, onboarding, accessibility controls, or other screens found in the full repository.
 
 No item in the deeper-audit list should be assumed implemented solely because it is imported or mentioned in a roadmap.
+
+## Rewrite authorization
+
+The user has explicitly authorized a full Kotlin-first rewrite, including replacing the current Android scaffold and removing obsolete legacy code/files when safe. Do not preserve old architecture merely to minimize code churn. Keep changes buildable and reviewable, preserve the existing repository, and retain the Flutter source until its feature and design audit is complete. The Kotlin application is the only target for new product implementation.
 
 ## Technology decisions
 
