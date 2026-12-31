@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { ForecastCard } from '../components/ForecastCard';
 import { SunMoonScreen } from './SunMoonScreen';
+import { SettingsScreen } from './SettingsScreen';
 import { fetchWeather, describeWeather, type WeatherSnapshot } from '../data/weatherApi';
 import { readWeatherCache, writeWeatherCache } from '../data/weatherCache';
 import { resolveCurrentLocation, type WeatherLocation } from '../location/currentLocation';
@@ -29,6 +30,7 @@ export function HomeScreen() {
   const [dark, setDark] = useState(true);
   const [imperial, setImperial] = useState(false);
   const [showSunMoon, setShowSunMoon] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
 
   const loadWeather = useCallback(async () => {
     setRefreshing(true);
@@ -95,6 +97,42 @@ export function HomeScreen() {
     ? 'Unavailable'
     : aqi <= 20 ? 'Good' : aqi <= 40 ? 'Fair' : aqi <= 60 ? 'Moderate' : aqi <= 80 ? 'Poor' : 'Very poor';
 
+  if (showSettings) {
+    return (
+      <>
+        <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
+        <SettingsScreen
+          dark={dark}
+          imperial={imperial}
+          accent={palette.accent}
+          foreground={palette.foreground}
+          muted={palette.muted}
+          card={palette.card}
+          secondary={palette.secondary}
+          currentLocation={location}
+          onBack={() => setShowSettings(false)}
+          onThemeChange={() => setDark(value => !value)}
+          onUnitsChange={() => setImperial(value => !value)}
+          onSelectLocation={async selected => {
+            setLocation(selected);
+            setShowSettings(false);
+            setRefreshing(true);
+            try {
+              const result = await fetchWeather(selected.latitude, selected.longitude);
+              await writeWeatherCache(selected.latitude, selected.longitude, result);
+              setSnapshot(result);
+              setError(null);
+            } catch (reason) {
+              setError(reason instanceof Error ? reason.message : 'Unable to load weather');
+            } finally {
+              setRefreshing(false);
+            }
+          }}
+        />
+      </>
+    );
+  }
+
   if (showSunMoon) {
     return (
       <>
@@ -143,6 +181,17 @@ export function HomeScreen() {
                 <Text style={[styles.controlText, { color: palette.foreground }]}>
                   {imperial ? '°F' : '°C'}
                 </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Open settings"
+                onPress={() => { selectionHaptic(); setShowSettings(true); }}
+                style={({ pressed }) => [
+                  styles.control,
+                  { backgroundColor: palette.secondary, opacity: pressed ? 0.78 : 1 },
+                ]}
+              >
+                <Text style={[styles.controlText, { color: palette.foreground }]}>Settings</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
