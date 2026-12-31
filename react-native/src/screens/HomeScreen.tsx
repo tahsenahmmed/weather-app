@@ -18,7 +18,7 @@ import { selectionHaptic } from '../feedback/haptics';
 import { getWeatherPalette } from '../theme/weatherPalette';
 import { formatTemperature, formatWind, formatPressure, formatPrecipitation } from '../data/weatherUnits';
 
-export function HomeScreen() {
+function weatherSymbol(code: number, isDay: boolean): string {\n  if (code === 0) return isDay ? '☀' : '☾';\n  if (code === 1 || code === 2) return isDay ? '⛅' : '☁';\n  if (code === 3 || code === 45 || code === 48) return '☁';\n  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return '☂';\n  if (code >= 71 && code <= 86) return '❄';\n  if (code >= 95) return 'ϟ';\n  return '☀';\n}\n\nexport function HomeScreen() {
   const {
     snapshot, error, refreshing, location, dark, units,
     loadWeather, toggleTheme, updateUnit,
@@ -147,22 +147,34 @@ export function HomeScreen() {
 
         <View style={[styles.hero, { backgroundColor: palette.card }]}>
           <View style={styles.heroTop}>
-            <Text style={[styles.heroLabel, { color: palette.muted }]}>CURRENT WEATHER</Text>
-            <View style={[styles.weatherDot, { backgroundColor: palette.accent }]} />
+            <View style={styles.heroHeading}>
+              <Text style={[styles.heroLabel, { color: palette.muted }]}>RIGHT NOW</Text>
+              <Text style={[styles.heroCondition, { color: palette.foreground }]}>{condition}</Text>
+            </View>
+            <Text style={styles.heroSymbol}>{weatherSymbol(weatherCode, isDay)}</Text>
           </View>
           <Text style={[styles.temperature, { color: palette.foreground }]}>
             {current ? formatTemp(current.temperature) : '--°'}
           </Text>
           <Text style={[styles.feelsLike, { color: palette.muted }]}>
-            {current
-              ? `Feels like ${formatTemp(current.feelsLike)} · Humidity ${current.humidity}%`
-              : 'Connecting to Open-Meteo…'}
+            {current ? `Feels like ${formatTemp(current.feelsLike)}` : 'Connecting to Open-Meteo…'}
           </Text>
-          <View style={[styles.floatingBar, { backgroundColor: palette.accent }]}>
-            <Text style={styles.floatingBarText}>FEELS LIKE</Text>
-            <Text style={styles.floatingBarText}>
-              {current ? formatTemp(current.temperature) : '—'}
-            </Text>
+          <View style={styles.heroDivider} />
+          <View style={styles.heroStats}>
+            <View style={styles.heroStat}>
+              <Text style={[styles.heroStatLabel, { color: palette.muted }]}>FEELS LIKE</Text>
+              <Text style={[styles.heroStatValue, { color: palette.foreground }]}>{current ? formatTemp(current.feelsLike) : '—'}</Text>
+            </View>
+            <View style={[styles.heroStatDivider, { backgroundColor: palette.muted }]} />
+            <View style={styles.heroStat}>
+              <Text style={[styles.heroStatLabel, { color: palette.muted }]}>HUMIDITY</Text>
+              <Text style={[styles.heroStatValue, { color: palette.foreground }]}>{current ? `${current.humidity}%` : '—'}</Text>
+            </View>
+            <View style={[styles.heroStatDivider, { backgroundColor: palette.muted }]} />
+            <View style={styles.heroStat}>
+              <Text style={[styles.heroStatLabel, { color: palette.muted }]}>WIND</Text>
+              <Text style={[styles.heroStatValue, { color: palette.foreground }]}>{current ? formatWind(current.windSpeed, units.wind) : '—'}</Text>
+            </View>
           </View>
         </View>
 
@@ -346,17 +358,20 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 11, fontWeight: '800', letterSpacing: 2 },
   location: { fontSize: 30, fontWeight: '800', letterSpacing: -1 },
   condition: { fontSize: 15, fontWeight: '500' },
-  hero: { borderRadius: 28, padding: 22, minHeight: 252, overflow: 'hidden' },
-  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  heroLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 1.4 },
-  weatherDot: { width: 12, height: 12, borderRadius: 6 },
-  temperature: { fontSize: 96, lineHeight: 106, fontWeight: '300', letterSpacing: -6, marginTop: 14 },
-  feelsLike: { fontSize: 14, fontWeight: '500' },
-  floatingBar: {
-    marginTop: 20, minHeight: 46, borderRadius: 23, paddingHorizontal: 18,
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-  },
-  floatingBarText: { color: '#101318', fontSize: 14, fontWeight: '800' },
+  hero: { borderRadius: 30, padding: 22, minHeight: 292, overflow: 'hidden' },
+  heroTop: { minHeight: 78, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  heroHeading: { flex: 1, gap: 6 },
+  heroLabel: { fontSize: 10, fontWeight: '900', letterSpacing: 1.8 },
+  heroCondition: { fontSize: 18, fontWeight: '700', letterSpacing: -0.3 },
+  heroSymbol: { fontSize: 68, lineHeight: 78, marginRight: 4, color: '#FFFFFF' },
+  temperature: { fontSize: 88, lineHeight: 94, fontWeight: '300', letterSpacing: -5, marginTop: 2 },
+  feelsLike: { fontSize: 13, fontWeight: '600', marginTop: 1 },
+  heroDivider: { height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.22)', marginTop: 19, marginBottom: 14 },
+  heroStats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  heroStat: { flex: 1, gap: 4 },
+  heroStatLabel: { fontSize: 9, fontWeight: '800', letterSpacing: 1 },
+  heroStatValue: { fontSize: 14, fontWeight: '800' },
+  heroStatDivider: { width: 1, height: 28, opacity: 0.35, marginHorizontal: 10 },
   noticeSection: { gap: 9, marginTop: 4 },
   noticeHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 1 },
   noticeSectionTitle: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4 },
