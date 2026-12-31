@@ -11,7 +11,8 @@
         {
           "locationWhenInUsePermission": "Allow Atmos Weather to use your location for local forecasts."
         }
-      ]
+      ],
+      "@maplibre/maplibre-react-native"
     ],
     "android": {
       "package": "com.tahsen.weatherappnative",
