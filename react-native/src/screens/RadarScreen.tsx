@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Camera, Map, RasterLayer, RasterSource } from '@maplibre/maplibre-react-native';
+import { Camera, Layer, Map, RasterSource } from '@maplibre/maplibre-react-native';
 import { useWeather } from '../state/WeatherProvider';
 import { getWeatherPalette } from '../theme/weatherPalette';
 import { spacing, radii, typeScale, fontWeight } from '../theme/designTokens';
@@ -89,10 +89,11 @@ export function RadarScreen() {
             maxzoom={feed.maxNativeZoom}
             attribution={feed.source}
           >
-            <RasterLayer
+            <Layer
               id="atmos-precipitation-layer"
-              sourceID="atmos-precipitation-source"
-              style={{ rasterOpacity: 0.78, rasterFadeDuration: 180 }}
+              type="raster"
+              source="atmos-precipitation-source"
+              paint={{ 'raster-opacity': 0.78, 'raster-fade-duration': 180 }}
             />
           </RasterSource>
         ) : null}
