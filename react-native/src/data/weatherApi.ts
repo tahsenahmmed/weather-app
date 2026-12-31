@@ -107,6 +107,30 @@ function stringAt(values: unknown, index: number): string | null {
   return typeof value === 'string' ? value : null;
 }
 
+export function validateForecastPayload(data: unknown): asserts data is Record<string, any> {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('Weather provider returned an invalid forecast');
+  }
+  const payload = data as Record<string, any>;
+  const current = payload.current;
+  const hourly = payload.hourly;
+  const daily = payload.daily;
+  if (
+    !current || typeof current !== 'object' || typeof current.time !== 'string' ||
+    !hourly || typeof hourly !== 'object' || !Array.isArray(hourly.time) ||
+    !daily || typeof daily !== 'object' || !Array.isArray(daily.time)
+  ) {
+    throw new Error('Weather provider returned an incomplete forecast');
+  }
+  if (
+    !Number.isFinite(Date.parse(current.time)) ||
+    hourly.time.some((value: unknown) => typeof value !== 'string' || !Number.isFinite(Date.parse(value))) ||
+    daily.time.some((value: unknown) => typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value))
+  ) {
+    throw new Error('Weather provider returned invalid forecast timestamps');
+  }
+}
+
 export async function fetchWeather(latitude: number, longitude: number): Promise<WeatherSnapshot> {
   const params = new URLSearchParams({
     latitude: String(latitude),
@@ -131,9 +155,7 @@ export async function fetchWeather(latitude: number, longitude: number): Promise
 
   const aqiPromise = getJson(aqiUrl, 1).catch(() => null);
   const data = await getJson(forecastUrl);
-  if (!data.current || !data.hourly || !data.daily) {
-    throw new Error('Weather provider returned an incomplete forecast');
-  }
+  validateForecastPayload(data);
 
   const current = data.current as Record<string, any>;
   const hourly = data.hourly as Record<string, any>;
