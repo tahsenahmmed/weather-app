@@ -26,6 +26,22 @@ type WeatherPreferencesValue = {
 const WeatherDataContext = createContext<WeatherDataValue | null>(null);
 const WeatherPreferencesContext = createContext<WeatherPreferencesValue | null>(null);
 
+const LOCATION_STORAGE_KEY = 'atmos.selected-location.v1';
+const THEME_STORAGE_KEY = 'atmos.theme.v1';
+
+function parseStoredLocation(raw: string | null): WeatherLocation | null {
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw) as Partial<WeatherLocation>;
+    if (typeof value.latitude !== 'number' || !Number.isFinite(value.latitude) ||
+        typeof value.longitude !== 'number' || !Number.isFinite(value.longitude) ||
+        typeof value.label !== 'string' || !value.label.trim() ||
+        value.latitude < -90 || value.latitude > 90 ||
+        value.longitude < -180 || value.longitude > 180) return null;
+    return { latitude: value.latitude, longitude: value.longitude, label: value.label };
+  } catch { return null; }
+}
+
 export function WeatherProvider({ children }: { children: React.ReactNode }) {
   const [snapshot, setSnapshot] = useState<WeatherSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -63,6 +79,7 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
 
   const selectLocation = useCallback(async (selected: WeatherLocation) => {
     setLocation(selected);
+    void AsyncStorage.setItem(LOCATION_STORAGE_KEY, JSON.stringify(selected)).catch(() => undefined);
     await loadForLocation(selected, true);
   }, [loadForLocation]);
 
@@ -72,22 +89,28 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
     if (refreshId !== requestSequence.current) return;
     setGpsLocation(resolved);
     setLocation(resolved);
+    void AsyncStorage.setItem(LOCATION_STORAGE_KEY, JSON.stringify(resolved)).catch(() => undefined);
     await loadForLocation(resolved, true);
   }, [loadForLocation]);
 
   useEffect(() => {
     let active = true;
     const startupId = ++requestSequence.current;
-    resolveCurrentLocation().then(async resolved => {
-      if (!active) return;
-      setGpsLocation(resolved);
-      setLocation(resolved);
-      const cached = await readWeatherCache(resolved.latitude, resolved.longitude);
+    (async () => {
+      const [storedLocationRaw, resolvedGps] = await Promise.all([
+        AsyncStorage.getItem(LOCATION_STORAGE_KEY).catch(() => null),
+        resolveCurrentLocation(),
+      ]);
+      if (!active || startupId !== requestSequence.current) return;
+      const selected = parseStoredLocation(storedLocationRaw) ?? resolvedGps;
+      setGpsLocation(resolvedGps);
+      setLocation(selected);
+      const cached = await readWeatherCache(selected.latitude, selected.longitude);
       if (!active || startupId !== requestSequence.current) return;
       if (cached) setSnapshot(cached);
-      await loadForLocation(resolved);
-    }).catch(reason => {
-      if (active) setError(reason instanceof Error ? reason.message : 'Unable to resolve location');
+      await loadForLocation(selected);
+    })().catch(reason => {
+      if (active) setError(reason instanceof Error ? reason.message : 'Unable to initialize weather');
     });
     return () => {
       active = false;
@@ -97,8 +120,13 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    AsyncStorage.getItem('atmos.weather-units.v1').then(raw => {
-      if (!active || !raw) return;
+    Promise.all([
+      AsyncStorage.getItem('atmos.weather-units.v1'),
+      AsyncStorage.getItem(THEME_STORAGE_KEY),
+    ]).then(([raw, theme]) => {
+      if (!active) return;
+      if (theme === 'light' || theme === 'dark') setDark(theme === 'dark');
+      if (!raw) return;
       try {
         const parsed = JSON.parse(raw) as Partial<WeatherUnits>;
         setUnits({
@@ -112,7 +140,11 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
     return () => { active = false; };
   }, []);
 
-  const toggleTheme = useCallback(() => setDark(current => !current), []);
+  const toggleTheme = useCallback(() => setDark(current => {
+    const next = !current;
+    void AsyncStorage.setItem(THEME_STORAGE_KEY, next ? 'dark' : 'light').catch(() => undefined);
+    return next;
+  }), []);
   const updateUnit = useCallback((key: keyof WeatherUnits) => {
     setUnits(previous => {
       const next: WeatherUnits = {
