@@ -18,6 +18,7 @@ type Props = {
   muted: string;
   card: string;
   secondary: string;
+  background: string;
   currentLocation: WeatherLocation;
   onBack: () => void;
   onUseCurrentLocation: () => void;
@@ -107,7 +108,7 @@ export function SettingsScreen(props: Props) {
   };
 
   return (
-    <View style={[styles.screen, { backgroundColor: props.dark ? '#000000' : '#F4F6FA' }]}>
+    <View style={[styles.screen, { backgroundColor: props.background }]}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.heading}>
           <Pressable onPress={props.onBack} style={[styles.back, { backgroundColor: props.secondary }]}>
@@ -122,7 +123,7 @@ export function SettingsScreen(props: Props) {
           <Pressable onPress={() => { selectionHaptic(); props.onThemeChange(); }} style={styles.row}>
             <View style={styles.rowCopy}>
               <Text style={[styles.rowTitle, { color: props.foreground }]}>Appearance</Text>
-              <Text style={[styles.rowHint, { color: props.muted }]}>Switch between AMOLED dark and light</Text>
+              <Text style={[styles.rowHint, { color: props.muted }]}>Switch between dark and light appearance</Text>
             </View>
             <Text style={[styles.value, { color: props.accent }]}>{props.dark ? 'Dark' : 'Light'}</Text>
           </Pressable>
