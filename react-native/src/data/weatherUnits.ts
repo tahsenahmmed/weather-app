@@ -41,7 +41,7 @@ export function formatPrecipitation(valueMm: number, unit: PrecipitationUnit): s
 export function formatWindDirection(degrees: number | null): string {
   if (degrees == null || !Number.isFinite(degrees)) return '—';
   const directions = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
-  return directions[Math.round((((degrees % 360) + 360) % 360) / 22.5) % 16];
+  return directions[Math.round((((degrees % 360) + 360) % 360) / 22.5) % 16] ?? '—';
 }
 
 export function formatVisibility(meters: number | null, unit: WindUnit): string {
