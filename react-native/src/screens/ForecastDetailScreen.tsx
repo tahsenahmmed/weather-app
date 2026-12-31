@@ -48,10 +48,10 @@ export function ForecastDetailScreen(props: Props) {
         <Text style={[styles.subtitle, { color: props.muted }]}>{props.location} · Open-Meteo</Text>
 
         <View style={[styles.switcher, { backgroundColor: props.card }]}>
-          <Pressable onPress={() => setPeriod('hourly')} style={[styles.switch, period === 'hourly' && { backgroundColor: props.accent }]}>
+          <Pressable accessibilityRole="tab" accessibilityState={{ selected: period === 'hourly' }} onPress={() => setPeriod('hourly')} style={[styles.switch, period === 'hourly' && { backgroundColor: props.accent }]}>
             <Text style={[styles.switchText, { color: period === 'hourly' ? '#101318' : props.foreground }]}>Hourly</Text>
           </Pressable>
-          <Pressable onPress={() => setPeriod('daily')} style={[styles.switch, period === 'daily' && { backgroundColor: props.accent }]}>
+          <Pressable accessibilityRole="tab" accessibilityState={{ selected: period === 'daily' }} onPress={() => setPeriod('daily')} style={[styles.switch, period === 'daily' && { backgroundColor: props.accent }]}>
             <Text style={[styles.switchText, { color: period === 'daily' ? '#101318' : props.foreground }]}>7 days</Text>
           </Pressable>
         </View>
@@ -63,7 +63,7 @@ export function ForecastDetailScreen(props: Props) {
         ) : period === 'hourly' ? (
           <View style={[styles.list, { backgroundColor: props.card }]}>
             <View style={styles.columnHeader}>
-              <Text style={[styles.columnText, { color: props.muted }]}>TIME</Text>
+              <Text style={[styles.columnText, styles.timeColumn, { color: props.muted }]}>TIME</Text>
               <Text style={[styles.columnText, { color: props.muted }]}>TEMP</Text>
               <Text style={[styles.columnText, { color: props.muted }]}>RAIN</Text>
               <Text style={[styles.columnText, { color: props.muted }]}>UV</Text>
@@ -121,12 +121,13 @@ const styles = StyleSheet.create({
   list: { borderRadius: radii.xl, overflow: 'hidden', paddingHorizontal: spacing.md },
   columnHeader: { flexDirection: 'row', alignItems: 'center', minHeight: 38, gap: spacing.sm },
   columnText: { width: 48, fontSize: 9, fontWeight: fontWeight.heavy, letterSpacing: 0.8, textAlign: 'right' },
-  dataRow: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  timeColumn: { flex: 1, width: undefined, textAlign: 'left' },
+  dataRow: { minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
   timeCopy: { flex: 1, gap: 3 },
   mainText: { fontSize: typeScale.caption + 1, fontWeight: fontWeight.heavy },
   subText: { fontSize: 10 },
   dataText: { width: 48, textAlign: 'right', fontSize: typeScale.caption, fontWeight: fontWeight.bold, fontVariant: ['tabular-nums'] },
-  dayBlock: { paddingVertical: 14, gap: 12 },
+  dayBlock: { paddingVertical: 17, gap: 14 },
   dayTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   dayTemp: { fontSize: typeScale.caption + 1, fontWeight: fontWeight.heavy },
   dayMetrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
