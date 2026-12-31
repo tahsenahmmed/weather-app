@@ -1,0 +1,187 @@
+export type CurrentConditions = {
+  time: string;
+  temperature: number;
+  feelsLike: number;
+  humidity: number;
+  precipitation: number;
+  windSpeed: number;
+  weatherCode: number;
+  isDay: boolean;
+};
+
+export type HourForecast = {
+  time: string;
+  temperature: number;
+  precipitationProbability: number;
+  weatherCode: number;
+};
+
+export type DayForecast = {
+  date: string;
+  maxTemperature: number;
+  minTemperature: number;
+  weatherCode: number;
+};
+
+export type AirQuality = {
+  europeanAqi: number | null;
+  pm25: number | null;
+};
+
+export type WeatherSnapshot = {
+  current: CurrentConditions;
+  hourly: HourForecast[];
+  daily: DayForecast[];
+  airQuality: AirQuality | null;
+  timezone: string;
+};
+
+const CURRENT = [
+  'temperature_2m', 'relative_humidity_2m', 'apparent_temperature',
+  'precipitation', 'weather_code', 'is_day', 'wind_speed_10m',
+].join(',');
+const HOURLY = [
+  'temperature_2m', 'precipitation_probability', 'weather_code',
+].join(',');
+const DAILY = [
+  'weather_code', 'temperature_2m_max', 'temperature_2m_min',
+].join(',');
+const AQI_CURRENT = 'pm2_5,european_aqi';
+
+async function getJson(url: string, attempts = 3): Promise<Record<string, any>> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) {
+        if (response.status !== 429 && response.status < 500) {
+          throw new Error(`Weather provider returned HTTP ${response.status}`);
+        }
+        throw new Error(`Temporary weather provider error: HTTP ${response.status}`);
+      }
+      return await response.json() as Record<string, any>;
+    } catch (error) {
+      lastError = error;
+      if (attempt < attempts - 1) {
+        await new Promise(resolve => setTimeout(resolve, attempt === 0 ? 450 : 1100));
+      }
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error('Weather request failed');
+}
+
+function numberAt(values: unknown, index: number): number {
+  if (!Array.isArray(values)) return 0;
+  const value = values[index];
+  return typeof value === 'number' ? value : 0;
+}
+
+export async function fetchWeather(
+  latitude: number,
+  longitude: number,
+): Promise<WeatherSnapshot> {
+  const params = new URLSearchParams({
+    latitude: String(latitude),
+    longitude: String(longitude),
+    current: CURRENT,
+    hourly: HOURLY,
+    daily: DAILY,
+    forecast_days: '7',
+    timezone: 'auto',
+    temperature_unit: 'celsius',
+    wind_speed_unit: 'kmh',
+    precipitation_unit: 'mm',
+  });
+  const forecastUrl = `https://api.open-meteo.com/v1/forecast?${params.toString()}`;
+  const aqiParams = new URLSearchParams({
+    latitude: String(latitude),
+    longitude: String(longitude),
+    current: AQI_CURRENT,
+    timezone: 'auto',
+  });
+  const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?${aqiParams.toString()}`;
+
+  const aqiPromise = getJson(aqiUrl, 1).catch(() => null);
+  const data = await getJson(forecastUrl);
+  if (!data.current || !data.hourly || !data.daily) {
+    throw new Error('Weather provider returned an incomplete forecast');
+  }
+
+  const current = data.current as Record<string, any>;
+  const hourly = data.hourly as Record<string, any>;
+  const daily = data.daily as Record<string, any>;
+  const currentTime = new Date(String(current.time));
+  const hourStart = new Date(currentTime);
+  hourStart.setMinutes(0, 0, 0);
+
+  const hourlyTimes = Array.isArray(hourly.time) ? hourly.time as string[] : [];
+  const currentHourIndex = hourlyTimes.findIndex(raw => {
+    const time = new Date(raw);
+    return time.getFullYear() === hourStart.getFullYear() &&
+      time.getMonth() === hourStart.getMonth() &&
+      time.getDate() === hourStart.getDate() &&
+      time.getHours() === hourStart.getHours();
+  });
+
+  const nextHours: HourForecast[] = [{
+    time: String(current.time),
+    temperature: Number(current.temperature_2m ?? 0),
+    precipitationProbability: currentHourIndex >= 0
+      ? numberAt(hourly.precipitation_probability, currentHourIndex) : 0,
+    weatherCode: Number(current.weather_code ?? 0),
+  }];
+
+  hourlyTimes.forEach((raw, index) => {
+    if (index === currentHourIndex || new Date(raw) <= hourStart) return;
+    nextHours.push({
+      time: raw,
+      temperature: numberAt(hourly.temperature_2m, index),
+      precipitationProbability: numberAt(hourly.precipitation_probability, index),
+      weatherCode: numberAt(hourly.weather_code, index),
+    });
+  });
+
+  const dailyTimes = Array.isArray(daily.time) ? daily.time as string[] : [];
+  const days: DayForecast[] = dailyTimes.map((date, index) => ({
+    date,
+    maxTemperature: numberAt(daily.temperature_2m_max, index),
+    minTemperature: numberAt(daily.temperature_2m_min, index),
+    weatherCode: numberAt(daily.weather_code, index),
+  }));
+
+  const aqiData = await aqiPromise;
+  const aqiCurrent = aqiData?.current as Record<string, any> | undefined;
+
+  return {
+    current: {
+      time: String(current.time),
+      temperature: Number(current.temperature_2m ?? 0),
+      feelsLike: Number(current.apparent_temperature ?? 0),
+      humidity: Number(current.relative_humidity_2m ?? 0),
+      precipitation: Number(current.precipitation ?? 0),
+      windSpeed: Number(current.wind_speed_10m ?? 0),
+      weatherCode: Number(current.weather_code ?? 0),
+      isDay: Number(current.is_day ?? 1) === 1,
+    },
+    hourly: nextHours.slice(0, 24),
+    daily: days,
+    airQuality: aqiCurrent ? {
+      europeanAqi: typeof aqiCurrent.european_aqi === 'number' ? aqiCurrent.european_aqi : null,
+      pm25: typeof aqiCurrent.pm2_5 === 'number' ? aqiCurrent.pm2_5 : null,
+    } : null,
+    timezone: String(data.timezone ?? 'Local time'),
+  };
+}
+
+export function describeWeather(code: number): string {
+  if (code === 0) return 'Clear sky';
+  if (code === 1) return 'Mainly clear';
+  if (code === 2) return 'Partly cloudy';
+  if (code === 3) return 'Overcast';
+  if (code === 45 || code === 48) return 'Foggy';
+  if ([51, 53, 55, 56, 57].includes(code)) return 'Drizzle';
+  if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return 'Rain';
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return 'Snow';
+  if ([95, 96, 99].includes(code)) return 'Thunderstorm';
+  return 'Current conditions';
+}
