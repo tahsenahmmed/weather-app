@@ -1,5 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -14,98 +13,20 @@ import { ForecastCard } from '../components/ForecastCard';
 import { SunMoonScreen } from './SunMoonScreen';
 import { SettingsScreen } from './SettingsScreen';
 import { ForecastDetailScreen } from './ForecastDetailScreen';
-import { fetchWeather, describeWeather, type WeatherSnapshot } from '../data/weatherApi';
-import { readWeatherCache, writeWeatherCache } from '../data/weatherCache';
-import { resolveCurrentLocation, type WeatherLocation } from '../location/currentLocation';
+import { describeWeather } from '../data/weatherApi';
+import { useWeather } from '../state/WeatherProvider';
 import { selectionHaptic } from '../feedback/haptics';
 import { getWeatherPalette } from '../theme/weatherPalette';
 import { DEFAULT_WEATHER_UNITS, formatTemperature, formatWind, formatPressure, formatPrecipitation, type WeatherUnits } from '../data/weatherUnits';
 
 export function HomeScreen() {
-  const [snapshot, setSnapshot] = useState<WeatherSnapshot | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
-  const [location, setLocation] = useState<WeatherLocation>({
-    latitude: 23.8103,
-    longitude: 90.4125,
-    label: 'Dhaka',
-  });
-  const [dark, setDark] = useState(true);
-  const [units, setUnits] = useState<WeatherUnits>(DEFAULT_WEATHER_UNITS);
+  const {
+    snapshot, error, refreshing, location, dark, units,
+    loadWeather, selectLocation, toggleTheme, updateUnit,
+  } = useWeather();
   const [showSunMoon, setShowSunMoon] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showForecastDetails, setShowForecastDetails] = useState(false);
-
-  const loadWeather = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      const result = await fetchWeather(location.latitude, location.longitude);
-      await writeWeatherCache(location.latitude, location.longitude, result);
-      setSnapshot(result);
-      setError(null);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Unable to load weather');
-    } finally {
-      setRefreshing(false);
-    }
-  }, [location]);
-
-  useEffect(() => {
-    let active = true;
-    resolveCurrentLocation().then(async resolved => {
-      if (!active) return;
-      setLocation(resolved);
-      const cached = await readWeatherCache(resolved.latitude, resolved.longitude);
-      if (active && cached) setSnapshot(cached);
-      try {
-        const result = await fetchWeather(resolved.latitude, resolved.longitude);
-        await writeWeatherCache(resolved.latitude, resolved.longitude, result);
-        if (active) {
-          setSnapshot(result);
-          setError(null);
-        }
-      } catch (reason) {
-        if (active) setError(reason instanceof Error ? reason.message : 'Unable to load weather');
-      }
-    }).catch(reason => {
-      if (active) setError(reason instanceof Error ? reason.message : 'Unable to resolve location');
-    });
-    return () => { active = false; };
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    AsyncStorage.getItem('atmos.weather-units.v1').then(raw => {
-      if (!active || !raw) return;
-      try {
-        const parsed = JSON.parse(raw) as Partial<WeatherUnits>;
-        setUnits({
-          temperature: parsed.temperature === 'fahrenheit' ? 'fahrenheit' : 'celsius',
-          wind: parsed.wind === 'mph' || parsed.wind === 'ms' ? parsed.wind : 'kmh',
-          pressure: parsed.pressure === 'inhg' ? 'inhg' : 'hpa',
-          precipitation: parsed.precipitation === 'inch' ? 'inch' : 'mm',
-        });
-      } catch { /* Retain defaults if stored data is invalid. */ }
-    }).catch(() => undefined);
-    return () => { active = false; };
-  }, []);
-
-  const updateUnit = (key: keyof WeatherUnits) => {
-    setUnits(previous => {
-      const next: WeatherUnits = {
-        ...previous,
-        [key]: key === 'temperature'
-          ? previous.temperature === 'celsius' ? 'fahrenheit' : 'celsius'
-          : key === 'wind'
-            ? previous.wind === 'kmh' ? 'mph' : previous.wind === 'mph' ? 'ms' : 'kmh'
-            : key === 'pressure'
-              ? previous.pressure === 'hpa' ? 'inhg' : 'hpa'
-              : previous.precipitation === 'mm' ? 'inch' : 'mm',
-      };
-      void AsyncStorage.setItem('atmos.weather-units.v1', JSON.stringify(next)).catch(() => undefined);
-      return next;
-    });
-  };
 
   const weatherCode = snapshot?.current.weatherCode ?? 2;
   const isDay = snapshot?.current.isDay ?? true;
@@ -221,22 +142,11 @@ export function HomeScreen() {
           secondary={palette.secondary}
           currentLocation={location}
           onBack={() => setShowSettings(false)}
-          onThemeChange={() => setDark(value => !value)}
+          onThemeChange={toggleTheme}
           onUnitChange={updateUnit}
-          onSelectLocation={async selected => {
-            setLocation(selected);
+          onSelectLocation={selected => {
             setShowSettings(false);
-            setRefreshing(true);
-            try {
-              const result = await fetchWeather(selected.latitude, selected.longitude);
-              await writeWeatherCache(selected.latitude, selected.longitude, result);
-              setSnapshot(result);
-              setError(null);
-            } catch (reason) {
-              setError(reason instanceof Error ? reason.message : 'Unable to load weather');
-            } finally {
-              setRefreshing(false);
-            }
+            void selectLocation(selected);
           }}
         />
       </>
@@ -317,7 +227,7 @@ export function HomeScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Toggle light and dark theme"
-                onPress={() => { selectionHaptic(); setDark(value => !value); }}
+                onPress={() => { selectionHaptic(); toggleTheme(); }}
                 style={({ pressed }) => [
                   styles.control,
                   { backgroundColor: palette.secondary, opacity: pressed ? 0.78 : 1 },
