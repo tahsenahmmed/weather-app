@@ -73,36 +73,29 @@ class _WeatherPalette {
   final Color glow;
 }
 
-_WeatherPalette _baseWeatherPalette(int code, bool isDay) {
-  // A single quiet accent adapts to the sky; the rest of the UI stays neutral.
-  final Color accent;
+Color _weatherAccent(int code, bool isDay) {
   if (code == 0 || code == 1) {
-    accent = isDay ? const Color(0xFFB08342) : const Color(0xFF7A7FA8);
-  } else if (code >= 95) {
-    accent = const Color(0xFF777099);
-  } else if (code >= 51) {
-    accent = const Color(0xFF527A9E);
-  } else {
-    accent = const Color(0xFF64808C);
+    return isDay ? const Color(0xFFFFA726) : const Color(0xFF7986CB);
   }
-  return _WeatherPalette(
-    primary: accent,
-    secondary: accent,
-    tertiary: accent,
-    deep: Color.lerp(accent, Colors.black, 0.35)!,
-    glow: Color.lerp(accent, Colors.white, 0.35)!,
-  );
+  if (code == 2) return const Color(0xFF26A69A);
+  if (code == 3) return const Color(0xFF607D8B);
+  if (code == 45 || code == 48) return const Color(0xFF78909C);
+  if (code >= 71 && code <= 86) return const Color(0xFF29B6D1);
+  if (code >= 51 && code <= 67 || code >= 80 && code <= 82) {
+    return const Color(0xFF2196F3);
+  }
+  if (code >= 95) return const Color(0xFF7E57C2);
+  return const Color(0xFF26A69A);
 }
 
 _WeatherPalette _weatherPalette(int code, bool isDay, {bool dark = false}) {
-  final base = _baseWeatherPalette(code, isDay);
-  if (!dark) return base;
+  final accent = _weatherAccent(code, isDay);
   return _WeatherPalette(
-    primary: base.glow,
-    secondary: base.glow,
-    tertiary: base.glow,
-    deep: base.deep,
-    glow: base.glow,
+    primary: accent,
+    secondary: Color.lerp(accent, const Color(0xFF26A69A), 0.24)!,
+    tertiary: Color.lerp(accent, const Color(0xFF7E57C2), 0.18)!,
+    deep: Color.lerp(accent, Colors.black, dark ? 0.38 : 0.18)!,
+    glow: Color.lerp(accent, Colors.white, 0.22)!,
   );
 }
 
@@ -121,32 +114,32 @@ ThemeData _weatherReactiveTheme(
   const lightBackground = Color(0xFFF5F6F7);
   const darkBackground = Color(0xFF000000);
   final background = dark ? darkBackground : lightBackground;
+  // Fully opaque Material surfaces: saturated enough to read as weather-led,
+  // but lifted in light mode and deepened in dark mode for readable content.
   final card = dark
-      ? Color.alphaBlend(palette.primary.withValues(alpha: 0.13), darkBackground)
-          .withValues(alpha: 0.68)
-      : Colors.white.withValues(alpha: 0.68);
+      ? Color.lerp(palette.primary, Colors.black, 0.48)!
+      : Color.lerp(palette.primary, Colors.white, 0.72)!;
   final soft = dark
-      ? Color.alphaBlend(palette.primary.withValues(alpha: 0.075), darkBackground)
-          .withValues(alpha: 0.60)
-      : const Color(0xFFEEF0F2).withValues(alpha: 0.60);
-  final ink = dark ? const Color(0xFFECEEF0) : const Color(0xFF191C1F);
-  final muted = dark ? const Color(0xFF9AA0A6) : const Color(0xFF686E75);
+      ? Color.lerp(palette.secondary, Colors.black, 0.56)!
+      : Color.lerp(palette.secondary, Colors.white, 0.80)!;
+  final ink = dark ? const Color(0xFFF7F7FA) : const Color(0xFF17191C);
+  final muted = dark ? const Color(0xFFD0D2D8) : const Color(0xFF41464D);
   final line = dark
-      ? Color.alphaBlend(palette.primary.withValues(alpha: 0.20), darkBackground)
-      : const Color(0xFFE3E6E9);
-  final accent = dark ? palette.primary : palette.deep;
-  final onAccent = dark ? background : Colors.white;
+      ? Colors.white.withValues(alpha: 0.18)
+      : Colors.black.withValues(alpha: 0.10);
+  final accent = dark ? palette.glow : palette.deep;
+  final onAccent = dark ? const Color(0xFF111318) : Colors.white;
   final scheme = base.colorScheme.copyWith(
     primary: accent,
     onPrimary: onAccent,
     primaryContainer: card,
     onPrimaryContainer: ink,
-    secondary: accent,
-    onSecondary: onAccent,
+    secondary: palette.secondary,
+    onSecondary: dark ? const Color(0xFF111318) : Colors.white,
     secondaryContainer: soft,
     onSecondaryContainer: ink,
-    tertiary: accent,
-    onTertiary: onAccent,
+    tertiary: palette.tertiary,
+    onTertiary: dark ? const Color(0xFF111318) : Colors.white,
     tertiaryContainer: card,
     onTertiaryContainer: ink,
     surface: background,
@@ -738,60 +731,9 @@ class _EntranceMotion extends StatefulWidget {
   State<_EntranceMotion> createState() => _EntranceMotionState();
 }
 
-class _EntranceMotionState extends State<_EntranceMotion>
-    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
-  late final AnimationController _controller;
-  late final CurvedAnimation _fade;
-  late final Animation<Offset> _slide;
-
+class _EntranceMotionState extends State<_EntranceMotion> {
   @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 320),
-    );
-    _fade = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutCubic,
-    );
-    _slide = Tween<Offset>(
-      begin: const Offset(0, 0.035),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutCubic,
-    ));
-    if (widget.delay == Duration.zero) {
-      _controller.forward();
-    } else {
-      Future<void>.delayed(widget.delay, () {
-        if (mounted && !MediaQuery.of(context).disableAnimations) {
-          _controller.forward();
-        }
-      });
-    }
-  }
-
-  @override
-  bool get wantKeepAlive => true;
-
-  @override
-  void dispose() {
-    _fade.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    if (MediaQuery.of(context).disableAnimations) return widget.child;
-    return FadeTransition(
-      opacity: _fade,
-      child: SlideTransition(position: _slide, child: widget.child),
-    );
-  }
+  Widget build(BuildContext context) => widget.child;
 }
 
 BoxDecoration _headerGlassDecoration(
@@ -1437,24 +1379,15 @@ class _SettingsGlassPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10, tileMode: TileMode.clamp),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: colors.surface.withValues(alpha: 0.78),
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(
-              color: colors.onSurface.withValues(alpha: 0.12),
-              width: 0.8,
-            ),
-          ),
-          child: child,
-        ),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: colors.outlineVariant, width: 0.8),
       ),
+      child: child,
     );
   }
 }
@@ -2735,37 +2668,16 @@ class _FloatingWeatherBar extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: ClipRRect(
-                    borderRadius: radius,
-                    child: BackdropFilter(
-                      enabled: glass > 0,
-                      filter: ui.ImageFilter.blur(
-                        sigmaX: 12 * glass,
-                        sigmaY: 12 * glass,
-                        tileMode: TileMode.clamp,
-                      ),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: radius,
-                          gradient: LinearGradient(
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                            colors: [
-                              colors.primaryContainer
-                                  .withValues(alpha: 0.30 * glass),
-                              Color.lerp(
-                                colors.primaryContainer,
-                                colors.tertiaryContainer,
-                                0.6,
-                              )!
-                                  .withValues(alpha: 0.12 * glass),
-                            ],
-                          ),
-                          border: Border.all(
-                            color: colors.primary
-                                .withValues(alpha: 0.22 * glass),
-                          ),
-                        ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: radius,
+                      color: Color.lerp(
+                        colors.surfaceContainerHigh,
+                        colors.secondaryContainer,
+                        0.22,
+                      )!,
+                      border: Border.all(color: colors.outlineVariant),
+                    ),
                         child: Padding(
                           padding: EdgeInsets.symmetric(
                             horizontal: ui.lerpDouble(2, 9, settle)!,
@@ -2890,7 +2802,6 @@ class _FloatingWeatherBar extends StatelessWidget {
                           ),
                         ),
                       ),
-                    ),
                   ),
                 ),
               ),
@@ -4666,34 +4577,13 @@ class _BlurredSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    // Search and settings are control surfaces, not weather cards.
-    // Keep them translucent so the backdrop remains visible without making
-    // the panel look like an opaque gray slab while search results update.
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(38)),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(
-          sigmaX: 14,
-          sigmaY: 14,
-          tileMode: TileMode.clamp,
-        ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: Color.alphaBlend(
-              colors.primaryContainer.withValues(alpha: 0.10),
-              (dark ? Colors.black : colors.surface).withValues(alpha: 0.78),
-            ),
-            border: Border(
-              top: BorderSide(
-                color: colors.onSurface.withValues(alpha: dark ? 0.14 : 0.10),
-                width: 0.8,
-              ),
-            ),
-          ),
-          child: child,
-        ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHigh,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(38)),
+        border: Border(top: BorderSide(color: colors.outlineVariant)),
       ),
+      child: child,
     );
   }
 }
@@ -4718,49 +4608,39 @@ class _WeatherCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    Widget card(BuildContext sourceContext) => ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: BackdropFilter(
-            filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10, tileMode: TileMode.clamp),
-            child: Material(
-          color: colors.surface.withValues(alpha: 0.78),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-            side: BorderSide(color: colors.onSurface.withValues(alpha: 0.10), width: 0.7),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: enablePopup
-                ? () {
-                    AppHaptics.selection();
-                    _showForecastPopup(
-                      sourceContext,
-                      child,
-                      heroTag: title,
-                    );
-                  }
-                : null,
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _sentence(title),
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleSmall
-                        ?.copyWith(color: colors.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: 14),
-                  child,
-                ],
+    Widget card(BuildContext sourceContext) => Material(
+      color: colors.surfaceContainerHigh,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: colors.outlineVariant, width: 0.7),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: enablePopup
+            ? () {
+                AppHaptics.selection();
+                _showForecastPopup(sourceContext, child, heroTag: title);
+              }
+            : null,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _sentence(title),
+                style: Theme.of(context)
+                    .textTheme
+                    .titleSmall
+                    ?.copyWith(color: colors.onSurfaceVariant),
               ),
-            ),
+              const SizedBox(height: 14),
+              child,
+            ],
           ),
-          ),
-          ),
-        );
+        ),
+      ),
+    );
 
     return enablePopup ? _OpenSource(builder: card) : card(context);
   }
