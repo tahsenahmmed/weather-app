@@ -67,7 +67,9 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
   }, [loadForLocation]);
 
   const refreshCurrentLocation = useCallback(async () => {
+    const refreshId = ++requestSequence.current;
     const resolved = await resolveCurrentLocation();
+    if (refreshId !== requestSequence.current) return;
     setGpsLocation(resolved);
     setLocation(resolved);
     await loadForLocation(resolved, true);
@@ -75,12 +77,13 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    const startupId = ++requestSequence.current;
     resolveCurrentLocation().then(async resolved => {
       if (!active) return;
       setGpsLocation(resolved);
       setLocation(resolved);
       const cached = await readWeatherCache(resolved.latitude, resolved.longitude);
-      if (!active) return;
+      if (!active || startupId !== requestSequence.current) return;
       if (cached) setSnapshot(cached);
       await loadForLocation(resolved);
     }).catch(reason => {
