@@ -34,7 +34,7 @@ const WEATHER_COLORS: Record<WeatherFamily, WeatherColorSet> = {
     accent: '#69BDF4',
     lightAccent: '#145B8C',
     dark: { card: '#12334D', secondary: '#1C4563', tertiary: '#203B5B', foreground: '#F0F8FF', muted: '#B5D8F0' },
-    light: { card: '#DDEEFF', secondary: '#CBE5FA', tertiary: '#DCE8FA', foreground: '#17334A', muted: '#4D6F89' },
+    light: { card: '#DDEEFF', secondary: '#CBE5FA', tertiary: '#DCE8FA', foreground: '#17334A', muted: '#496B84' },
   },
   snow: {
     accent: '#68D4D8',
