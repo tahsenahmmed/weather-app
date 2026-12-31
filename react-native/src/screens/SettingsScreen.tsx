@@ -111,21 +111,22 @@ export function SettingsScreen(props: Props) {
     <View style={[styles.screen, { backgroundColor: props.background }]}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.heading}>
-          <Pressable onPress={props.onBack} style={[styles.back, { backgroundColor: props.secondary }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={props.onBack} style={[styles.back, { backgroundColor: props.secondary }]}>
             <Text style={[styles.backText, { color: props.foreground }]}>‹  Back</Text>
           </Pressable>
+          <Text style={[styles.eyebrow, { color: props.accent }]}>ATMOS WEATHER</Text>
           <Text style={[styles.title, { color: props.foreground }]}>Settings</Text>
-          <Text style={[styles.subtitle, { color: props.muted }]}>Customize Atmos Weather</Text>
+          <Text style={[styles.subtitle, { color: props.muted }]}>Make your forecast feel right at home.</Text>
         </View>
 
         <Text style={[styles.section, { color: props.muted }]}>PREFERENCES</Text>
         <View style={[styles.group, { backgroundColor: props.card }]}>
-          <Pressable onPress={() => { selectionHaptic(); props.onThemeChange(); }} style={styles.row}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Appearance, currently ${props.dark ? 'dark' : 'light'}`} onPress={() => { selectionHaptic(); props.onThemeChange(); }} style={styles.row}>
             <View style={styles.rowCopy}>
               <Text style={[styles.rowTitle, { color: props.foreground }]}>Appearance</Text>
               <Text style={[styles.rowHint, { color: props.muted }]}>Switch between dark and light appearance</Text>
             </View>
-            <Text style={[styles.value, { color: props.accent }]}>{props.dark ? 'Dark' : 'Light'}</Text>
+            <View style={[styles.valuePill, { backgroundColor: props.secondary }]}><Text style={[styles.value, { color: props.accent }]}>{props.dark ? 'Dark' : 'Light'}</Text></View>
           </Pressable>
           <View style={[styles.separator, { backgroundColor: props.secondary }]} />
           {([
@@ -136,14 +137,16 @@ export function SettingsScreen(props: Props) {
           ] as const).map((item, index) => (
             <React.Fragment key={item.key}>
               {index > 0 ? <View style={[styles.separator, { backgroundColor: props.secondary }]} /> : null}
-              <Pressable onPress={() => { selectionHaptic(); props.onUnitChange(item.key); }} style={styles.row}>
+              <Pressable accessibilityRole="button" accessibilityLabel={`${item.title}, currently ${item.labels[item.values.indexOf(props.units[item.key] as never)]}`} onPress={() => { selectionHaptic(); props.onUnitChange(item.key); }} style={styles.row}>
                 <View style={styles.rowCopy}>
                   <Text style={[styles.rowTitle, { color: props.foreground }]}>{item.title}</Text>
                   <Text style={[styles.rowHint, { color: props.muted }]}>{item.hint}</Text>
                 </View>
-                <Text style={[styles.value, { color: props.accent }]}>
-                  {item.labels[item.values.indexOf(props.units[item.key] as never)]}
-                </Text>
+                <View style={[styles.valuePill, { backgroundColor: props.secondary }]}>
+                  <Text style={[styles.value, { color: props.accent }]}>
+                    {item.labels[item.values.indexOf(props.units[item.key] as never)]}
+                  </Text>
+                </View>
               </Pressable>
             </React.Fragment>
           ))}
@@ -162,7 +165,7 @@ export function SettingsScreen(props: Props) {
               returnKeyType="search"
               style={[styles.input, { color: props.foreground, borderColor: props.secondary }]}
             />
-            <Pressable onPress={searchPlaces} disabled={searching} style={[styles.searchButton, { backgroundColor: props.accent }]}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Search for a city" onPress={searchPlaces} disabled={searching} style={[styles.searchButton, { backgroundColor: props.accent, opacity: searching ? 0.7 : 1 }]}>
               {searching ? <ActivityIndicator color="#101318" /> : <Text style={styles.searchText}>Search</Text>}
             </Pressable>
           </View>
@@ -211,22 +214,24 @@ export function SettingsScreen(props: Props) {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: layout.screenGutter, paddingTop: 28, paddingBottom: 48, gap: 14 },
-  heading: { gap: spacing.sm, marginBottom: 12 },
+  heading: { gap: spacing.sm, marginBottom: 14 },
+  eyebrow: { fontSize: 10, fontWeight: fontWeight.heavy, letterSpacing: 2, marginTop: 10 },
   back: { alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, minHeight: layout.minimumTouchTarget, borderRadius: radii.md },
   backText: { fontSize: 13, fontWeight: fontWeight.bold },
   title: { fontSize: typeScale.headline + 6, fontWeight: fontWeight.heavy, letterSpacing: -1 },
   subtitle: { fontSize: typeScale.body },
   section: { fontSize: 11, fontWeight: fontWeight.heavy, letterSpacing: 1.5, marginTop: 8 },
-  group: { borderRadius: radii.xl, overflow: 'hidden' },
+  group: { borderRadius: radii.xl, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(128, 145, 165, 0.22)' },
   row: { minHeight: 66, paddingHorizontal: spacing.lg, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   rowCopy: { flex: 1, gap: 4 },
   rowTitle: { fontSize: typeScale.body, fontWeight: fontWeight.heavy },
   rowHint: { fontSize: 11 },
   value: { fontSize: typeScale.caption, fontWeight: fontWeight.heavy },
+  valuePill: { minWidth: 52, minHeight: 30, paddingHorizontal: 11, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   separator: { height: StyleSheet.hairlineWidth, marginLeft: 16 },
   searchRow: { flexDirection: 'row', gap: spacing.sm, marginTop: 12 },
-  input: { flex: 1, minHeight: layout.minimumTouchTarget, borderWidth: 1, borderRadius: radii.sm, paddingHorizontal: 12, fontSize: 13 },
-  searchButton: { borderRadius: radii.sm, minWidth: 76, minHeight: layout.minimumTouchTarget, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  input: { flex: 1, minHeight: layout.minimumTouchTarget, borderWidth: 1, borderRadius: radii.md, paddingHorizontal: 14, fontSize: 13 },
+  searchButton: { borderRadius: radii.md, minWidth: 82, minHeight: layout.minimumTouchTarget, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
   searchText: { color: '#101318', fontWeight: fontWeight.heavy, fontSize: typeScale.caption },
   message: { fontSize: 11, marginTop: 10 },
   placeRow: { minHeight: layout.minimumTouchTarget, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
