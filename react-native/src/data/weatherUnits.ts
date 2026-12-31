@@ -36,3 +36,15 @@ export function formatPrecipitation(valueMm: number, unit: PrecipitationUnit): s
   return (unit === 'inch' ? valueMm / 25.4 : valueMm).toFixed(1) +
     ' ' + (unit === 'inch' ? 'in' : 'mm');
 }
+
+
+export function formatWindDirection(degrees: number | null): string {
+  if (degrees == null || !Number.isFinite(degrees)) return '—';
+  const directions = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+  return directions[Math.round((((degrees % 360) + 360) % 360) / 22.5) % 16];
+}
+
+export function formatVisibility(meters: number | null, unit: WindUnit): string {
+  if (meters == null || !Number.isFinite(meters) || meters < 0) return '—';
+  return unit === 'mph' ? (meters / 1609.344).toFixed(1) + ' mi' : (meters / 1000).toFixed(1) + ' km';
+}
