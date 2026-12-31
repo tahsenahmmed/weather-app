@@ -179,14 +179,14 @@ export function SunMoonScreen({ days, dark, accent, foreground, muted, onBack }:
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { paddingHorizontal: layout.screenGutter, paddingTop: 20, paddingBottom: 44, gap: 14 },
+  content: { paddingHorizontal: layout.screenGutter, paddingTop: spacing.xl, paddingBottom: 44, gap: 14 },
   header: { gap: 7, paddingBottom: 8 },
-  back: { alignSelf: 'flex-start', borderRadius: radii.md, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 12 },
+  back: { alignSelf: 'flex-start', borderRadius: radii.md, paddingHorizontal: 14, paddingVertical: spacing.sm, minHeight: layout.minimumTouchTarget, marginBottom: 12 },
   backText: { fontSize: typeScale.caption + 1, fontWeight: fontWeight.bold },
   kicker: { fontSize: 10, letterSpacing: 1.7, fontWeight: fontWeight.heavy },
   title: { fontSize: typeScale.headline + 6, letterSpacing: -1.2, fontWeight: fontWeight.heavy },
   subtitle: { fontSize: typeScale.caption + 1 },
-  card: { borderRadius: radii.xl, padding: 19, gap: 12 },
+  card: { borderRadius: radii.xl, padding: spacing.xl, gap: spacing.md },
   cardLabel: { fontSize: 10, fontWeight: fontWeight.heavy, letterSpacing: 1.4 },
   sunVisualRow: { flexDirection: 'row', alignItems: 'center', gap: 18, paddingVertical: 6 },
   sunVisual: { width: 88, height: 88, alignItems: 'center', justifyContent: 'center' },
