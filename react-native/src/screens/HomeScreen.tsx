@@ -25,6 +25,7 @@ export function HomeScreen() {
     setRefreshing(true);
     try {
       const result = await fetchWeather(location.latitude, location.longitude);
+      await writeWeatherCache(location.latitude, location.longitude, result);
       setSnapshot(result);
       setError(null);
     } catch (reason) {
@@ -39,8 +40,11 @@ export function HomeScreen() {
     resolveCurrentLocation().then(async resolved => {
       if (!active) return;
       setLocation(resolved);
+      const cached = await readWeatherCache(resolved.latitude, resolved.longitude);
+      if (active && cached) setSnapshot(cached);
       try {
         const result = await fetchWeather(resolved.latitude, resolved.longitude);
+        await writeWeatherCache(resolved.latitude, resolved.longitude, result);
         if (active) {
           setSnapshot(result);
           setError(null);
