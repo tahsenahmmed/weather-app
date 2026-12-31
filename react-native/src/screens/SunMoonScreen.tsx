@@ -1,5 +1,5 @@
-import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { DayForecast } from '../data/weatherApi';
 
 type Props = {
@@ -54,6 +54,30 @@ function uvDescription(value: number | null) {
 export function SunMoonScreen({ days, dark, accent, foreground, muted, onBack }: Props) {
   const today = days[0];
   const moon = getMoonPhase(new Date());
+  const sunMotion = useRef(new Animated.Value(0)).current;
+  const moonMotion = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const sunLoop = Animated.loop(Animated.sequence([
+      Animated.timing(sunMotion, { toValue: 1, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(sunMotion, { toValue: 0, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]));
+    const moonLoop = Animated.loop(Animated.sequence([
+      Animated.timing(moonMotion, { toValue: 1, duration: 4200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      Animated.timing(moonMotion, { toValue: 0, duration: 4200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+    ]));
+    sunLoop.start();
+    moonLoop.start();
+    return () => {
+      sunLoop.stop();
+      moonLoop.stop();
+    };
+  }, [sunMotion, moonMotion]);
+
+  const sunScale = sunMotion.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1.06] });
+  const sunOpacity = sunMotion.interpolate({ inputRange: [0, 1], outputRange: [0.42, 0.78] });
+  const moonTilt = moonMotion.interpolate({ inputRange: [0, 1], outputRange: ['-4deg', '4deg'] });
+  const moonLift = moonMotion.interpolate({ inputRange: [0, 1], outputRange: [3, -3] });
   const card = dark ? '#171717' : '#FFFFFF';
   const secondary = dark ? '#242424' : '#E9EEF4';
   const uvDays = days.slice(0, 7);
@@ -72,8 +96,16 @@ export function SunMoonScreen({ days, dark, accent, foreground, muted, onBack }:
 
         <View style={[styles.card, { backgroundColor: card }]}>
           <Text style={[styles.cardLabel, { color: muted }]}>TODAY'S SUN</Text>
-          <Text style={[styles.sunValue, { color: foreground }]}>{formatDuration(today?.daylightSeconds ?? null)}</Text>
-          <Text style={[styles.sunCaption, { color: muted }]}>Total daylight</Text>
+          <View style={styles.sunVisualRow}>
+            <View style={styles.sunVisual}>
+              <Animated.View style={[styles.sunGlow, { opacity: sunOpacity, transform: [{ scale: sunScale }] }]} />
+              <View style={styles.sunCore} />
+            </View>
+            <View style={styles.sunVisualCopy}>
+              <Text style={[styles.sunValue, { color: foreground }]}>{formatDuration(today?.daylightSeconds ?? null)}</Text>
+              <Text style={[styles.sunCaption, { color: muted }]}>Total daylight</Text>
+            </View>
+          </View>
           <View style={styles.sunTimes}>
             <View style={styles.timeBlock}>
               <Text style={[styles.timeLabel, { color: muted }]}>SUNRISE</Text>
@@ -90,7 +122,7 @@ export function SunMoonScreen({ days, dark, accent, foreground, muted, onBack }:
         <View style={[styles.card, { backgroundColor: card }]}>
           <Text style={[styles.cardLabel, { color: muted }]}>MOON PHASE · ESTIMATE</Text>
           <View style={styles.moonRow}>
-            <View style={[styles.moonDisc, { backgroundColor: '#E9E6D8' }]}>
+            <Animated.View style={[styles.moonDisc, { backgroundColor: '#E9E6D8', transform: [{ rotate: moonTilt }, { translateY: moonLift }] }]}>
               <View style={[
                 styles.moonShade,
                 {
@@ -100,7 +132,7 @@ export function SunMoonScreen({ days, dark, accent, foreground, muted, onBack }:
                   width: `${Math.max(0, 1 - Math.abs(moon.illumination - 0.5) * 2) * 52}%`,
                 },
               ]} />
-            </View>
+            </Animated.View>
             <View style={styles.moonCopy}>
               <Text style={[styles.moonPhase, { color: foreground }]}>{moon.phase}</Text>
               <Text style={[styles.moonMeta, { color: muted }]}>
@@ -155,8 +187,13 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 13 },
   card: { borderRadius: 26, padding: 19, gap: 12 },
   cardLabel: { fontSize: 10, fontWeight: '800', letterSpacing: 1.4 },
-  sunValue: { fontSize: 42, lineHeight: 48, fontWeight: '800', letterSpacing: -1.5 },
-  sunCaption: { fontSize: 13, marginTop: -8 },
+  sunVisualRow: { flexDirection: 'row', alignItems: 'center', gap: 18, paddingVertical: 6 },
+  sunVisual: { width: 88, height: 88, alignItems: 'center', justifyContent: 'center' },
+  sunGlow: { position: 'absolute', width: 82, height: 82, borderRadius: 41, backgroundColor: '#FFB52E' },
+  sunCore: { width: 54, height: 54, borderRadius: 27, backgroundColor: '#FFD166', borderWidth: 1, borderColor: '#FFE5A3' },
+  sunVisualCopy: { flex: 1, gap: 2 },
+  sunValue: { fontSize: 38, lineHeight: 44, fontWeight: '800', letterSpacing: -1.5 },
+  sunCaption: { fontSize: 13 },
   sunTimes: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
   timeBlock: { flex: 1, gap: 5 },
   timeLabel: { fontSize: 10, fontWeight: '800', letterSpacing: 1 },
