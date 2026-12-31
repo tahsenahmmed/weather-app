@@ -38,6 +38,17 @@ export function ForecastDetailScreen(props: Props) {
     return h + 'h ' + m + 'm';
   };
 
+  const dailyBounds = props.snapshot?.daily.reduce(
+    (bounds, item) => ({
+      min: Math.min(bounds.min, item.minTemperature),
+      max: Math.max(bounds.max, item.maxTemperature),
+    }),
+    { min: Number.POSITIVE_INFINITY, max: Number.NEGATIVE_INFINITY },
+  );
+  const dailySpan = dailyBounds && dailyBounds.max > dailyBounds.min
+    ? dailyBounds.max - dailyBounds.min
+    : 1;
+
   return (
     <View style={[styles.screen, { backgroundColor: props.background }]}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -119,6 +130,22 @@ export function ForecastDetailScreen(props: Props) {
                   </View>
                   <Text style={[styles.dayTemp, { color: props.foreground }]}>{temp(item.maxTemperature)} / {temp(item.minTemperature)}</Text>
                 </View>
+                <View
+                  accessible
+                  accessibilityLabel={`${day(item.date, index)} temperature range: low ${temp(item.minTemperature)}, high ${temp(item.maxTemperature)}`}
+                  style={[styles.temperatureTrack, { backgroundColor: props.secondary }]}
+                >
+                  <View
+                    style={[
+                      styles.temperatureRange,
+                      {
+                        left: `${((item.minTemperature - (dailyBounds?.min ?? item.minTemperature)) / dailySpan) * 100}%`,
+                        width: `${Math.max(4, ((item.maxTemperature - item.minTemperature) / dailySpan) * 100)}%`,
+                        backgroundColor: props.accent,
+                      },
+                    ]}
+                  />
+                </View>
                 <View style={styles.dayMetrics}>
                   <Text style={[styles.metric, { color: props.muted }]}>Sunrise  <Text style={{ color: props.foreground }}>{formatTime(item.sunrise)}</Text></Text>
                   <Text style={[styles.metric, { color: props.muted }]}>Sunset  <Text style={{ color: props.foreground }}>{formatTime(item.sunset)}</Text></Text>
@@ -169,6 +196,8 @@ const styles = StyleSheet.create({
   dayBlock: { paddingVertical: 20, gap: 16 },
   dayTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   dayTemp: { fontSize: typeScale.caption + 1, fontWeight: fontWeight.heavy },
+  temperatureTrack: { height: 6, borderRadius: 4, overflow: 'hidden', position: 'relative', marginTop: -5 },
+  temperatureRange: { position: 'absolute', top: 0, bottom: 0, borderRadius: 4, minWidth: 8 },
   dayMetrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   metric: { width: '47%', fontSize: 11, fontWeight: fontWeight.semibold },
   emptyCard: { borderRadius: 20, padding: layout.screenGutter },
