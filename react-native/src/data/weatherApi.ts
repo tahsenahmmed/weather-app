@@ -15,6 +15,7 @@ export type HourForecast = {
   temperature: number;
   precipitationProbability: number;
   weatherCode: number;
+  isDay: boolean;
   uvIndex: number | null;
 };
 
@@ -47,7 +48,7 @@ const CURRENT = [
   'precipitation', 'weather_code', 'is_day', 'wind_speed_10m', 'surface_pressure',
 ].join(',');
 const HOURLY = [
-  'temperature_2m', 'precipitation_probability', 'weather_code', 'uv_index',
+  'temperature_2m', 'precipitation_probability', 'weather_code', 'is_day', 'uv_index',
 ].join(',');
 const DAILY = [
   'weather_code', 'temperature_2m_max', 'temperature_2m_min',
@@ -178,6 +179,7 @@ export async function fetchWeather(latitude: number, longitude: number): Promise
     precipitationProbability: currentHourIndex >= 0
       ? numberAt(hourly.precipitation_probability, currentHourIndex) : 0,
     weatherCode: Number(current.weather_code ?? 0),
+    isDay: Number(current.is_day ?? 1) === 1,
     uvIndex: currentHourIndex >= 0 ? nullableNumberAt(hourly.uv_index, currentHourIndex) : null,
   }];
 
@@ -188,6 +190,7 @@ export async function fetchWeather(latitude: number, longitude: number): Promise
       temperature: numberAt(hourly.temperature_2m, index),
       precipitationProbability: numberAt(hourly.precipitation_probability, index),
       weatherCode: numberAt(hourly.weather_code, index),
+      isDay: numberAt(hourly.is_day, index) === 1,
       uvIndex: nullableNumberAt(hourly.uv_index, index),
     });
   });
