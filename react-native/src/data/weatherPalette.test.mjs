@@ -34,3 +34,27 @@ test('light mode keeps a light canvas and dark readable text', () => {
   assert.equal(palette.foreground, '#17334A');
   assert.notEqual(palette.card, palette.background);
 });
+
+function luminance(hex) {
+  const channels = hex.slice(1).match(/.{2}/g).map(value => parseInt(value, 16) / 255);
+  const linear = channels.map(value =>
+    value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrastRatio(first, second) {
+  const a = luminance(first);
+  const b = luminance(second);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+test('weather text and accents meet readable contrast in both themes', () => {
+  for (const [code, isDay] of [[0, true], [3, true], [61, true], [71, true], [95, true], [45, true]]) {
+    for (const dark of [true, false]) {
+      const palette = getWeatherPalette(code, isDay, dark);
+      assert.ok(contrastRatio(palette.foreground, palette.card) >= 4.5);
+      assert.ok(contrastRatio(palette.muted, palette.card) >= 4.5);
+      assert.ok(contrastRatio(palette.accent, palette.card) >= 4.5);
+    }
+  }
+});
