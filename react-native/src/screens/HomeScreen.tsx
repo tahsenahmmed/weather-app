@@ -1,7 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import {
   ActivityIndicator,
+  FlatList,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -260,9 +261,18 @@ export function HomeScreen() {
           <Text style={[styles.sectionTitle, { color: palette.foreground }]}>Hourly</Text>
           <Text style={[styles.sectionHint, { color: palette.muted }]}>24 HOURS</Text>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hourlyList}>
-          {hours.map((hour, index) => (
-            <View key={hour.time} style={[styles.hourCard, { backgroundColor: palette.card }]}>
+        <FlatList
+          horizontal
+          data={hours}
+          keyExtractor={hour => hour.time}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.hourlyList}
+          initialNumToRender={8}
+          maxToRenderPerBatch={6}
+          windowSize={3}
+          removeClippedSubviews
+          renderItem={({ item: hour, index }) => (
+            <View style={[styles.hourCard, { backgroundColor: palette.card }]}>
               <Text style={[styles.hourLabel, { color: palette.muted }]}>
                 {index === 0 ? 'Now' : formatHour(hour.time)}
               </Text>
@@ -273,8 +283,8 @@ export function HomeScreen() {
                 {hour.precipitationProbability}%
               </Text>
             </View>
-          ))}
-        </ScrollView>
+          )}
+        />
 
         <View style={styles.sectionHeading}>
           <Text style={[styles.sectionTitle, { color: palette.foreground }]}>7-day forecast</Text>
