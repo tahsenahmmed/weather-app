@@ -117,6 +117,19 @@ export function SettingsScreen(props: Props) {
           <Text style={[styles.eyebrow, { color: props.accent }]}>ATMOS WEATHER</Text>
           <Text style={[styles.title, { color: props.foreground }]}>Settings</Text>
           <Text style={[styles.subtitle, { color: props.muted }]}>Make your forecast feel right at home.</Text>
+          <View style={[styles.profileCard, { backgroundColor: props.card, borderColor: props.secondary }]}>
+            <View style={[styles.profileOrb, { backgroundColor: props.secondary }]}>
+              <Text style={[styles.profileOrbText, { color: props.accent }]}>☼</Text>
+            </View>
+            <View style={styles.profileCopy}>
+              <Text style={[styles.profileTitle, { color: props.foreground }]}>Your Atmos</Text>
+              <Text style={[styles.profileHint, { color: props.muted }]}>{props.currentLocation.label} · {props.dark ? 'Dark appearance' : 'Light appearance'}</Text>
+            </View>
+            <View style={[styles.profileStatus, { backgroundColor: props.secondary }]}>
+              <View style={[styles.profileDot, { backgroundColor: props.accent }]} />
+              <Text style={[styles.profileStatusText, { color: props.accent }]}>READY</Text>
+            </View>
+          </View>
         </View>
 
         <Text style={[styles.section, { color: props.muted }]}>PREFERENCES</Text>
@@ -215,6 +228,15 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: layout.screenGutter, paddingTop: 28, paddingBottom: 48, gap: 14 },
   heading: { gap: spacing.sm, marginBottom: 14 },
+  profileCard: { minHeight: 92, borderRadius: 26, borderWidth: StyleSheet.hairlineWidth, padding: 15, marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 13 },
+  profileOrb: { width: 54, height: 54, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  profileOrbText: { fontSize: 34, fontWeight: '300' },
+  profileCopy: { flex: 1, gap: 5 },
+  profileTitle: { fontSize: 16, fontWeight: fontWeight.heavy, letterSpacing: -0.3 },
+  profileHint: { fontSize: 10, fontWeight: fontWeight.medium },
+  profileStatus: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 7, borderRadius: 12 },
+  profileDot: { width: 6, height: 6, borderRadius: 3 },
+  profileStatusText: { fontSize: 8, fontWeight: fontWeight.heavy, letterSpacing: 0.8 },
   eyebrow: { fontSize: 10, fontWeight: fontWeight.heavy, letterSpacing: 2, marginTop: 10 },
   back: { alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, minHeight: layout.minimumTouchTarget, borderRadius: radii.md },
   backText: { fontSize: 13, fontWeight: fontWeight.bold },
