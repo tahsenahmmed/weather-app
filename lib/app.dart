@@ -80,14 +80,14 @@ class WeatherApp extends ConsumerWidget {
     // Shared glass treatment: translucent surfaces across the app, without
     // adding per-card blur layers or extra compositing cost.
     final scheme = baseScheme.copyWith(
-      primaryContainer: baseScheme.primaryContainer.withValues(alpha: 0.68),
-      secondaryContainer: baseScheme.secondaryContainer.withValues(alpha: 0.60),
-      tertiaryContainer: baseScheme.tertiaryContainer.withValues(alpha: 0.68),
-      surfaceContainerLowest: baseScheme.surfaceContainerLowest.withValues(alpha: 0.68),
-      surfaceContainerLow: baseScheme.surfaceContainerLow.withValues(alpha: 0.60),
-      surfaceContainer: baseScheme.surfaceContainer.withValues(alpha: 0.68),
-      surfaceContainerHigh: baseScheme.surfaceContainerHigh.withValues(alpha: 0.68),
-      surfaceContainerHighest: baseScheme.surfaceContainerHighest.withValues(alpha: 0.60),
+      primaryContainer: baseScheme.primaryContainer.withValues(alpha: 0.78),
+      secondaryContainer: baseScheme.secondaryContainer.withValues(alpha: 0.74),
+      tertiaryContainer: baseScheme.tertiaryContainer.withValues(alpha: 0.78),
+      surfaceContainerLowest: baseScheme.surfaceContainerLowest.withValues(alpha: 0.78),
+      surfaceContainerLow: baseScheme.surfaceContainerLow.withValues(alpha: 0.72),
+      surfaceContainer: baseScheme.surfaceContainer.withValues(alpha: 0.78),
+      surfaceContainerHigh: baseScheme.surfaceContainerHigh.withValues(alpha: 0.78),
+      surfaceContainerHighest: baseScheme.surfaceContainerHighest.withValues(alpha: 0.72),
     );
 
     return applyExpressive(ThemeData(
@@ -174,7 +174,7 @@ class WeatherApp extends ConsumerWidget {
         ),
       ),
       cardTheme: CardThemeData(
-        color: scheme.surfaceContainerHigh,
+        color: scheme.surface.withValues(alpha: 0.78),
         elevation: 0,
         shadowColor: Colors.transparent,
         margin: EdgeInsets.zero,
@@ -184,7 +184,7 @@ class WeatherApp extends ConsumerWidget {
         dividerColor: Colors.transparent,
         indicatorSize: TabBarIndicatorSize.tab,
         indicator: BoxDecoration(
-          color: scheme.primary.withValues(alpha: dark ? 0.24 : 0.15),
+          color: scheme.primary.withValues(alpha: dark ? 0.36 : 0.26),
           borderRadius: BorderRadius.circular(18),
         ),
         labelPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
