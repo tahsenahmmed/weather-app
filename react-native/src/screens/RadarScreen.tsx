@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: spacing.lg,
     right: spacing.lg,
-    bottom: spacing.lg,
+    bottom: 94,
   },
   footer: {
     padding: spacing.lg,
