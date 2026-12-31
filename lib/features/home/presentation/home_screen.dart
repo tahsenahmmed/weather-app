@@ -910,7 +910,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
   Widget build(BuildContext context) {
     final location = widget.location;
     final colors = Theme.of(context).colorScheme;
-    final weatherPalette = _baseWeatherPalette(
+    final weatherPalette = _weatherPalette(
       widget.current.weatherCode,
       widget.current.isDay,
     );
@@ -2806,7 +2806,6 @@ class _FloatingWeatherBar extends StatelessWidget {
                           ),
                         ),
                       ),
-                  ),
                 ),
               ),
             ),
