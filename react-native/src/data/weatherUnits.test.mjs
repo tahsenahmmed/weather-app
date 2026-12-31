@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { describeWeather } from './weatherApi.ts';
+import { describeWeather, validateForecastPayload } from './weatherApi.ts';
 import {
   formatTemperature,
   formatWind,
@@ -39,4 +39,23 @@ test('weather codes are classified across major condition groups', () => {
   assert.equal(describeWeather(75), 'Snow');
   assert.equal(describeWeather(95), 'Thunderstorm');
   assert.equal(describeWeather(999), 'Current conditions');
+});
+
+test('forecast validation accepts a minimally valid provider payload', () => {
+  assert.doesNotThrow(() => validateForecastPayload({
+    current: { time: '2026-12-31T12:00' },
+    hourly: { time: ['2026-12-31T12:00'] },
+    daily: { time: ['2026-12-31'] },
+  }));
+});
+
+test('forecast validation rejects missing or malformed sections', () => {
+  assert.throws(() => validateForecastPayload(null), /invalid forecast/);
+  assert.throws(() => validateForecastPayload({ current: {}, hourly: {}, daily: {} }), /incomplete forecast/);
+  assert.throws(() => validateForecastPayload({
+    current: { time: 'not-a-date' }, hourly: { time: [] }, daily: { time: [] },
+  }), /invalid forecast timestamps/);
+  assert.throws(() => validateForecastPayload({
+    current: { time: '2026-12-31T12:00' }, hourly: { time: ['bad-time'] }, daily: { time: [] },
+  }), /invalid forecast timestamps/);
 });
