@@ -122,12 +122,12 @@ ThemeData _weatherReactiveTheme(
   final background = dark ? darkBackground : lightBackground;
   final card = dark
       ? Color.alphaBlend(palette.primary.withValues(alpha: 0.13), darkBackground)
-          .withValues(alpha: 0.70)
-      : Colors.white.withValues(alpha: 0.74);
+          .withValues(alpha: 0.68)
+      : Colors.white.withValues(alpha: 0.68);
   final soft = dark
       ? Color.alphaBlend(palette.primary.withValues(alpha: 0.075), darkBackground)
-          .withValues(alpha: 0.64)
-      : const Color(0xFFEEF0F2).withValues(alpha: 0.68);
+          .withValues(alpha: 0.60)
+      : const Color(0xFFEEF0F2).withValues(alpha: 0.60);
   final ink = dark ? const Color(0xFFECEEF0) : const Color(0xFF191C1F);
   final muted = dark ? const Color(0xFF9AA0A6) : const Color(0xFF686E75);
   final line = dark
@@ -1387,7 +1387,7 @@ class _SettingsGlassPanel extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: colors.surface.withValues(alpha: 0.64),
+            color: colors.surface.withValues(alpha: 0.68),
             borderRadius: BorderRadius.circular(28),
             border: Border.all(
               color: colors.onSurface.withValues(alpha: 0.12),
@@ -1574,7 +1574,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                         icon: const Icon(Icons.close_rounded),
                       ),
                 filled: true,
-                fillColor: colors.surfaceContainerHighest.withValues(alpha: 0.72),
+                fillColor: colors.surfaceContainerHighest.withValues(alpha: 0.68),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
               ),
               onChanged: (value) {
@@ -4577,7 +4577,7 @@ class _BlurredSheet extends StatelessWidget {
         ),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: dark ? Colors.black.withValues(alpha: 0.74) : colors.surface.withValues(alpha: 0.70),
+            color: dark ? Colors.black.withValues(alpha: 0.68) : colors.surface.withValues(alpha: 0.68),
             border: Border(
               top: BorderSide(
                 color: colors.onSurface.withValues(alpha: dark ? 0.14 : 0.10),
