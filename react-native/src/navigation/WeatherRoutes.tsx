@@ -13,7 +13,7 @@ function useWeatherPalette() {
 
 export function SettingsRoute() {
   const navigation = useNavigation<any>();
-  const { location, dark, units, toggleTheme, updateUnit, selectLocation } = useWeather();
+  const { gpsLocation, dark, units, toggleTheme, updateUnit, selectLocation, refreshCurrentLocation } = useWeather();
   const palette = useWeatherPalette();
   return (
     <SettingsScreen
@@ -24,8 +24,12 @@ export function SettingsRoute() {
       muted={palette.muted}
       card={palette.card}
       secondary={palette.secondary}
-      currentLocation={location}
+      currentLocation={gpsLocation}
       onBack={() => navigation.goBack()}
+      onUseCurrentLocation={() => {
+        navigation.goBack();
+        void refreshCurrentLocation();
+      }}
       onThemeChange={toggleTheme}
       onUnitChange={updateUnit}
       onSelectLocation={selected => {
