@@ -473,11 +473,17 @@ class _RadarScreenState extends State<RadarScreen> {
     });
   }
 
-  String _formatFrameTime(int timestamp) =>
-      DateFormat('EEE, h:mm a').format(
-        DateTime.fromMillisecondsSinceEpoch(timestamp * 1000, isUtc: true)
-            .toLocal(),
-      );
+  String _formatFrameTime(int timestamp) {
+    final time =
+        DateTime.fromMillisecondsSinceEpoch(timestamp * 1000, isUtc: true);
+    final minutes = time.difference(DateTime.now().toUtc()).inMinutes;
+    final relative = minutes.abs() < 5
+        ? 'now'
+        : minutes < 0
+            ? '${-minutes} min ago'
+            : 'in $minutes min';
+    return '${DateFormat('h:mm a').format(time.toLocal())} · $relative';
+  }
 
   @override
   Widget build(BuildContext context) {
