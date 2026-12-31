@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { useNavigation } from '@react-navigation/native';
 import {
   ActivityIndicator,
   Pressable,
@@ -10,9 +11,6 @@ import {
   View,
 } from 'react-native';
 import { ForecastCard } from '../components/ForecastCard';
-import { SunMoonScreen } from './SunMoonScreen';
-import { SettingsScreen } from './SettingsScreen';
-import { ForecastDetailScreen } from './ForecastDetailScreen';
 import { describeWeather } from '../data/weatherApi';
 import { useWeather } from '../state/WeatherProvider';
 import { selectionHaptic } from '../feedback/haptics';
@@ -24,9 +22,7 @@ export function HomeScreen() {
     snapshot, error, refreshing, location, dark, units,
     loadWeather, selectLocation, toggleTheme, updateUnit,
   } = useWeather();
-  const [showSunMoon, setShowSunMoon] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
-  const [showForecastDetails, setShowForecastDetails] = useState(false);
+  const navigation = useNavigation<any>();
 
   const weatherCode = snapshot?.current.weatherCode ?? 2;
   const isDay = snapshot?.current.isDay ?? true;
@@ -108,67 +104,6 @@ export function HomeScreen() {
     ? 'Unavailable'
     : aqi <= 20 ? 'Good' : aqi <= 40 ? 'Fair' : aqi <= 60 ? 'Moderate' : aqi <= 80 ? 'Poor' : 'Very poor';
 
-  if (showForecastDetails) {
-    return (
-      <>
-        <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
-        <ForecastDetailScreen
-          snapshot={snapshot}
-          dark={dark}
-          units={units}
-          accent={palette.accent}
-          foreground={palette.foreground}
-          muted={palette.muted}
-          card={palette.card}
-          secondary={palette.secondary}
-          location={location.label}
-          onBack={() => setShowForecastDetails(false)}
-        />
-      </>
-    );
-  }
-
-  if (showSettings) {
-    return (
-      <>
-        <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
-        <SettingsScreen
-          dark={dark}
-          units={units}
-          accent={palette.accent}
-          foreground={palette.foreground}
-          muted={palette.muted}
-          card={palette.card}
-          secondary={palette.secondary}
-          currentLocation={location}
-          onBack={() => setShowSettings(false)}
-          onThemeChange={toggleTheme}
-          onUnitChange={updateUnit}
-          onSelectLocation={selected => {
-            setShowSettings(false);
-            void selectLocation(selected);
-          }}
-        />
-      </>
-    );
-  }
-
-  if (showSunMoon) {
-    return (
-      <>
-        <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
-        <SunMoonScreen
-          days={days}
-          dark={dark}
-          accent={palette.accent}
-          foreground={palette.foreground}
-          muted={palette.muted}
-          onBack={() => setShowSunMoon(false)}
-        />
-      </>
-    );
-  }
-
   return (
     <View style={[styles.screen, { backgroundColor: palette.background }]}>
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
@@ -205,7 +140,7 @@ export function HomeScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Open settings"
-                onPress={() => { selectionHaptic(); setShowSettings(true); }}
+                onPress={() => { selectionHaptic(); navigation.navigate('Settings'); }}
                 style={({ pressed }) => [
                   styles.control,
                   { backgroundColor: palette.secondary, opacity: pressed ? 0.78 : 1 },
@@ -216,7 +151,7 @@ export function HomeScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Open sun and moon details"
-                onPress={() => { selectionHaptic(); setShowSunMoon(true); }}
+                onPress={() => { selectionHaptic(); navigation.navigate('SunMoon'); }}
                 style={({ pressed }) => [
                   styles.control,
                   { backgroundColor: palette.secondary, opacity: pressed ? 0.78 : 1 },
@@ -304,7 +239,7 @@ export function HomeScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Open all forecast details"
-            onPress={() => { selectionHaptic(); setShowForecastDetails(true); }}
+            onPress={() => { selectionHaptic(); navigation.navigate('ForecastDetails'); }}
           >
             <Text style={[styles.sectionHint, { color: palette.accent }]}>ALL DETAILS  ›</Text>
           </Pressable>
