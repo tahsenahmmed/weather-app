@@ -10,6 +10,7 @@ import '../data/rain_particle_bridge_stub.dart'
 import 'package:flutter/foundation.dart' show ValueListenable;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/feedback/app_haptics.dart';
@@ -190,11 +191,45 @@ class _WeatherBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final glow = dark ? 0.22 : 0.30;
     return ColoredBox(
-      color: Theme.of(context).colorScheme.surface,
+      color: colors.surface,
       child: Stack(
         fit: StackFit.expand,
         children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(-0.72, -0.78),
+                  radius: 1.28,
+                  colors: [
+                    colors.primary.withValues(alpha: glow),
+                    colors.primary.withValues(alpha: glow * 0.34),
+                    colors.surface.withValues(alpha: 0),
+                  ],
+                  stops: const [0, 0.48, 1],
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(0.92, 0.82),
+                  radius: 1.05,
+                  colors: [
+                    colors.tertiary.withValues(alpha: glow * 0.48),
+                    colors.surface.withValues(alpha: 0),
+                  ],
+                  stops: const [0, 1],
+                ),
+              ),
+            ),
+          ),
           child,
         ],
       ),
@@ -2751,6 +2786,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                       hapticValue: current.temperature,
                                       style: TextStyle(
                                         color: ink.withValues(alpha: 0.84),
+                                        fontFamily: GoogleFonts.nunito().fontFamily,
                                         fontWeight: FontWeight.lerp(
                                           FontWeight.w300,
                                           FontWeight.w900,
