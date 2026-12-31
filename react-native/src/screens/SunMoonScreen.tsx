@@ -1,0 +1,183 @@
+import React from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { DayForecast } from '../data/weatherApi';
+
+type Props = {
+  days: DayForecast[];
+  dark: boolean;
+  accent: string;
+  foreground: string;
+  muted: string;
+  onBack: () => void;
+};
+
+const SYNODIC_MONTH = 29.530588853;
+const NEW_MOON_EPOCH = Date.UTC(2000, 0, 6, 18, 14);
+
+function getMoonPhase(date: Date) {
+  const age = ((date.getTime() - NEW_MOON_EPOCH) / 86400000 % SYNODIC_MONTH + SYNODIC_MONTH) % SYNODIC_MONTH;
+  const fraction = age / SYNODIC_MONTH;
+  const illumination = (1 - Math.cos(2 * Math.PI * fraction)) / 2;
+  const phases = [
+    [0.03, 'New moon'], [0.22, 'Waxing crescent'], [0.28, 'First quarter'],
+    [0.47, 'Waxing gibbous'], [0.53, 'Full moon'], [0.72, 'Waning gibbous'],
+    [0.78, 'Last quarter'], [0.97, 'Waning crescent'], [1, 'New moon'],
+  ] as const;
+  const phase = phases.find(([limit]) => fraction <= limit)?.[1] ?? 'New moon';
+  return { age, illumination, phase };
+}
+
+function formatTime(value: string | null) {
+  if (!value) return 'Unavailable';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? 'Unavailable'
+    : date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+
+function formatDuration(seconds: number | null) {
+  if (seconds == null || !Number.isFinite(seconds)) return 'Unavailable';
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.round((seconds % 3600) / 60);
+  return `${hours}h ${minutes}m`;
+}
+
+function uvDescription(value: number | null) {
+  if (value == null) return 'Unavailable';
+  if (value < 3) return 'Low';
+  if (value < 6) return 'Moderate';
+  if (value < 8) return 'High';
+  if (value < 11) return 'Very high';
+  return 'Extreme';
+}
+
+export function SunMoonScreen({ days, dark, accent, foreground, muted, onBack }: Props) {
+  const today = days[0];
+  const moon = getMoonPhase(new Date());
+  const card = dark ? '#171717' : '#FFFFFF';
+  const secondary = dark ? '#242424' : '#E9EEF4';
+  const uvDays = days.slice(0, 7);
+
+  return (
+    <View style={[styles.screen, { backgroundColor: dark ? '#000000' : '#F4F6FA' }]}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <Pressable accessibilityRole="button" onPress={onBack} style={[styles.back, { backgroundColor: secondary }]}>
+            <Text style={[styles.backText, { color: foreground }]}>‹  Back</Text>
+          </Pressable>
+          <Text style={[styles.kicker, { color: muted }]}>CELESTIAL CONDITIONS</Text>
+          <Text style={[styles.title, { color: foreground }]}>Sun & Moon</Text>
+          <Text style={[styles.subtitle, { color: muted }]}>Daylight, ultraviolet exposure and lunar phase</Text>
+        </View>
+
+        <View style={[styles.card, { backgroundColor: card }]}>
+          <Text style={[styles.cardLabel, { color: muted }]}>TODAY'S SUN</Text>
+          <Text style={[styles.sunValue, { color: foreground }]}>{formatDuration(today?.daylightSeconds ?? null)}</Text>
+          <Text style={[styles.sunCaption, { color: muted }]}>Total daylight</Text>
+          <View style={styles.sunTimes}>
+            <View style={styles.timeBlock}>
+              <Text style={[styles.timeLabel, { color: muted }]}>SUNRISE</Text>
+              <Text style={[styles.timeValue, { color: foreground }]}>{formatTime(today?.sunrise ?? null)}</Text>
+            </View>
+            <View style={[styles.sunDivider, { backgroundColor: secondary }]} />
+            <View style={styles.timeBlock}>
+              <Text style={[styles.timeLabel, { color: muted }]}>SUNSET</Text>
+              <Text style={[styles.timeValue, { color: foreground }]}>{formatTime(today?.sunset ?? null)}</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={[styles.card, { backgroundColor: card }]}>
+          <Text style={[styles.cardLabel, { color: muted }]}>MOON PHASE · ESTIMATE</Text>
+          <View style={styles.moonRow}>
+            <View style={[styles.moonDisc, { backgroundColor: '#E9E6D8' }]}>
+              <View style={[
+                styles.moonShade,
+                {
+                  backgroundColor: card,
+                  left: moon.illumination < 0.5 ? 'auto' : -2,
+                  right: moon.illumination < 0.5 ? -2 : 'auto',
+                  width: `${Math.max(0, 1 - Math.abs(moon.illumination - 0.5) * 2) * 52}%`,
+                },
+              ]} />
+            </View>
+            <View style={styles.moonCopy}>
+              <Text style={[styles.moonPhase, { color: foreground }]}>{moon.phase}</Text>
+              <Text style={[styles.moonMeta, { color: muted }]}>
+                {Math.round(moon.illumination * 100)}% illuminated
+              </Text>
+              <Text style={[styles.moonMeta, { color: muted }]}>
+                Lunar age · {moon.age.toFixed(1)} days
+              </Text>
+            </View>
+          </View>
+          <Text style={[styles.note, { color: muted }]}>
+            Phase and illumination are calculated locally from an approximate lunar cycle; they are not a live ephemeris.
+          </Text>
+        </View>
+
+        <View style={styles.sectionHeader}>
+          <Text style={[styles.sectionTitle, { color: foreground }]}>7-day UV outlook</Text>
+          <Text style={[styles.sectionHint, { color: muted }]}>DAILY MAX</Text>
+        </View>
+        <View style={[styles.card, { backgroundColor: card }]}>
+          {uvDays.map((day, index) => {
+            const uv = day.uvIndexMax;
+            const barWidth = uv == null ? '0%' : `${Math.min(100, Math.max(0, uv / 12 * 100))}%`;
+            return (
+              <View key={day.date} style={styles.uvRow}>
+                <Text style={[styles.uvDay, { color: foreground }]}>{index === 0 ? 'Today' : new Date(`${day.date}T12:00:00`).toLocaleDateString([], { weekday: 'short' })}</Text>
+                <View style={[styles.uvTrack, { backgroundColor: secondary }]}>
+                  <View style={[styles.uvBar, { width: barWidth, backgroundColor: accent }]} />
+                </View>
+                <View style={styles.uvValueBlock}>
+                  <Text style={[styles.uvValue, { color: foreground }]}>{uv == null ? '—' : uv.toFixed(1)}</Text>
+                  <Text style={[styles.uvRisk, { color: muted }]}>{uvDescription(uv)}</Text>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+        <Text style={[styles.footer, { color: muted }]}>Solar and UV data · Open-Meteo. UV index is a forecast, not a personal exposure measurement.</Text>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  content: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 44, gap: 14 },
+  header: { gap: 7, paddingBottom: 8 },
+  back: { alignSelf: 'flex-start', borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 12 },
+  backText: { fontSize: 13, fontWeight: '700' },
+  kicker: { fontSize: 10, letterSpacing: 1.7, fontWeight: '800' },
+  title: { fontSize: 34, letterSpacing: -1.2, fontWeight: '800' },
+  subtitle: { fontSize: 13 },
+  card: { borderRadius: 26, padding: 19, gap: 12 },
+  cardLabel: { fontSize: 10, fontWeight: '800', letterSpacing: 1.4 },
+  sunValue: { fontSize: 42, lineHeight: 48, fontWeight: '800', letterSpacing: -1.5 },
+  sunCaption: { fontSize: 13, marginTop: -8 },
+  sunTimes: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
+  timeBlock: { flex: 1, gap: 5 },
+  timeLabel: { fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  timeValue: { fontSize: 19, fontWeight: '700' },
+  sunDivider: { width: 1, height: 38, marginHorizontal: 14 },
+  moonRow: { flexDirection: 'row', alignItems: 'center', gap: 18, paddingVertical: 8 },
+  moonDisc: { width: 76, height: 76, borderRadius: 38, overflow: 'hidden', justifyContent: 'center' },
+  moonShade: { position: 'absolute', top: 0, bottom: 0, borderRadius: 40 },
+  moonCopy: { flex: 1, gap: 5 },
+  moonPhase: { fontSize: 20, fontWeight: '800' },
+  moonMeta: { fontSize: 12, fontWeight: '600' },
+  note: { fontSize: 11, lineHeight: 16 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
+  sectionTitle: { fontSize: 20, fontWeight: '800' },
+  sectionHint: { fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  uvRow: { minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  uvDay: { width: 43, fontSize: 12, fontWeight: '700' },
+  uvTrack: { flex: 1, height: 8, borderRadius: 5, overflow: 'hidden' },
+  uvBar: { height: 8, borderRadius: 5 },
+  uvValueBlock: { width: 54, alignItems: 'flex-end', gap: 1 },
+  uvValue: { fontSize: 13, fontWeight: '800' },
+  uvRisk: { fontSize: 9, fontWeight: '600' },
+  footer: { fontSize: 10, lineHeight: 15, textAlign: 'center', marginTop: 4 },
+});
