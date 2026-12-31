@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { ForecastCard } from '../components/ForecastCard';
+import { SunMoonScreen } from './SunMoonScreen';
 import { fetchWeather, describeWeather, type WeatherSnapshot } from '../data/weatherApi';
 import { readWeatherCache, writeWeatherCache } from '../data/weatherCache';
 import { resolveCurrentLocation, type WeatherLocation } from '../location/currentLocation';
@@ -27,6 +28,7 @@ export function HomeScreen() {
   });
   const [dark, setDark] = useState(true);
   const [imperial, setImperial] = useState(false);
+  const [showSunMoon, setShowSunMoon] = useState(false);
 
   const loadWeather = useCallback(async () => {
     setRefreshing(true);
@@ -93,6 +95,22 @@ export function HomeScreen() {
     ? 'Unavailable'
     : aqi <= 20 ? 'Good' : aqi <= 40 ? 'Fair' : aqi <= 60 ? 'Moderate' : aqi <= 80 ? 'Poor' : 'Very poor';
 
+  if (showSunMoon) {
+    return (
+      <>
+        <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
+        <SunMoonScreen
+          days={days}
+          dark={dark}
+          accent={palette.accent}
+          foreground={palette.foreground}
+          muted={palette.muted}
+          onBack={() => setShowSunMoon(false)}
+        />
+      </>
+    );
+  }
+
   return (
     <View style={[styles.screen, { backgroundColor: palette.background }]}>
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
@@ -125,6 +143,17 @@ export function HomeScreen() {
                 <Text style={[styles.controlText, { color: palette.foreground }]}>
                   {imperial ? '°F' : '°C'}
                 </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Open sun and moon details"
+                onPress={() => { selectionHaptic(); setShowSunMoon(true); }}
+                style={({ pressed }) => [
+                  styles.control,
+                  { backgroundColor: palette.secondary, opacity: pressed ? 0.78 : 1 },
+                ]}
+              >
+                <Text style={[styles.controlText, { color: palette.foreground }]}>Sun & Moon</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
