@@ -1422,6 +1422,31 @@ class _SettingsSheet extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text('APPEARANCE', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.1)),
+                  const SizedBox(height: 6),
+                  Text('Choose light, dark, or follow your device setting.', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<ThemeMode>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(value: ThemeMode.light, label: Text('Light'), icon: Icon(Icons.light_mode_rounded)),
+                        ButtonSegment(value: ThemeMode.dark, label: Text('Dark'), icon: Icon(Icons.dark_mode_rounded)),
+                        ButtonSegment(value: ThemeMode.system, label: Text('System'), icon: Icon(Icons.brightness_auto_rounded)),
+                      ],
+                      selected: {ref.watch(themeModeProvider)},
+                      onSelectionChanged: (value) => ref.read(themeModeProvider.notifier).setMode(value.first),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _SettingsGlassPanel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text('UNIT SYSTEM', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.1)),
                   const SizedBox(height: 6),
                   Text('Choose how weather measurements are displayed.', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
