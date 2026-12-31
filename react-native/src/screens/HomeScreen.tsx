@@ -555,8 +555,9 @@ export function HomeScreen() {
             {
               width: Math.min(270, screenWidth - 72),
               top: (StatusBar.currentHeight ?? 24) + 8,
-              backgroundColor: palette.secondary,
-              shadowColor: palette.accent,
+              // The transformed morph surface is the single source of the pill background.
+              // Keeping this overlay transparent avoids two rounded surfaces meeting at a hairline.
+              backgroundColor: 'transparent',
               opacity: compactBarOpacity,
               transform: [{ translateY: compactBarTranslateY }, { scale: compactBarScale }],
             },
@@ -590,7 +591,7 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   morphBar: { position: 'absolute', top: (StatusBar.currentHeight ?? 24) + 88, left: 20, height: 210, alignSelf: 'center', justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 8, overflow: 'hidden', borderWidth: 0, borderColor: 'transparent', backgroundColor: 'transparent', elevation: 0 },
-  compactWeatherBar: { position: 'absolute', alignSelf: 'center', height: 56, borderRadius: 28, overflow: 'hidden', borderWidth: 0, borderColor: 'transparent', elevation: 0, shadowColor: 'transparent', shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 0, height: 0 } },
+  compactWeatherBar: { position: 'absolute', alignSelf: 'center', height: 56, borderRadius: 28, overflow: 'hidden', borderWidth: 0, borderColor: 'transparent', backgroundColor: 'transparent', elevation: 0, shadowColor: 'transparent', shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 0, height: 0 } },
   compactWeatherBarContent: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 13, gap: 10 },
   compactAccentRail: { width: 3, height: 25, borderRadius: 2 },
   compactTemperature: { fontSize: 23, lineHeight: 28, fontWeight: '700', letterSpacing: -0.8, fontVariant: ['tabular-nums'] },
