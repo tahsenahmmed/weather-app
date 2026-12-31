@@ -6,6 +6,14 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Atmos Weather to use your location for local forecasts."
+        }
+      ]
+    ],
     "android": {
       "package": "com.tahsen.weatherappnative",
       "adaptiveIcon": {
