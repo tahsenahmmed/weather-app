@@ -43,7 +43,8 @@ npm run android
 - [x] Reusable forecast card and weather palette
 - [x] Port caching and multi-unit conversion
 - [x] Port settings, themes, and haptics
-- [ ] Add native stack and bottom-tab navigation (stack foundation added; screen extraction remains)
+- [ ] Port radar and map experience
+- [x] Add native stack navigation foundation; extract tab screens in the next navigation step
 - [ ] Port sun/moon visualizations and weather effects
 - [x] Add CI; automated domain tests remain
 - [ ] Profile on Samsung Galaxy A16 and OnePlus Pad Lite
