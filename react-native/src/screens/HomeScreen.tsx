@@ -57,14 +57,12 @@ export function HomeScreen() {
           setError(null);
         }
       } catch (reason) {
-        if (active) {
-          setError(reason instanceof Error ? reason.message : 'Unable to load weather');
-        }
+        if (active) setError(reason instanceof Error ? reason.message : 'Unable to load weather');
       }
+    }).catch(reason => {
+      if (active) setError(reason instanceof Error ? reason.message : 'Unable to resolve location');
     });
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, []);
 
   const weatherCode = snapshot?.current.weatherCode ?? 2;
@@ -75,20 +73,29 @@ export function HomeScreen() {
   );
   const current = snapshot?.current;
   const condition = current ? describeWeather(current.weatherCode) : 'Loading conditions…';
-  const nextHour = snapshot?.hourly[1] ?? snapshot?.hourly[0];
-  const firstDay = snapshot?.daily[0];
+  const hours = snapshot?.hourly ?? [];
+  const days = snapshot?.daily ?? [];
+  const nextHour = hours[1] ?? hours[0];
+  const firstDay = days[0];
+  const nextSixHours = hours.slice(0, 6);
+  const rainChance = nextSixHours.length
+    ? Math.max(...nextSixHours.map(hour => hour.precipitationProbability))
+    : null;
+  const rainWindow = nextSixHours.find(hour => hour.precipitationProbability === rainChance);
   const formatTemperature = (value: number) =>
     `${Math.round(imperial ? value * 9 / 5 + 32 : value)}°${imperial ? 'F' : 'C'}`;
+  const formatHour = (value: string) =>
+    new Date(value).toLocaleTimeString([], { hour: 'numeric' });
+  const formatDay = (value: string, index: number) =>
+    index === 0 ? 'Today' : new Date(`${value}T12:00:00`).toLocaleDateString([], { weekday: 'short' });
   const aqi = snapshot?.airQuality?.europeanAqi;
   const aqiLabel = aqi == null
     ? 'Unavailable'
-    : aqi <= 20 ? 'Good' : aqi <= 40 ? 'Fair' : aqi <= 60 ? 'Moderate' : 'Poor';
+    : aqi <= 20 ? 'Good' : aqi <= 40 ? 'Fair' : aqi <= 60 ? 'Moderate' : aqi <= 80 ? 'Poor' : 'Very poor';
 
   return (
     <View style={[styles.screen, { backgroundColor: palette.background }]}>
-      <StatusBar
-        barStyle={dark ? 'light-content' : 'dark-content'}
-      />
+      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -109,10 +116,7 @@ export function HomeScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Toggle temperature units"
-                onPress={() => {
-                  selectionHaptic();
-                  setImperial(value => !value);
-                }}
+                onPress={() => { selectionHaptic(); setImperial(value => !value); }}
                 style={({ pressed }) => [
                   styles.control,
                   { backgroundColor: palette.secondary, opacity: pressed ? 0.78 : 1 },
@@ -125,10 +129,7 @@ export function HomeScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Toggle light and dark theme"
-                onPress={() => {
-                  selectionHaptic();
-                  setDark(value => !value);
-                }}
+                onPress={() => { selectionHaptic(); setDark(value => !value); }}
                 style={({ pressed }) => [
                   styles.control,
                   { backgroundColor: palette.secondary, opacity: pressed ? 0.78 : 1 },
@@ -168,44 +169,113 @@ export function HomeScreen() {
         {!snapshot && !error ? (
           <View style={styles.loading}>
             <ActivityIndicator color={palette.accent} />
-            <Text style={[styles.loadingText, { color: palette.muted }]}>
-              Fetching live forecast
-            </Text>
+            <Text style={[styles.loadingText, { color: palette.muted }]}>Fetching live forecast</Text>
           </View>
         ) : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
         <View style={styles.sectionHeading}>
           <Text style={[styles.sectionTitle, { color: palette.foreground }]}>Your forecast</Text>
-          <Text style={[styles.sectionHint, { color: palette.muted }]}>TODAY</Text>
+          <Text style={[styles.sectionHint, { color: palette.muted }]}>NEXT 6 HOURS</Text>
         </View>
 
         <ForecastCard
-          title="NEXT HOUR"
-          value={nextHour ? formatTemperature(nextHour.temperature) : '—'}
-          detail={nextHour ? `${nextHour.precipitationProbability}% chance of rain` : 'Hourly forecast'}
+          title="RAIN PREDICTION"
+          value={rainChance == null ? '—' : `${rainChance}%`}
+          detail={rainChance == null
+            ? 'Precipitation probability unavailable'
+            : rainChance >= 60
+              ? `Rain is possible around ${rainWindow ? formatHour(rainWindow.time) : 'soon'}`
+              : rainChance >= 30 ? 'A chance of showers in the next few hours' : 'Low chance of rain in the next few hours'}
           color={palette.secondary}
           foreground={palette.foreground}
           muted={palette.muted}
         />
-        <ForecastCard
-          title="TODAY'S RANGE"
-          value={firstDay
-            ? `${formatTemperature(firstDay.maxTemperature)} / ${formatTemperature(firstDay.minTemperature)}`
-            : '—'}
-          detail="High / low temperature"
-          color={palette.card}
-          foreground={palette.foreground}
-          muted={palette.muted}
-        />
+
+        <View style={styles.sectionHeading}>
+          <Text style={[styles.sectionTitle, { color: palette.foreground }]}>Hourly</Text>
+          <Text style={[styles.sectionHint, { color: palette.muted }]}>24 HOURS</Text>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hourlyList}>
+          {hours.map((hour, index) => (
+            <View key={hour.time} style={[styles.hourCard, { backgroundColor: palette.card }]}>
+              <Text style={[styles.hourLabel, { color: palette.muted }]}>
+                {index === 0 ? 'Now' : formatHour(hour.time)}
+              </Text>
+              <Text style={[styles.hourTemperature, { color: palette.foreground }]}>
+                {formatTemperature(hour.temperature)}
+              </Text>
+              <Text style={[styles.hourRain, { color: palette.accent }]}>
+                {hour.precipitationProbability}%
+              </Text>
+            </View>
+          ))}
+        </ScrollView>
+
+        <View style={styles.sectionHeading}>
+          <Text style={[styles.sectionTitle, { color: palette.foreground }]}>7-day forecast</Text>
+          <Text style={[styles.sectionHint, { color: palette.muted }]}>DAILY</Text>
+        </View>
+        <View style={[styles.dailyCard, { backgroundColor: palette.card }]}>
+          {days.map((day, index) => (
+            <View key={day.date} style={styles.dailyRow}>
+              <Text style={[styles.dailyDay, { color: palette.foreground }]}>{formatDay(day.date, index)}</Text>
+              <Text style={[styles.dailyCondition, { color: palette.muted }]} numberOfLines={1}>
+                {describeWeather(day.weatherCode)}
+              </Text>
+              <Text style={[styles.dailyTemperature, { color: palette.foreground }]}>
+                {formatTemperature(day.maxTemperature)} / {formatTemperature(day.minTemperature)}
+              </Text>
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.sectionHeading}>
+          <Text style={[styles.sectionTitle, { color: palette.foreground }]}>Air quality</Text>
+          <Text style={[styles.sectionHint, { color: palette.muted }]}>EUROPEAN AQI</Text>
+        </View>
         <ForecastCard
           title="AIR QUALITY"
           value={aqiLabel}
-          detail={aqi == null ? 'Air quality feed unavailable' : `European AQI · ${Math.round(aqi)}`}
+          detail={aqi == null
+            ? 'Air quality feed unavailable'
+            : `European AQI · ${Math.round(aqi)} · PM2.5 ${snapshot?.airQuality?.pm25 == null ? '—' : Math.round(snapshot.airQuality.pm25) + ' µg/m³'}`}
           color={palette.tertiary}
           foreground={palette.foreground}
           muted={palette.muted}
         />
+
+        <View style={styles.sectionHeading}>
+          <Text style={[styles.sectionTitle, { color: palette.foreground }]}>At a glance</Text>
+          <Text style={[styles.sectionHint, { color: palette.muted }]}>CURRENT</Text>
+        </View>
+        <View style={styles.metricsGrid}>
+          <View style={[styles.metricCard, { backgroundColor: palette.card }]}>
+            <Text style={[styles.metricLabel, { color: palette.muted }]}>WIND</Text>
+            <Text style={[styles.metricValue, { color: palette.foreground }]}>
+              {current ? `${Math.round(current.windSpeed)} km/h` : '—'}
+            </Text>
+          </View>
+          <View style={[styles.metricCard, { backgroundColor: palette.secondary }]}>
+            <Text style={[styles.metricLabel, { color: palette.muted }]}>HUMIDITY</Text>
+            <Text style={[styles.metricValue, { color: palette.foreground }]}>
+              {current ? `${current.humidity}%` : '—'}
+            </Text>
+          </View>
+          <View style={[styles.metricCard, { backgroundColor: palette.tertiary }]}>
+            <Text style={[styles.metricLabel, { color: palette.muted }]}>PRECIPITATION</Text>
+            <Text style={[styles.metricValue, { color: palette.foreground }]}>
+              {current ? `${current.precipitation} mm` : '—'}
+            </Text>
+          </View>
+          <View style={[styles.metricCard, { backgroundColor: palette.card }]}>
+            <Text style={[styles.metricLabel, { color: palette.muted }]}>FEELS LIKE</Text>
+            <Text style={[styles.metricValue, { color: palette.foreground }]}>
+              {current ? formatTemperature(current.feelsLike) : '—'}
+            </Text>
+          </View>
+        </View>
+
         <Text style={[styles.disclaimer, { color: palette.muted }]}>
           Live forecast · Open-Meteo · {location.label}
         </Text>
@@ -235,17 +305,29 @@ const styles = StyleSheet.create({
   temperature: { fontSize: 104, lineHeight: 116, fontWeight: '300', letterSpacing: -7, marginTop: 16 },
   feelsLike: { fontSize: 14, fontWeight: '500' },
   floatingBar: {
-    marginTop: 24,
-    minHeight: 50,
-    borderRadius: 25,
-    paddingHorizontal: 18,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    marginTop: 24, minHeight: 50, borderRadius: 25, paddingHorizontal: 18,
+    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   floatingBarText: { color: '#101318', fontSize: 14, fontWeight: '800' },
-  sectionHeading: { marginTop: 10, marginBottom: 2, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  sectionHeading: {
+    marginTop: 10, marginBottom: 2, flexDirection: 'row',
+    justifyContent: 'space-between', alignItems: 'center',
+  },
   sectionTitle: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4 },
   sectionHint: { fontSize: 11, fontWeight: '800', letterSpacing: 1.3 },
+  hourlyList: { gap: 9, paddingRight: 4 },
+  hourCard: { width: 76, minHeight: 96, borderRadius: 20, padding: 12, alignItems: 'center', justifyContent: 'space-between' },
+  hourLabel: { fontSize: 11, fontWeight: '700' },
+  hourTemperature: { fontSize: 17, fontWeight: '800' },
+  hourRain: { fontSize: 11, fontWeight: '800' },
+  dailyCard: { borderRadius: 24, paddingHorizontal: 16, paddingVertical: 6 },
+  dailyRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  dailyDay: { width: 48, fontSize: 13, fontWeight: '800' },
+  dailyCondition: { flex: 1, fontSize: 11, fontWeight: '500' },
+  dailyTemperature: { fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  metricCard: { width: '48%', minHeight: 82, borderRadius: 20, padding: 14, justifyContent: 'center', gap: 5 },
+  metricLabel: { fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  metricValue: { fontSize: 17, fontWeight: '800' },
   disclaimer: { fontSize: 11, textAlign: 'center', marginTop: 10 },
 });
