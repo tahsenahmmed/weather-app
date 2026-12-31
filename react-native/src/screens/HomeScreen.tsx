@@ -121,55 +121,23 @@ export function HomeScreen() {
       >
         <View style={styles.header}>
           <View style={styles.headerTop}>
-            <Text style={[styles.eyebrow, { color: palette.muted }]}>ATMOS WEATHER</Text>
-            <View style={styles.controls}>
+            <Text style={[styles.eyebrow, { color: palette.muted }]}>ATMOS</Text>
+            <View style={styles.topActions}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Toggle temperature units"
-                onPress={() => { selectionHaptic(); updateUnit('temperature'); }}
-                style={({ pressed }) => [
-                  styles.control,
-                  { backgroundColor: palette.secondary, opacity: pressed ? 0.78 : 1 },
-                ]}
+                accessibilityLabel="Open sun and moon details"
+                onPress={() => { selectionHaptic(); navigation.navigate('SunMoon'); }}
+                style={({ pressed }) => [styles.iconControl, { backgroundColor: palette.secondary, opacity: pressed ? 0.72 : 1 }]}
               >
-                <Text style={[styles.controlText, { color: palette.foreground }]}>
-                  {units.temperature === 'fahrenheit' ? '°F' : '°C'}
-                </Text>
+                <Text style={[styles.iconControlText, { color: palette.foreground }]}>☼</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Open settings"
                 onPress={() => { selectionHaptic(); navigation.navigate('Settings'); }}
-                style={({ pressed }) => [
-                  styles.control,
-                  { backgroundColor: palette.secondary, opacity: pressed ? 0.78 : 1 },
-                ]}
+                style={({ pressed }) => [styles.iconControl, { backgroundColor: palette.secondary, opacity: pressed ? 0.72 : 1 }]}
               >
-                <Text style={[styles.controlText, { color: palette.foreground }]}>Settings</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Open sun and moon details"
-                onPress={() => { selectionHaptic(); navigation.navigate('SunMoon'); }}
-                style={({ pressed }) => [
-                  styles.control,
-                  { backgroundColor: palette.secondary, opacity: pressed ? 0.78 : 1 },
-                ]}
-              >
-                <Text style={[styles.controlText, { color: palette.foreground }]}>Sun & Moon</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Toggle light and dark theme"
-                onPress={() => { selectionHaptic(); toggleTheme(); }}
-                style={({ pressed }) => [
-                  styles.control,
-                  { backgroundColor: palette.secondary, opacity: pressed ? 0.78 : 1 },
-                ]}
-              >
-                <Text style={[styles.controlText, { color: palette.foreground }]}>
-                  {dark ? 'Dark' : 'Light'}
-                </Text>
+                <Text style={[styles.iconControlText, { color: palette.foreground }]}>···</Text>
               </Pressable>
             </View>
           </View>
@@ -191,7 +159,7 @@ export function HomeScreen() {
               : 'Connecting to Open-Meteo…'}
           </Text>
           <View style={[styles.floatingBar, { backgroundColor: palette.accent }]}>
-            <Text style={styles.floatingBarText}>{condition}</Text>
+            <Text style={styles.floatingBarText}>FEELS LIKE</Text>
             <Text style={styles.floatingBarText}>
               {current ? formatTemp(current.temperature) : '—'}
             </Text>
@@ -372,20 +340,20 @@ const styles = StyleSheet.create({
   error: { color: '#FF8A80', fontSize: 13, fontWeight: '600', paddingVertical: 8 },
   header: { paddingTop: 12, paddingBottom: 10, gap: 5 },
   headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  controls: { flexDirection: 'row', gap: 8 },
-  control: { minHeight: 34, paddingHorizontal: 12, borderRadius: 17, justifyContent: 'center' },
-  controlText: { fontSize: 11, fontWeight: '800' },
+  topActions: { flexDirection: 'row', gap: 8 },
+  iconControl: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  iconControlText: { fontSize: 19, fontWeight: '700' },
   eyebrow: { fontSize: 11, fontWeight: '800', letterSpacing: 2 },
   location: { fontSize: 30, fontWeight: '800', letterSpacing: -1 },
   condition: { fontSize: 15, fontWeight: '500' },
-  hero: { borderRadius: 32, padding: 22, minHeight: 280, overflow: 'hidden' },
+  hero: { borderRadius: 28, padding: 22, minHeight: 252, overflow: 'hidden' },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   heroLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 1.4 },
   weatherDot: { width: 12, height: 12, borderRadius: 6 },
-  temperature: { fontSize: 104, lineHeight: 116, fontWeight: '300', letterSpacing: -7, marginTop: 16 },
+  temperature: { fontSize: 96, lineHeight: 106, fontWeight: '300', letterSpacing: -6, marginTop: 14 },
   feelsLike: { fontSize: 14, fontWeight: '500' },
   floatingBar: {
-    marginTop: 24, minHeight: 50, borderRadius: 25, paddingHorizontal: 18,
+    marginTop: 20, minHeight: 46, borderRadius: 23, paddingHorizontal: 18,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   floatingBarText: { color: '#101318', fontSize: 14, fontWeight: '800' },
