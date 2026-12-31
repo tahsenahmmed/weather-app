@@ -86,7 +86,6 @@ jobs:
   build-android:
     name: Build Android APK
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request'
     needs: analyze-and-test
     steps:
       - name: Checkout
