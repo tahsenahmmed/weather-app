@@ -33,7 +33,7 @@ class WeatherApp extends ConsumerWidget {
             onTertiary: Color(0xFF101010),
             tertiaryContainer: Color(0xFF191C1F),
             onTertiaryContainer: Color(0xFFE8E8E8),
-            surface: Color(0xFF101214),
+            surface: Color(0xFF000000),
             onSurface: Color(0xFFECEEF0),
             surfaceContainerLowest: Color(0xFF191C1F),
             surfaceContainerLow: Color(0xFF212529),
@@ -77,18 +77,9 @@ class WeatherApp extends ConsumerWidget {
             onErrorContainer: Color(0xFF111111),
           );
 
-    // Shared glass treatment: translucent surfaces across the app, without
-    // adding per-card blur layers or extra compositing cost.
-    final scheme = baseScheme.copyWith(
-      primaryContainer: baseScheme.primaryContainer.withValues(alpha: 0.78),
-      secondaryContainer: baseScheme.secondaryContainer.withValues(alpha: 0.74),
-      tertiaryContainer: baseScheme.tertiaryContainer.withValues(alpha: 0.78),
-      surfaceContainerLowest: baseScheme.surfaceContainerLowest.withValues(alpha: 0.78),
-      surfaceContainerLow: baseScheme.surfaceContainerLow.withValues(alpha: 0.72),
-      surfaceContainer: baseScheme.surfaceContainer.withValues(alpha: 0.78),
-      surfaceContainerHigh: baseScheme.surfaceContainerHigh.withValues(alpha: 0.78),
-      surfaceContainerHighest: baseScheme.surfaceContainerHighest.withValues(alpha: 0.72),
-    );
+    // Keep every Material surface fully opaque. Weather-reactive color is
+    // applied by the home screen theme; this is the neutral fallback palette.
+    final scheme = baseScheme;
 
     return applyExpressive(ThemeData(
       useMaterial3: true,
@@ -97,7 +88,7 @@ class WeatherApp extends ConsumerWidget {
           ? 'sans-serif-rounded'
           : null,
       colorScheme: scheme,
-      scaffoldBackgroundColor: dark ? const Color(0xFF101214) : const Color(0xFFF5F6F7),
+      scaffoldBackgroundColor: dark ? const Color(0xFF000000) : const Color(0xFFF5F6F7),
       visualDensity: VisualDensity.standard,
       splashFactory: NoSplash.splashFactory,
       appBarTheme: AppBarTheme(
@@ -143,7 +134,7 @@ class WeatherApp extends ConsumerWidget {
         style: FilledButton.styleFrom(
           minimumSize: const Size(52, 52),
           foregroundColor: scheme.onPrimary,
-          backgroundColor: scheme.primary.withValues(alpha: 0.82),
+          backgroundColor: scheme.primary,
           shape: const StadiumBorder(),
           textStyle: const TextStyle(fontWeight: FontWeight.w400),
         ),
@@ -174,7 +165,7 @@ class WeatherApp extends ConsumerWidget {
         ),
       ),
       cardTheme: CardThemeData(
-        color: scheme.surface.withValues(alpha: 0.78),
+        color: scheme.surfaceContainerHigh,
         elevation: 0,
         shadowColor: Colors.transparent,
         margin: EdgeInsets.zero,
@@ -184,7 +175,7 @@ class WeatherApp extends ConsumerWidget {
         dividerColor: Colors.transparent,
         indicatorSize: TabBarIndicatorSize.tab,
         indicator: BoxDecoration(
-          color: scheme.primary.withValues(alpha: dark ? 0.36 : 0.26),
+          color: scheme.primary,
           borderRadius: BorderRadius.circular(18),
         ),
         labelPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
@@ -194,7 +185,7 @@ class WeatherApp extends ConsumerWidget {
         ),
       ),
       dividerTheme: DividerThemeData(
-        color: scheme.outlineVariant.withValues(alpha: 0.55),
+        color: scheme.outlineVariant,
         thickness: 1,
         space: 1,
       ),
