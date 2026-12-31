@@ -1,0 +1,64 @@
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+type ForecastCardProps = {
+  title: string;
+  value: string;
+  detail: string;
+  color: string;
+  foreground: string;
+  muted: string;
+  onPress?: () => void;
+};
+
+export function ForecastCard({
+  title,
+  value,
+  detail,
+  color,
+  foreground,
+  muted,
+  onPress,
+}: ForecastCardProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.card,
+        { backgroundColor: color, transform: [{ scale: pressed ? 0.985 : 1 }] },
+      ]}
+    >
+      <View style={styles.copy}>
+        <Text style={[styles.title, { color: muted }]}>{title}</Text>
+        <Text style={[styles.value, { color: foreground }]}>{value}</Text>
+        <Text style={[styles.detail, { color: muted }]}>{detail}</Text>
+      </View>
+      <View style={styles.indicator} />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    minHeight: 118,
+    borderRadius: 26,
+    padding: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    overflow: 'hidden',
+  },
+  copy: { gap: 5 },
+  title: { fontSize: 13, fontWeight: '600', letterSpacing: 0.2 },
+  value: { fontSize: 25, fontWeight: '800', letterSpacing: -0.8 },
+  detail: { fontSize: 13, fontWeight: '500' },
+  indicator: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.10)',
+  },
+});
