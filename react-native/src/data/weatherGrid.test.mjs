@@ -38,7 +38,7 @@ test('rejects a non-array weather grid response', () => {
   assert.throws(() => parseWeatherGrid({ current: {} }, buildWeatherGridCoordinates(0, 0)));
 });
 
-test('builds valid colored polygon features only for available layer values', () => {
+test('builds soft point features only for available layer values', () => {
   const points = [
     { latitude: 23.8, longitude: 90.4, values: { temperature_2m: 32, cloud_cover: 10 } },
     { latitude: 24, longitude: 90.6, values: { cloud_cover: 90 } },
@@ -48,7 +48,8 @@ test('builds valid colored polygon features only for available layer values', ()
   assert.equal(collection.features.length, 1);
   assert.equal(collection.features[0]?.properties.color, '#E85D52');
   assert.equal(collection.features[0]?.properties.label, '32.0°C');
-  assert.equal(collection.features[0]?.geometry.coordinates[0]?.length, 5);
+  assert.equal(collection.features[0]?.geometry.type, 'Point');
+  assert.deepEqual(collection.features[0]?.geometry.coordinates, [90.4, 23.8]);
 });
 
 test('weather layer color scales and labels cover all six model layers', () => {
