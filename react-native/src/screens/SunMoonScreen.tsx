@@ -9,6 +9,9 @@ type Props = {
   accent: string;
   foreground: string;
   muted: string;
+  card: string;
+  secondary: string;
+  background: string;
   onBack: () => void;
 };
 
@@ -52,7 +55,7 @@ function uvDescription(value: number | null) {
   return 'Extreme';
 }
 
-export function SunMoonScreen({ days, dark, accent, foreground, muted, onBack }: Props) {
+export function SunMoonScreen({ days, dark, accent, foreground, muted, card, secondary, background, onBack }: Props) {
   const today = days[0];
   const moon = getMoonPhase(new Date());
   const sunMotion = useRef(new Animated.Value(0)).current;
@@ -79,12 +82,10 @@ export function SunMoonScreen({ days, dark, accent, foreground, muted, onBack }:
   const sunOpacity = sunMotion.interpolate({ inputRange: [0, 1], outputRange: [0.42, 0.78] });
   const moonTilt = moonMotion.interpolate({ inputRange: [0, 1], outputRange: ['-4deg', '4deg'] });
   const moonLift = moonMotion.interpolate({ inputRange: [0, 1], outputRange: [3, -3] });
-  const card = dark ? '#171717' : '#FFFFFF';
-  const secondary = dark ? '#242424' : '#E9EEF4';
   const uvDays = days.slice(0, 7);
 
   return (
-    <View style={[styles.screen, { backgroundColor: dark ? '#000000' : '#F4F6FA' }]}>
+    <View style={[styles.screen, { backgroundColor: background }]}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Pressable accessibilityRole="button" onPress={onBack} style={[styles.back, { backgroundColor: secondary }]}>
