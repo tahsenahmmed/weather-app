@@ -14,12 +14,17 @@ export function HomeScreen() {
   const [snapshot, setSnapshot] = useState<WeatherSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [location, setLocation] = useState<WeatherLocation>({
+    latitude: 23.8103,
+    longitude: 90.4125,
+    label: 'Dhaka',
+  });
   const dark = true;
 
   const loadWeather = useCallback(async () => {
     setRefreshing(true);
     try {
-      const result = await fetchWeather(23.8103, 90.4125);
+      const result = await fetchWeather(location.latitude, location.longitude);
       setSnapshot(result);
       setError(null);
     } catch (reason) {
@@ -27,22 +32,25 @@ export function HomeScreen() {
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [location]);
 
   useEffect(() => {
     let active = true;
-    fetchWeather(23.8103, 90.4125)
-      .then(result => {
+    resolveCurrentLocation().then(async resolved => {
+      if (!active) return;
+      setLocation(resolved);
+      try {
+        const result = await fetchWeather(resolved.latitude, resolved.longitude);
         if (active) {
           setSnapshot(result);
           setError(null);
         }
-      })
-      .catch(reason => {
+      } catch (reason) {
         if (active) {
           setError(reason instanceof Error ? reason.message : 'Unable to load weather');
         }
-      });
+      }
+    });
     return () => {
       active = false;
     };
@@ -79,7 +87,7 @@ export function HomeScreen() {
       >
         <View style={styles.header}>
           <Text style={[styles.eyebrow, { color: palette.muted }]}>ATMOS WEATHER</Text>
-          <Text style={[styles.location, { color: palette.foreground }]}>Dhaka</Text>
+          <Text style={[styles.location, { color: palette.foreground }]}>{location.label}</Text>
           <Text style={[styles.condition, { color: palette.muted }]}>{condition}</Text>
         </View>
 
@@ -140,7 +148,7 @@ export function HomeScreen() {
           muted={palette.muted}
         />
         <Text style={[styles.disclaimer, { color: palette.muted }]}>
-          Live forecast · Open-Meteo · Dhaka
+          Live forecast · Open-Meteo · {location.label}
         </Text>
       </ScrollView>
     </View>
