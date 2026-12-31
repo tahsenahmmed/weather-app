@@ -1,6 +1,7 @@
 export type RadarFrame = {
   time: number;
   path: string;
+  kind: 'observed' | 'nowcast';
 };
 
 export type RadarFeed = {
@@ -32,19 +33,25 @@ function parseFeed(
 
   const past = Array.isArray(radar?.past) ? radar.past : [];
   const nowcast = includeNowcast && Array.isArray(radar?.nowcast) ? radar.nowcast : [];
-  const frames = [...past, ...nowcast]
-    .filter((item): item is Record<string, unknown> => !!item && typeof item === 'object')
-    .map(item => ({
-      time: typeof item.time === 'number' ? item.time : Number.NaN,
-      path: typeof item.path === 'string' ? item.path : '',
-    }))
-    .filter(frame =>
-      Number.isFinite(frame.time) &&
-      frame.time > 0 &&
-      frame.path.startsWith('/') &&
-      !frame.path.includes('..'),
-    )
-    .sort((a, b) => a.time - b.time);
+  const mapFrames = (items: unknown[], kind: RadarFrame['kind']) =>
+    items
+      .filter((item): item is Record<string, unknown> => !!item && typeof item === 'object')
+      .map(item => ({
+        time: typeof item.time === 'number' ? item.time : Number.NaN,
+        path: typeof item.path === 'string' ? item.path : '',
+        kind,
+      }))
+      .filter(frame =>
+        Number.isFinite(frame.time) &&
+        frame.time > 0 &&
+        frame.path.startsWith('/') &&
+        !frame.path.includes('..'),
+      );
+
+  const frames = [
+    ...mapFrames(past, 'observed'),
+    ...mapFrames(nowcast, 'nowcast'),
+  ].sort((a, b) => a.time - b.time);
 
   if (frames.length === 0) {
     throw new Error('Radar provider returned no usable frames');
@@ -90,7 +97,7 @@ export function getLatestObservedFrameIndex(frames: RadarFrame[], nowSeconds: nu
   let latest = -1;
   for (let index = 0; index < frames.length; index += 1) {
     const frame = frames[index];
-    if (frame && frame.time <= nowSeconds) latest = index;
+    if (frame && frame.kind === 'observed' && frame.time <= nowSeconds) latest = index;
   }
-  return latest >= 0 ? latest : frames.length - 1;
+  return latest >= 0 ? latest : frames.findIndex(frame => frame.kind === 'observed');
 }
