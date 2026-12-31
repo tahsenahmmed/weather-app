@@ -367,17 +367,25 @@ export function HomeScreen() {
           windowSize={3}
           removeClippedSubviews
           renderItem={({ item: hour, index }) => (
-            <View style={[styles.hourCard, { backgroundColor: palette.card }]}>
-              <Text style={[styles.hourLabel, { color: palette.muted }]}>
-                {index === 0 ? 'Now' : formatHour(hour.time)}
-              </Text>
-              <Text style={styles.hourSymbol}>{weatherSymbol(hour.weatherCode, hour.isDay)}</Text>
+            <View style={[styles.hourCard, { backgroundColor: palette.secondary, borderColor: palette.accent + '35' }]}>
+              <View style={styles.hourCardTop}>
+                <Text style={[styles.hourLabel, { color: palette.muted }]}>
+                  {index === 0 ? 'NOW' : formatHour(hour.time)}
+                </Text>
+                {index === 0 ? <View style={[styles.hourNowDot, { backgroundColor: palette.accent }]} /> : null}
+              </View>
+              <View style={[styles.hourSymbolWrap, { backgroundColor: palette.card }]}>
+                <Text style={[styles.hourSymbol, { color: palette.accent }]}>{weatherSymbol(hour.weatherCode, hour.isDay)}</Text>
+              </View>
               <Text style={[styles.hourTemperature, { color: palette.foreground }]}>
                 {formatTemp(hour.temperature)}
               </Text>
               <View style={styles.hourMeta}>
-                <Text style={[styles.hourRain, { color: palette.accent }]}>☂ {hour.precipitationProbability}%</Text>
-                <View style={[styles.hourRainTrack, { backgroundColor: palette.secondary }]}>
+                <View style={styles.hourRainHeading}>
+                  <Text style={[styles.hourMetaLabel, { color: palette.muted }]}>RAIN</Text>
+                  <Text style={[styles.hourRain, { color: palette.accent }]}>{Math.round(hour.precipitationProbability)}%</Text>
+                </View>
+                <View style={[styles.hourRainTrack, { backgroundColor: palette.card }]}>
                   <View style={[styles.hourRainFill, { width: `${Math.max(0, Math.min(100, hour.precipitationProbability))}%`, backgroundColor: palette.accent }]} />
                 </View>
                 <Text style={[styles.hourUv, { color: palette.muted }]}>UV {hour.uvIndex == null ? '—' : hour.uvIndex.toFixed(1)}</Text>
@@ -699,15 +707,20 @@ const styles = StyleSheet.create({
   outlookEmpty: { fontSize: 12, paddingVertical: 20 },
   outlookFootnote: { fontSize: 10, lineHeight: 14 },
   hourlyList: { gap: 11, paddingRight: 5 },
-  hourCard: { width: 108, minHeight: 164, borderRadius: 27, padding: 16, alignItems: 'center', justifyContent: 'space-between', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
-  hourLabel: { fontSize: 11, fontWeight: fontWeight.bold },
-  hourSymbol: { fontSize: 22, lineHeight: 26, color: '#FFFFFF' },
-  hourTemperature: { fontSize: 17, fontWeight: fontWeight.heavy },
-  hourMeta: { alignItems: 'center', gap: 4, width: '100%' },
-  hourRainTrack: { width: '100%', height: 3, borderRadius: 2, overflow: 'hidden' },
-  hourRainFill: { height: 3, borderRadius: 2 },
-  hourRain: { fontSize: 10, fontWeight: fontWeight.heavy },
-  hourUv: { fontSize: 9, fontWeight: fontWeight.semibold },
+  hourCard: { width: 112, minHeight: 184, borderRadius: 27, padding: 14, alignItems: 'center', justifyContent: 'space-between', borderWidth: StyleSheet.hairlineWidth },
+  hourCardTop: { width: '100%', minHeight: 15, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  hourNowDot: { width: 7, height: 7, borderRadius: 4 },
+  hourLabel: { fontSize: 10, fontWeight: fontWeight.heavy, letterSpacing: 0.8 },
+  hourSymbolWrap: { width: 48, height: 48, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  hourSymbol: { fontSize: 26, lineHeight: 31 },
+  hourTemperature: { fontSize: 21, fontWeight: fontWeight.heavy, letterSpacing: -0.6, fontVariant: ['tabular-nums'] },
+  hourMeta: { width: '100%', gap: 6 },
+  hourRainHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  hourMetaLabel: { fontSize: 8, fontWeight: fontWeight.heavy, letterSpacing: 1 },
+  hourRainTrack: { width: '100%', height: 4, borderRadius: 3, overflow: 'hidden' },
+  hourRainFill: { height: 4, borderRadius: 3 },
+  hourRain: { fontSize: 10, fontWeight: fontWeight.heavy, fontVariant: ['tabular-nums'] },
+  hourUv: { fontSize: 9, fontWeight: fontWeight.semibold, marginTop: 1 },
   dailyCard: { borderRadius: 30, paddingHorizontal: 20, paddingVertical: 13, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
   dailyItem: { paddingVertical: 15, gap: 10 },
   dailyMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginLeft: 77, marginRight: 2 },
