@@ -3,7 +3,15 @@
 //! be tested on every CI runner before adding a JSI/TurboModule boundary.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum WeatherFamily { Clear, Cloud, Fog, Rain, Snow, Storm, Unknown }
+pub enum WeatherFamily {
+    Clear,
+    Cloud,
+    Fog,
+    Rain,
+    Snow,
+    Storm,
+    Unknown,
+}
 
 /// Maps WMO weather codes to a stable presentation family.
 pub fn weather_family(code: u16) -> WeatherFamily {
@@ -20,7 +28,9 @@ pub fn weather_family(code: u16) -> WeatherFamily {
 
 /// Fraction of daylight elapsed, clamped to [0, 1]. Timestamps are Unix seconds.
 pub fn daylight_progress(now: i64, sunrise: i64, sunset: i64) -> Option<f64> {
-    if sunset <= sunrise { return None; }
+    if sunset <= sunrise {
+        return None;
+    }
     let progress = (now - sunrise) as f64 / (sunset - sunrise) as f64;
     Some(progress.clamp(0.0, 1.0))
 }
