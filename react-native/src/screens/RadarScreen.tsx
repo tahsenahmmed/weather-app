@@ -179,13 +179,15 @@ export function RadarScreen() {
             data={weatherShape as any}
           >
             <Layer
-              id="atmos-weather-model-fill"
-              type="fill"
+              id="atmos-weather-model-glow"
+              type="circle"
               source="atmos-weather-model-source"
               paint={{
-                'fill-color': ['get', 'color'],
-                'fill-opacity': 0.48,
-                'fill-outline-color': ['get', 'color'],
+                'circle-color': ['get', 'color'],
+                'circle-radius': 34,
+                'circle-blur': 0.9,
+                'circle-opacity': 0.48,
+                'circle-stroke-width': 0,
               } as any}
             />
           </GeoJSONSource>
