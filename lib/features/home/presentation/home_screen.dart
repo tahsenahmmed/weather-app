@@ -1812,7 +1812,10 @@ class _SunMoonTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Material(color: selected ? colors.secondaryContainer : Colors.transparent,
+    return Material(
+      color: selected
+          ? colors.secondaryContainer.withValues(alpha: 0.76)
+          : colors.surfaceContainerLow.withValues(alpha: 0.38),
       borderRadius: BorderRadius.circular(30),
       child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(30),
         child: Padding(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
