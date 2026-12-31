@@ -174,10 +174,6 @@ ThemeData _weatherReactiveTheme(
 class _WeatherBackdrop extends StatelessWidget {
   const _WeatherBackdrop({
     required this.child,
-    required this.weatherCode,
-    required this.isDay,
-    required this.windSpeed,
-    required this.windDirection,
     required this.weatherTime,
     required this.sunrise,
     required this.sunset,
@@ -186,10 +182,6 @@ class _WeatherBackdrop extends StatelessWidget {
   });
 
   final Widget child;
-  final int weatherCode;
-  final bool isDay;
-  final double windSpeed;
-  final double windDirection;
   final DateTime? weatherTime;
   final String? sunrise;
   final String? sunset;
@@ -2921,6 +2913,7 @@ class _CurrentWeatherHero extends StatelessWidget {
             },
           ),
             ],
+        ),
     );
   }
 }
