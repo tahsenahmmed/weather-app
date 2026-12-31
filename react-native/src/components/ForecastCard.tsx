@@ -1,6 +1,7 @@
 import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { selectionHaptic } from '../feedback/haptics';
+import { radii, spacing, typeScale } from '../theme/designTokens';
 
 type ForecastCardProps = {
   title: string;
@@ -9,6 +10,7 @@ type ForecastCardProps = {
   color: string;
   foreground: string;
   muted: string;
+  iconBackground: string;
   onPress?: () => void;
 };
 
@@ -19,6 +21,7 @@ function ForecastCardView({
   color,
   foreground,
   muted,
+  iconBackground,
   onPress,
 }: ForecastCardProps) {
   const glyph = title.toLowerCase().includes('rain')
@@ -34,8 +37,8 @@ function ForecastCardView({
         <Text style={[styles.value, { color: foreground }]}>{value}</Text>
         <Text style={[styles.detail, { color: muted }]}>{detail}</Text>
       </View>
-      <View style={styles.iconBadge}>
-        <Text style={styles.iconGlyph}>{glyph}</Text>
+      <View style={[styles.iconBadge, { backgroundColor: iconBackground }]}>
+        <Text style={[styles.iconGlyph, { color: foreground }]}>{glyph}</Text>
       </View>
     </>
   );
@@ -63,24 +66,24 @@ export const ForecastCard = memo(ForecastCardView);
 const styles = StyleSheet.create({
   card: {
     minHeight: 118,
-    borderRadius: 26,
-    padding: 18,
+    borderRadius: radii.xl,
+    padding: spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     overflow: 'hidden',
   },
-  copy: { flex: 1, gap: 5, paddingRight: 12 },
-  title: { fontSize: 11, fontWeight: '800', letterSpacing: 1.1 },
-  value: { fontSize: 27, fontWeight: '800', letterSpacing: -0.9 },
-  detail: { fontSize: 12, lineHeight: 17, fontWeight: '500' },
+  copy: { flex: 1, gap: spacing.xs + 1, paddingRight: spacing.md },
+  title: { fontSize: typeScale.label + 1, fontWeight: '800', letterSpacing: 1.1 },
+  value: { fontSize: typeScale.headline - 1, fontWeight: '800', letterSpacing: -0.9 },
+  detail: { fontSize: typeScale.caption, lineHeight: 17, fontWeight: '500' },
   iconBadge: {
     width: 48,
     height: 48,
     borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.16)',
+    borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconGlyph: { color: '#FFFFFF', fontSize: 24, fontWeight: '700' },
+  iconGlyph: { fontSize: 24, fontWeight: '700' },
 });
