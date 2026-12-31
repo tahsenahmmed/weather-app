@@ -46,6 +46,7 @@ export const WEATHER_MODEL_LAYERS: WeatherModelLayer[] = [
 ];
 
 function normalizeLongitude(longitude: number): number {
+  if (longitude >= -180 && longitude < 180) return longitude;
   return ((longitude + 180) % 360 + 360) % 360 - 180;
 }
 
