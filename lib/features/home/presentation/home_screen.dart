@@ -73,17 +73,7 @@ class _WeatherPalette {
 }
 
 _WeatherPalette _baseWeatherPalette(int code, bool isDay) {
-  // A single quiet accent adapts to the sky; the rest of the UI stays neutral.
-  final Color accent;
-  if (code == 0 || code == 1) {
-    accent = isDay ? const Color(0xFFB08342) : const Color(0xFF7A7FA8);
-  } else if (code >= 95) {
-    accent = const Color(0xFF777099);
-  } else if (code >= 51) {
-    accent = const Color(0xFF527A9E);
-  } else {
-    accent = const Color(0xFF64808C);
-  }
+  final accent = weatherSeed(code < 0 ? null : code, isDay);
   return _WeatherPalette(
     primary: accent,
     secondary: accent,
@@ -93,49 +83,26 @@ _WeatherPalette _baseWeatherPalette(int code, bool isDay) {
   );
 }
 
-_WeatherPalette _weatherPalette(int code, bool isDay, {bool dark = false}) {
-  final base = _baseWeatherPalette(code, isDay);
-  if (!dark) return base;
-  return _WeatherPalette(
-    primary: base.glow,
-    secondary: base.glow,
-    tertiary: base.glow,
-    deep: base.deep,
-    glow: base.glow,
-  );
-}
-
 ThemeData _weatherReactiveTheme(
   ThemeData base,
   CurrentWeather? current, {
   int? weatherCode,
   bool isDay = true,
 }) {
-  final dark = base.brightness == Brightness.dark;
-  final palette = _weatherPalette(
-    current?.weatherCode ?? weatherCode ?? -1,
+  final tones = weatherScheme(
+    current?.weatherCode ?? weatherCode,
     current?.isDay ?? isDay,
-    dark: dark,
+    base.brightness,
   );
-  const lightBackground = Color(0xFFF5F6F7);
-  const darkBackground = Color(0xFF000000);
-  final background = dark ? darkBackground : lightBackground;
-  final card = dark
-      ? Color.alphaBlend(palette.primary.withValues(alpha: 0.13), darkBackground)
-          .withValues(alpha: 0.70)
-      : Colors.white.withValues(alpha: 0.74);
-  final soft = dark
-      ? Color.alphaBlend(palette.primary.withValues(alpha: 0.075), darkBackground)
-          .withValues(alpha: 0.64)
-      : const Color(0xFFEEF0F2).withValues(alpha: 0.68);
-  final ink = dark ? const Color(0xFFECEEF0) : const Color(0xFF191C1F);
-  final muted = dark ? const Color(0xFF9AA0A6) : const Color(0xFF686E75);
-  final line = dark
-      ? Color.alphaBlend(palette.primary.withValues(alpha: 0.20), darkBackground)
-      : const Color(0xFFE3E6E9);
-  final accent = dark ? palette.primary : palette.deep;
-  final onAccent = dark ? background : Colors.white;
-  final scheme = base.colorScheme.copyWith(
+  final background = tones.surface;
+  final card = tones.surfaceContainerHigh.withValues(alpha: 0.82);
+  final soft = tones.secondaryContainer.withValues(alpha: 0.72);
+  final ink = tones.onSurface;
+  final muted = tones.onSurfaceVariant;
+  final line = tones.outlineVariant;
+  final accent = tones.primary;
+  final onAccent = tones.onPrimary;
+  final scheme = tones.copyWith(
     primary: accent,
     onPrimary: onAccent,
     primaryContainer: card,
@@ -4614,7 +4581,7 @@ class _WeatherCard extends StatelessWidget {
 
     Widget card(BuildContext sourceContext) => Material(
           color: colors.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(28),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: enablePopup
@@ -4637,7 +4604,10 @@ class _WeatherCard extends StatelessWidget {
                     style: Theme.of(context)
                         .textTheme
                         .titleSmall
-                        ?.copyWith(color: colors.onSurfaceVariant),
+                        ?.copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
                   ),
                   const SizedBox(height: 14),
                   child,
