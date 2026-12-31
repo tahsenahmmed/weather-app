@@ -84,6 +84,7 @@ export function HomeScreen() {
   const forecastMin = days.length ? Math.min(...days.map(day => day.minTemperature)) : 0;
   const forecastSpan = days.length ? Math.max(1, Math.max(...days.map(day => day.maxTemperature)) - forecastMin) : 1;
   const nextSixHours = hours.slice(0, 6);
+  const nextThreeHours = hours.slice(0, 3);
   const rainSummary = summarizeRainWindow(nextSixHours);
   const rainChance = rainSummary?.peakProbability ?? null;
   const formatTemp = (value: number) => formatTemperature(value, units.temperature);
@@ -263,6 +264,35 @@ export function HomeScreen() {
           foreground={palette.foreground}
           muted={palette.muted}
         />
+
+        <View style={[styles.outlookCard, { backgroundColor: palette.card, borderColor: palette.accent + '30' }]}>
+          <View style={styles.outlookHeader}>
+            <View style={styles.outlookHeadingGroup}>
+              <Text style={[styles.outlookEyebrow, { color: palette.accent }]}>COMING UP</Text>
+              <Text style={[styles.outlookTitle, { color: palette.foreground }]}>The next few hours</Text>
+            </View>
+            <View style={[styles.outlookLiveDot, { backgroundColor: palette.accent }]} />
+          </View>
+          <View style={styles.outlookTimeline}>
+            {nextThreeHours.map((hour, index) => (
+              <View key={hour.time} style={[styles.outlookHour, index > 0 && { borderLeftColor: palette.secondary, borderLeftWidth: 1 }]}>
+                <Text style={[styles.outlookTime, { color: palette.muted }]}>{index === 0 ? 'NOW' : formatHour(hour.time)}</Text>
+                <Text style={[styles.outlookSymbol, { color: palette.accent }]}>{weatherSymbol(hour.weatherCode, hour.isDay)}</Text>
+                <Text style={[styles.outlookTemperature, { color: palette.foreground }]}>{formatTemp(hour.temperature)}</Text>
+                <View style={styles.outlookRainRow}>
+                  <Text style={[styles.outlookRainValue, { color: palette.accent }]}>{Math.round(hour.precipitationProbability)}%</Text>
+                  <View style={[styles.outlookRainTrack, { backgroundColor: palette.secondary }]}>
+                    <View style={[styles.outlookRainFill, { width: `${Math.max(0, Math.min(100, hour.precipitationProbability))}%`, backgroundColor: palette.accent }]} />
+                  </View>
+                </View>
+              </View>
+            ))}
+            {nextThreeHours.length === 0 ? (
+              <Text style={[styles.outlookEmpty, { color: palette.muted }]}>Hourly outlook is not available yet.</Text>
+            ) : null}
+          </View>
+          <Text style={[styles.outlookFootnote, { color: palette.muted }]}>Temperature and precipitation chance · hourly forecast</Text>
+        </View>
 
         <View style={styles.sectionHeading}>
           <Text style={[styles.sectionTitle, { color: palette.foreground }]}>Hourly</Text>
@@ -569,6 +599,23 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { fontSize: 25, fontWeight: fontWeight.heavy, letterSpacing: -0.9 },
   sectionHint: { fontSize: 11, fontWeight: fontWeight.heavy, letterSpacing: 1.3 },
+  outlookCard: { borderRadius: 30, padding: 19, gap: 17, borderWidth: StyleSheet.hairlineWidth },
+  outlookHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  outlookHeadingGroup: { gap: 4 },
+  outlookEyebrow: { fontSize: 9, fontWeight: fontWeight.heavy, letterSpacing: 1.8 },
+  outlookTitle: { fontSize: 19, lineHeight: 24, fontWeight: fontWeight.heavy, letterSpacing: -0.5 },
+  outlookLiveDot: { width: 9, height: 9, borderRadius: 5, opacity: 0.9 },
+  outlookTimeline: { flexDirection: 'row', minHeight: 112 },
+  outlookHour: { flex: 1, alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 7, gap: 7 },
+  outlookTime: { fontSize: 9, fontWeight: fontWeight.heavy, letterSpacing: 0.7 },
+  outlookSymbol: { fontSize: 24, lineHeight: 29 },
+  outlookTemperature: { fontSize: 20, fontWeight: fontWeight.heavy, letterSpacing: -0.7, fontVariant: ['tabular-nums'] },
+  outlookRainRow: { width: '100%', alignItems: 'center', gap: 5 },
+  outlookRainValue: { fontSize: 10, fontWeight: fontWeight.heavy, fontVariant: ['tabular-nums'] },
+  outlookRainTrack: { width: '100%', height: 4, borderRadius: 2, overflow: 'hidden' },
+  outlookRainFill: { height: 4, borderRadius: 2 },
+  outlookEmpty: { fontSize: 12, paddingVertical: 20 },
+  outlookFootnote: { fontSize: 10, lineHeight: 14 },
   hourlyList: { gap: 11, paddingRight: 5 },
   hourCard: { width: 108, minHeight: 164, borderRadius: 27, padding: 16, alignItems: 'center', justifyContent: 'space-between', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
   hourLabel: { fontSize: 11, fontWeight: fontWeight.bold },
