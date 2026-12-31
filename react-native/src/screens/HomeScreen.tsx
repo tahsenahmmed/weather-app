@@ -18,7 +18,17 @@ import { selectionHaptic } from '../feedback/haptics';
 import { getWeatherPalette } from '../theme/weatherPalette';
 import { formatTemperature, formatWind, formatPressure, formatPrecipitation } from '../data/weatherUnits';
 
-function weatherSymbol(code: number, isDay: boolean): string {\n  if (code === 0) return isDay ? '☀' : '☾';\n  if (code === 1 || code === 2) return isDay ? '⛅' : '☁';\n  if (code === 3 || code === 45 || code === 48) return '☁';\n  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return '☂';\n  if (code >= 71 && code <= 86) return '❄';\n  if (code >= 95) return 'ϟ';\n  return '☀';\n}\n\nexport function HomeScreen() {
+function weatherSymbol(code: number, isDay: boolean): string {
+  if (code === 0) return isDay ? '☀' : '☾';
+  if (code === 1 || code === 2) return isDay ? '⛅' : '☁';
+  if (code === 3 || code === 45 || code === 48) return '☁';
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return '☂';
+  if (code >= 71 && code <= 86) return '❄';
+  if (code >= 95) return 'ϟ';
+  return '☀';
+}
+
+export function HomeScreen() {
   const {
     snapshot, error, refreshing, location, dark, units,
     loadWeather, toggleTheme, updateUnit,
