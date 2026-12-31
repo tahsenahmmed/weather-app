@@ -10,15 +10,18 @@ export type RainSummary = {
 const RAIN_CHANCE_THRESHOLD = 30;
 
 export function summarizeRainWindow(hours: HourForecast[]): RainSummary | null {
-  if (hours.length === 0) return null;
+  const first = hours[0];
+  if (!first) return null;
 
-  let peak = hours[0];
+  let peak: HourForecast = first;
   for (const hour of hours) {
     if (hour.precipitationProbability > peak.precipitationProbability) peak = hour;
   }
 
-  const likelyRain = hours.filter(hour => hour.precipitationProbability >= RAIN_CHANCE_THRESHOLD);
-  if (likelyRain.length === 0) {
+  const hasLikelyRain = hours.some(
+    hour => hour.precipitationProbability >= RAIN_CHANCE_THRESHOLD,
+  );
+  if (!hasLikelyRain) {
     return {
       peakProbability: peak.precipitationProbability,
       peakTime: peak.time,
@@ -27,20 +30,25 @@ export function summarizeRainWindow(hours: HourForecast[]): RainSummary | null {
     };
   }
 
+  // The peak must belong to a likely-rain period when any hour crosses the threshold.
   const peakIndex = hours.findIndex(hour => hour.time === peak.time);
-  const relevantIndex = likelyRain.some(hour => hour.time === peak.time)
-    ? peakIndex
-    : hours.findIndex(hour => hour.time === likelyRain[0].time);
-  let start = relevantIndex;
-  let end = relevantIndex;
+  let start = peakIndex;
+  let end = peakIndex;
 
-  while (start > 0 && hours[start - 1].precipitationProbability >= RAIN_CHANCE_THRESHOLD) start -= 1;
-  while (end < hours.length - 1 && hours[end + 1].precipitationProbability >= RAIN_CHANCE_THRESHOLD) end += 1;
+  while (
+    start > 0 &&
+    (hours[start - 1]?.precipitationProbability ?? 0) >= RAIN_CHANCE_THRESHOLD
+  ) start -= 1;
+
+  while (
+    end < hours.length - 1 &&
+    (hours[end + 1]?.precipitationProbability ?? 0) >= RAIN_CHANCE_THRESHOLD
+  ) end += 1;
 
   return {
     peakProbability: peak.precipitationProbability,
     peakTime: peak.time,
-    windowStart: hours[start].time,
-    windowEnd: hours[end].time,
+    windowStart: hours[start]?.time ?? peak.time,
+    windowEnd: hours[end]?.time ?? peak.time,
   };
 }
