@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Animated,
+  Easing,
   Pressable,
   ScrollView,
   StatusBar,
@@ -52,6 +54,8 @@ export function RadarScreen() {
   const [weatherGrid, setWeatherGrid] = useState<WeatherGridPoint[]>([]);
   const [gridLoading, setGridLoading] = useState(false);
   const gridRequestRef = useRef<AbortController | null>(null);
+  const radarRequestId = useRef(0);
+  const sheetMotion = useRef(new Animated.Value(0)).current;
   const palette = getWeatherPalette(
     snapshot?.current.weatherCode ?? 2,
     snapshot?.current.isDay ?? true,
@@ -61,11 +65,13 @@ export function RadarScreen() {
   const frame = frameIndex >= 0 ? frames[frameIndex] : undefined;
 
   const loadRadar = useCallback(async () => {
+    const requestId = ++radarRequestId.current;
     setLoading(true);
     setError(false);
     setPlaying(false);
     try {
       const result = await fetchRadarFeed();
+      if (requestId !== radarRequestId.current) return;
       const latestObservedIndex = getLatestObservedFrameIndex(
         result.frames,
         Math.floor(Date.now() / 1000),
@@ -75,15 +81,27 @@ export function RadarScreen() {
       setFeed(result);
       setFrameIndex(initialIndex);
     } catch {
-      setError(true);
+      if (requestId === radarRequestId.current) setError(true);
     } finally {
-      setLoading(false);
+      if (requestId === radarRequestId.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void loadRadar();
+    return () => { radarRequestId.current += 1; };
   }, [loadRadar]);
+
+  useEffect(() => {
+    const entrance = Animated.timing(sheetMotion, {
+      toValue: 1,
+      duration: 420,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    });
+    entrance.start();
+    return () => entrance.stop();
+  }, [sheetMotion]);
 
   const loadModelGrid = useCallback(async () => {
     gridRequestRef.current?.abort();
@@ -119,13 +137,7 @@ export function RadarScreen() {
     if (!playing || frames.length < 2) return undefined;
 
     const timer = setInterval(() => {
-      setFrameIndex(current => {
-        if (current < 0 || current >= frames.length - 1) {
-          setPlaying(false);
-          return Math.max(frames.length - 1, 0);
-        }
-        return current + 1;
-      });
+      setFrameIndex(current => current < 0 || current >= frames.length - 1 ? 0 : current + 1);
     }, FRAME_INTERVAL_MS);
 
     return () => clearInterval(timer);
@@ -206,7 +218,6 @@ export function RadarScreen() {
         ) : null}
         {tileUrl && feed ? (
           <RasterSource
-            key={tileUrl}
             id="atmos-precipitation-source"
             tiles={[tileUrl]}
             tileSize={256}
@@ -223,15 +234,15 @@ export function RadarScreen() {
         ) : null}
       </Map>
 
-      <View pointerEvents="box-none" style={styles.headerWrap}>
+      <Animated.View pointerEvents="box-none" style={[styles.headerWrap, { opacity: sheetMotion, transform: [{ translateY: sheetMotion.interpolate({ inputRange: [0, 1], outputRange: [-18, 0] }) }] }]}>
         <View style={[styles.header, { backgroundColor: palette.card }]}>
           <Text style={[styles.eyebrow, { color: palette.muted }]}>ATMOS WEATHER</Text>
           <Text style={[styles.title, { color: palette.foreground }]}>Weather layers</Text>
           <Text style={[styles.location, { color: palette.muted }]}>{location.label}</Text>
         </View>
-      </View>
+      </Animated.View>
 
-      <View style={styles.footerWrap}>
+      <Animated.View style={[styles.footerWrap, { opacity: sheetMotion, transform: [{ translateY: sheetMotion.interpolate({ inputRange: [0, 1], outputRange: [36, 0] }) }] }]}>
         <View style={[styles.footer, { backgroundColor: palette.card }]}>
           <View style={styles.footerHeading}>
             <View style={styles.footerCopy}>
@@ -414,7 +425,7 @@ export function RadarScreen() {
             </View>
           ) : null}
         </View>
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -432,7 +443,14 @@ const styles = StyleSheet.create({
     minWidth: 190,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
-    borderRadius: radii.lg,
+    borderRadius: radii.xl,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(150, 170, 190, 0.22)',
+    elevation: 5,
+    shadowColor: '#000000',
+    shadowOpacity: 0.12,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 5 },
   },
   eyebrow: {
     fontSize: typeScale.label,
@@ -457,9 +475,14 @@ const styles = StyleSheet.create({
   },
   footer: {
     padding: spacing.lg,
-    borderRadius: radii.xl,
+    borderRadius: 30,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(128, 145, 165, 0.24)',
+    elevation: 12,
+    shadowColor: '#000000',
+    shadowOpacity: 0.18,
+    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 8 },
   },
   footerHeading: {
     flexDirection: 'row',
@@ -497,7 +520,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xs,
   },
   layerChip: {
-    minHeight: 36,
+    minHeight: 40,
     paddingHorizontal: spacing.md,
     borderRadius: radii.pill,
     justifyContent: 'center',
