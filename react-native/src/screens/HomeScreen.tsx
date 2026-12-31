@@ -20,7 +20,7 @@ import { formatTemperature, formatWind, formatPressure, formatPrecipitation } fr
 export function HomeScreen() {
   const {
     snapshot, error, refreshing, location, dark, units,
-    loadWeather, selectLocation, toggleTheme, updateUnit,
+    loadWeather, toggleTheme, updateUnit,
   } = useWeather();
   const navigation = useNavigation<any>();
 
