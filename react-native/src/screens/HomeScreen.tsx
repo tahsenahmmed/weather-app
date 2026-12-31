@@ -243,9 +243,10 @@ export function HomeScreen() {
               <Text style={[styles.hourTemperature, { color: palette.foreground }]}>
                 {formatTemp(hour.temperature)}
               </Text>
-              <Text style={[styles.hourRain, { color: palette.accent }]}>
-                {hour.precipitationProbability}%
-              </Text>
+              <View style={styles.hourMeta}>
+                <Text style={[styles.hourRain, { color: palette.accent }]}>☂ {hour.precipitationProbability}%</Text>
+                <Text style={[styles.hourUv, { color: palette.muted }]}>UV {hour.uvIndex == null ? '—' : hour.uvIndex.toFixed(1)}</Text>
+              </View>
             </View>
           )}
         />
@@ -269,6 +270,10 @@ export function HomeScreen() {
                   <Text style={[styles.dailyTemperature, { color: palette.foreground }]}>
                     {formatTemp(day.maxTemperature)} <Text style={{ color: palette.muted, fontWeight: '600' }}>{formatTemp(day.minTemperature)}</Text>
                   </Text>
+                </View>
+                <View style={styles.dailyMeta}>
+                  <Text style={[styles.dailyMetaText, { color: palette.muted }]}>Rain {day.precipitationProbabilityMax == null ? '—' : `${Math.round(day.precipitationProbabilityMax)}%`}</Text>
+                  <Text style={[styles.dailyMetaText, { color: palette.muted }]}>Max UV {day.uvIndexMax == null ? '—' : day.uvIndexMax.toFixed(1)}</Text>
                 </View>
                 <View style={[styles.dailyRangeTrack, { backgroundColor: palette.secondary }]}>
                   <View style={[styles.dailyRangeFill, { left: `${rangeStart}%`, width: `${rangeWidth}%`, backgroundColor: palette.accent }]} />
@@ -387,13 +392,17 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: typeScale.title, fontWeight: fontWeight.heavy, letterSpacing: -0.4 },
   sectionHint: { fontSize: 11, fontWeight: fontWeight.heavy, letterSpacing: 1.3 },
   hourlyList: { gap: 9, paddingRight: 4 },
-  hourCard: { width: 76, minHeight: 96, borderRadius: radii.lg, padding: 12, alignItems: 'center', justifyContent: 'space-between' },
+  hourCard: { width: 82, minHeight: 112, borderRadius: radii.lg, padding: 11, alignItems: 'center', justifyContent: 'space-between' },
   hourLabel: { fontSize: 11, fontWeight: fontWeight.bold },
   hourSymbol: { fontSize: 22, lineHeight: 26, color: '#FFFFFF' },
   hourTemperature: { fontSize: 17, fontWeight: fontWeight.heavy },
-  hourRain: { fontSize: 11, fontWeight: fontWeight.heavy },
+  hourMeta: { alignItems: 'center', gap: 3 },
+  hourRain: { fontSize: 10, fontWeight: fontWeight.heavy },
+  hourUv: { fontSize: 9, fontWeight: fontWeight.semibold },
   dailyCard: { borderRadius: radii.xl, paddingHorizontal: 16, paddingVertical: 6 },
   dailyItem: { paddingVertical: 9, gap: 7 },
+  dailyMeta: { flexDirection: 'row', justifyContent: 'space-between', marginLeft: 77, marginRight: 2 },
+  dailyMetaText: { fontSize: 10, fontWeight: fontWeight.semibold },
   dailyMain: { minHeight: 27, flexDirection: 'row', alignItems: 'center', gap: 8 },
   dailyDay: { width: 45, fontSize: typeScale.caption, fontWeight: fontWeight.heavy },
   dailySymbol: { width: 24, fontSize: 18, textAlign: 'center', color: '#FFFFFF' },
