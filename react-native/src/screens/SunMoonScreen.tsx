@@ -54,6 +54,26 @@ function uvDescription(value: number | null) {
   return 'Extreme';
 }
 
+function getDaylightProgress(sunrise: string | null | undefined, sunset: string | null | undefined, now = Date.now()) {
+  if (!sunrise || !sunset) return { progress: 0, status: 'Daylight timing unavailable' };
+  const start = new Date(sunrise).getTime();
+  const end = new Date(sunset).getTime();
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+    return { progress: 0, status: 'Daylight timing unavailable' };
+  }
+  const progress = Math.min(1, Math.max(0, (now - start) / (end - start)));
+  const remaining = Math.max(0, end - now);
+  const untilSunrise = Math.max(0, start - now);
+  const duration = (milliseconds: number) => {
+    const minutes = Math.ceil(milliseconds / 60000);
+    const hours = Math.floor(minutes / 60);
+    return hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
+  };
+  if (now < start) return { progress: 0, status: `Sunrise in ${duration(untilSunrise)}` };
+  if (now >= end) return { progress: 1, status: 'Sunset has passed' };
+  return { progress, status: `Daylight now · ${duration(remaining)} until sunset` };
+}
+
 export function SunMoonScreen({ days, accent, foreground, muted, card, secondary, background, onBack }: Props) {
   const today = days[0];
   const moon = getMoonPhase(new Date());
@@ -82,6 +102,7 @@ export function SunMoonScreen({ days, accent, foreground, muted, card, secondary
   const moonTilt = moonMotion.interpolate({ inputRange: [0, 1], outputRange: ['-4deg', '4deg'] });
   const moonLift = moonMotion.interpolate({ inputRange: [0, 1], outputRange: [3, -3] });
   const uvDays = days.slice(0, 7);
+  const daylight = getDaylightProgress(today?.sunrise, today?.sunset);
 
   return (
     <View style={[styles.screen, { backgroundColor: background }]}>
@@ -107,6 +128,20 @@ export function SunMoonScreen({ days, accent, foreground, muted, card, secondary
               <Text style={[styles.sunCaption, { color: muted }]}>Total daylight</Text>
             </View>
           </View>
+          <View style={styles.daylightSection}>
+            <View style={styles.daylightHeading}>
+              <Text style={[styles.timeLabel, { color: muted }]}>DAYLIGHT TRACK</Text>
+              <Text style={[styles.daylightStatus, { color: accent }]}>{daylight.status}</Text>
+            </View>
+            <View
+              accessible
+              accessibilityLabel={`Daylight progress ${Math.round(daylight.progress * 100)} percent. ${daylight.status}`}
+              style={[styles.daylightTrack, { backgroundColor: secondary }]}
+            >
+              <View style={[styles.daylightFill, { width: `${daylight.progress * 100}%`, backgroundColor: accent }]} />
+              <View style={[styles.daylightMarker, { left: `${daylight.progress * 100}%`, borderColor: card }]} />
+            </View>
+          </View>
           <View style={styles.sunTimes}>
             <View style={styles.timeBlock}>
               <Text style={[styles.timeLabel, { color: muted }]}>SUNRISE</Text>
@@ -123,7 +158,11 @@ export function SunMoonScreen({ days, accent, foreground, muted, card, secondary
         <View style={[styles.card, { backgroundColor: card }]}>
           <Text style={[styles.cardLabel, { color: muted }]}>MOON PHASE · ESTIMATE</Text>
           <View style={styles.moonRow}>
-            <Animated.View style={[styles.moonDisc, { backgroundColor: '#E9E6D8', transform: [{ rotate: moonTilt }, { translateY: moonLift }] }]}>
+            <Animated.View
+              accessible
+              accessibilityLabel={`${moon.phase}, ${Math.round(moon.illumination * 100)} percent illuminated, lunar age ${moon.age.toFixed(1)} days`}
+              style={[styles.moonDisc, { backgroundColor: '#E9E6D8', transform: [{ rotate: moonTilt }, { translateY: moonLift }] }]}
+            >
               <View style={[
                 styles.moonShade,
                 {
@@ -195,6 +234,12 @@ const styles = StyleSheet.create({
   sunVisualCopy: { flex: 1, gap: 2 },
   sunValue: { fontSize: 38, lineHeight: 44, fontWeight: fontWeight.heavy, letterSpacing: -1.5 },
   sunCaption: { fontSize: typeScale.caption + 1 },
+  daylightSection: { gap: 9, marginTop: 8 },
+  daylightHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  daylightStatus: { flex: 1, textAlign: 'right', fontSize: 10, fontWeight: fontWeight.bold },
+  daylightTrack: { height: 7, borderRadius: 5, overflow: 'visible', position: 'relative' },
+  daylightFill: { height: 7, borderRadius: 5 },
+  daylightMarker: { position: 'absolute', top: -3, marginLeft: -6, width: 13, height: 13, borderRadius: 7, borderWidth: 2, backgroundColor: '#FFD166' },
   sunTimes: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
   timeBlock: { flex: 1, gap: 5 },
   timeLabel: { fontSize: 10, fontWeight: fontWeight.heavy, letterSpacing: 1 },
