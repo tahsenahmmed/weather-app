@@ -116,6 +116,25 @@ export function SunMoonScreen({ days, accent, foreground, muted, card, secondary
           <Text style={[styles.subtitle, { color: muted }]}>Daylight, ultraviolet exposure and lunar phase</Text>
         </View>
 
+        <View style={[styles.celestialHero, { backgroundColor: card, borderColor: secondary }]}>
+          <View style={styles.celestialSky}>
+            <View style={[styles.skyStar, styles.skyStarOne, { backgroundColor: accent }]} />
+            <View style={[styles.skyStar, styles.skyStarTwo, { backgroundColor: accent }]} />
+            <View style={[styles.skyStar, styles.skyStarThree, { backgroundColor: accent }]} />
+            <Animated.View style={[styles.heroSunGlow, { opacity: sunOpacity, transform: [{ scale: sunScale }] }]} />
+            <View style={styles.heroSunCore} />
+            <Animated.View style={[styles.heroMoon, { transform: [{ rotate: moonTilt }, { translateY: moonLift }] }]}>
+              <View style={[styles.heroMoonShade, { backgroundColor: card }]} />
+            </Animated.View>
+            <View style={[styles.skyHorizon, { backgroundColor: secondary }]} />
+          </View>
+          <View style={styles.celestialHeroCopy}>
+            <Text style={[styles.heroEyebrow, { color: accent }]}>YOUR SKY TODAY</Text>
+            <Text style={[styles.heroTitle, { color: foreground }]}>{daylight.progress >= 1 ? 'A night sky ahead' : daylight.progress <= 0 ? 'A new day awaits' : 'The sun is in motion'}</Text>
+            <Text style={[styles.heroCaption, { color: muted }]}>{daylight.status}</Text>
+          </View>
+        </View>
+
         <View style={[styles.card, { backgroundColor: card }]}>
           <Text style={[styles.cardLabel, { color: muted }]}>TODAY'S SUN</Text>
           <View style={styles.sunVisualRow}>
@@ -220,6 +239,21 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingHorizontal: layout.screenGutter, paddingTop: spacing.xl, paddingBottom: 44, gap: 14 },
   header: { gap: 7, paddingBottom: 8 },
+  celestialHero: { borderRadius: 30, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', paddingBottom: 20 },
+  celestialSky: { height: 174, overflow: 'hidden', position: 'relative', justifyContent: 'center', alignItems: 'center' },
+  skyStar: { position: 'absolute', width: 4, height: 4, borderRadius: 2, opacity: 0.65 },
+  skyStarOne: { top: 34, left: '19%' },
+  skyStarTwo: { top: 57, right: '18%', width: 3, height: 3 },
+  skyStarThree: { top: 112, left: '35%', width: 3, height: 3 },
+  heroSunGlow: { position: 'absolute', width: 124, height: 124, borderRadius: 62, backgroundColor: '#FFB52E', top: 22, left: '25%' },
+  heroSunCore: { position: 'absolute', width: 78, height: 78, borderRadius: 39, backgroundColor: '#FFD166', top: 45, left: '34%' },
+  heroMoon: { position: 'absolute', width: 48, height: 48, borderRadius: 24, backgroundColor: '#E9E6D8', top: 45, right: '19%', overflow: 'hidden' },
+  heroMoonShade: { position: 'absolute', width: 38, height: 48, borderRadius: 24, right: -9, top: 0 },
+  skyHorizon: { position: 'absolute', height: 1, bottom: 20, left: 22, right: 22, opacity: 0.8 },
+  celestialHeroCopy: { paddingHorizontal: 22, gap: 5 },
+  heroEyebrow: { fontSize: 9, fontWeight: fontWeight.heavy, letterSpacing: 1.7 },
+  heroTitle: { fontSize: 22, fontWeight: fontWeight.heavy, letterSpacing: -0.7 },
+  heroCaption: { fontSize: 11, fontWeight: fontWeight.medium },
   back: { alignSelf: 'flex-start', borderRadius: radii.md, paddingHorizontal: 14, paddingVertical: spacing.sm, minHeight: layout.minimumTouchTarget, marginBottom: 12 },
   backText: { fontSize: typeScale.caption + 1, fontWeight: fontWeight.bold },
   kicker: { fontSize: 10, letterSpacing: 1.7, fontWeight: fontWeight.heavy },
