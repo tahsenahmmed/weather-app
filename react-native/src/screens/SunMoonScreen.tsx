@@ -55,7 +55,7 @@ function uvDescription(value: number | null) {
   return 'Extreme';
 }
 
-export function SunMoonScreen({ days, dark, accent, foreground, muted, card, secondary, background, onBack }: Props) {
+export function SunMoonScreen({ days, accent, foreground, muted, card, secondary, background, onBack }: Props) {
   const today = days[0];
   const moon = getMoonPhase(new Date());
   const sunMotion = useRef(new Animated.Value(0)).current;
