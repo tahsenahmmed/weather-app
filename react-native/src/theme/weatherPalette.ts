@@ -42,9 +42,9 @@ export function getWeatherPalette(
 
   return {
     accent,
-    card: mix(accent, dark ? '#000000' : '#FFFFFF', dark ? 0.64 : 0.80),
-    secondary: mix(secondaryTone, dark ? '#000000' : '#FFFFFF', dark ? 0.68 : 0.82),
-    tertiary: mix(tertiaryTone, dark ? '#000000' : '#FFFFFF', dark ? 0.66 : 0.82),
+    card: mix(accent, dark ? '#101014' : '#FFFFFF', dark ? 0.48 : 0.74),
+    secondary: mix(secondaryTone, dark ? '#101014' : '#FFFFFF', dark ? 0.58 : 0.76),
+    tertiary: mix(tertiaryTone, dark ? '#101014' : '#FFFFFF', dark ? 0.56 : 0.76),
     foreground: dark ? '#F7F8FC' : '#17212B',
     muted: dark ? '#B9C4D0' : '#52616D',
     background: dark ? '#000000' : '#F4F6FA',
