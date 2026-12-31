@@ -33,6 +33,7 @@ export type DayForecast = {
   sunset: string | null;
   daylightSeconds: number | null;
   uvIndexMax: number | null;
+  precipitationProbabilityMax: number | null;
 };
 
 export type AirQuality = {
@@ -58,7 +59,7 @@ const HOURLY = [
 ].join(',');
 const DAILY = [
   'weather_code', 'temperature_2m_max', 'temperature_2m_min',
-  'sunrise', 'sunset', 'daylight_duration', 'uv_index_max',
+  'sunrise', 'sunset', 'daylight_duration', 'uv_index_max', 'precipitation_probability_max',
 ].join(',');
 const AQI_CURRENT = 'pm2_5,european_aqi';
 
@@ -211,6 +212,7 @@ export async function fetchWeather(latitude: number, longitude: number): Promise
     sunset: stringAt(daily.sunset, index),
     daylightSeconds: nullableNumberAt(daily.daylight_duration, index),
     uvIndexMax: nullableNumberAt(daily.uv_index_max, index),
+    precipitationProbabilityMax: nullableNumberAt(daily.precipitation_probability_max, index),
   }));
 
   const aqiData = await aqiPromise;
