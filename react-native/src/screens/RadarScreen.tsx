@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Camera, FillLayer, Layer, Map, RasterSource, ShapeSource } from '@maplibre/maplibre-react-native';
+import { Camera, GeoJSONSource, Layer, Map, RasterSource } from '@maplibre/maplibre-react-native';
 import { useWeather } from '../state/WeatherProvider';
 import { getWeatherPalette } from '../theme/weatherPalette';
 import { spacing, radii, typeScale, fontWeight } from '../theme/designTokens';
@@ -158,19 +158,21 @@ export function RadarScreen() {
           }}
         />
         {selectedLayer !== 'rain' && weatherShape ? (
-          <ShapeSource
+          <GeoJSONSource
             id="atmos-weather-model-source"
-            shape={weatherShape as any}
+            data={weatherShape as any}
           >
-            <FillLayer
+            <Layer
               id="atmos-weather-model-fill"
-              style={{
-                fillColor: ['get', 'color'],
-                fillOpacity: 0.48,
-                fillOutlineColor: ['get', 'color'],
+              type="fill"
+              source="atmos-weather-model-source"
+              paint={{
+                'fill-color': ['get', 'color'],
+                'fill-opacity': 0.48,
+                'fill-outline-color': ['get', 'color'],
               } as any}
             />
-          </ShapeSource>
+          </GeoJSONSource>
         ) : null}
         {tileUrl && feed ? (
           <RasterSource
