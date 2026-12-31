@@ -746,7 +746,7 @@ class _EntranceMotionState extends State<_EntranceMotion>
       _controller.forward();
     } else {
       Future<void>.delayed(widget.delay, () {
-        if (mounted && !MediaQuery.disableAnimationsOf(context)) {
+        if (mounted && !MediaQuery.of(context).disableAnimations) {
           _controller.forward();
         }
       });
