@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { selectionHaptic } from '../feedback/haptics';
 
@@ -12,7 +12,7 @@ type ForecastCardProps = {
   onPress?: () => void;
 };
 
-export function ForecastCard({
+function ForecastCardView({
   title,
   value,
   detail,
@@ -43,6 +43,8 @@ export function ForecastCard({
     </Pressable>
   );
 }
+
+export const ForecastCard = memo(ForecastCardView);
 
 const styles = StyleSheet.create({
   card: {
