@@ -1,0 +1,221 @@
+import React, { useEffect, useState } from 'react';
+import {
+  ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { WeatherLocation } from '../location/currentLocation';
+import { selectionHaptic } from '../feedback/haptics';
+
+const LOCATIONS_KEY = 'atmos.saved-locations.v1';
+
+type Props = {
+  dark: boolean;
+  imperial: boolean;
+  accent: string;
+  foreground: string;
+  muted: string;
+  card: string;
+  secondary: string;
+  currentLocation: WeatherLocation;
+  onBack: () => void;
+  onThemeChange: () => void;
+  onUnitsChange: () => void;
+  onSelectLocation: (location: WeatherLocation) => void;
+};
+
+export function SettingsScreen(props: Props) {
+  const [saved, setSaved] = useState<WeatherLocation[]>([]);
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<WeatherLocation[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(LOCATIONS_KEY).then(raw => {
+      if (!active || !raw) return;
+      try {
+        const parsed = JSON.parse(raw) as WeatherLocation[];
+        if (Array.isArray(parsed)) setSaved(parsed.filter(item =>
+          typeof item?.label === 'string' &&
+          Number.isFinite(item.latitude) && Number.isFinite(item.longitude)));
+      } catch {
+        setSaved([]);
+      }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
+  const persist = async (next: WeatherLocation[]) => {
+    setSaved(next);
+    try {
+      await AsyncStorage.setItem(LOCATIONS_KEY, JSON.stringify(next));
+    } catch {
+      setMessage('Could not save locations on this device.');
+    }
+  };
+
+  const searchPlaces = async () => {
+    const term = query.trim();
+    if (!term) return;
+    setSearching(true);
+    setMessage('');
+    setResults([]);
+    try {
+      const url = 'https://geocoding-api.open-meteo.com/v1/search?name=' +
+        encodeURIComponent(term) + '&count=6&language=en&format=json';
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Search unavailable');
+      const data = await response.json() as {
+        results?: Array<{ name: string; admin1?: string; country?: string; latitude: number; longitude: number }>;
+      };
+      const places = (data.results ?? []).map(place => ({
+        latitude: place.latitude,
+        longitude: place.longitude,
+        label: [place.name, place.admin1, place.country].filter(Boolean).join(', '),
+      }));
+      setResults(places);
+      if (!places.length) setMessage('No matching places found.');
+    } catch {
+      setMessage('Location search failed. Check your connection and try again.');
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const addLocation = async (place: WeatherLocation) => {
+    const next = [place, ...saved.filter(item =>
+      Math.abs(item.latitude - place.latitude) > 0.01 ||
+      Math.abs(item.longitude - place.longitude) > 0.01)].slice(0, 12);
+    await persist(next);
+    setMessage('Saved ' + place.label);
+    setResults([]);
+    setQuery('');
+  };
+
+  const removeLocation = (place: WeatherLocation) => {
+    void persist(saved.filter(item =>
+      item.latitude !== place.latitude || item.longitude !== place.longitude));
+  };
+
+  const select = (place: WeatherLocation) => {
+    selectionHaptic();
+    props.onSelectLocation(place);
+  };
+
+  return (
+    <View style={[styles.screen, { backgroundColor: props.dark ? '#000000' : '#F4F6FA' }]}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <View style={styles.heading}>
+          <Pressable onPress={props.onBack} style={[styles.back, { backgroundColor: props.secondary }]}>
+            <Text style={[styles.backText, { color: props.foreground }]}>‹  Back</Text>
+          </Pressable>
+          <Text style={[styles.title, { color: props.foreground }]}>Settings</Text>
+          <Text style={[styles.subtitle, { color: props.muted }]}>Customize Atmos Weather</Text>
+        </View>
+
+        <Text style={[styles.section, { color: props.muted }]}>PREFERENCES</Text>
+        <View style={[styles.group, { backgroundColor: props.card }]}>
+          <Pressable onPress={() => { selectionHaptic(); props.onThemeChange(); }} style={styles.row}>
+            <View style={styles.rowCopy}>
+              <Text style={[styles.rowTitle, { color: props.foreground }]}>Appearance</Text>
+              <Text style={[styles.rowHint, { color: props.muted }]}>Switch between AMOLED dark and light</Text>
+            </View>
+            <Text style={[styles.value, { color: props.accent }]}>{props.dark ? 'Dark' : 'Light'}</Text>
+          </Pressable>
+          <View style={[styles.separator, { backgroundColor: props.secondary }]} />
+          <Pressable onPress={() => { selectionHaptic(); props.onUnitsChange(); }} style={styles.row}>
+            <View style={styles.rowCopy}>
+              <Text style={[styles.rowTitle, { color: props.foreground }]}>Temperature</Text>
+              <Text style={[styles.rowHint, { color: props.muted }]}>Choose the temperature scale</Text>
+            </View>
+            <Text style={[styles.value, { color: props.accent }]}>{props.imperial ? 'Fahrenheit' : 'Celsius'}</Text>
+          </Pressable>
+        </View>
+
+        <Text style={[styles.section, { color: props.muted }]}>SAVED LOCATIONS</Text>
+        <View style={[styles.group, { backgroundColor: props.card, padding: 14 }]}>
+          <Text style={[styles.rowTitle, { color: props.foreground }]}>Add a city</Text>
+          <View style={styles.searchRow}>
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              onSubmitEditing={searchPlaces}
+              placeholder="Search city or place"
+              placeholderTextColor={props.muted}
+              returnKeyType="search"
+              style={[styles.input, { color: props.foreground, borderColor: props.secondary }]}
+            />
+            <Pressable onPress={searchPlaces} disabled={searching} style={[styles.searchButton, { backgroundColor: props.accent }]}>
+              {searching ? <ActivityIndicator color="#101318" /> : <Text style={styles.searchText}>Search</Text>}
+            </Pressable>
+          </View>
+          {message ? <Text style={[styles.message, { color: props.muted }]}>{message}</Text> : null}
+          {results.map((place, index) => (
+            <Pressable key={place.label + index} onPress={() => { void addLocation(place); }} style={styles.placeRow}>
+              <Text style={[styles.placeName, { color: props.foreground }]}>{place.label}</Text>
+              <Text style={[styles.value, { color: props.accent }]}>＋ Save</Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <Text style={[styles.section, { color: props.muted }]}>LOCATIONS</Text>
+        <View style={[styles.group, { backgroundColor: props.card }]}>
+          <Pressable onPress={() => select(props.currentLocation)} style={styles.row}>
+            <View style={styles.rowCopy}>
+              <Text style={[styles.rowTitle, { color: props.foreground }]}>Current location</Text>
+              <Text style={[styles.rowHint, { color: props.muted }]}>{props.currentLocation.label}</Text>
+            </View>
+            <Text style={[styles.value, { color: props.accent }]}>Use</Text>
+          </Pressable>
+          {saved.map((place, index) => (
+            <View key={place.latitude + ':' + place.longitude}>
+              <View style={[styles.separator, { backgroundColor: props.secondary }]} />
+              <View style={styles.row}>
+                <Pressable onPress={() => select(place)} style={styles.rowCopy}>
+                  <Text style={[styles.rowTitle, { color: props.foreground }]}>{place.label}</Text>
+                  <Text style={[styles.rowHint, { color: props.muted }]}>Saved location</Text>
+                </Pressable>
+                <Pressable onPress={() => removeLocation(place)} hitSlop={10}>
+                  <Text style={styles.remove}>Remove</Text>
+                </Pressable>
+              </View>
+            </View>
+          ))}
+          {saved.length === 0 ? (
+            <Text style={[styles.empty, { color: props.muted }]}>Your saved cities will appear here.</Text>
+          ) : null}
+        </View>
+        <Text style={[styles.footer, { color: props.muted }]}>Settings and saved locations stay on this device.</Text>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  content: { padding: 20, paddingTop: 28, paddingBottom: 48, gap: 14 },
+  heading: { gap: 8, marginBottom: 12 },
+  back: { alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 18 },
+  backText: { fontSize: 13, fontWeight: '700' },
+  title: { fontSize: 34, fontWeight: '800', letterSpacing: -1 },
+  subtitle: { fontSize: 14 },
+  section: { fontSize: 11, fontWeight: '800', letterSpacing: 1.5, marginTop: 8 },
+  group: { borderRadius: 22, overflow: 'hidden' },
+  row: { minHeight: 66, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  rowCopy: { flex: 1, gap: 4 },
+  rowTitle: { fontSize: 14, fontWeight: '800' },
+  rowHint: { fontSize: 11 },
+  value: { fontSize: 12, fontWeight: '800' },
+  separator: { height: StyleSheet.hairlineWidth, marginLeft: 16 },
+  searchRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  input: { flex: 1, minHeight: 44, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, fontSize: 13 },
+  searchButton: { borderRadius: 14, minWidth: 76, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  searchText: { color: '#101318', fontWeight: '800', fontSize: 12 },
+  message: { fontSize: 11, marginTop: 10 },
+  placeRow: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  placeName: { flex: 1, fontSize: 12, fontWeight: '600' },
+  remove: { color: '#FF8A80', fontSize: 11, fontWeight: '700' },
+  empty: { fontSize: 12, padding: 16 },
+  footer: { fontSize: 11, textAlign: 'center', marginTop: 10 },
+});
