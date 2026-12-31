@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { WeatherSnapshot } from '../data/weatherApi';
 import { describeWeather } from '../data/weatherApi';
+import { formatTemperature } from '../data/weatherUnits';
+import type { WeatherUnits } from '../data/weatherUnits';
 
 type Props = {
   snapshot: WeatherSnapshot | null;
   dark: boolean;
-  imperial: boolean;
+  units: WeatherUnits;
   accent: string;
   foreground: string;
   muted: string;
@@ -18,8 +20,7 @@ type Props = {
 
 export function ForecastDetailScreen(props: Props) {
   const [period, setPeriod] = useState<'hourly' | 'daily'>('hourly');
-  const temp = (value: number) =>
-    Math.round(props.imperial ? value * 9 / 5 + 32 : value) + '°' + (props.imperial ? 'F' : 'C');
+  const temp = (value: number) => formatTemperature(value, props.units.temperature);
   const hour = (value: string, index: number) =>
     index === 0 ? 'Now' : new Date(value).toLocaleTimeString([], { hour: 'numeric' });
   const day = (value: string, index: number) =>
