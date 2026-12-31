@@ -19,6 +19,7 @@ type Props = {
   secondary: string;
   currentLocation: WeatherLocation;
   onBack: () => void;
+  onUseCurrentLocation: () => void;
   onThemeChange: () => void;
   onUnitChange: (key: keyof WeatherUnits) => void;
   onSelectLocation: (location: WeatherLocation) => void;
@@ -174,7 +175,7 @@ export function SettingsScreen(props: Props) {
 
         <Text style={[styles.section, { color: props.muted }]}>LOCATIONS</Text>
         <View style={[styles.group, { backgroundColor: props.card }]}>
-          <Pressable onPress={() => select(props.currentLocation)} style={styles.row}>
+          <Pressable onPress={() => { selectionHaptic(); props.onUseCurrentLocation(); }} style={styles.row}>
             <View style={styles.rowCopy}>
               <Text style={[styles.rowTitle, { color: props.foreground }]}>Current location</Text>
               <Text style={[styles.rowHint, { color: props.muted }]}>{props.currentLocation.label}</Text>
