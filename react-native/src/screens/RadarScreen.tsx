@@ -179,14 +179,26 @@ export function RadarScreen() {
             data={weatherShape as any}
           >
             <Layer
+              id="atmos-weather-model-halo"
+              type="circle"
+              source="atmos-weather-model-source"
+              paint={{
+                'circle-color': ['get', 'color'],
+                'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 34, 5, 48, 8, 66, 11, 78],
+                'circle-blur': 1.8,
+                'circle-opacity': 0.12,
+                'circle-stroke-width': 0,
+              } as any}
+            />
+            <Layer
               id="atmos-weather-model-glow"
               type="circle"
               source="atmos-weather-model-source"
               paint={{
                 'circle-color': ['get', 'color'],
-                'circle-radius': 42,
-                'circle-blur': 1.15,
-                'circle-opacity': 0.34,
+                'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 15, 5, 24, 8, 34, 11, 42],
+                'circle-blur': 1.35,
+                'circle-opacity': 0.28,
                 'circle-stroke-width': 0,
               } as any}
             />
