@@ -2852,7 +2852,10 @@ class _FloatingWeatherBar extends StatelessWidget {
                               Positioned.fill(
                                 child: Opacity(
                                   opacity: 1 - settle,
-                                  child: weatherScene,
+                                  child: Transform.translate(
+                                    offset: Offset(-screenWidth * 0.32, 0),
+                                    child: weatherScene,
+                                  ),
                                 ),
                               ),
                             ],
