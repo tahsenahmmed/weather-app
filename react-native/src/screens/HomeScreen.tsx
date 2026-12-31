@@ -413,7 +413,7 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   morphBar: { position: 'absolute', top: (StatusBar.currentHeight ?? 24) + 88, left: 20, height: 210, alignSelf: 'center', justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 8, overflow: 'hidden' },
-  morphBarSurface: { ...StyleSheet.absoluteFillObject, borderRadius: 28, borderWidth: StyleSheet.hairlineWidth },
+  morphBarSurface: { ...StyleSheet.absoluteFill, borderRadius: 28, borderWidth: StyleSheet.hairlineWidth },
   morphBarTemperatureWrap: { flex: 1, justifyContent: 'center', paddingLeft: 8 },
   morphBarTemperature: { fontSize: 112, lineHeight: 122, fontWeight: '300', letterSpacing: -5 },
   morphBarCondition: { height: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, paddingHorizontal: 4 },
