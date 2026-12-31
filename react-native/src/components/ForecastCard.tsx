@@ -60,12 +60,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 13, fontWeight: '600', letterSpacing: 0.2 },
   value: { fontSize: 25, fontWeight: '800', letterSpacing: -0.8 },
   detail: { fontSize: 13, fontWeight: '500' },
-  indicator: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.10)',
-  },
+  iconBadge: { width: 48, height: 48, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
+  iconGlyph: { color: '#FFFFFF', fontSize: 24, fontWeight: '700' },
+
 });
