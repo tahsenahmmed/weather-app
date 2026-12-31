@@ -62,7 +62,7 @@ export function getWeatherPalette(
   isDay: boolean,
   dark = true,
 ): WeatherPalette {
-  const family = WEATHER_COLORS[weatherFamily(weatherCode, isDay)];
+  const family = WEATHER_COLORS[weatherFamily(weatherCode, isDay)] ?? WEATHER_COLORS.cloud;
   const tones = dark ? family.dark : family.light;
 
   return {
