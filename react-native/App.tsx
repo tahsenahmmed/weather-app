@@ -1,4 +1,5 @@
 import React from 'react';
+import { Text } from 'react-native';
 import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -41,18 +42,19 @@ function MainTabs() {
           paddingTop: 7,
           paddingBottom: 7,
         },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
+        tabBarLabelStyle: { fontSize: 10, fontWeight: '800', marginTop: 1 },
+        tabBarIconStyle: { marginTop: 1 },
       }}
     >
       <Tabs.Screen
         name="Home"
         component={HomeScreen}
-        options={{ tabBarLabel: 'Weather' }}
+        options={{ tabBarLabel: 'Weather', tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20, fontWeight: '700' }}>☀</Text> }}
       />
       <Tabs.Screen
         name="SunMoon"
         component={SunMoonRoute}
-        options={{ tabBarLabel: 'Sun & Moon' }}
+        options={{ tabBarLabel: 'Sun & Moon', tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20, fontWeight: '700' }}>☾</Text> }}
       />
     </Tabs.Navigator>
   );
