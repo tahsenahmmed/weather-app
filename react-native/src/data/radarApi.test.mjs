@@ -12,7 +12,7 @@ const frames = [
   { time: 200, path: '/v2/radar/200' },
 ];
 
-test('LibreWXR parser combines observed and nowcast frames in time order', () => {
+test('LibreWXR parser distinguishes observed and nowcast frames in time order', () => {
   const feed = parseLibreWxrFeed({
     host: 'https://tiles.example.test/',
     radar: { past: [frames[1]], nowcast: [frames[0]] },
@@ -20,22 +20,24 @@ test('LibreWXR parser combines observed and nowcast frames in time order', () =>
   assert.equal(feed.source, 'LibreWXR');
   assert.equal(feed.maxNativeZoom, 12);
   assert.deepEqual(feed.frames.map(frame => frame.time), [100, 200]);
+  assert.deepEqual(feed.frames.map(frame => frame.kind), ['nowcast', 'observed']);
   assert.equal(feed.host, 'https://tiles.example.test');
 });
 
-test('RainViewer parser reads observed frames only', () => {
+test('RainViewer parser marks its available frames as observed only', () => {
   const feed = parseRainViewerFeed({
     host: 'https://tiles.example.test',
     radar: { past: frames, nowcast: [{ time: 300, path: '/future' }] },
   });
   assert.equal(feed.source, 'RainViewer');
   assert.deepEqual(feed.frames.map(frame => frame.time), [100, 200]);
+  assert.ok(feed.frames.every(frame => frame.kind === 'observed'));
 });
 
 test('tile URL follows the radar provider tile path format', () => {
   const feed = parseRainViewerFeed({ host: 'https://tiles.example.test', radar: { past: [frames[0]] } });
   assert.equal(
-    buildRadarTileUrl(feed, feed.frames[0]),
+    buildRadarTileUrl(feed, feed.frames[0]!),
     'https://tiles.example.test/v2/radar/100/256/{z}/{x}/{y}/2/1_1.png',
   );
 });
@@ -52,7 +54,14 @@ test('rejects unsafe or malformed frame metadata', () => {
 });
 
 test('selects latest observed frame, not future nowcast', () => {
-  assert.equal(getLatestObservedFrameIndex(frames, 150), 0);
-  assert.equal(getLatestObservedFrameIndex(frames, 250), 1);
+  const feed = parseLibreWxrFeed({
+    host: 'https://tiles.example.test',
+    radar: {
+      past: [{ time: 100, path: '/past/100' }, { time: 200, path: '/past/200' }],
+      nowcast: [{ time: 300, path: '/forecast/300' }],
+    },
+  });
+  assert.equal(getLatestObservedFrameIndex(feed.frames, 150), 0);
+  assert.equal(getLatestObservedFrameIndex(feed.frames, 250), 1);
   assert.equal(getLatestObservedFrameIndex([], 250), -1);
 });
