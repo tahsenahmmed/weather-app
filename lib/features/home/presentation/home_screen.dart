@@ -1035,7 +1035,10 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                   start: (savedLocations.length + 2) * 0.055,
                   child: MenuItemButton(
                     leadingIcon: Icon(isSaved ? Icons.bookmark_remove_rounded : Icons.bookmark_add_outlined, size: 18),
-                    onPressed: () => ref.read(savedLocationsProvider.notifier).toggle(location),
+                    onPressed: () {
+                      AppHaptics.heavyImpact();
+                      ref.read(savedLocationsProvider.notifier).toggle(location);
+                    },
                     child: Text(isSaved ? 'Remove saved place' : 'Save this place'),
                   ),
                 ),
