@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Atmos Weather",
+    "slug": "atmos-weather-native",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.tahsen.weatherappnative",
+      "adaptiveIcon": {
+        "backgroundColor": "#000000"
+      }
+    }
+  }
+}
