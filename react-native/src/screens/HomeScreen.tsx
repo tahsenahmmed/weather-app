@@ -15,7 +15,7 @@ import { describeWeather } from '../data/weatherApi';
 import { useWeather } from '../state/WeatherProvider';
 import { selectionHaptic } from '../feedback/haptics';
 import { getWeatherPalette } from '../theme/weatherPalette';
-import { DEFAULT_WEATHER_UNITS, formatTemperature, formatWind, formatPressure, formatPrecipitation, type WeatherUnits } from '../data/weatherUnits';
+import { formatTemperature, formatWind, formatPressure, formatPrecipitation } from '../data/weatherUnits';
 
 export function HomeScreen() {
   const {
@@ -34,8 +34,6 @@ export function HomeScreen() {
   const condition = current ? describeWeather(current.weatherCode) : 'Loading conditions…';
   const hours = snapshot?.hourly ?? [];
   const days = snapshot?.daily ?? [];
-  const nextHour = hours[1] ?? hours[0];
-  const firstDay = days[0];
   const nextSixHours = hours.slice(0, 6);
   const rainChance = nextSixHours.length
     ? Math.max(...nextSixHours.map(hour => hour.precipitationProbability))
