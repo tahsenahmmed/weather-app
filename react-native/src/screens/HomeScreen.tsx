@@ -213,7 +213,7 @@ export function HomeScreen() {
         <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
         <SettingsScreen
           dark={dark}
-          imperial={imperial}
+          units={units}
           accent={palette.accent}
           foreground={palette.foreground}
           muted={palette.muted}
@@ -282,7 +282,7 @@ export function HomeScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Toggle temperature units"
-                onPress={() => { selectionHaptic(); setImperial(value => !value); }}
+                onPress={() => { selectionHaptic(); updateUnit('temperature'); }}
                 style={({ pressed }) => [
                   styles.control,
                   { backgroundColor: palette.secondary, opacity: pressed ? 0.78 : 1 },
@@ -339,7 +339,7 @@ export function HomeScreen() {
             <View style={[styles.weatherDot, { backgroundColor: palette.accent }]} />
           </View>
           <Text style={[styles.temperature, { color: palette.foreground }]}>
-            {current ? formatTemperature(current.temperature) : '--°'}
+            {current ? formatTemp(current.temperature) : '--°'}
           </Text>
           <Text style={[styles.feelsLike, { color: palette.muted }]}>
             {current
@@ -349,7 +349,7 @@ export function HomeScreen() {
           <View style={[styles.floatingBar, { backgroundColor: palette.accent }]}>
             <Text style={styles.floatingBarText}>{condition}</Text>
             <Text style={styles.floatingBarText}>
-              {current ? formatTemperature(current.temperature) : '—'}
+              {current ? formatTemp(current.temperature) : '—'}
             </Text>
           </View>
         </View>
@@ -492,7 +492,7 @@ export function HomeScreen() {
           <View style={[styles.metricCard, { backgroundColor: palette.card }]}>
             <Text style={[styles.metricLabel, { color: palette.muted }]}>FEELS LIKE</Text>
             <Text style={[styles.metricValue, { color: palette.foreground }]}>
-              {current ? formatTemperature(current.feelsLike) : '—'}
+              {current ? formatTemp(current.feelsLike) : '—'}
             </Text>
           </View>
           <View style={[styles.metricCard, { backgroundColor: palette.secondary }]}>
