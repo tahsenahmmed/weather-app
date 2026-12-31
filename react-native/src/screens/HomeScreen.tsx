@@ -174,7 +174,6 @@ export function HomeScreen() {
                 <View style={[styles.liveConditionDot, { backgroundColor: palette.accent }]} />
                 <Text style={[styles.liveConditionText, { color: palette.foreground }]}>LIVE CONDITIONS</Text>
               </View>
-              <Text style={[styles.heroLabel, { color: palette.muted }]}>RIGHT NOW</Text>
               <Text style={[styles.heroCondition, { color: palette.foreground }]}>{condition}</Text>
             </View>
             <Animated.Text style={[styles.heroSymbol, { color: palette.accent, opacity: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [0.88, 1] }), transform: [{ scale: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1.03] }) }, { rotate: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: ['-3deg', '3deg'] }) }] }]}>{weatherSymbol(weatherCode, isDay)}</Animated.Text>
