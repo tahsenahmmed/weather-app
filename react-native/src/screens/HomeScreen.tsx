@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import {
   ActivityIndicator,
@@ -40,6 +40,15 @@ export function HomeScreen() {
   } = useWeather();
   const navigation = useNavigation<any>();
   const scrollY = useRef(new Animated.Value(0)).current;
+  const scrollViewRef = useRef<Animated.ScrollView>(null);
+  const [isBarCompact, setIsBarCompact] = useState(false);
+  useEffect(() => {
+    const listenerId = scrollY.addListener(({ value }) => {
+      const compact = value >= 220;
+      setIsBarCompact(previous => previous === compact ? previous : compact);
+    });
+    return () => scrollY.removeListener(listenerId);
+  }, [scrollY]);
   const screenWidth = Dimensions.get('window').width;
   const collapse = scrollY.interpolate({ inputRange: [0, 280], outputRange: [0, 1], extrapolate: 'clamp' });
   const barScaleX = collapse.interpolate({ inputRange: [0, 1], outputRange: [1, Math.min(250, screenWidth - 88) / Math.max(1, screenWidth - 40)] });
@@ -81,6 +90,7 @@ export function HomeScreen() {
     <View style={[styles.screen, { backgroundColor: palette.background }]}>
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
       <Animated.ScrollView
+        ref={scrollViewRef}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
         scrollEventThrottle={16}
         contentContainerStyle={styles.content}
@@ -381,7 +391,7 @@ export function HomeScreen() {
       </Animated.ScrollView>
       {current ? (
         <Animated.View
-          pointerEvents="none"
+          pointerEvents="box-none"
           style={[
             styles.morphBar,
             {
@@ -390,20 +400,33 @@ export function HomeScreen() {
             },
           ]}
         >
-          <Animated.View
-            style={[styles.morphBarSurface, { backgroundColor: palette.secondary, borderColor: palette.muted, opacity: barSurfaceOpacity }]}
-          />
-          <View style={styles.morphBarTemperatureWrap}>
-            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.morphBarTemperature, { color: palette.foreground }]}>
-              {formatTemp(current.temperature)}
-            </Text>
-          </View>
-          <View style={styles.morphBarCondition}>
-            <Text numberOfLines={1} style={[styles.morphBarConditionText, { color: palette.foreground }]}>{condition}</Text>
-            <View style={[styles.morphBarIcon, { backgroundColor: palette.card }]}>
-              <Text style={[styles.morphBarIconText, { color: palette.accent }]}>{weatherSymbol(weatherCode, isDay)}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Return to top"
+            accessibilityHint="Scrolls the weather overview back to the beginning"
+            disabled={!isBarCompact}
+            pointerEvents={isBarCompact ? 'auto' : 'none'}
+            onPress={() => {
+              selectionHaptic();
+              scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+            }}
+            style={styles.morphBarPressable}
+          >
+            <Animated.View
+              style={[styles.morphBarSurface, { backgroundColor: palette.secondary, borderColor: palette.muted, opacity: barSurfaceOpacity }]}
+            />
+            <View style={styles.morphBarTemperatureWrap}>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.morphBarTemperature, { color: palette.foreground }]}>
+                {formatTemp(current.temperature)}
+              </Text>
             </View>
-          </View>
+            <View style={styles.morphBarCondition}>
+              <Text numberOfLines={1} style={[styles.morphBarConditionText, { color: palette.foreground }]}>{condition}</Text>
+              <View style={[styles.morphBarIcon, { backgroundColor: palette.card }]}>
+                <Text style={[styles.morphBarIconText, { color: palette.accent }]}>{weatherSymbol(weatherCode, isDay)}</Text>
+              </View>
+            </View>
+          </Pressable>
         </Animated.View>
       ) : null}
     </View>
@@ -413,6 +436,7 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   morphBar: { position: 'absolute', top: (StatusBar.currentHeight ?? 24) + 88, left: 20, height: 210, alignSelf: 'center', justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 8, overflow: 'hidden' },
+  morphBarPressable: { flex: 1, justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 8, overflow: 'hidden' },
   morphBarSurface: { ...StyleSheet.absoluteFill, borderRadius: 28, borderWidth: StyleSheet.hairlineWidth },
   morphBarTemperatureWrap: { flex: 1, justifyContent: 'center', paddingLeft: 8 },
   morphBarTemperature: { fontSize: 112, lineHeight: 122, fontWeight: '300', letterSpacing: -5 },
