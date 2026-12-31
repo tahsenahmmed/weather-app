@@ -184,9 +184,9 @@ export function RadarScreen() {
               source="atmos-weather-model-source"
               paint={{
                 'circle-color': ['get', 'color'],
-                'circle-radius': 34,
-                'circle-blur': 0.9,
-                'circle-opacity': 0.48,
+                'circle-radius': 42,
+                'circle-blur': 1.15,
+                'circle-opacity': 0.34,
                 'circle-stroke-width': 0,
               } as any}
             />
