@@ -56,8 +56,11 @@ const DAILY = [
 const AQI_CURRENT = 'pm2_5,european_aqi';
 
 class WeatherHttpError extends Error {
-  constructor(readonly status: number) {
+  readonly status: number;
+
+  constructor(status: number) {
     super(`Weather provider returned HTTP ${status}`);
+    this.status = status;
   }
 }
 
