@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Pressable,
   RefreshControl,
   ScrollView,
   StatusBar,
@@ -19,7 +20,8 @@ export function HomeScreen() {
     longitude: 90.4125,
     label: 'Dhaka',
   });
-  const dark = true;
+  const [dark, setDark] = useState(true);
+  const [imperial, setImperial] = useState(false);
 
   const loadWeather = useCallback(async () => {
     setRefreshing(true);
@@ -70,6 +72,8 @@ export function HomeScreen() {
   const condition = current ? describeWeather(current.weatherCode) : 'Loading conditions…';
   const nextHour = snapshot?.hourly[1] ?? snapshot?.hourly[0];
   const firstDay = snapshot?.daily[0];
+  const temperature = (value: number) => Math.round(imperial ? value * 9 / 5 + 32 : value);
+  const temperatureUnit = imperial ? '°F' : '°C';
   const aqi = snapshot?.airQuality?.europeanAqi;
   const aqiLabel = aqi == null ? 'Unavailable' : aqi <= 20 ? 'Good' : aqi <= 40 ? 'Fair' : aqi <= 60 ? 'Moderate' : 'Poor';
 
@@ -90,7 +94,27 @@ export function HomeScreen() {
         }
       >
         <View style={styles.header}>
-          <Text style={[styles.eyebrow, { color: palette.muted }]}>ATMOS WEATHER</Text>
+          <View style={styles.headerTop}>
+            <Text style={[styles.eyebrow, { color: palette.muted }]}>ATMOS WEATHER</Text>
+            <View style={styles.controls}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Toggle temperature units"
+                onPress={() => { selectionHaptic(); setImperial(value => !value); }}
+                style={[styles.control, { backgroundColor: palette.secondary }]}
+              >
+                <Text style={[styles.controlText, { color: palette.foreground }]}>{temperatureUnit}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Toggle light and dark theme"
+                onPress={() => { selectionHaptic(); setDark(value => !value); }}
+                style={[styles.control, { backgroundColor: palette.secondary }]}
+              >
+                <Text style={[styles.controlText, { color: palette.foreground }]}>{dark ? 'Dark' : 'Light'}</Text>
+              </Pressable>
+            </View>
+          </View>
           <Text style={[styles.location, { color: palette.foreground }]}>{location.label}</Text>
           <Text style={[styles.condition, { color: palette.muted }]}>{condition}</Text>
         </View>
@@ -166,6 +190,10 @@ const styles = StyleSheet.create({
   loadingText: { fontSize: 13, fontWeight: '600' },
   error: { fontSize: 13, fontWeight: '600', paddingVertical: 8 },
   header: { paddingTop: 12, paddingBottom: 10, gap: 5 },
+  headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  controls: { flexDirection: 'row', gap: 8 },
+  control: { minHeight: 34, paddingHorizontal: 12, borderRadius: 17, justifyContent: 'center' },
+  controlText: { fontSize: 11, fontWeight: '800' },
   eyebrow: { fontSize: 11, fontWeight: '800', letterSpacing: 2 },
   location: { fontSize: 30, fontWeight: '800', letterSpacing: -1 },
   condition: { fontSize: 15, fontWeight: '500' },
