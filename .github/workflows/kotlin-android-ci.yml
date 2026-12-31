@@ -7,7 +7,7 @@ on:
       - "native-android/**"
       - ".github/workflows/kotlin-android-ci.yml"
   pull_request:
-    branches: [main]
+    branches: [react-native-migration, main]
     paths:
       - "native-android/**"
       - ".github/workflows/kotlin-android-ci.yml"
