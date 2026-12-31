@@ -12,6 +12,7 @@ import {
 import { ForecastCard } from '../components/ForecastCard';
 import { SunMoonScreen } from './SunMoonScreen';
 import { SettingsScreen } from './SettingsScreen';
+import { ForecastDetailScreen } from './ForecastDetailScreen';
 import { fetchWeather, describeWeather, type WeatherSnapshot } from '../data/weatherApi';
 import { readWeatherCache, writeWeatherCache } from '../data/weatherCache';
 import { resolveCurrentLocation, type WeatherLocation } from '../location/currentLocation';
@@ -31,6 +32,7 @@ export function HomeScreen() {
   const [imperial, setImperial] = useState(false);
   const [showSunMoon, setShowSunMoon] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showForecastDetails, setShowForecastDetails] = useState(false);
 
   const loadWeather = useCallback(async () => {
     setRefreshing(true);
@@ -96,6 +98,26 @@ export function HomeScreen() {
   const aqiLabel = aqi == null
     ? 'Unavailable'
     : aqi <= 20 ? 'Good' : aqi <= 40 ? 'Fair' : aqi <= 60 ? 'Moderate' : aqi <= 80 ? 'Poor' : 'Very poor';
+
+  if (showForecastDetails) {
+    return (
+      <>
+        <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
+        <ForecastDetailScreen
+          snapshot={snapshot}
+          dark={dark}
+          imperial={imperial}
+          accent={palette.accent}
+          foreground={palette.foreground}
+          muted={palette.muted}
+          card={palette.card}
+          secondary={palette.secondary}
+          location={location.label}
+          onBack={() => setShowForecastDetails(false)}
+        />
+      </>
+    );
+  }
 
   if (showSettings) {
     return (
@@ -254,7 +276,13 @@ export function HomeScreen() {
 
         <View style={styles.sectionHeading}>
           <Text style={[styles.sectionTitle, { color: palette.foreground }]}>Your forecast</Text>
-          <Text style={[styles.sectionHint, { color: palette.muted }]}>NEXT 6 HOURS</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open all forecast details"
+            onPress={() => { selectionHaptic(); setShowForecastDetails(true); }}
+          >
+            <Text style={[styles.sectionHint, { color: palette.accent }]}>ALL DETAILS  ›</Text>
+          </Pressable>
         </View>
 
         <ForecastCard
