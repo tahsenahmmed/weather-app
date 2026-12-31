@@ -111,7 +111,7 @@ export function HomeScreen() {
     );
     if (heavyRain && !thunderstorm) {
       notices.push({
-        title: 'Heavy rain possible',
+        title: [65, 67, 82].includes(heavyRain.weatherCode) ? 'Heavy rain possible' : 'Rain likely',
         detail: `The forecast indicates a high chance of rain around ${formatHour(heavyRain.time)}. Plan for wet conditions.`,
         level: 'caution',
       });
