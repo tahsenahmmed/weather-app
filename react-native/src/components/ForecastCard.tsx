@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { selectionHaptic } from '../feedback/haptics';
 
 type ForecastCardProps = {
   title: string;
@@ -23,7 +24,11 @@ export function ForecastCard({
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={onPress}
+      onPress={() => {
+        selectionHaptic();
+        if (onPress) onPress();
+        else Alert.alert(title, detail);
+      }}
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: color, transform: [{ scale: pressed ? 0.985 : 1 }] },
