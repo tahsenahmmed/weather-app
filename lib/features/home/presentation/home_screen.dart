@@ -488,20 +488,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           current: snapshot.current,
                           location: ref.watch(selectedLocationProvider),
                           collapseProgress: _heroCollapse,
-                          weatherScene: IgnorePointer(
-                            child: RepaintBoundary(
-                              child: Opacity(
-                                opacity: isDark ? 0.76 : 0.92,
-                                child: _WeatherScene(
-                                  weatherCode: snapshot.current.weatherCode,
-                                  isDay: snapshot.current.isDay,
-                                  windSpeed: snapshot.current.windSpeed,
-                                  windDirection: snapshot.current.value('wind_direction_10m'),
-                                  isDark: isDark,
-                                ),
-                              ),
-                            ),
-                          ),
                         ),
                       ),
                       SliverPadding(
@@ -611,6 +597,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         current: snapshot.current,
                         progress: _heroCollapse,
                         refreshPull: _refreshPull,
+                        weatherScene: IgnorePointer(
+                          child: RepaintBoundary(
+                            child: Opacity(
+                              opacity: isDark ? 0.76 : 0.92,
+                              child: _WeatherScene(
+                                weatherCode: snapshot.current.weatherCode,
+                                isDay: snapshot.current.isDay,
+                                windSpeed: snapshot.current.windSpeed,
+                                windDirection: snapshot.current.value('wind_direction_10m'),
+                                isDark: isDark,
+                              ),
+                            ),
+                          ),
+                        ),
                         onTap: _scrollToTop,
                       ),
                       _PullIndicator(
@@ -2627,12 +2627,14 @@ class _FloatingWeatherBar extends StatelessWidget {
     required this.current,
     required this.progress,
     required this.refreshPull,
+    required this.weatherScene,
     required this.onTap,
   });
 
   final CurrentWeather current;
   final ValueListenable<double> progress;
   final ValueListenable<double> refreshPull;
+  final Widget weatherScene;
   final VoidCallback onTap;
 
   @override
@@ -2845,6 +2847,14 @@ class _FloatingWeatherBar extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                              // Foreground weather layer crosses the large
+                              // temperature glyphs for a subtle depth effect.
+                              Positioned.fill(
+                                child: Opacity(
+                                  opacity: 1 - settle,
+                                  child: weatherScene,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -2866,23 +2876,18 @@ class _CurrentWeatherHero extends StatelessWidget {
     required this.current,
     required this.location,
     required this.collapseProgress,
-    required this.weatherScene,
   });
 
   final CurrentWeather current;
   final WeatherLocation location;
   final ValueListenable<double> collapseProgress;
-  final Widget weatherScene;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 2, 20, 12),
-      child: Stack(
-        children: [
-          Positioned.fill(child: weatherScene),
-          Column(
+      child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               _LocationHeader(location: location, current: current),
@@ -2913,9 +2918,6 @@ class _CurrentWeatherHero extends StatelessWidget {
             },
           ),
             ],
-          ),
-        ],
-      ),
     );
   }
 }
