@@ -13,6 +13,15 @@ This document is the source of truth for the native Android migration.
 - Work in small, reviewable changes. Complete one phase, report evidence and limitations, and wait for approval before starting the next phase.
 - Do not describe a feature as working unless a build, automated test, or device test provides evidence for that claim.
 
+## Design direction — Flutter is the visual source of truth
+
+- Do not use the React Native branch or its UI as the design reference. The React Native visual direction is out of scope for the Kotlin app.
+- Use the existing Flutter application's actual screens, visual language, layout decisions, weather-responsive styling, and interaction patterns as the primary design reference. Inspect the Flutter source and screenshots where available; do not blindly copy implementation details.
+- Rebuild the experience natively in Jetpack Compose and integrate it deeply with Material 3 Expressive (M3E): expressive components, typography, shapes, color roles, motion, and platform behavior should feel cohesive rather than like a Flutter screen mechanically translated into Compose.
+- Improve the Flutter design where native Android and M3E offer a clearer, more polished, accessible, or performant solution. Preserve the recognizable Atmos identity and the useful visual decisions already made in Flutter.
+- Retain the established direction: muted weather-influenced backgrounds rather than default pure black, weather-derived accents, opaque readable surfaces, strong contrast, and a refined translucent floating navigation treatment where appropriate.
+- Design and implementation should be native-first. Do not reproduce React Native-specific components, styling conventions, or navigation behavior.
+
 ## Existing product inventory — preservation baseline
 
 This is the initial inventory confirmed from the existing Flutter source and repository documentation. Phase 1 must finish a full screen-by-screen and feature-by-feature audit before implementation scope is frozen. Anything not yet verified must be added to this list before the migration is considered complete.
