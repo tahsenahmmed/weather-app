@@ -48,20 +48,31 @@ const DAILY = [
 ].join(',');
 const AQI_CURRENT = 'pm2_5,european_aqi';
 
+class WeatherHttpError extends Error {
+  constructor(readonly status: number) {
+    super(`Weather provider returned HTTP ${status}`);
+  }
+}
+
 async function getJson(url: string, attempts = 3): Promise<Record<string, any>> {
   let lastError: unknown;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     try {
-      const response = await fetch(url);
-      if (!response.ok) {
-        if (response.status !== 429 && response.status < 500) {
-          throw new Error(`Weather provider returned HTTP ${response.status}`);
-        }
-        throw new Error(`Temporary weather provider error: HTTP ${response.status}`);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 20000);
+      let response: Response;
+      try {
+        response = await fetch(url, { signal: controller.signal });
+      } finally {
+        clearTimeout(timeout);
       }
+      if (!response.ok) throw new WeatherHttpError(response.status);
       return await response.json() as Record<string, any>;
     } catch (error) {
       lastError = error;
+      if (error instanceof WeatherHttpError && error.status !== 429 && error.status < 500) {
+        throw error;
+      }
       if (attempt < attempts - 1) {
         await new Promise(resolve => setTimeout(resolve, attempt === 0 ? 450 : 1100));
       }
