@@ -94,6 +94,7 @@ export function parseWeatherGrid(
 export async function fetchWeatherGrid(
   latitude: number,
   longitude: number,
+  signal?: AbortSignal,
 ): Promise<WeatherGridPoint[]> {
   const coordinates = buildWeatherGridCoordinates(latitude, longitude);
   const params = new URLSearchParams({
@@ -104,6 +105,9 @@ export async function fetchWeatherGrid(
     wind_speed_unit: 'kmh',
   });
   const controller = new AbortController();
+  const abortRequest = () => controller.abort();
+  if (signal?.aborted) controller.abort();
+  else signal?.addEventListener('abort', abortRequest, { once: true });
   const timeout = setTimeout(() => controller.abort(), 18_000);
   try {
     const response = await fetch(
@@ -114,6 +118,7 @@ export async function fetchWeatherGrid(
     return parseWeatherGrid(await response.json(), coordinates);
   } finally {
     clearTimeout(timeout);
+    signal?.removeEventListener('abort', abortRequest);
   }
 }
 
