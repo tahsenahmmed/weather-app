@@ -15,6 +15,7 @@ type Props = {
   muted: string;
   card: string;
   secondary: string;
+  background: string;
   location: string;
   onBack: () => void;
 };
@@ -38,7 +39,7 @@ export function ForecastDetailScreen(props: Props) {
   };
 
   return (
-    <View style={[styles.screen, { backgroundColor: props.dark ? '#000000' : '#F4F6FA' }]}>
+    <View style={[styles.screen, { backgroundColor: props.background }]}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Pressable onPress={props.onBack} style={[styles.back, { backgroundColor: props.secondary }]}>
           <Text style={[styles.backText, { color: props.foreground }]}>‹  Back to weather</Text>
