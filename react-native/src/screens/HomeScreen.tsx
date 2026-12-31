@@ -7,6 +7,7 @@ import {
   FlatList,
   Pressable,
   RefreshControl,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
@@ -40,7 +41,7 @@ export function HomeScreen() {
   } = useWeather();
   const navigation = useNavigation<any>();
   const scrollY = useRef(new Animated.Value(0)).current;
-  const scrollViewRef = useRef<Animated.ScrollView>(null);
+  const scrollViewRef = useRef<ScrollView>(null);
   const [isBarCompact, setIsBarCompact] = useState(false);
   useEffect(() => {
     const listenerId = scrollY.addListener(({ value }) => {
