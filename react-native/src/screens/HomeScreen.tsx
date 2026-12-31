@@ -339,30 +339,6 @@ export function HomeScreen() {
               {current ? formatPressure(current.pressure, units.pressure) : '—'}
             </Text>
           </View>
-        </View>         <View style={[styles.metricCard, { backgroundColor: palette.secondary }]}>
-            <Text style={[styles.metricLabel, { color: palette.muted }]}>HUMIDITY</Text>
-            <Text style={[styles.metricValue, { color: palette.foreground }]}>
-              {current ? `${current.humidity}%` : '—'}
-            </Text>
-          </View>
-          <View style={[styles.metricCard, { backgroundColor: palette.tertiary }]}>
-            <Text style={[styles.metricLabel, { color: palette.muted }]}>PRECIPITATION</Text>
-            <Text style={[styles.metricValue, { color: palette.foreground }]}>
-              {current ? formatPrecipitation(current.precipitation, units.precipitation) : '—'}
-            </Text>
-          </View>
-          <View style={[styles.metricCard, { backgroundColor: palette.card }]}>
-            <Text style={[styles.metricLabel, { color: palette.muted }]}>FEELS LIKE</Text>
-            <Text style={[styles.metricValue, { color: palette.foreground }]}>
-              {current ? formatTemp(current.feelsLike) : '—'}
-            </Text>
-          </View>
-          <View style={[styles.metricCard, { backgroundColor: palette.secondary }]}>
-            <Text style={[styles.metricLabel, { color: palette.muted }]}>PRESSURE</Text>
-            <Text style={[styles.metricValue, { color: palette.foreground }]}>
-              {current ? formatPressure(current.pressure, units.pressure) : '—'}
-            </Text>
-          </View>
         </View>
 
         <Text style={[styles.disclaimer, { color: palette.muted }]}>
