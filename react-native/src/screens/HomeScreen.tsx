@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ActivityIndicator,
   Pressable,
@@ -18,6 +19,7 @@ import { readWeatherCache, writeWeatherCache } from '../data/weatherCache';
 import { resolveCurrentLocation, type WeatherLocation } from '../location/currentLocation';
 import { selectionHaptic } from '../feedback/haptics';
 import { getWeatherPalette } from '../theme/weatherPalette';
+import { DEFAULT_WEATHER_UNITS, formatTemperature, formatWind, formatPressure, formatPrecipitation, type WeatherUnits } from '../data/weatherUnits';
 
 export function HomeScreen() {
   const [snapshot, setSnapshot] = useState<WeatherSnapshot | null>(null);
@@ -29,7 +31,7 @@ export function HomeScreen() {
     label: 'Dhaka',
   });
   const [dark, setDark] = useState(true);
-  const [imperial, setImperial] = useState(false);
+  const [units, setUnits] = useState<WeatherUnits>(DEFAULT_WEATHER_UNITS);
   const [showSunMoon, setShowSunMoon] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [showForecastDetails, setShowForecastDetails] = useState(false);
@@ -71,6 +73,40 @@ export function HomeScreen() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem('atmos.weather-units.v1').then(raw => {
+      if (!active || !raw) return;
+      try {
+        const parsed = JSON.parse(raw) as Partial<WeatherUnits>;
+        setUnits({
+          temperature: parsed.temperature === 'fahrenheit' ? 'fahrenheit' : 'celsius',
+          wind: parsed.wind === 'mph' || parsed.wind === 'ms' ? parsed.wind : 'kmh',
+          pressure: parsed.pressure === 'inhg' ? 'inhg' : 'hpa',
+          precipitation: parsed.precipitation === 'inch' ? 'inch' : 'mm',
+        });
+      } catch { /* Retain defaults if stored data is invalid. */ }
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
+  const updateUnit = (key: keyof WeatherUnits) => {
+    setUnits(previous => {
+      const next: WeatherUnits = {
+        ...previous,
+        [key]: key === 'temperature'
+          ? previous.temperature === 'celsius' ? 'fahrenheit' : 'celsius'
+          : key === 'wind'
+            ? previous.wind === 'kmh' ? 'mph' : previous.wind === 'mph' ? 'ms' : 'kmh'
+            : key === 'pressure'
+              ? previous.pressure === 'hpa' ? 'inhg' : 'hpa'
+              : previous.precipitation === 'mm' ? 'inch' : 'mm',
+      };
+      void AsyncStorage.setItem('atmos.weather-units.v1', JSON.stringify(next)).catch(() => undefined);
+      return next;
+    });
+  };
+
   const weatherCode = snapshot?.current.weatherCode ?? 2;
   const isDay = snapshot?.current.isDay ?? true;
   const palette = useMemo(
@@ -88,8 +124,7 @@ export function HomeScreen() {
     ? Math.max(...nextSixHours.map(hour => hour.precipitationProbability))
     : null;
   const rainWindow = nextSixHours.find(hour => hour.precipitationProbability === rainChance);
-  const formatTemperature = (value: number) =>
-    `${Math.round(imperial ? value * 9 / 5 + 32 : value)}°${imperial ? 'F' : 'C'}`;
+  const formatTemp = (value: number) => formatTemperature(value, units.temperature);
   const formatHour = (value: string) =>
     new Date(value).toLocaleTimeString([], { hour: 'numeric' });
   const formatDay = (value: string, index: number) =>
@@ -159,7 +194,7 @@ export function HomeScreen() {
         <ForecastDetailScreen
           snapshot={snapshot}
           dark={dark}
-          imperial={imperial}
+          units={units}
           accent={palette.accent}
           foreground={palette.foreground}
           muted={palette.muted}
@@ -187,7 +222,7 @@ export function HomeScreen() {
           currentLocation={location}
           onBack={() => setShowSettings(false)}
           onThemeChange={() => setDark(value => !value)}
-          onUnitsChange={() => setImperial(value => !value)}
+          onUnitChange={updateUnit}
           onSelectLocation={async selected => {
             setLocation(selected);
             setShowSettings(false);
@@ -254,7 +289,7 @@ export function HomeScreen() {
                 ]}
               >
                 <Text style={[styles.controlText, { color: palette.foreground }]}>
-                  {imperial ? '°F' : '°C'}
+                  {units.temperature === 'fahrenheit' ? '°F' : '°C'}
                 </Text>
               </Pressable>
               <Pressable
@@ -308,7 +343,7 @@ export function HomeScreen() {
           </Text>
           <Text style={[styles.feelsLike, { color: palette.muted }]}>
             {current
-              ? `Feels like ${formatTemperature(current.feelsLike)} · Humidity ${current.humidity}%`
+              ? `Feels like ${formatTemp(current.feelsLike)} · Humidity ${current.humidity}%`
               : 'Connecting to Open-Meteo…'}
           </Text>
           <View style={[styles.floatingBar, { backgroundColor: palette.accent }]}>
@@ -389,7 +424,7 @@ export function HomeScreen() {
                 {index === 0 ? 'Now' : formatHour(hour.time)}
               </Text>
               <Text style={[styles.hourTemperature, { color: palette.foreground }]}>
-                {formatTemperature(hour.temperature)}
+                {formatTemp(hour.temperature)}
               </Text>
               <Text style={[styles.hourRain, { color: palette.accent }]}>
                 {hour.precipitationProbability}%
@@ -410,7 +445,7 @@ export function HomeScreen() {
                 {describeWeather(day.weatherCode)}
               </Text>
               <Text style={[styles.dailyTemperature, { color: palette.foreground }]}>
-                {formatTemperature(day.maxTemperature)} / {formatTemperature(day.minTemperature)}
+                {formatTemp(day.maxTemperature)} / {formatTemp(day.minTemperature)}
               </Text>
             </View>
           ))}
@@ -439,7 +474,7 @@ export function HomeScreen() {
           <View style={[styles.metricCard, { backgroundColor: palette.card }]}>
             <Text style={[styles.metricLabel, { color: palette.muted }]}>WIND</Text>
             <Text style={[styles.metricValue, { color: palette.foreground }]}>
-              {current ? `${Math.round(current.windSpeed)} km/h` : '—'}
+              {current ? formatWind(current.windSpeed, units.wind) : '—'}
             </Text>
           </View>
           <View style={[styles.metricCard, { backgroundColor: palette.secondary }]}>
@@ -451,13 +486,19 @@ export function HomeScreen() {
           <View style={[styles.metricCard, { backgroundColor: palette.tertiary }]}>
             <Text style={[styles.metricLabel, { color: palette.muted }]}>PRECIPITATION</Text>
             <Text style={[styles.metricValue, { color: palette.foreground }]}>
-              {current ? `${current.precipitation} mm` : '—'}
+              {current ? formatPrecipitation(current.precipitation, units.precipitation) : '—'}
             </Text>
           </View>
           <View style={[styles.metricCard, { backgroundColor: palette.card }]}>
             <Text style={[styles.metricLabel, { color: palette.muted }]}>FEELS LIKE</Text>
             <Text style={[styles.metricValue, { color: palette.foreground }]}>
               {current ? formatTemperature(current.feelsLike) : '—'}
+            </Text>
+          </View>
+          <View style={[styles.metricCard, { backgroundColor: palette.secondary }]}>
+            <Text style={[styles.metricLabel, { color: palette.muted }]}>PRESSURE</Text>
+            <Text style={[styles.metricValue, { color: palette.foreground }]}>
+              {current ? formatPressure(current.pressure, units.pressure) : '—'}
             </Text>
           </View>
         </View>
