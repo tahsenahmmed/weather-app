@@ -58,7 +58,7 @@ test('weather layer color scales and labels cover all six model layers', () => {
   assert.equal(weatherLayerColor('wind', 40), '#E65B58');
   assert.equal(weatherLayerColor('humidity', 90), '#7776C8');
   assert.equal(weatherLayerColor('uv', 9), '#E65B58');
-  assert.equal(weatherLayerColor('pressure', 990), '#58B7A8');
+  assert.equal(weatherLayerColor('pressure', 990), '#E68B55');
   assert.equal(formatWeatherLayerValue('wind', 12.34), '12.3 km/h');
   for (const layer of ['clouds', 'temperature', 'wind', 'humidity', 'uv', 'pressure']) {
     assert.ok(weatherLayerLegend(layer).length >= 3);
