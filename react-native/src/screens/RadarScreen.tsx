@@ -1,20 +1,71 @@
-import React from 'react';
-import { StatusBar, StyleSheet, Text, View } from 'react-native';
-import { Camera, Map } from '@maplibre/maplibre-react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { Camera, Map, RasterLayer, RasterSource } from '@maplibre/maplibre-react-native';
 import { useWeather } from '../state/WeatherProvider';
 import { getWeatherPalette } from '../theme/weatherPalette';
 import { spacing, radii, typeScale, fontWeight } from '../theme/designTokens';
+import {
+  buildRadarTileUrl,
+  fetchRadarFeed,
+  getLatestObservedFrameIndex,
+  type RadarFeed,
+  type RadarFrame,
+} from '../data/radarApi';
 
 const DARK_STYLE = 'https://tiles.openfreemap.org/styles/dark';
 const LIGHT_STYLE = 'https://tiles.openfreemap.org/styles/bright';
 
+function formatFrameTime(timestamp: number): string {
+  return new Date(timestamp * 1000).toLocaleTimeString([], {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
 export function RadarScreen() {
   const { location, dark, snapshot } = useWeather();
+  const [feed, setFeed] = useState<RadarFeed | null>(null);
+  const [frame, setFrame] = useState<RadarFrame | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const palette = getWeatherPalette(
     snapshot?.current.weatherCode ?? 2,
     snapshot?.current.isDay ?? true,
     dark,
   );
+
+  const loadRadar = useCallback(async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const result = await fetchRadarFeed();
+      const latestIndex = getLatestObservedFrameIndex(
+        result.frames,
+        Math.floor(Date.now() / 1000),
+      );
+      const latestFrame = result.frames[latestIndex];
+      if (!latestFrame) throw new Error('No radar frame is available');
+      setFeed(result);
+      setFrame(latestFrame);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadRadar();
+  }, [loadRadar]);
+
+  const tileUrl = feed && frame ? buildRadarTileUrl(feed, frame) : null;
 
   return (
     <View style={[styles.screen, { backgroundColor: palette.background }]}>
@@ -27,25 +78,79 @@ export function RadarScreen() {
         <Camera
           initialViewState={{
             center: [location.longitude, location.latitude],
-            zoom: 8,
+            zoom: 5.5,
           }}
         />
+        {tileUrl && feed ? (
+          <RasterSource
+            id="atmos-precipitation-source"
+            tiles={[tileUrl]}
+            tileSize={256}
+            maxzoom={feed.maxNativeZoom}
+            attribution={feed.source}
+          >
+            <RasterLayer
+              id="atmos-precipitation-layer"
+              sourceID="atmos-precipitation-source"
+              style={{ rasterOpacity: 0.78, rasterFadeDuration: 180 }}
+            />
+          </RasterSource>
+        ) : null}
       </Map>
 
-      <View pointerEvents="none" style={styles.headerWrap}>
+      <View pointerEvents="box-none" style={styles.headerWrap}>
         <View style={[styles.header, { backgroundColor: palette.card }]}>
           <Text style={[styles.eyebrow, { color: palette.muted }]}>ATMOS WEATHER</Text>
-          <Text style={[styles.title, { color: palette.foreground }]}>Radar</Text>
+          <Text style={[styles.title, { color: palette.foreground }]}>Rain radar</Text>
           <Text style={[styles.location, { color: palette.muted }]}>{location.label}</Text>
         </View>
       </View>
 
       <View style={styles.footerWrap}>
         <View style={[styles.footer, { backgroundColor: palette.card }]}>
-          <Text style={[styles.footerTitle, { color: palette.foreground }]}>Radar map foundation</Text>
-          <Text style={[styles.footerText, { color: palette.muted }]}>
-            Map is ready. Precipitation tiles, playback, and weather layers are the next implementation chunk.
-          </Text>
+          <View style={styles.footerHeading}>
+            <View style={styles.footerCopy}>
+              <Text style={[styles.footerTitle, { color: palette.foreground }]}>
+                {loading ? 'Loading radar' : error ? 'Radar unavailable' : 'Precipitation'}
+              </Text>
+              <Text style={[styles.footerText, { color: palette.muted }]}>
+                {loading
+                  ? 'Fetching the latest radar frames…'
+                  : error
+                    ? 'Radar imagery could not be loaded. Check your connection and retry.'
+                    : `${feed?.source ?? 'Radar'} · ${frame ? formatFrameTime(frame.time) : ''}`}
+              </Text>
+            </View>
+            {loading ? (
+              <ActivityIndicator color={palette.accent} />
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Refresh radar"
+                onPress={() => void loadRadar()}
+                style={[styles.refreshButton, { backgroundColor: palette.cardElevated }]}
+              >
+                <Text style={[styles.refreshText, { color: palette.foreground }]}>Refresh</Text>
+              </Pressable>
+            )}
+          </View>
+          {!loading && !error ? (
+            <View style={styles.legend}>
+              {[
+                ['Light', '#80D8FF'],
+                ['Moderate', '#28A9E0'],
+                ['Heavy', '#35C66B'],
+                ['Very heavy', '#FFD43B'],
+                ['Intense', '#FF7043'],
+                ['Extreme', '#E53935'],
+              ].map(([label, color]) => (
+                <View key={label} style={styles.legendItem}>
+                  <View style={[styles.legendSwatch, { backgroundColor: color }]} />
+                  <Text style={[styles.legendLabel, { color: palette.muted }]}>{label}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
         </View>
       </View>
     </View>
@@ -92,6 +197,12 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     borderRadius: radii.lg,
   },
+  footerHeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  footerCopy: { flex: 1 },
   footerTitle: {
     fontSize: typeScale.bodyLarge,
     fontWeight: fontWeight.semibold,
@@ -101,4 +212,21 @@ const styles = StyleSheet.create({
     fontSize: typeScale.caption,
     lineHeight: 18,
   },
+  refreshButton: {
+    minHeight: 40,
+    paddingHorizontal: spacing.md,
+    justifyContent: 'center',
+    borderRadius: radii.pill,
+  },
+  refreshText: { fontSize: typeScale.caption, fontWeight: fontWeight.semibold },
+  legend: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: spacing.md,
+    rowGap: spacing.sm,
+    marginTop: spacing.md,
+  },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  legendSwatch: { width: 10, height: 10, borderRadius: radii.pill },
+  legendLabel: { fontSize: typeScale.label, fontWeight: fontWeight.medium },
 });
