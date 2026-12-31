@@ -107,13 +107,13 @@ export function HomeScreen() {
           <Text style={[styles.condition, { color: palette.muted }]}>{condition}</Text>
         </View>
 
-        <View style={[styles.hero, { backgroundColor: palette.card }]}>
+        <View style={styles.hero}>
           <View style={styles.heroTop}>
             <View style={styles.heroHeading}>
               <Text style={[styles.heroLabel, { color: palette.muted }]}>RIGHT NOW</Text>
               <Text style={[styles.heroCondition, { color: palette.foreground }]}>{condition}</Text>
             </View>
-            <Text style={styles.heroSymbol}>{weatherSymbol(weatherCode, isDay)}</Text>
+            <Text style={[styles.heroSymbol, { color: palette.accent }]}>{weatherSymbol(weatherCode, isDay)}</Text>
           </View>
           <Text style={[styles.temperature, { color: palette.foreground }]}>
             {current ? formatTemp(current.temperature) : '--°'}
