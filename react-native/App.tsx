@@ -1,31 +1,81 @@
 import React from 'react';
 import { NavigationContainer, DarkTheme } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { WeatherProvider } from './src/state/WeatherProvider';
 import { HomeScreen } from './src/screens/HomeScreen';
+import { WeatherProvider } from './src/state/WeatherProvider';
+import {
+  ForecastDetailsRoute,
+  SettingsRoute,
+  SunMoonRoute,
+} from './src/navigation/WeatherRoutes';
 
-type RootStackParamList = {
+type TabParamList = {
   Home: undefined;
+  SunMoon: undefined;
 };
 
+type RootStackParamList = {
+  MainTabs: undefined;
+  Settings: undefined;
+  ForecastDetails: undefined;
+};
+
+const Tabs = createBottomTabNavigator<TabParamList>();
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
+function MainTabs() {
+  return (
+    <Tabs.Navigator
+      initialRouteName="Home"
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: '#FFFFFF',
+        tabBarInactiveTintColor: '#858585',
+        tabBarStyle: {
+          backgroundColor: '#000000',
+          borderTopColor: '#202020',
+          height: 62,
+          paddingTop: 7,
+          paddingBottom: 7,
+        },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
+      }}
+    >
+      <Tabs.Screen
+        name="Home"
+        component={HomeScreen}
+        options={{ tabBarLabel: 'Weather' }}
+      />
+      <Tabs.Screen
+        name="SunMoon"
+        component={SunMoonRoute}
+        options={{ tabBarLabel: 'Sun & Moon' }}
+      />
+    </Tabs.Navigator>
+  );
+}
 
 export default function App() {
   return (
     <SafeAreaProvider>
-      <NavigationContainer theme={DarkTheme}>
-        <Stack.Navigator
-          initialRouteName="Home"
-          screenOptions={{
-            headerShown: false,
-            animation: 'fade_from_bottom',
-            contentStyle: { backgroundColor: '#000000' },
-          }}
-        >
-          <Stack.Screen name="Home" component={HomeScreen} />
-        </Stack.Navigator>
-      </NavigationContainer>
+      <WeatherProvider>
+        <NavigationContainer theme={DarkTheme}>
+          <Stack.Navigator
+            initialRouteName="MainTabs"
+            screenOptions={{
+              headerShown: false,
+              animation: 'fade_from_bottom',
+              contentStyle: { backgroundColor: '#000000' },
+            }}
+          >
+            <Stack.Screen name="MainTabs" component={MainTabs} />
+            <Stack.Screen name="Settings" component={SettingsRoute} />
+            <Stack.Screen name="ForecastDetails" component={ForecastDetailsRoute} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </WeatherProvider>
     </SafeAreaProvider>
   );
 }
