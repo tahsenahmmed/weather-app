@@ -87,11 +87,11 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
       onPointerUp: (_) => _release(),
       onPointerCancel: (_) => _release(),
       child: AnimatedScale(
-        scale: _pressed && !reduceMotion ? 0.965 : 1,
+        scale: _pressed && !reduceMotion ? 0.975 : 1,
         duration: reduceMotion
             ? Duration.zero
-            : Duration(milliseconds: _pressed ? 105 : 440),
-        curve: _pressed ? Curves.easeOutCubic : Curves.elasticOut,
+            : Duration(milliseconds: _pressed ? 105 : 220),
+        curve: Curves.easeOutCubic,
         child: widget.child,
       ),
     );
