@@ -95,6 +95,7 @@ export function ForecastDetailScreen(props: Props) {
                   <Text style={[styles.metric, { color: props.muted }]}>Sunset  <Text style={{ color: props.foreground }}>{formatTime(item.sunset)}</Text></Text>
                   <Text style={[styles.metric, { color: props.muted }]}>Daylight  <Text style={{ color: props.foreground }}>{formatDuration(item.daylightSeconds)}</Text></Text>
                   <Text style={[styles.metric, { color: props.muted }]}>Max UV  <Text style={{ color: props.foreground }}>{item.uvIndexMax == null ? '—' : item.uvIndexMax.toFixed(1) + ' · ' + uvLabel(item.uvIndexMax)}</Text></Text>
+                  <Text style={[styles.metric, { color: props.muted }]}>Rain chance  <Text style={{ color: props.foreground }}>{item.precipitationProbabilityMax == null ? '—' : Math.round(item.precipitationProbabilityMax) + '%'}</Text></Text>
                 </View>
               </View>
             ))}
