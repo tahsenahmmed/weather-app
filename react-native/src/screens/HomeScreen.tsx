@@ -17,7 +17,7 @@ import { buildWeatherNotices } from '../data/weatherNotices';
 import { useWeather } from '../state/WeatherProvider';
 import { selectionHaptic } from '../feedback/haptics';
 import { getWeatherPalette } from '../theme/weatherPalette';
-import { formatTemperature, formatWind, formatPressure, formatPrecipitation } from '../data/weatherUnits';
+import { formatTemperature, formatWind, formatPressure, formatPrecipitation, formatWindDirection, formatVisibility } from '../data/weatherUnits';
 import { spacing, radii, typeScale, fontWeight, layout } from '../theme/designTokens';
 
 function weatherSymbol(code: number, isDay: boolean): string {
@@ -136,7 +136,7 @@ export function HomeScreen() {
             <View style={[styles.heroStatDivider, { backgroundColor: palette.muted }]} />
             <View style={styles.heroStat}>
               <Text style={[styles.heroStatLabel, { color: palette.muted }]}>WIND</Text>
-              <Text style={[styles.heroStatValue, { color: palette.foreground }]}>{current ? formatWind(current.windSpeed, units.wind) : '—'}</Text>
+              <Text style={[styles.heroStatValue, { color: palette.foreground }]}>{current ? formatWindDirection(current.windDirection) + ' · ' + formatWind(current.windSpeed, units.wind) : '—'}</Text>
             </View>
           </View>
         </View>
@@ -310,6 +310,22 @@ export function HomeScreen() {
             <Text style={[styles.metricValue, { color: palette.foreground }]}>
               {current ? formatPressure(current.pressure, units.pressure) : '—'}
             </Text>
+          </View>
+          <View style={[styles.metricCard, { backgroundColor: palette.tertiary }]}>
+            <Text style={[styles.metricLabel, { color: palette.muted }]}>VISIBILITY</Text>
+            <Text style={[styles.metricValue, { color: palette.foreground }]}>{current ? formatVisibility(current.visibility, units.wind) : '—'}</Text>
+          </View>
+          <View style={[styles.metricCard, { backgroundColor: palette.secondary }]}>
+            <Text style={[styles.metricLabel, { color: palette.muted }]}>DEW POINT</Text>
+            <Text style={[styles.metricValue, { color: palette.foreground }]}>{current?.dewPoint == null ? '—' : formatTemp(current.dewPoint)}</Text>
+          </View>
+          <View style={[styles.metricCard, { backgroundColor: palette.secondary }]}>
+            <Text style={[styles.metricLabel, { color: palette.muted }]}>CLOUD COVER</Text>
+            <Text style={[styles.metricValue, { color: palette.foreground }]}>{current?.cloudCover == null ? '—' : Math.round(current.cloudCover) + '%'}</Text>
+          </View>
+          <View style={[styles.metricCard, { backgroundColor: palette.tertiary }]}>
+            <Text style={[styles.metricLabel, { color: palette.muted }]}>WIND GUSTS</Text>
+            <Text style={[styles.metricValue, { color: palette.foreground }]}>{current?.windGusts == null ? '—' : formatWind(current.windGusts, units.wind)}</Text>
           </View>
         </View>
 
