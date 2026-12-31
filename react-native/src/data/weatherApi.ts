@@ -14,6 +14,7 @@ export type HourForecast = {
   temperature: number;
   precipitationProbability: number;
   weatherCode: number;
+  uvIndex: number | null;
 };
 
 export type DayForecast = {
@@ -21,6 +22,10 @@ export type DayForecast = {
   maxTemperature: number;
   minTemperature: number;
   weatherCode: number;
+  sunrise: string | null;
+  sunset: string | null;
+  daylightSeconds: number | null;
+  uvIndexMax: number | null;
 };
 
 export type AirQuality = {
@@ -41,10 +46,11 @@ const CURRENT = [
   'precipitation', 'weather_code', 'is_day', 'wind_speed_10m',
 ].join(',');
 const HOURLY = [
-  'temperature_2m', 'precipitation_probability', 'weather_code',
+  'temperature_2m', 'precipitation_probability', 'weather_code', 'uv_index',
 ].join(',');
 const DAILY = [
   'weather_code', 'temperature_2m_max', 'temperature_2m_min',
+  'sunrise', 'sunset', 'daylight_duration', 'uv_index_max',
 ].join(',');
 const AQI_CURRENT = 'pm2_5,european_aqi';
 
@@ -70,9 +76,7 @@ async function getJson(url: string, attempts = 3): Promise<Record<string, any>> 
       return await response.json() as Record<string, any>;
     } catch (error) {
       lastError = error;
-      if (error instanceof WeatherHttpError && error.status !== 429 && error.status < 500) {
-        throw error;
-      }
+      if (error instanceof WeatherHttpError && error.status !== 429 && error.status < 500) throw error;
       if (attempt < attempts - 1) {
         await new Promise(resolve => setTimeout(resolve, attempt === 0 ? 450 : 1100));
       }
@@ -87,10 +91,19 @@ function numberAt(values: unknown, index: number): number {
   return typeof value === 'number' ? value : 0;
 }
 
-export async function fetchWeather(
-  latitude: number,
-  longitude: number,
-): Promise<WeatherSnapshot> {
+function nullableNumberAt(values: unknown, index: number): number | null {
+  if (!Array.isArray(values)) return null;
+  const value = values[index];
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+function stringAt(values: unknown, index: number): string | null {
+  if (!Array.isArray(values)) return null;
+  const value = values[index];
+  return typeof value === 'string' ? value : null;
+}
+
+export async function fetchWeather(latitude: number, longitude: number): Promise<WeatherSnapshot> {
   const params = new URLSearchParams({
     latitude: String(latitude),
     longitude: String(longitude),
@@ -124,7 +137,6 @@ export async function fetchWeather(
   const currentTime = new Date(String(current.time));
   const hourStart = new Date(currentTime);
   hourStart.setMinutes(0, 0, 0);
-
   const hourlyTimes = Array.isArray(hourly.time) ? hourly.time as string[] : [];
   const currentHourIndex = hourlyTimes.findIndex(raw => {
     const time = new Date(raw);
@@ -140,6 +152,7 @@ export async function fetchWeather(
     precipitationProbability: currentHourIndex >= 0
       ? numberAt(hourly.precipitation_probability, currentHourIndex) : 0,
     weatherCode: Number(current.weather_code ?? 0),
+    uvIndex: currentHourIndex >= 0 ? nullableNumberAt(hourly.uv_index, currentHourIndex) : null,
   }];
 
   hourlyTimes.forEach((raw, index) => {
@@ -149,6 +162,7 @@ export async function fetchWeather(
       temperature: numberAt(hourly.temperature_2m, index),
       precipitationProbability: numberAt(hourly.precipitation_probability, index),
       weatherCode: numberAt(hourly.weather_code, index),
+      uvIndex: nullableNumberAt(hourly.uv_index, index),
     });
   });
 
@@ -158,11 +172,14 @@ export async function fetchWeather(
     maxTemperature: numberAt(daily.temperature_2m_max, index),
     minTemperature: numberAt(daily.temperature_2m_min, index),
     weatherCode: numberAt(daily.weather_code, index),
+    sunrise: stringAt(daily.sunrise, index),
+    sunset: stringAt(daily.sunset, index),
+    daylightSeconds: nullableNumberAt(daily.daylight_duration, index),
+    uvIndexMax: nullableNumberAt(daily.uv_index_max, index),
   }));
 
   const aqiData = await aqiPromise;
   const aqiCurrent = aqiData?.current as Record<string, any> | undefined;
-
   return {
     current: {
       time: String(current.time),
