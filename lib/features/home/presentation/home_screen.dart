@@ -186,7 +186,11 @@ class _WeatherBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final glow = dark ? 0.22 : 0.30;
+    if (dark) {
+      // No gradient or translucent overlay over the AMOLED-black canvas.
+      return ColoredBox(color: Colors.black, child: child);
+    }
+    const glow = 0.30;
     return ColoredBox(
       color: colors.surface,
       child: Stack(
