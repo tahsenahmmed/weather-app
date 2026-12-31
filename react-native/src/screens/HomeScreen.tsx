@@ -402,30 +402,40 @@ export function HomeScreen() {
           {days.map((day, index) => {
             const rangeStart = ((day.minTemperature - forecastMin) / forecastSpan) * 100;
             const rangeWidth = Math.max(5, ((day.maxTemperature - day.minTemperature) / forecastSpan) * 100);
+            const rainProbability = Math.max(0, Math.min(100, day.precipitationProbabilityMax ?? 0));
             return (
-              <View key={day.date} style={styles.dailyItem}>
+              <View key={day.date} style={[styles.dailyItem, index > 0 && { borderTopColor: palette.secondary, borderTopWidth: StyleSheet.hairlineWidth }]}>
                 <View style={styles.dailyMain}>
-                  <Text style={[styles.dailyDay, { color: palette.foreground }]}>{formatDay(day.date, index)}</Text>
-                  <Text style={styles.dailySymbol}>{weatherSymbol(day.weatherCode, true)}</Text>
-                  <Text style={[styles.dailyCondition, { color: palette.muted }]} numberOfLines={1}>
-                    {describeWeather(day.weatherCode)}
-                  </Text>
-                  <Text style={[styles.dailyTemperature, { color: palette.foreground }]}>
-                    {formatTemp(day.maxTemperature)} <Text style={{ color: palette.muted, fontWeight: '600' }}>{formatTemp(day.minTemperature)}</Text>
-                  </Text>
+                  <View style={styles.dailyIdentity}>
+                    <Text style={[styles.dailyDay, { color: palette.foreground }]}>{formatDay(day.date, index)}</Text>
+                    <View style={[styles.dailySymbolWrap, { backgroundColor: palette.secondary }]}>
+                      <Text style={[styles.dailySymbol, { color: palette.accent }]}>{weatherSymbol(day.weatherCode, true)}</Text>
+                    </View>
+                    <Text style={[styles.dailyCondition, { color: palette.muted }]} numberOfLines={1}>
+                      {describeWeather(day.weatherCode)}
+                    </Text>
+                  </View>
+                  <View style={styles.dailyTemperatureGroup}>
+                    <Text style={[styles.dailyTemperature, { color: palette.foreground }]}>{formatTemp(day.maxTemperature)}</Text>
+                    <Text style={[styles.dailyLowTemperature, { color: palette.muted }]}>{formatTemp(day.minTemperature)}</Text>
+                  </View>
+                </View>
+                <View style={styles.dailyRangeRow}>
+                  <Text style={[styles.dailyRangeCaption, { color: palette.muted }]}>LOW</Text>
+                  <View style={[styles.dailyRangeTrack, { backgroundColor: palette.secondary }]}>
+                    <View style={[styles.dailyRangeFill, { left: `${rangeStart}%`, width: `${rangeWidth}%`, backgroundColor: palette.accent }]} />
+                  </View>
+                  <Text style={[styles.dailyRangeCaption, { color: palette.muted }]}>HIGH</Text>
                 </View>
                 <View style={styles.dailyMeta}>
                   <View style={styles.dailyRainMeta}>
                     <Text style={[styles.dailyMetaText, { color: palette.muted }]}>RAIN</Text>
-                    <Text style={[styles.dailyMetaText, { color: palette.accent }]}>{day.precipitationProbabilityMax == null ? '—' : `${Math.round(day.precipitationProbabilityMax)}%`}</Text>
+                    <Text style={[styles.dailyMetaText, { color: palette.accent }]}>{day.precipitationProbabilityMax == null ? '—' : `${Math.round(rainProbability)}%`}</Text>
+                    <View style={[styles.dailyRainTrack, { backgroundColor: palette.secondary }]}>
+                      <View style={[styles.dailyRainFill, { width: `${rainProbability}%`, backgroundColor: palette.accent }]} />
+                    </View>
                   </View>
-                  <Text style={[styles.dailyMetaText, { color: palette.muted }]}>MAX UV {day.uvIndexMax == null ? '—' : day.uvIndexMax.toFixed(1)}</Text>
-                </View>
-                <View style={[styles.dailyRangeTrack, { backgroundColor: palette.secondary }]}>
-                  <View style={[styles.dailyRangeFill, { left: `${rangeStart}%`, width: `${rangeWidth}%`, backgroundColor: palette.accent }]} />
-                </View>
-                <View style={[styles.dailyRainTrack, { backgroundColor: palette.secondary }]}>
-                  <View style={[styles.dailyRainFill, { width: `${Math.max(0, Math.min(100, day.precipitationProbabilityMax ?? 0))}%`, backgroundColor: palette.accent }]} />
+                  <Text style={[styles.dailyMetaText, { color: palette.muted }]}>UV {day.uvIndexMax == null ? '—' : day.uvIndexMax.toFixed(1)}</Text>
                 </View>
               </View>
             );
@@ -722,19 +732,25 @@ const styles = StyleSheet.create({
   hourRain: { fontSize: 10, fontWeight: fontWeight.heavy, fontVariant: ['tabular-nums'] },
   hourUv: { fontSize: 9, fontWeight: fontWeight.semibold, marginTop: 1 },
   dailyCard: { borderRadius: 30, paddingHorizontal: 20, paddingVertical: 13, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
-  dailyItem: { paddingVertical: 15, gap: 10 },
-  dailyMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginLeft: 77, marginRight: 2 },
-  dailyRainMeta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  dailyMetaText: { fontSize: 10, fontWeight: fontWeight.semibold },
-  dailyRainTrack: { height: 3, borderRadius: 2, marginLeft: 77, marginRight: 2, overflow: 'hidden' },
-  dailyRainFill: { height: 3, borderRadius: 2 },
-  dailyMain: { minHeight: 27, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dailyDay: { width: 45, fontSize: typeScale.caption, fontWeight: fontWeight.heavy },
-  dailySymbol: { width: 24, fontSize: 18, textAlign: 'center', color: '#FFFFFF' },
+  dailyItem: { paddingVertical: 16, gap: 11 },
+  dailyMain: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  dailyIdentity: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9, minWidth: 0 },
+  dailyDay: { width: 43, fontSize: typeScale.caption, fontWeight: fontWeight.heavy },
+  dailySymbolWrap: { width: 38, height: 38, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  dailySymbol: { width: 26, fontSize: 21, lineHeight: 26, textAlign: 'center' },
   dailyCondition: { flex: 1, fontSize: 11, fontWeight: fontWeight.medium },
-  dailyTemperature: { fontSize: typeScale.caption, fontWeight: fontWeight.heavy, fontVariant: ['tabular-nums'] },
-  dailyRangeTrack: { height: 5, borderRadius: 3, marginLeft: 77, marginRight: 2, overflow: 'hidden' },
-  dailyRangeFill: { position: 'absolute', top: 0, bottom: 0, borderRadius: 3 },
+  dailyTemperatureGroup: { flexDirection: 'row', alignItems: 'baseline', gap: 9 },
+  dailyTemperature: { fontSize: 15, fontWeight: fontWeight.heavy, fontVariant: ['tabular-nums'] },
+  dailyLowTemperature: { fontSize: 13, fontWeight: fontWeight.semibold, fontVariant: ['tabular-nums'] },
+  dailyRangeRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 52 },
+  dailyRangeCaption: { fontSize: 8, fontWeight: fontWeight.heavy, letterSpacing: 0.7 },
+  dailyRangeTrack: { flex: 1, height: 6, borderRadius: 4, overflow: 'hidden', position: 'relative' },
+  dailyRangeFill: { position: 'absolute', top: 0, bottom: 0, borderRadius: 4 },
+  dailyMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingLeft: 52, paddingRight: 2 },
+  dailyRainMeta: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, marginRight: 16 },
+  dailyMetaText: { fontSize: 9, fontWeight: fontWeight.semibold, letterSpacing: 0.4 },
+  dailyRainTrack: { flex: 1, maxWidth: 92, height: 4, borderRadius: 2, overflow: 'hidden' },
+  dailyRainFill: { height: 4, borderRadius: 2 },
   airQualityCard: { borderRadius: 30, padding: 24, gap: 16, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
   airQualityTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   airQualityMain: { gap: 3 },
