@@ -195,12 +195,16 @@ class _DetailsPageState extends State<_DetailsPage> {
                   child: Text(section.$1,
                       style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13)),
                 ),
-                Material(
-                  color: colors.surfaceContainerHigh,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: BackdropFilter(
+                    filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10, tileMode: TileMode.clamp),
+                    child: Material(
+                  color: colors.surface.withValues(alpha: 0.78),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(24),
                     side: BorderSide(
-                      color: colors.outlineVariant.withValues(alpha: 0.42),
+                      color: colors.outlineVariant.withValues(alpha: 0.32),
                     ),
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -226,6 +230,8 @@ class _DetailsPageState extends State<_DetailsPage> {
                           ),
                       ],
                     ),
+                  ),
+                  ),
                   ),
                 ),
               ],
