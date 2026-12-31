@@ -77,9 +77,18 @@ class WeatherApp extends ConsumerWidget {
             onErrorContainer: Color(0xFF111111),
           );
 
-    // Overcast-inspired soft sage surfaces. Blur is restricted to forecast
-    // cards so the atmospheric background remains lightweight to render.
-    final scheme = baseScheme;
+    // Shared glass treatment: translucent surfaces across the app, without
+    // adding per-card blur layers or extra compositing cost.
+    final scheme = baseScheme.copyWith(
+      primaryContainer: baseScheme.primaryContainer.withValues(alpha: 0.68),
+      secondaryContainer: baseScheme.secondaryContainer.withValues(alpha: 0.60),
+      tertiaryContainer: baseScheme.tertiaryContainer.withValues(alpha: 0.68),
+      surfaceContainerLowest: baseScheme.surfaceContainerLowest.withValues(alpha: 0.68),
+      surfaceContainerLow: baseScheme.surfaceContainerLow.withValues(alpha: 0.60),
+      surfaceContainer: baseScheme.surfaceContainer.withValues(alpha: 0.68),
+      surfaceContainerHigh: baseScheme.surfaceContainerHigh.withValues(alpha: 0.68),
+      surfaceContainerHighest: baseScheme.surfaceContainerHighest.withValues(alpha: 0.60),
+    );
 
     return applyExpressive(ThemeData(
       useMaterial3: true,
