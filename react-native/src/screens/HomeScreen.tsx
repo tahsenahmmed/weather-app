@@ -45,6 +45,8 @@ export function HomeScreen() {
   const condition = current ? describeWeather(current.weatherCode) : 'Loading conditions…';
   const hours = snapshot?.hourly ?? [];
   const days = snapshot?.daily ?? [];
+  const forecastMin = days.length ? Math.min(...days.map(day => day.minTemperature)) : 0;
+  const forecastSpan = days.length ? Math.max(1, Math.max(...days.map(day => day.maxTemperature)) - forecastMin) : 1;
   const nextSixHours = hours.slice(0, 6);
   const rainChance = nextSixHours.length
     ? Math.max(...nextSixHours.map(hour => hour.precipitationProbability))
@@ -266,6 +268,7 @@ export function HomeScreen() {
               <Text style={[styles.hourLabel, { color: palette.muted }]}>
                 {index === 0 ? 'Now' : formatHour(hour.time)}
               </Text>
+              <Text style={styles.hourSymbol}>{weatherSymbol(hour.weatherCode, isDay)}</Text>
               <Text style={[styles.hourTemperature, { color: palette.foreground }]}>
                 {formatTemp(hour.temperature)}
               </Text>
@@ -281,17 +284,27 @@ export function HomeScreen() {
           <Text style={[styles.sectionHint, { color: palette.muted }]}>DAILY</Text>
         </View>
         <View style={[styles.dailyCard, { backgroundColor: palette.card }]}>
-          {days.map((day, index) => (
-            <View key={day.date} style={styles.dailyRow}>
-              <Text style={[styles.dailyDay, { color: palette.foreground }]}>{formatDay(day.date, index)}</Text>
-              <Text style={[styles.dailyCondition, { color: palette.muted }]} numberOfLines={1}>
-                {describeWeather(day.weatherCode)}
-              </Text>
-              <Text style={[styles.dailyTemperature, { color: palette.foreground }]}>
-                {formatTemp(day.maxTemperature)} / {formatTemp(day.minTemperature)}
-              </Text>
-            </View>
-          ))}
+          {days.map((day, index) => {
+            const rangeStart = ((day.minTemperature - forecastMin) / forecastSpan) * 100;
+            const rangeWidth = Math.max(5, ((day.maxTemperature - day.minTemperature) / forecastSpan) * 100);
+            return (
+              <View key={day.date} style={styles.dailyItem}>
+                <View style={styles.dailyMain}>
+                  <Text style={[styles.dailyDay, { color: palette.foreground }]}>{formatDay(day.date, index)}</Text>
+                  <Text style={styles.dailySymbol}>{weatherSymbol(day.weatherCode, true)}</Text>
+                  <Text style={[styles.dailyCondition, { color: palette.muted }]} numberOfLines={1}>
+                    {describeWeather(day.weatherCode)}
+                  </Text>
+                  <Text style={[styles.dailyTemperature, { color: palette.foreground }]}>
+                    {formatTemp(day.maxTemperature)} <Text style={{ color: palette.muted, fontWeight: '600' }}>{formatTemp(day.minTemperature)}</Text>
+                  </Text>
+                </View>
+                <View style={[styles.dailyRangeTrack, { backgroundColor: palette.secondary }]}>
+                  <View style={[styles.dailyRangeFill, { left: `${rangeStart}%`, width: `${rangeWidth}%`, backgroundColor: palette.accent }]} />
+                </View>
+              </View>
+            );
+          })}
         </View>
 
         <View style={styles.sectionHeading}>
@@ -310,17 +323,23 @@ export function HomeScreen() {
         />
 
         <View style={styles.sectionHeading}>
-          <Text style={[styles.sectionTitle, { color: palette.foreground }]}>At a glance</Text>
+          <Text style={[styles.sectionTitle, { color: palette.foreground }]}>More conditions</Text>
           <Text style={[styles.sectionHint, { color: palette.muted }]}>CURRENT</Text>
         </View>
         <View style={styles.metricsGrid}>
-          <View style={[styles.metricCard, { backgroundColor: palette.card }]}>
-            <Text style={[styles.metricLabel, { color: palette.muted }]}>WIND</Text>
+          <View style={[styles.metricCard, { backgroundColor: palette.secondary }]}>
+            <Text style={[styles.metricLabel, { color: palette.muted }]}>PRECIPITATION</Text>
             <Text style={[styles.metricValue, { color: palette.foreground }]}>
-              {current ? formatWind(current.windSpeed, units.wind) : '—'}
+              {current ? formatPrecipitation(current.precipitation, units.precipitation) : '—'}
             </Text>
           </View>
-          <View style={[styles.metricCard, { backgroundColor: palette.secondary }]}>
+          <View style={[styles.metricCard, { backgroundColor: palette.tertiary }]}>
+            <Text style={[styles.metricLabel, { color: palette.muted }]}>PRESSURE</Text>
+            <Text style={[styles.metricValue, { color: palette.foreground }]}>
+              {current ? formatPressure(current.pressure, units.pressure) : '—'}
+            </Text>
+          </View>
+        </View>         <View style={[styles.metricCard, { backgroundColor: palette.secondary }]}>
             <Text style={[styles.metricLabel, { color: palette.muted }]}>HUMIDITY</Text>
             <Text style={[styles.metricValue, { color: palette.foreground }]}>
               {current ? `${current.humidity}%` : '—'}
@@ -401,6 +420,7 @@ const styles = StyleSheet.create({
   hourlyList: { gap: 9, paddingRight: 4 },
   hourCard: { width: 76, minHeight: 96, borderRadius: 20, padding: 12, alignItems: 'center', justifyContent: 'space-between' },
   hourLabel: { fontSize: 11, fontWeight: '700' },
+  hourSymbol: { fontSize: 22, lineHeight: 26, color: '#FFFFFF' },
   hourTemperature: { fontSize: 17, fontWeight: '800' },
   hourRain: { fontSize: 11, fontWeight: '800' },
   dailyCard: { borderRadius: 24, paddingHorizontal: 16, paddingVertical: 6 },
