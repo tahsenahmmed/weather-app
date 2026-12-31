@@ -41,8 +41,19 @@ export function HomeScreen() {
   } = useWeather();
   const navigation = useNavigation<any>();
   const scrollY = useRef(new Animated.Value(0)).current;
+  const ambientPulse = useRef(new Animated.Value(0)).current;
   const scrollViewRef = useRef<React.ElementRef<typeof ScrollView>>(null);
   const [isBarCompact, setIsBarCompact] = useState(false);
+  useEffect(() => {
+    const pulse = Animated.loop(
+      Animated.sequence([
+        Animated.timing(ambientPulse, { toValue: 1, duration: 4200, useNativeDriver: true, isInteraction: false }),
+        Animated.timing(ambientPulse, { toValue: 0, duration: 4200, useNativeDriver: true, isInteraction: false }),
+      ]),
+    );
+    pulse.start();
+    return () => pulse.stop();
+  }, [ambientPulse]);
   useEffect(() => {
     const listenerId = scrollY.addListener(({ value }) => {
       const compact = value >= 220;
@@ -136,6 +147,8 @@ export function HomeScreen() {
         </View>
 
         <View style={styles.hero}>
+          <Animated.View pointerEvents="none" style={[styles.heroAura, { backgroundColor: palette.accent, opacity: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [0.055, 0.15] }), transform: [{ scale: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [0.88, 1.12] }), }, { translateX: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [18, -10] }) }] }]} />
+          <View pointerEvents="none" style={[styles.heroAuraCore, { backgroundColor: palette.secondary }]} />
           <View style={styles.heroTop}>
             <View style={styles.heroHeading}>
               <Text style={[styles.heroLabel, { color: palette.muted }]}>RIGHT NOW</Text>
@@ -274,6 +287,9 @@ export function HomeScreen() {
               </Text>
               <View style={styles.hourMeta}>
                 <Text style={[styles.hourRain, { color: palette.accent }]}>☂ {hour.precipitationProbability}%</Text>
+                <View style={[styles.hourRainTrack, { backgroundColor: palette.secondary }]}>
+                  <View style={[styles.hourRainFill, { width: `${Math.max(0, Math.min(100, hour.precipitationProbability))}%`, backgroundColor: palette.accent }]} />
+                </View>
                 <Text style={[styles.hourUv, { color: palette.muted }]}>UV {hour.uvIndex == null ? '—' : hour.uvIndex.toFixed(1)}</Text>
               </View>
             </View>
@@ -511,7 +527,9 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: fontWeight.heavy, letterSpacing: 2.4 },
   location: { fontSize: 38, lineHeight: 44, fontWeight: fontWeight.heavy, letterSpacing: -1.9 },
   condition: { fontSize: 16, fontWeight: fontWeight.semibold, letterSpacing: 0.1 },
-  hero: { borderRadius: 36, paddingHorizontal: 24, paddingVertical: 27, minHeight: 365, overflow: 'hidden' },
+  hero: { position: 'relative', borderRadius: 36, paddingHorizontal: 24, paddingVertical: 27, minHeight: 365, overflow: 'hidden' },
+  heroAura: { position: 'absolute', width: 250, height: 250, borderRadius: 125, top: 8, right: -82 },
+  heroAuraCore: { position: 'absolute', width: 150, height: 150, borderRadius: 75, top: 45, right: -48, opacity: 0.18 }, 
   heroTop: { minHeight: 112, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   heroHeading: { flex: 1, gap: 6 },
   heroLabel: { fontSize: 10, fontWeight: '900', letterSpacing: 2.4 },
@@ -546,7 +564,9 @@ const styles = StyleSheet.create({
   hourLabel: { fontSize: 11, fontWeight: fontWeight.bold },
   hourSymbol: { fontSize: 22, lineHeight: 26, color: '#FFFFFF' },
   hourTemperature: { fontSize: 17, fontWeight: fontWeight.heavy },
-  hourMeta: { alignItems: 'center', gap: 3 },
+  hourMeta: { alignItems: 'center', gap: 4, width: '100%' },
+  hourRainTrack: { width: '100%', height: 3, borderRadius: 2, overflow: 'hidden' },
+  hourRainFill: { height: 3, borderRadius: 2 },
   hourRain: { fontSize: 10, fontWeight: fontWeight.heavy },
   hourUv: { fontSize: 9, fontWeight: fontWeight.semibold },
   dailyCard: { borderRadius: 30, paddingHorizontal: 20, paddingVertical: 13, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
