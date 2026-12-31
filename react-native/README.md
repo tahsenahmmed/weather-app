@@ -41,10 +41,10 @@ npm run android
 - [x] Strict TypeScript setup
 - [x] Initial AMOLED weather home screen with opaque weather-colored surfaces
 - [x] Reusable forecast card and weather palette
-- [ ] Port caching and unit conversion
-- [ ] Port settings, themes, and haptics
-- [ ] Port radar and map experience
+- [x] Port caching and multi-unit conversion
+- [x] Port settings, themes, and haptics
+- [ ] Add native stack and bottom-tab navigation (stack foundation added; screen extraction remains)
 - [ ] Port sun/moon visualizations and weather effects
-- [ ] Add automated tests and CI
+- [x] Add CI; automated domain tests remain
 - [ ] Profile on Samsung Galaxy A16 and OnePlus Pad Lite
 - [ ] Reach feature parity before production cutover
