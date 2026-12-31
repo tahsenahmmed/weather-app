@@ -4,6 +4,7 @@ import type { WeatherSnapshot } from '../data/weatherApi';
 import { describeWeather } from '../data/weatherApi';
 import { formatTemperature } from '../data/weatherUnits';
 import type { WeatherUnits } from '../data/weatherUnits';
+import { spacing, radii, typeScale, fontWeight, layout } from '../theme/designTokens';
 
 type Props = {
   snapshot: WeatherSnapshot | null;
@@ -107,28 +108,28 @@ export function ForecastDetailScreen(props: Props) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: 20, paddingTop: 28, paddingBottom: 48, gap: 14 },
-  back: { alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 18 },
-  backText: { fontSize: 13, fontWeight: '700' },
-  title: { fontSize: 32, fontWeight: '800', letterSpacing: -1 },
-  subtitle: { fontSize: 13 },
-  switcher: { flexDirection: 'row', padding: 5, borderRadius: 18, gap: 5 },
-  switch: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 14 },
-  switchText: { fontSize: 13, fontWeight: '800' },
-  list: { borderRadius: 22, overflow: 'hidden', paddingHorizontal: 14 },
-  columnHeader: { flexDirection: 'row', alignItems: 'center', minHeight: 38, gap: 8 },
-  columnText: { width: 48, fontSize: 9, fontWeight: '800', letterSpacing: 0.8, textAlign: 'right' },
-  dataRow: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  content: { padding: layout.screenGutter, paddingTop: 28, paddingBottom: 48, gap: 14 },
+  back: { alignSelf: 'flex-start', paddingHorizontal: spacing.md, paddingVertical: 9, borderRadius: radii.md },
+  backText: { fontSize: typeScale.caption + 1, fontWeight: fontWeight.bold },
+  title: { fontSize: typeScale.headline + 4, fontWeight: fontWeight.heavy, letterSpacing: -1 },
+  subtitle: { fontSize: typeScale.caption + 1 },
+  switcher: { flexDirection: 'row', padding: spacing.xs, borderRadius: radii.md, gap: spacing.xs },
+  switch: { flex: 1, minHeight: layout.minimumTouchTarget, alignItems: 'center', justifyContent: 'center', borderRadius: radii.sm },
+  switchText: { fontSize: typeScale.caption + 1, fontWeight: fontWeight.heavy },
+  list: { borderRadius: radii.xl, overflow: 'hidden', paddingHorizontal: spacing.md },
+  columnHeader: { flexDirection: 'row', alignItems: 'center', minHeight: 38, gap: spacing.sm },
+  columnText: { width: 48, fontSize: 9, fontWeight: fontWeight.heavy, letterSpacing: 0.8, textAlign: 'right' },
+  dataRow: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   timeCopy: { flex: 1, gap: 3 },
-  mainText: { fontSize: 13, fontWeight: '800' },
+  mainText: { fontSize: typeScale.caption + 1, fontWeight: fontWeight.heavy },
   subText: { fontSize: 10 },
-  dataText: { width: 48, textAlign: 'right', fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  dataText: { width: 48, textAlign: 'right', fontSize: typeScale.caption, fontWeight: fontWeight.bold, fontVariant: ['tabular-nums'] },
   dayBlock: { paddingVertical: 14, gap: 12 },
-  dayTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dayTemp: { fontSize: 13, fontWeight: '800' },
+  dayTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  dayTemp: { fontSize: typeScale.caption + 1, fontWeight: fontWeight.heavy },
   dayMetrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  metric: { width: '47%', fontSize: 11, fontWeight: '600' },
-  emptyCard: { borderRadius: 20, padding: 20 },
-  empty: { fontSize: 13, lineHeight: 20 },
+  metric: { width: '47%', fontSize: 11, fontWeight: fontWeight.semibold },
+  emptyCard: { borderRadius: 20, padding: layout.screenGutter },
+  empty: { fontSize: typeScale.caption + 1, lineHeight: 20 },
   footer: { fontSize: 11, lineHeight: 16, textAlign: 'center', marginTop: 8 },
 });
