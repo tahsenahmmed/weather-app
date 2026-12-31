@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Camera, Layer, Map, RasterSource } from '@maplibre/maplibre-react-native';
+import { Camera, FillLayer, Layer, Map, RasterSource, ShapeSource } from '@maplibre/maplibre-react-native';
 import { useWeather } from '../state/WeatherProvider';
 import { getWeatherPalette } from '../theme/weatherPalette';
 import { spacing, radii, typeScale, fontWeight } from '../theme/designTokens';
@@ -36,7 +36,7 @@ export function RadarScreen() {
   const [frameIndex, setFrameIndex] = useState(-1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(false);\n  const [selectedLayer, setSelectedLayer] = useState<'rain' | WeatherModelLayer>('rain');\n  const [weatherGrid, setWeatherGrid] = useState<WeatherGridPoint[]>([]);\n  const [gridLoading, setGridLoading] = useState(false);
   const palette = getWeatherPalette(
     snapshot?.current.weatherCode ?? 2,
     snapshot?.current.isDay ?? true,
@@ -70,6 +70,22 @@ export function RadarScreen() {
     void loadRadar();
   }, [loadRadar]);
 
+  const loadModelGrid = useCallback(async () => {
+    setGridLoading(true);
+    try {
+      const points = await fetchWeatherGrid(location.latitude, location.longitude);
+      setWeatherGrid(points);
+    } catch {
+      setWeatherGrid([]);
+    } finally {
+      setGridLoading(false);
+    }
+  }, [location.latitude, location.longitude]);
+
+  useEffect(() => {
+    void loadModelGrid();
+  }, [loadModelGrid]);
+
   useEffect(() => {
     if (!playing || frames.length < 2) return undefined;
 
@@ -91,7 +107,27 @@ export function RadarScreen() {
     setFrameIndex(Math.max(0, Math.min(index, frames.length - 1)));
   };
 
-  const tileUrl = feed && frame ? buildRadarTileUrl(feed, frame) : null;
+  const tileUrl = selectedLayer === 'rain' && feed && frame ? buildRadarTileUrl(feed, frame) : null;
+  const weatherShape = selectedLayer === 'rain' || weatherGrid.length === 0
+    ? null
+    : buildWeatherGridGeoJson(weatherGrid, selectedLayer);
+  const nearestSample = weatherGrid.reduce<WeatherGridPoint | null>((nearest, point) => {
+    if (!nearest) return point;
+    const distance = (point.latitude - location.latitude) ** 2 +
+      (point.longitude - location.longitude) ** 2;
+    const nearestDistance = (nearest.latitude - location.latitude) ** 2 +
+      (nearest.longitude - location.longitude) ** 2;
+    return distance < nearestDistance ? point : nearest;
+  }, null);
+  const selectedValue = selectedLayer === 'rain'
+    ? null
+    : nearestSample?.values[
+      selectedLayer === 'clouds' ? 'cloud_cover'
+        : selectedLayer === 'temperature' ? 'temperature_2m'
+          : selectedLayer === 'wind' ? 'wind_speed_10m'
+            : selectedLayer === 'humidity' ? 'relative_humidity_2m'
+              : selectedLayer === 'uv' ? 'uv_index' : 'pressure_msl'
+    ];
 
   return (
     <View style={[styles.screen, { backgroundColor: palette.background }]}>
@@ -107,6 +143,21 @@ export function RadarScreen() {
             zoom: 5.5,
           }}
         />
+        {selectedLayer !== 'rain' && weatherShape ? (
+          <ShapeSource
+            id="atmos-weather-model-source"
+            shape={weatherShape as any}
+          >
+            <FillLayer
+              id="atmos-weather-model-fill"
+              style={{
+                fillColor: ['get', 'color'],
+                fillOpacity: 0.48,
+                fillOutlineColor: ['get', 'color'],
+              } as any}
+            />
+          </ShapeSource>
+        ) : null}
         {tileUrl && feed ? (
           <RasterSource
             key={tileUrl}
@@ -129,7 +180,7 @@ export function RadarScreen() {
       <View pointerEvents="box-none" style={styles.headerWrap}>
         <View style={[styles.header, { backgroundColor: palette.card }]}>
           <Text style={[styles.eyebrow, { color: palette.muted }]}>ATMOS WEATHER</Text>
-          <Text style={[styles.title, { color: palette.foreground }]}>Rain radar</Text>
+          <Text style={[styles.title, { color: palette.foreground }]}>Weather layers</Text>
           <Text style={[styles.location, { color: palette.muted }]}>{location.label}</Text>
         </View>
       </View>
@@ -139,14 +190,22 @@ export function RadarScreen() {
           <View style={styles.footerHeading}>
             <View style={styles.footerCopy}>
               <Text style={[styles.footerTitle, { color: palette.foreground }]}>
-                {loading ? 'Loading radar' : error ? 'Radar unavailable' : 'Precipitation'}
+                {selectedLayer === 'rain'
+                  ? loading ? 'Loading radar' : error ? 'Radar unavailable' : 'Precipitation'
+                  : weatherLayerLabel(selectedLayer)}
               </Text>
               <Text style={[styles.footerText, { color: palette.muted }]}>
                 {loading
                   ? 'Fetching the latest radar frames…'
                   : error
                     ? 'Radar imagery could not be loaded. Check your connection and retry.'
-                    : `${feed?.source ?? 'Radar'} · ${frame?.kind === 'nowcast' ? 'Forecast' : 'Observed'} · ${frame ? formatFrameTime(frame.time) : ''}`}
+                    : selectedLayer === 'rain'
+                    ? `${feed?.source ?? 'Radar'} · ${frame?.kind === 'nowcast' ? 'Forecast' : 'Observed'} · ${frame ? formatFrameTime(frame.time) : ''}`
+                    : gridLoading
+                      ? 'Loading local weather model…'
+                      : selectedValue == null
+                        ? 'Model data unavailable for this area'
+                        : `${weatherLayerDescription(selectedLayer)} · Near ${formatWeatherLayerValue(selectedLayer, selectedValue)}`}
               </Text>
             </View>
             {loading ? (
@@ -155,7 +214,10 @@ export function RadarScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Refresh radar"
-                onPress={() => void loadRadar()}
+                onPress={() => {
+                  if (selectedLayer === 'rain') void loadRadar();
+                  else void loadModelGrid();
+                }}
                 style={[styles.refreshButton, { backgroundColor: palette.secondary }]}
               >
                 <Text style={[styles.refreshText, { color: palette.foreground }]}>Refresh</Text>
@@ -163,7 +225,37 @@ export function RadarScreen() {
             )}
           </View>
 
-          {!loading && !error && frames.length > 1 ? (
+          <View style={styles.layerSelector}>
+            {(['rain', ...WEATHER_MODEL_LAYERS] as Array<'rain' | WeatherModelLayer>).map(layer => {
+              const active = selectedLayer === layer;
+              const label = layer === 'rain' ? 'Rain' : weatherLayerLabel(layer);
+              return (
+                <Pressable
+                  key={layer}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => {
+                    setPlaying(false);
+                    setSelectedLayer(layer);
+                    if (layer !== 'rain' && weatherGrid.length === 0 && !gridLoading) {
+                      void loadModelGrid();
+                    }
+                  }}
+                  style={[
+                    styles.layerChip,
+                    { backgroundColor: active ? palette.accent : palette.secondary },
+                  ]}
+                >
+                  <Text style={[
+                    styles.layerChipText,
+                    { color: active ? palette.background : palette.foreground },
+                  ]}>{label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {!loading && !error && selectedLayer === 'rain' && frames.length > 1 ? (
             <View style={styles.playback}>
               <View style={styles.playbackButtons}>
                 <Pressable
@@ -235,16 +327,19 @@ export function RadarScreen() {
             </View>
           ) : null}
 
-          {!loading && !error ? (
+          {!loading && (selectedLayer !== 'rain' ? weatherGrid.length > 0 : !error) ? (
             <View style={styles.legend}>
-              {[
-                ['Light', '#80D8FF'],
-                ['Moderate', '#28A9E0'],
-                ['Heavy', '#35C66B'],
-                ['Very heavy', '#FFD43B'],
-                ['Intense', '#FF7043'],
-                ['Extreme', '#E53935'],
-              ].map(([label, color]) => (
+              {(selectedLayer === 'rain'
+                ? [
+                    { label: 'Light', color: '#80D8FF' },
+                    { label: 'Moderate', color: '#28A9E0' },
+                    { label: 'Heavy', color: '#35C66B' },
+                    { label: 'Very heavy', color: '#FFD43B' },
+                    { label: 'Intense', color: '#FF7043' },
+                    { label: 'Extreme', color: '#E53935' },
+                  ]
+                : weatherLayerLegend(selectedLayer)
+              ).map(({ label, color }) => (
                 <View key={label} style={styles.legendItem}>
                   <View style={[styles.legendSwatch, { backgroundColor: color }]} />
                   <Text style={[styles.legendLabel, { color: palette.muted }]}>{label}</Text>
@@ -320,6 +415,19 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   refreshText: { fontSize: typeScale.caption, fontWeight: fontWeight.semibold },
+  layerSelector: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+    marginTop: spacing.md,
+  },
+  layerChip: {
+    minHeight: 38,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.pill,
+    justifyContent: 'center',
+  },
+  layerChipText: { fontSize: typeScale.caption, fontWeight: fontWeight.semibold },
   playback: { marginTop: spacing.md },
   playbackButtons: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   controlButton: {
