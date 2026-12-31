@@ -16,70 +16,10 @@ class _ElasticScrollBehavior extends MaterialScrollBehavior {
 class WeatherApp extends ConsumerWidget {
   const WeatherApp({super.key});
 
-  ThemeData _buildTheme(Brightness brightness) {
+  ThemeData _buildTheme(Brightness brightness, int? code, bool isDay) {
     final dark = brightness == Brightness.dark;
     final typography = Typography.material2021(platform: defaultTargetPlatform);
-    final baseScheme = dark
-        ? const ColorScheme.dark(
-            primary: Color(0xFF9B9EAC),
-            onPrimary: Color(0xFF101214),
-            primaryContainer: Color(0xFF191C1F),
-            onPrimaryContainer: Color(0xFFFFFFFF),
-            secondary: Color(0xFF9B9EAC),
-            onSecondary: Color(0xFF101010),
-            secondaryContainer: Color(0xFF212529),
-            onSecondaryContainer: Color(0xFFEAEAEA),
-            tertiary: Color(0xFF9B9EAC),
-            onTertiary: Color(0xFF101010),
-            tertiaryContainer: Color(0xFF191C1F),
-            onTertiaryContainer: Color(0xFFE8E8E8),
-            surface: Color(0xFF101214),
-            onSurface: Color(0xFFECEEF0),
-            surfaceContainerLowest: Color(0xFF191C1F),
-            surfaceContainerLow: Color(0xFF212529),
-            surfaceContainer: Color(0xFF191C1F),
-            surfaceContainerHigh: Color(0xFF191C1F),
-            surfaceContainerHighest: Color(0xFF212529),
-            onSurfaceVariant: Color(0xFF9AA0A6),
-            outline: Color(0xFF777777),
-            outlineVariant: Color(0xFF2B3035),
-            error: Color(0xFFE0E0E0),
-            onError: Color(0xFF000000),
-            errorContainer: Color(0xFF292929),
-            onErrorContainer: Color(0xFFFFFFFF),
-          )
-        : const ColorScheme.light(
-            primary: Color(0xFF64808C),
-            onPrimary: Color(0xFFFFFFFF),
-            primaryContainer: Color(0xFFFFFFFF),
-            onPrimaryContainer: Color(0xFF191C1F),
-            secondary: Color(0xFF64808C),
-            onSecondary: Color(0xFFFFFFFF),
-            secondaryContainer: Color(0xFFEEF0F2),
-            onSecondaryContainer: Color(0xFF222222),
-            tertiary: Color(0xFF64808C),
-            onTertiary: Color(0xFFFFFFFF),
-            tertiaryContainer: Color(0xFFFFFFFF),
-            onTertiaryContainer: Color(0xFF222222),
-            surface: Color(0xFFF5F6F7),
-            onSurface: Color(0xFF191C1F),
-            surfaceContainerLowest: Color(0xFFFFFFFF),
-            surfaceContainerLow: Color(0xFFEEF0F2),
-            surfaceContainer: Color(0xFFFFFFFF),
-            surfaceContainerHigh: Color(0xFFFFFFFF),
-            surfaceContainerHighest: Color(0xFFEEF0F2),
-            onSurfaceVariant: Color(0xFF686E75),
-            outline: Color(0xFF888888),
-            outlineVariant: Color(0xFFE3E6E9),
-            error: Color(0xFF333333),
-            onError: Color(0xFFFFFFFF),
-            errorContainer: Color(0xFFEAEAEA),
-            onErrorContainer: Color(0xFF111111),
-          );
-
-    // Overcast-inspired soft sage surfaces. Blur is restricted to forecast
-    // cards so the atmospheric background remains lightweight to render.
-    final scheme = baseScheme;
+    final scheme = weatherScheme(code, isDay, brightness);
 
     return applyExpressive(ThemeData(
       useMaterial3: true,
@@ -88,7 +28,7 @@ class WeatherApp extends ConsumerWidget {
           ? 'sans-serif-rounded'
           : null,
       colorScheme: scheme,
-      scaffoldBackgroundColor: dark ? const Color(0xFF101214) : const Color(0xFFF5F6F7),
+      scaffoldBackgroundColor: scheme.surface,
       visualDensity: VisualDensity.standard,
       splashFactory: NoSplash.splashFactory,
       appBarTheme: AppBarTheme(
@@ -100,7 +40,7 @@ class WeatherApp extends ConsumerWidget {
           statusBarColor: Colors.transparent,
           statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
           statusBarBrightness: dark ? Brightness.dark : Brightness.light,
-          systemNavigationBarColor: dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
+          systemNavigationBarColor: scheme.surface,
           systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
         ),
       ),
@@ -221,24 +161,24 @@ class WeatherApp extends ConsumerWidget {
                     ? typography.white.headlineLarge
                     : typography.black.headlineLarge)
                 ?.copyWith(
-              fontWeight: FontWeight.w400,
+              fontWeight: FontWeight.w600,
               letterSpacing: -0.6,
             ),
             titleLarge: (dark
                     ? typography.white.titleLarge
                     : typography.black.titleLarge)
                 ?.copyWith(
-              fontWeight: FontWeight.w400,
+              fontWeight: FontWeight.w600,
               letterSpacing: -0.35,
             ),
             titleMedium: (dark
                     ? typography.white.titleMedium
                     : typography.black.titleMedium)
-                ?.copyWith(fontWeight: FontWeight.w400),
+                ?.copyWith(fontWeight: FontWeight.w600),
             labelLarge: (dark
                     ? typography.white.labelLarge
                     : typography.black.labelLarge)
-                ?.copyWith(fontWeight: FontWeight.w400),
+                ?.copyWith(fontWeight: FontWeight.w600),
             bodyLarge: (dark
                     ? typography.white.bodyLarge
                     : typography.black.bodyLarge)
@@ -271,12 +211,17 @@ class WeatherApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
     final unitSystem = ref.watch(weatherUnitSystemProvider);
+    // Rebuild the theme only when the sky changes, not on every refresh.
+    final (code, isDay) = ref.watch(weatherProvider.select((value) {
+      final current = value.valueOrNull?.current;
+      return (current?.weatherCode, current?.isDay ?? true);
+    }));
     return MaterialApp(
       title: 'Atmos Weather',
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
-      theme: _buildTheme(Brightness.light),
-      darkTheme: _buildTheme(Brightness.dark),
+      theme: _buildTheme(Brightness.light, code, isDay),
+      darkTheme: _buildTheme(Brightness.dark, code, isDay),
       builder: (context, child) => ScrollConfiguration(
         behavior: _ElasticScrollBehavior(),
         child: WeatherUnitSystemScope(
