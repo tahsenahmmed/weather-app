@@ -4,7 +4,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { HomeScreen } from './src/screens/HomeScreen';
-import { WeatherProvider } from './src/state/WeatherProvider';
+import { WeatherProvider, useWeather } from './src/state/WeatherProvider';
 import {
   ForecastDetailsRoute,
   SettingsRoute,
@@ -26,16 +26,17 @@ const Tabs = createBottomTabNavigator<TabParamList>();
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 function MainTabs() {
+  const { dark } = useWeather();
   return (
     <Tabs.Navigator
       initialRouteName="Home"
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#FFFFFF',
-        tabBarInactiveTintColor: '#858585',
+        tabBarActiveTintColor: dark ? '#FFFFFF' : '#17191D',
+        tabBarInactiveTintColor: dark ? '#858585' : '#777F89',
         tabBarStyle: {
-          backgroundColor: '#000000',
-          borderTopColor: '#202020',
+          backgroundColor: dark ? '#000000' : '#F4F6FA',
+          borderTopColor: dark ? '#202020' : '#DDE2E8',
           height: 62,
           paddingTop: 7,
           paddingBottom: 7,
