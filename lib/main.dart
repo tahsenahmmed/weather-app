@@ -10,6 +10,7 @@ import 'features/weather/data/geocoding_service.dart';
 import 'features/weather/data/weather_location.dart';
 
 import 'app.dart';
+import 'core/feedback/app_haptics.dart';
 import 'features/weather/application/weather_providers.dart';
 
 Future<WeatherLocation?> _detectStartupLocation() async {
@@ -80,6 +81,7 @@ Future<void> main() async {
     await saveUsesCurrentLocation(true);
   }
   final initialLocation = detectedLocation ?? savedLocation;
+  await AppHaptics.load();
   // Preload the hero display face before the first frame to avoid a font swap.
   GoogleFonts.getFont('Libre Baskerville');
   GoogleFonts.getFont('Playfair Display');
