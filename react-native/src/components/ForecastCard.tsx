@@ -72,6 +72,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     overflow: 'hidden',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255,255,255,0.08)',
   },
   copy: { flex: 1, gap: spacing.xs + 1, paddingRight: spacing.md },
   title: { fontSize: typeScale.label + 1, fontWeight: '800', letterSpacing: 1.1 },
