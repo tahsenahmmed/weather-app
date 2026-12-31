@@ -39,7 +39,7 @@ function ForecastCardView({
         <Text style={[styles.value, { color: foreground }]}>{value}</Text>
         <Text style={[styles.detail, { color: muted }]}>{detail}</Text>
       </View>
-      <View style={styles.indicator} />
+      <View style={styles.iconBadge}><Text style={styles.iconGlyph}>{title.toLowerCase().includes('rain') ? '☂' : title.toLowerCase().includes('air') ? '◉' : '↗'}</Text></View>
     </Pressable>
   );
 }
