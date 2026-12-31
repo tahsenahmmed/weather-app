@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
@@ -16,11 +17,11 @@ import {
   fetchRadarFeed,
   getLatestObservedFrameIndex,
   type RadarFeed,
-  type RadarFrame,
 } from '../data/radarApi';
 
 const DARK_STYLE = 'https://tiles.openfreemap.org/styles/dark';
 const LIGHT_STYLE = 'https://tiles.openfreemap.org/styles/bright';
+const FRAME_INTERVAL_MS = 700;
 
 function formatFrameTime(timestamp: number): string {
   return new Date(timestamp * 1000).toLocaleTimeString([], {
@@ -32,28 +33,31 @@ function formatFrameTime(timestamp: number): string {
 export function RadarScreen() {
   const { location, dark, snapshot } = useWeather();
   const [feed, setFeed] = useState<RadarFeed | null>(null);
-  const [frame, setFrame] = useState<RadarFrame | null>(null);
+  const [frameIndex, setFrameIndex] = useState(-1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const palette = getWeatherPalette(
     snapshot?.current.weatherCode ?? 2,
     snapshot?.current.isDay ?? true,
     dark,
   );
+  const frames = feed?.frames ?? [];
+  const frame = frameIndex >= 0 ? frames[frameIndex] : undefined;
 
   const loadRadar = useCallback(async () => {
     setLoading(true);
     setError(false);
+    setPlaying(false);
     try {
       const result = await fetchRadarFeed();
       const latestIndex = getLatestObservedFrameIndex(
         result.frames,
         Math.floor(Date.now() / 1000),
       );
-      const latestFrame = result.frames[latestIndex];
-      if (!latestFrame) throw new Error('No radar frame is available');
+      if (!result.frames[latestIndex]) throw new Error('No radar frame is available');
       setFeed(result);
-      setFrame(latestFrame);
+      setFrameIndex(latestIndex);
     } catch {
       setError(true);
     } finally {
@@ -64,6 +68,27 @@ export function RadarScreen() {
   useEffect(() => {
     void loadRadar();
   }, [loadRadar]);
+
+  useEffect(() => {
+    if (!playing || frames.length < 2) return undefined;
+
+    const timer = setInterval(() => {
+      setFrameIndex(current => {
+        if (current < 0 || current >= frames.length - 1) {
+          setPlaying(false);
+          return Math.max(frames.length - 1, 0);
+        }
+        return current + 1;
+      });
+    }, FRAME_INTERVAL_MS);
+
+    return () => clearInterval(timer);
+  }, [playing, frames.length]);
+
+  const selectFrame = (index: number) => {
+    setPlaying(false);
+    setFrameIndex(Math.max(0, Math.min(index, frames.length - 1)));
+  };
 
   const tileUrl = feed && frame ? buildRadarTileUrl(feed, frame) : null;
 
@@ -83,6 +108,7 @@ export function RadarScreen() {
         />
         {tileUrl && feed ? (
           <RasterSource
+            key={tileUrl}
             id="atmos-precipitation-source"
             tiles={[tileUrl]}
             tileSize={256}
@@ -135,6 +161,79 @@ export function RadarScreen() {
               </Pressable>
             )}
           </View>
+
+          {!loading && !error && frames.length > 1 ? (
+            <View style={styles.playback}>
+              <View style={styles.playbackButtons}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Previous radar frame"
+                  disabled={frameIndex <= 0}
+                  onPress={() => selectFrame(frameIndex - 1)}
+                  style={[styles.controlButton, { backgroundColor: palette.secondary, opacity: frameIndex <= 0 ? 0.45 : 1 }]}
+                >
+                  <Text style={[styles.controlText, { color: palette.foreground }]}>‹</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={playing ? 'Pause radar animation' : 'Play radar animation'}
+                  onPress={() => {
+                    if (playing) {
+                      setPlaying(false);
+                    } else {
+                      if (frameIndex >= frames.length - 1) setFrameIndex(0);
+                      setPlaying(true);
+                    }
+                  }}
+                  style={[styles.playButton, { backgroundColor: palette.accent }]}
+                >
+                  <Text style={[styles.playText, { color: palette.background }]}>
+                    {playing ? 'Pause' : 'Play'}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Next radar frame"
+                  disabled={frameIndex >= frames.length - 1}
+                  onPress={() => selectFrame(frameIndex + 1)}
+                  style={[styles.controlButton, { backgroundColor: palette.secondary, opacity: frameIndex >= frames.length - 1 ? 0.45 : 1 }]}
+                >
+                  <Text style={[styles.controlText, { color: palette.foreground }]}>›</Text>
+                </Pressable>
+                <View style={styles.frameCount}>
+                  <Text style={[styles.frameCountText, { color: palette.muted }]}>
+                    {frameIndex + 1} / {frames.length}
+                  </Text>
+                </View>
+              </View>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.timeline}
+              >
+                {frames.map((item, index) => (
+                  <Pressable
+                    key={item.time}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Show radar frame ${formatFrameTime(item.time)}`}
+                    onPress={() => selectFrame(index)}
+                    style={[
+                      styles.timelineItem,
+                      { backgroundColor: index === frameIndex ? palette.accent : palette.secondary },
+                    ]}
+                  >
+                    <Text style={[
+                      styles.timelineText,
+                      { color: index === frameIndex ? palette.background : palette.muted },
+                    ]}>
+                      {formatFrameTime(item.time)}
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
+          ) : null}
+
           {!loading && !error ? (
             <View style={styles.legend}>
               {[
@@ -220,6 +319,35 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   refreshText: { fontSize: typeScale.caption, fontWeight: fontWeight.semibold },
+  playback: { marginTop: spacing.md },
+  playbackButtons: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  controlButton: {
+    width: 42,
+    height: 42,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  controlText: { fontSize: 26, lineHeight: 30, fontWeight: fontWeight.medium },
+  playButton: {
+    minWidth: 76,
+    height: 42,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  playText: { fontSize: typeScale.caption, fontWeight: fontWeight.bold },
+  frameCount: { flex: 1, alignItems: 'flex-end' },
+  frameCountText: { fontSize: typeScale.caption, fontWeight: fontWeight.medium },
+  timeline: { gap: spacing.xs, paddingTop: spacing.md, paddingBottom: spacing.xs },
+  timelineItem: {
+    minHeight: 34,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.pill,
+    justifyContent: 'center',
+  },
+  timelineText: { fontSize: typeScale.label, fontWeight: fontWeight.semibold },
   legend: {
     flexDirection: 'row',
     flexWrap: 'wrap',
