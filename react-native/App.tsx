@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -23,12 +23,14 @@ function MainTabs() {
       headerShown: false,
       tabBarActiveTintColor: palette.foreground,
       tabBarInactiveTintColor: palette.muted,
-      tabBarStyle: { backgroundColor: palette.card, borderTopColor: palette.secondary, height: 62, paddingTop: 7, paddingBottom: 7 },
+      tabBarStyle: { position: 'absolute', left: 16, right: 16, bottom: 12, height: 68, paddingTop: 8, paddingBottom: 8, borderTopWidth: 0, borderWidth: 0, borderRadius: 25, backgroundColor: dark ? 'rgba(39, 48, 53, 0.82)' : 'rgba(255, 255, 255, 0.78)', elevation: 0, shadowColor: '#000000', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 6 } },
+      tabBarItemStyle: { borderRadius: 19, marginHorizontal: 5, marginVertical: 3 },
+      tabBarActiveBackgroundColor: dark ? 'rgba(255,255,255,0.09)' : 'rgba(30,45,55,0.07)',
       tabBarLabelStyle: { fontSize: 10, fontWeight: '800', marginTop: 1 },
       tabBarIconStyle: { marginTop: 1 },
     }}>
       <Tabs.Screen name="Home" component={HomeScreen}
-        options={{ tabBarLabel: 'Weather', tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20, fontWeight: '700' }}>☀</Text> }} />
+        options={{ tabBarLabel: 'Weather', tabBarIcon: ({ color, focused }) => <Text style={{ color, fontSize: focused ? 22 : 20, fontWeight: '700' }}>☀</Text> }} />
       <Tabs.Screen name="Radar" component={RadarScreen}
         options={{ tabBarLabel: 'Radar', tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 19, fontWeight: '700' }}>◉</Text> }} />
       <Tabs.Screen name="SunMoon" component={SunMoonRoute}
