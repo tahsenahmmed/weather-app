@@ -5,7 +5,12 @@ export type CurrentConditions = {
   humidity: number;
   precipitation: number;
   windSpeed: number;
+  windDirection: number | null;
+  windGusts: number | null;
   pressure: number;
+  cloudCover: number | null;
+  visibility: number | null;
+  dewPoint: number | null;
   weatherCode: number;
   isDay: boolean;
 };
@@ -45,7 +50,8 @@ export type WeatherSnapshot = {
 
 const CURRENT = [
   'temperature_2m', 'relative_humidity_2m', 'apparent_temperature',
-  'precipitation', 'weather_code', 'is_day', 'wind_speed_10m', 'surface_pressure',
+  'precipitation', 'weather_code', 'is_day', 'wind_speed_10m', 'wind_direction_10m',
+  'wind_gusts_10m', 'surface_pressure', 'cloud_cover', 'visibility', 'dew_point_2m',
 ].join(',');
 const HOURLY = [
   'temperature_2m', 'precipitation_probability', 'weather_code', 'is_day', 'uv_index',
@@ -217,7 +223,12 @@ export async function fetchWeather(latitude: number, longitude: number): Promise
       humidity: Number(current.relative_humidity_2m ?? 0),
       precipitation: Number(current.precipitation ?? 0),
       windSpeed: Number(current.wind_speed_10m ?? 0),
+      windDirection: nullableNumberAt([current.wind_direction_10m], 0),
+      windGusts: nullableNumberAt([current.wind_gusts_10m], 0),
       pressure: Number(current.surface_pressure ?? 1013),
+      cloudCover: nullableNumberAt([current.cloud_cover], 0),
+      visibility: nullableNumberAt([current.visibility], 0),
+      dewPoint: nullableNumberAt([current.dew_point_2m], 0),
       weatherCode: Number(current.weather_code ?? 0),
       isDay: Number(current.is_day ?? 1) === 1,
     },
