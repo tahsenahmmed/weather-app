@@ -23,8 +23,8 @@ export type WeatherGridFeatureCollection = {
     type: 'Feature';
     properties: { color: string; value: number; label: string };
     geometry: {
-      type: 'Polygon';
-      coordinates: number[][][];
+      type: 'Point';
+      coordinates: number[];
     };
   }>;
 };
@@ -177,15 +177,10 @@ export function buildWeatherGridGeoJson(
   layer: WeatherModelLayer,
 ): WeatherGridFeatureCollection {
   const field = LAYER_FIELDS[layer];
-  const half = WEATHER_GRID_SPACING / 2;
   const features: WeatherGridFeatureCollection['features'] = [];
   for (const point of points) {
     const value = point.values[field];
     if (typeof value !== 'number' || !Number.isFinite(value)) continue;
-    const west = point.longitude - half;
-    const east = point.longitude + half;
-    const south = point.latitude - half;
-    const north = point.latitude + half;
     features.push({
       type: 'Feature',
       properties: {
@@ -194,10 +189,8 @@ export function buildWeatherGridGeoJson(
         label: formatWeatherLayerValue(layer, value),
       },
       geometry: {
-        type: 'Polygon',
-        coordinates: [[
-          [west, south], [east, south], [east, north], [west, north], [west, south],
-        ]],
+        type: 'Point',
+        coordinates: [point.longitude, point.latitude],
       },
     });
   }
