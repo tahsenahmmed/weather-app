@@ -37,7 +37,7 @@ test('RainViewer parser marks its available frames as observed only', () => {
 test('tile URL follows the radar provider tile path format', () => {
   const feed = parseRainViewerFeed({ host: 'https://tiles.example.test', radar: { past: [frames[0]] } });
   assert.equal(
-    buildRadarTileUrl(feed, feed.frames[0]!),
+    buildRadarTileUrl(feed, feed.frames[0]),
     'https://tiles.example.test/v2/radar/100/256/{z}/{x}/{y}/2/1_1.png',
   );
 });
