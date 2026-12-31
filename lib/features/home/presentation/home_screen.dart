@@ -122,12 +122,12 @@ ThemeData _weatherReactiveTheme(
   final background = dark ? darkBackground : lightBackground;
   final card = dark
       ? Color.alphaBlend(palette.primary.withValues(alpha: 0.13), darkBackground)
-          .withValues(alpha: 0.84)
-      : Colors.white.withValues(alpha: 0.86);
+          .withValues(alpha: 0.70)
+      : Colors.white.withValues(alpha: 0.74);
   final soft = dark
       ? Color.alphaBlend(palette.primary.withValues(alpha: 0.075), darkBackground)
-          .withValues(alpha: 0.78)
-      : const Color(0xFFEEF0F2).withValues(alpha: 0.82);
+          .withValues(alpha: 0.64)
+      : const Color(0xFFEEF0F2).withValues(alpha: 0.68);
   final ink = dark ? const Color(0xFFECEEF0) : const Color(0xFF191C1F);
   final muted = dark ? const Color(0xFF9AA0A6) : const Color(0xFF686E75);
   final line = dark
@@ -751,7 +751,7 @@ BoxDecoration _headerGlassDecoration(
   final colors = Theme.of(context).colorScheme;
   final dark = Theme.of(context).brightness == Brightness.dark;
   return BoxDecoration(
-    color: colors.primaryContainer.withValues(alpha: 0.82),
+    color: colors.primaryContainer.withValues(alpha: 0.68),
     shape: circular ? BoxShape.circle : BoxShape.rectangle,
     borderRadius: circular ? null : BorderRadius.circular(24),
     border: Border.all(
@@ -1387,7 +1387,7 @@ class _SettingsGlassPanel extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: colors.surface.withValues(alpha: 0.76),
+            color: colors.surface.withValues(alpha: 0.64),
             borderRadius: BorderRadius.circular(28),
             border: Border.all(
               color: colors.onSurface.withValues(alpha: 0.12),
@@ -1814,8 +1814,8 @@ class _SunMoonTab extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Material(
       color: selected
-          ? colors.secondaryContainer.withValues(alpha: 0.76)
-          : colors.surfaceContainerLow.withValues(alpha: 0.38),
+          ? colors.secondaryContainer.withValues(alpha: 0.66)
+          : colors.surfaceContainerLow.withValues(alpha: 0.28),
       borderRadius: BorderRadius.circular(30),
       child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(30),
         child: Padding(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
@@ -4577,7 +4577,7 @@ class _BlurredSheet extends StatelessWidget {
         ),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: dark ? Colors.black.withValues(alpha: 0.88) : colors.surface.withValues(alpha: 0.82),
+            color: dark ? Colors.black.withValues(alpha: 0.74) : colors.surface.withValues(alpha: 0.70),
             border: Border(
               top: BorderSide(
                 color: colors.onSurface.withValues(alpha: dark ? 0.14 : 0.10),
