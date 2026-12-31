@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetchWeather, type WeatherSnapshot } from '../data/weatherApi';
-import { readWeatherCache, writeWeatherCache } from '../data/weatherCache';
+import { readWeatherCacheEntry, writeWeatherCache } from '../data/weatherCache';
 import { DEFAULT_WEATHER_UNITS, type WeatherUnits } from '../data/weatherUnits';
 import { resolveCurrentLocation, type WeatherLocation } from '../location/currentLocation';
 
@@ -14,6 +14,9 @@ type WeatherDataValue = {
   loadWeather: () => Promise<void>;
   selectLocation: (location: WeatherLocation) => Promise<void>;
   refreshCurrentLocation: () => Promise<void>;
+  locationNotice: string | null;
+  cacheAgeMs: number | null;
+  cacheIsStale: boolean;
 };
 
 type WeatherPreferencesValue = {
@@ -46,6 +49,9 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
   const [snapshot, setSnapshot] = useState<WeatherSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [locationNotice, setLocationNotice] = useState<string | null>(null);
+  const [cacheAgeMs, setCacheAgeMs] = useState<number | null>(null);
+  const [cacheIsStale, setCacheIsStale] = useState(false);
   const [location, setLocation] = useState<WeatherLocation>({
     latitude: 23.8103, longitude: 90.4125, label: 'Dhaka',
   });
@@ -66,6 +72,8 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
       await writeWeatherCache(target.latitude, target.longitude, result);
       if (requestId !== requestSequence.current) return;
       setSnapshot(result);
+      setCacheAgeMs(0);
+      setCacheIsStale(false);
       setError(null);
     } catch (reason) {
       if (requestId !== requestSequence.current) return;
@@ -85,8 +93,10 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
 
   const refreshCurrentLocation = useCallback(async () => {
     const refreshId = ++requestSequence.current;
-    const resolved = await resolveCurrentLocation();
+    const resolution = await resolveCurrentLocation();
     if (refreshId !== requestSequence.current) return;
+    const resolved = resolution.location;
+    setLocationNotice(resolution.message);
     setGpsLocation(resolved);
     setLocation(resolved);
     void AsyncStorage.setItem(LOCATION_STORAGE_KEY, JSON.stringify(resolved)).catch(() => undefined);
@@ -97,17 +107,22 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
     let active = true;
     const startupId = ++requestSequence.current;
     (async () => {
-      const [storedLocationRaw, resolvedGps] = await Promise.all([
+      const [storedLocationRaw, gpsResolution] = await Promise.all([
         AsyncStorage.getItem(LOCATION_STORAGE_KEY).catch(() => null),
         resolveCurrentLocation(),
       ]);
       if (!active || startupId !== requestSequence.current) return;
-      const selected = parseStoredLocation(storedLocationRaw) ?? resolvedGps;
-      setGpsLocation(resolvedGps);
+      const selected = parseStoredLocation(storedLocationRaw) ?? gpsResolution.location;
+      setGpsLocation(gpsResolution.location);
       setLocation(selected);
-      const cached = await readWeatherCache(selected.latitude, selected.longitude);
+      setLocationNotice(gpsResolution.message);
+      const cached = await readWeatherCacheEntry(selected.latitude, selected.longitude);
       if (!active || startupId !== requestSequence.current) return;
-      if (cached) setSnapshot(cached);
+      if (cached) {
+        setSnapshot(cached.snapshot);
+        setCacheAgeMs(cached.ageMs);
+        setCacheIsStale(cached.isStale);
+      }
       await loadForLocation(selected);
     })().catch(reason => {
       if (active) setError(reason instanceof Error ? reason.message : 'Unable to initialize weather');
@@ -164,6 +179,7 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
 
   const weatherData = useMemo(() => ({
     snapshot, error, refreshing, location, gpsLocation, loadWeather, selectLocation, refreshCurrentLocation,
+    locationNotice, cacheAgeMs, cacheIsStale,
   }), [snapshot, error, refreshing, location, gpsLocation, loadWeather, selectLocation, refreshCurrentLocation]);
   const preferences = useMemo(() => ({
     dark, units, toggleTheme, updateUnit,
