@@ -2046,25 +2046,35 @@ class _SunArcPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Keep the complete sun marker (including its halo and rays) inside the
-    // painter bounds. The previous control point placed the arc apex above
-    // the canvas, so the sun was clipped around midday.
-    final left = Offset(22, size.height - 24);
-    final right = Offset(size.width - 22, size.height - 24);
-    final control = Offset(size.width / 2, -10);
+    if (size.isEmpty) return;
+
+    // Scale the complete illustration to its available bounds. The expanded
+    // sheet is taller than the compact card, so it gets a larger, clearer sun
+    // without clipping the halo or rays on narrow screens.
+    final scale = (math.min(size.height / 150, size.width / 300))
+        .clamp(0.62, 1.0)
+        .toDouble();
+    final radius = 7.5 * scale;
+    final sideInset = math.max(22 * scale, radius + 4 * scale);
+    final baseline = size.height - 24 * scale;
+    final left = Offset(sideInset, baseline);
+    final right = Offset(size.width - sideInset, baseline);
+    final control = Offset(size.width / 2, math.max(14 * scale, size.height * 0.10));
     final path = Path()
       ..moveTo(left.dx, left.dy)
       ..quadraticBezierTo(control.dx, control.dy, right.dx, right.dy);
-    final trackPaint = Paint()
-      ..color = trackColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    canvas.drawPath(path, trackPaint);
+
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = trackColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3 * scale
+        ..strokeCap = StrokeCap.round,
+    );
+
     final t = progress.clamp(0.0, 1.0);
     final traveled = Path();
-    // Sample the same quadratic curve so the elapsed arc stays perfectly
-    // aligned with the sun marker instead of approximating it with a line.
     for (var i = 0; i <= 48; i++) {
       final p = i / 48 * t;
       final x = math.pow(1 - p, 2) * left.dx +
@@ -2082,45 +2092,50 @@ class _SunArcPainter extends CustomPainter {
       Paint()
         ..color = sunColor.withValues(alpha: 0.62)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
+        ..strokeWidth = 3 * scale
         ..strokeCap = StrokeCap.round,
     );
+
     final x = math.pow(1 - t, 2) * left.dx +
         2 * (1 - t) * t * control.dx + math.pow(t, 2) * right.dx;
     final y = math.pow(1 - t, 2) * left.dy +
         2 * (1 - t) * t * control.dy + math.pow(t, 2) * right.dy;
     final center = Offset(x.toDouble(), y.toDouble());
-    // Soft halo, crisp corona, and eight short rays give the sun a
-    // consistent silhouette at every point along the arc.
-    canvas.drawCircle(center, 17 + pulse * 4, Paint()..color = glowColor.withValues(alpha: 0.55 + pulse * 0.45));
+
+    // Keep the halo, corona and rotating rays proportionate at both sizes.
     canvas.drawCircle(
       center,
-      12,
+      (17 + pulse * 4) * scale,
+      Paint()..color = glowColor.withValues(alpha: 0.55 + pulse * 0.45),
+    );
+    canvas.drawCircle(
+      center,
+      12 * scale,
       Paint()
         ..color = sunColor.withValues(alpha: 0.20)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2,
+        ..strokeWidth = 1.2 * scale,
     );
     final rayPaint = Paint()
       ..color = sunColor.withValues(alpha: 0.88)
-      ..strokeWidth = 1.8
+      ..strokeWidth = 1.8 * scale
       ..strokeCap = StrokeCap.round;
     for (var i = 0; i < 8; i++) {
       final angle = i * math.pi / 4 + rayRotation;
       final inner = Offset(
-        center.dx + math.cos(angle) * 10,
-        center.dy + math.sin(angle) * 10,
+        center.dx + math.cos(angle) * 10 * scale,
+        center.dy + math.sin(angle) * 10 * scale,
       );
       final outer = Offset(
-        center.dx + math.cos(angle) * 13,
-        center.dy + math.sin(angle) * 13,
+        center.dx + math.cos(angle) * 15 * scale,
+        center.dy + math.sin(angle) * 15 * scale,
       );
       canvas.drawLine(inner, outer, rayPaint);
     }
-    canvas.drawCircle(center, 7.5, Paint()..color = sunColor);
+    canvas.drawCircle(center, radius, Paint()..color = sunColor);
     canvas.drawCircle(
-      Offset(center.dx - 2.2, center.dy - 2.2),
-      2,
+      Offset(center.dx - 2.2 * scale, center.dy - 2.2 * scale),
+      2 * scale,
       Paint()..color = Colors.white.withValues(alpha: 0.42),
     );
   }
