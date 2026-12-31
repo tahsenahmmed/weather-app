@@ -164,10 +164,16 @@ export function HomeScreen() {
         </View>
 
         <View style={styles.hero}>
+          <View pointerEvents="none" style={[styles.heroOrbit, { borderColor: palette.accent + '20' }]} />
+          <View pointerEvents="none" style={[styles.heroOrbitInner, { borderColor: palette.accent + '28' }]} />
           <Animated.View pointerEvents="none" style={[styles.heroAura, { backgroundColor: palette.accent, opacity: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [0.055, 0.15] }), transform: [{ scale: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [0.88, 1.12] }) }, { translateX: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [18, -10] }) }] }]} />
           <View pointerEvents="none" style={[styles.heroAuraCore, { backgroundColor: palette.secondary }]} />
           <View style={styles.heroTop}>
             <View style={styles.heroHeading}>
+              <View style={[styles.liveConditionPill, { backgroundColor: palette.secondary }]}>
+                <View style={[styles.liveConditionDot, { backgroundColor: palette.accent }]} />
+                <Text style={[styles.liveConditionText, { color: palette.foreground }]}>LIVE CONDITIONS</Text>
+              </View>
               <Text style={[styles.heroLabel, { color: palette.muted }]}>RIGHT NOW</Text>
               <Text style={[styles.heroCondition, { color: palette.foreground }]}>{condition}</Text>
             </View>
@@ -660,14 +666,19 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: fontWeight.heavy, letterSpacing: 2.4 },
   location: { fontSize: 38, lineHeight: 44, fontWeight: fontWeight.heavy, letterSpacing: -1.9 },
   condition: { fontSize: 16, fontWeight: fontWeight.semibold, letterSpacing: 0.1 },
-  hero: { position: 'relative', borderRadius: 36, paddingHorizontal: 24, paddingVertical: 27, minHeight: 365, overflow: 'hidden' },
+  hero: { position: 'relative', borderRadius: 38, paddingHorizontal: 23, paddingVertical: 25, minHeight: 382, overflow: 'hidden' },
+  heroOrbit: { position: 'absolute', width: 286, height: 286, borderRadius: 143, borderWidth: 1, top: -28, right: -100, opacity: 0.8 },
+  heroOrbitInner: { position: 'absolute', width: 218, height: 218, borderRadius: 109, borderWidth: 1, top: 6, right: -66, opacity: 0.75 },
   heroAura: { position: 'absolute', width: 250, height: 250, borderRadius: 125, top: 8, right: -82 },
   heroAuraCore: { position: 'absolute', width: 150, height: 150, borderRadius: 75, top: 45, right: -48, opacity: 0.18 },
   heroTop: { minHeight: 112, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  heroHeading: { flex: 1, gap: 6 },
+  heroHeading: { flex: 1, gap: 8, alignItems: 'flex-start' },
+  liveConditionPill: { minHeight: 26, paddingHorizontal: 10, borderRadius: 13, flexDirection: 'row', alignItems: 'center', gap: 7 },
+  liveConditionDot: { width: 6, height: 6, borderRadius: 3 },
+  liveConditionText: { fontSize: 8, fontWeight: fontWeight.heavy, letterSpacing: 1.15 },
   heroLabel: { fontSize: 10, fontWeight: '900', letterSpacing: 2.4 },
   heroCondition: { fontSize: 21, fontWeight: fontWeight.heavy, letterSpacing: -0.6 },
-  heroSymbol: { fontSize: 102, lineHeight: 116, marginRight: 2, color: '#FFFFFF' },
+  heroSymbol: { fontSize: 108, lineHeight: 120, marginRight: 0, color: '#FFFFFF', textShadowColor: 'rgba(0,0,0,0.12)', textShadowRadius: 18, textShadowOffset: { width: 0, height: 5 } },
   temperature: { fontSize: 126, lineHeight: 132, fontWeight: '200', letterSpacing: -7, marginTop: -2 },
   feelsLike: { fontSize: 15, fontWeight: fontWeight.semibold, marginTop: 1 },
   todayRange: { marginTop: 18, gap: 8 },
