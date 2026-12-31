@@ -292,7 +292,7 @@ export function RadarScreen() {
                   if (selectedLayer === 'rain') void loadRadar();
                   else void loadModelGrid();
                 }}
-                style={[styles.refreshButton, { backgroundColor: palette.secondary }]}
+                style={[styles.refreshButton, { backgroundColor: translucentSurface(palette.secondary, 0.58), borderWidth: 0 }]}
               >
                 <Text style={[styles.refreshText, { color: palette.foreground }]}>Refresh</Text>
               </Pressable>
@@ -303,7 +303,7 @@ export function RadarScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Refresh weather model"
                 onPress={() => void loadModelGrid()}
-                style={[styles.refreshButton, { backgroundColor: palette.secondary }]}
+                style={[styles.refreshButton, { backgroundColor: translucentSurface(palette.secondary, 0.58), borderWidth: 0 }]}
               >
                 <Text style={[styles.refreshText, { color: palette.foreground }]}>Refresh</Text>
               </Pressable>
@@ -333,7 +333,7 @@ export function RadarScreen() {
                   }}
                   style={[
                     styles.layerChip,
-                    { backgroundColor: active ? palette.accent : palette.secondary },
+                    { backgroundColor: active ? translucentSurface(palette.accent, 0.88) : translucentSurface(palette.secondary, 0.58), borderWidth: 0 },
                   ]}
                 >
                   <Text style={[
@@ -360,7 +360,7 @@ export function RadarScreen() {
                   accessibilityLabel="Previous radar frame"
                   disabled={frameIndex <= 0}
                   onPress={() => selectFrame(frameIndex - 1)}
-                  style={[styles.controlButton, { backgroundColor: palette.secondary, opacity: frameIndex <= 0 ? 0.45 : 1 }]}
+                  style={[styles.controlButton, { backgroundColor: translucentSurface(palette.secondary, 0.58), borderWidth: 0, opacity: frameIndex <= 0 ? 0.45 : 1 }]}
                 >
                   <Text style={[styles.controlText, { color: palette.foreground }]}>‹</Text>
                 </Pressable>
@@ -386,7 +386,7 @@ export function RadarScreen() {
                   accessibilityLabel="Next radar frame"
                   disabled={frameIndex >= frames.length - 1}
                   onPress={() => selectFrame(frameIndex + 1)}
-                  style={[styles.controlButton, { backgroundColor: palette.secondary, opacity: frameIndex >= frames.length - 1 ? 0.45 : 1 }]}
+                  style={[styles.controlButton, { backgroundColor: translucentSurface(palette.secondary, 0.58), borderWidth: 0, opacity: frameIndex >= frames.length - 1 ? 0.45 : 1 }]}
                 >
                   <Text style={[styles.controlText, { color: palette.foreground }]}>›</Text>
                 </Pressable>
@@ -396,7 +396,7 @@ export function RadarScreen() {
                   </Text>
                 </View>
               </View>
-              <View style={[styles.playbackProgressTrack, { backgroundColor: palette.secondary }]}>
+              <View style={[styles.playbackProgressTrack, { backgroundColor: translucentSurface(palette.secondary, 0.58), borderWidth: 0 }]}>
                 <View style={[styles.playbackProgressFill, { backgroundColor: palette.accent, width: `${frames.length > 1 ? (frameIndex / (frames.length - 1)) * 100 : 0}%` }]} />
               </View>
               <ScrollView
@@ -451,6 +451,13 @@ export function RadarScreen() {
       </Animated.View>
     </View>
   );
+}
+
+function translucentSurface(color: string, opacity = 0.68): string {
+  const value = color.replace('#', '');
+  const normalized = value.length === 3 ? value.split('').map(part => part + part).join('') : value;
+  const numeric = parseInt(normalized, 16);
+  return `rgba(${(numeric >> 16) & 255}, ${(numeric >> 8) & 255}, ${numeric & 255}, ${opacity})`;
 }
 
 const styles = StyleSheet.create({
