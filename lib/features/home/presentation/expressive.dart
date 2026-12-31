@@ -90,10 +90,31 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
         scale: _pressed && !reduceMotion ? 0.965 : 1,
         duration: reduceMotion
             ? Duration.zero
-            : Duration(milliseconds: _pressed ? 105 : 440),
-        curve: _pressed ? Curves.easeOutCubic : Curves.elasticOut,
+            : Duration(milliseconds: _pressed ? 100 : 280),
+        curve: _pressed ? Curves.easeOutCubic : Curves.easeOutBack,
         child: widget.child,
       ),
     );
   }
 }
+
+/// Seed colour for the current sky. Change these to restyle the whole app.
+Color weatherSeed(int? code, bool isDay) {
+  if (code == null) return const Color(0xFF3D6FE0);
+  if (code >= 95) return const Color(0xFF7C4DFF); // storm: violet
+  if (code >= 71 && code <= 77 || code == 85 || code == 86) {
+    return const Color(0xFF4FA8C9); // snow: ice blue
+  }
+  if (code >= 51) return const Color(0xFF1565C0); // rain: deep blue
+  if (code >= 45) return const Color(0xFF5F7D8C); // fog: slate
+  if (!isDay) return const Color(0xFF5B5BD6); // night: indigo
+  if (code <= 1) return const Color(0xFFF29900); // clear: amber
+  return const Color(0xFF00897B); // cloudy: teal
+}
+
+ColorScheme weatherScheme(int? code, bool isDay, Brightness brightness) =>
+    ColorScheme.fromSeed(
+      seedColor: weatherSeed(code, isDay),
+      brightness: brightness,
+      dynamicSchemeVariant: DynamicSchemeVariant.vibrant,
+    );
