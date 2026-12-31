@@ -1072,8 +1072,8 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                       tooltip: 'Switch city',
                       elevation: 16,
                       color: Theme.of(context).brightness == Brightness.dark
-                          ? Colors.black
-                          : colors.surfaceContainerHigh,
+                          ? Colors.black.withValues(alpha: 0.82)
+                          : colors.surface.withValues(alpha: 0.82),
                       surfaceTintColor: Colors.transparent,
                       shadowColor: Colors.black.withValues(alpha: 0.22),
                       shape: RoundedRectangleBorder(
@@ -1391,12 +1391,12 @@ class _SettingsGlassPanel extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6, tileMode: TileMode.clamp),
+        filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10, tileMode: TileMode.clamp),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: colors.surface.withValues(alpha: 0.68),
+            color: colors.surface.withValues(alpha: 0.78),
             borderRadius: BorderRadius.circular(28),
             border: Border.all(
               color: colors.onSurface.withValues(alpha: 0.12),
@@ -1850,8 +1850,8 @@ class _SunMoonTab extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Material(
       color: selected
-          ? colors.secondaryContainer.withValues(alpha: 0.66)
-          : colors.surfaceContainerLow.withValues(alpha: 0.28),
+          ? colors.secondaryContainer.withValues(alpha: 0.80)
+          : colors.surfaceContainerLow.withValues(alpha: 0.62),
       borderRadius: BorderRadius.circular(30),
       child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(30),
         child: Padding(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
@@ -4607,13 +4607,16 @@ class _BlurredSheet extends StatelessWidget {
       borderRadius: const BorderRadius.vertical(top: Radius.circular(38)),
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(
-          sigmaX: 10,
-          sigmaY: 10,
+          sigmaX: 14,
+          sigmaY: 14,
           tileMode: TileMode.clamp,
         ),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: dark ? Colors.black.withValues(alpha: 0.68) : colors.surface.withValues(alpha: 0.68),
+            color: Color.alphaBlend(
+              colors.primaryContainer.withValues(alpha: 0.10),
+              (dark ? Colors.black : colors.surface).withValues(alpha: 0.78),
+            ),
             border: Border(
               top: BorderSide(
                 color: colors.onSurface.withValues(alpha: dark ? 0.14 : 0.10),
@@ -4648,9 +4651,16 @@ class _WeatherCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    Widget card(BuildContext sourceContext) => Material(
-          color: colors.surfaceContainerHigh,
+    Widget card(BuildContext sourceContext) => ClipRRect(
           borderRadius: BorderRadius.circular(24),
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10, tileMode: TileMode.clamp),
+            child: Material(
+          color: colors.surface.withValues(alpha: 0.78),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: BorderSide(color: colors.onSurface.withValues(alpha: 0.10), width: 0.7),
+          ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: enablePopup
@@ -4680,6 +4690,8 @@ class _WeatherCard extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+          ),
           ),
         );
 
