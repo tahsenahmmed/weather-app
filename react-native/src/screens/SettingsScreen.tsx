@@ -5,12 +5,13 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { WeatherLocation } from '../location/currentLocation';
 import { selectionHaptic } from '../feedback/haptics';
+import type { WeatherUnits } from '../data/weatherUnits';
 
 const LOCATIONS_KEY = 'atmos.saved-locations.v1';
 
 type Props = {
   dark: boolean;
-  imperial: boolean;
+  units: WeatherUnits;
   accent: string;
   foreground: string;
   muted: string;
@@ -19,7 +20,7 @@ type Props = {
   currentLocation: WeatherLocation;
   onBack: () => void;
   onThemeChange: () => void;
-  onUnitsChange: () => void;
+  onUnitChange: (key: keyof WeatherUnits) => void;
   onSelectLocation: (location: WeatherLocation) => void;
 };
 
@@ -124,13 +125,25 @@ export function SettingsScreen(props: Props) {
             <Text style={[styles.value, { color: props.accent }]}>{props.dark ? 'Dark' : 'Light'}</Text>
           </Pressable>
           <View style={[styles.separator, { backgroundColor: props.secondary }]} />
-          <Pressable onPress={() => { selectionHaptic(); props.onUnitsChange(); }} style={styles.row}>
-            <View style={styles.rowCopy}>
-              <Text style={[styles.rowTitle, { color: props.foreground }]}>Temperature</Text>
-              <Text style={[styles.rowHint, { color: props.muted }]}>Choose the temperature scale</Text>
-            </View>
-            <Text style={[styles.value, { color: props.accent }]}>{props.imperial ? 'Fahrenheit' : 'Celsius'}</Text>
-          </Pressable>
+          {([
+            { key: 'temperature', title: 'Temperature', hint: 'Celsius or Fahrenheit', values: ['celsius', 'fahrenheit'], labels: ['°C', '°F'] },
+            { key: 'wind', title: 'Wind speed', hint: 'Kilometers, miles or meters per second', values: ['kmh', 'mph', 'ms'], labels: ['km/h', 'mph', 'm/s'] },
+            { key: 'pressure', title: 'Pressure', hint: 'Hectopascals or inches of mercury', values: ['hpa', 'inhg'], labels: ['hPa', 'inHg'] },
+            { key: 'precipitation', title: 'Precipitation', hint: 'Millimeters or inches', values: ['mm', 'inch'], labels: ['mm', 'in'] },
+          ] as const).map((item, index) => (
+            <React.Fragment key={item.key}>
+              {index > 0 ? <View style={[styles.separator, { backgroundColor: props.secondary }]} /> : null}
+              <Pressable onPress={() => { selectionHaptic(); props.onUnitChange(item.key); }} style={styles.row}>
+                <View style={styles.rowCopy}>
+                  <Text style={[styles.rowTitle, { color: props.foreground }]}>{item.title}</Text>
+                  <Text style={[styles.rowHint, { color: props.muted }]}>{item.hint}</Text>
+                </View>
+                <Text style={[styles.value, { color: props.accent }]}>
+                  {item.labels[item.values.indexOf(props.units[item.key] as never)]}
+                </Text>
+              </Pressable>
+            </React.Fragment>
+          ))}
         </View>
 
         <Text style={[styles.section, { color: props.muted }]}>SAVED LOCATIONS</Text>
