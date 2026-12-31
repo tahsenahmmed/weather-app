@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetchWeather, type WeatherSnapshot } from '../data/weatherApi';
 import { readWeatherCache, writeWeatherCache } from '../data/weatherCache';
@@ -38,18 +38,24 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
   });
   const [dark, setDark] = useState(true);
   const [units, setUnits] = useState<WeatherUnits>(DEFAULT_WEATHER_UNITS);
+  const requestSequence = useRef(0);
 
-  const loadForLocation = useCallback(async (target: WeatherLocation) => {
+  const loadForLocation = useCallback(async (target: WeatherLocation, clearPrevious = false) => {
+    const requestId = ++requestSequence.current;
+    if (clearPrevious) setSnapshot(null);
     setRefreshing(true);
+    setError(null);
     try {
       const result = await fetchWeather(target.latitude, target.longitude);
       await writeWeatherCache(target.latitude, target.longitude, result);
+      if (requestId !== requestSequence.current) return;
       setSnapshot(result);
       setError(null);
     } catch (reason) {
+      if (requestId !== requestSequence.current) return;
       setError(reason instanceof Error ? reason.message : 'Unable to load weather');
     } finally {
-      setRefreshing(false);
+      if (requestId === requestSequence.current) setRefreshing(false);
     }
   }, []);
 
@@ -57,14 +63,14 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
 
   const selectLocation = useCallback(async (selected: WeatherLocation) => {
     setLocation(selected);
-    await loadForLocation(selected);
+    await loadForLocation(selected, true);
   }, [loadForLocation]);
 
   const refreshCurrentLocation = useCallback(async () => {
     const resolved = await resolveCurrentLocation();
     setGpsLocation(resolved);
     setLocation(resolved);
-    await loadForLocation(resolved);
+    await loadForLocation(resolved, true);
   }, [loadForLocation]);
 
   useEffect(() => {
@@ -74,19 +80,17 @@ export function WeatherProvider({ children }: { children: React.ReactNode }) {
       setGpsLocation(resolved);
       setLocation(resolved);
       const cached = await readWeatherCache(resolved.latitude, resolved.longitude);
-      if (active && cached) setSnapshot(cached);
-      try {
-        const result = await fetchWeather(resolved.latitude, resolved.longitude);
-        await writeWeatherCache(resolved.latitude, resolved.longitude, result);
-        if (active) { setSnapshot(result); setError(null); }
-      } catch (reason) {
-        if (active) setError(reason instanceof Error ? reason.message : 'Unable to load weather');
-      }
+      if (!active) return;
+      if (cached) setSnapshot(cached);
+      await loadForLocation(resolved);
     }).catch(reason => {
       if (active) setError(reason instanceof Error ? reason.message : 'Unable to resolve location');
     });
-    return () => { active = false; };
-  }, []);
+    return () => {
+      active = false;
+      requestSequence.current += 1;
+    };
+  }, [loadForLocation]);
 
   useEffect(() => {
     let active = true;
