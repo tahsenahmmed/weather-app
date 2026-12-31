@@ -51,13 +51,14 @@ export function RadarScreen() {
     setPlaying(false);
     try {
       const result = await fetchRadarFeed();
-      const latestIndex = getLatestObservedFrameIndex(
+      const latestObservedIndex = getLatestObservedFrameIndex(
         result.frames,
         Math.floor(Date.now() / 1000),
       );
-      if (!result.frames[latestIndex]) throw new Error('No radar frame is available');
+      const initialIndex = latestObservedIndex >= 0 ? latestObservedIndex : 0;
+      if (!result.frames[initialIndex]) throw new Error('No radar frame is available');
       setFeed(result);
-      setFrameIndex(latestIndex);
+      setFrameIndex(initialIndex);
     } catch {
       setError(true);
     } finally {
@@ -215,7 +216,7 @@ export function RadarScreen() {
                   <Pressable
                     key={item.time}
                     accessibilityRole="button"
-                    accessibilityLabel={`Show ${item.kind === 'nowcast' ? 'forecast' : 'observed'} radar frame ${item.kind === 'nowcast' ? 'FCST' : 'OBS'} · {formatFrameTime(item.time)}`}
+                    accessibilityLabel={`Show ${item.kind === 'nowcast' ? 'forecast' : 'observed'} radar frame at ${formatFrameTime(item.time)}`}
                     onPress={() => selectFrame(index)}
                     style={[
                       styles.timelineItem,
@@ -226,7 +227,7 @@ export function RadarScreen() {
                       styles.timelineText,
                       { color: index === frameIndex ? palette.background : palette.muted },
                     ]}>
-                      {formatFrameTime(item.time)}
+                      {item.kind === 'nowcast' ? 'FCST' : 'OBS'} · {formatFrameTime(item.time)}
                     </Text>
                   </Pressable>
                 ))}
