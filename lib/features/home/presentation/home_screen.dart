@@ -203,22 +203,6 @@ class _WeatherBackdrop extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Positioned.fill(
-            child: IgnorePointer(
-              child: RepaintBoundary(
-                child: Opacity(
-                  opacity: Theme.of(context).brightness == Brightness.dark ? 0.76 : 0.92,
-                  child: _WeatherScene(
-                    weatherCode: weatherCode,
-                    isDay: isDay,
-                    windSpeed: windSpeed,
-                    windDirection: windDirection,
-                    isDark: Theme.of(context).brightness == Brightness.dark,
-                  ),
-                ),
-              ),
-            ),
-          ),
           child,
         ],
       ),
@@ -438,11 +422,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Scaffold(
       backgroundColor: reactiveTheme.colorScheme.surface,
       body: _WeatherBackdrop(
-        weatherCode: weather.valueOrNull?.current.weatherCode ?? -1,
-        isDay: weather.valueOrNull?.current.isDay ?? true,
-        windSpeed: weather.valueOrNull?.current.windSpeed ?? 0,
-        windDirection:
-            weather.valueOrNull?.current.value('wind_direction_10m') ?? 0,
         weatherTime: weather.valueOrNull?.current.time,
         sunrise: weather.valueOrNull?.daily.isNotEmpty == true
             ? weather.valueOrNull!.daily.first.sunrise
@@ -509,6 +488,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           current: snapshot.current,
                           location: ref.watch(selectedLocationProvider),
                           collapseProgress: _heroCollapse,
+                          weatherScene: IgnorePointer(
+                            child: RepaintBoundary(
+                              child: Opacity(
+                                opacity: isDark ? 0.76 : 0.92,
+                                child: _WeatherScene(
+                                  weatherCode: snapshot.current.weatherCode,
+                                  isDay: snapshot.current.isDay,
+                                  windSpeed: snapshot.current.windSpeed,
+                                  windDirection: snapshot.current.value('wind_direction_10m'),
+                                  isDark: isDark,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                       SliverPadding(
@@ -2869,23 +2862,32 @@ class _FloatingWeatherBar extends StatelessWidget {
 }
 
 class _CurrentWeatherHero extends StatelessWidget {
-  const _CurrentWeatherHero({required this.current, required this.location, required this.collapseProgress});
+  const _CurrentWeatherHero({
+    required this.current,
+    required this.location,
+    required this.collapseProgress,
+    required this.weatherScene,
+  });
 
   final CurrentWeather current;
   final WeatherLocation location;
   final ValueListenable<double> collapseProgress;
+  final Widget weatherScene;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Padding(
       padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 2, 20, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Stack(
         children: [
-          _LocationHeader(location: location, current: current),
-          const SizedBox(height: 240),
-          const SizedBox(height: 1),
+          Positioned.fill(child: weatherScene),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              _LocationHeader(location: location, current: current),
+              const SizedBox(height: 240),
+              const SizedBox(height: 1),
           const SizedBox(height: 12),
           ValueListenableBuilder<double>(
             valueListenable: collapseProgress,
@@ -2909,6 +2911,8 @@ class _CurrentWeatherHero extends StatelessWidget {
                 ),
               );
             },
+          ),
+            ],
           ),
         ],
       ),
