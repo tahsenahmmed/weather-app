@@ -7,7 +7,6 @@ import {
   FlatList,
   Pressable,
   RefreshControl,
-  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
@@ -45,7 +44,7 @@ export function HomeScreen() {
   const collapse = scrollY.interpolate({ inputRange: [0, 280], outputRange: [0, 1], extrapolate: 'clamp' });
   const barScaleX = collapse.interpolate({ inputRange: [0, 1], outputRange: [1, Math.min(250, screenWidth - 88) / Math.max(1, screenWidth - 40)] });
   const barScaleY = collapse.interpolate({ inputRange: [0, 1], outputRange: [1, 52 / 210] });
-  const barOffsetY = collapse.interpolate({ inputRange: [0, 1], outputRange: [0, -82] });
+  const barOffsetY = collapse.interpolate({ inputRange: [0, 1], outputRange: [0, -159] });
   const barSurfaceOpacity = collapse.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 0, 1] });
 
   const weatherCode = snapshot?.current.weatherCode ?? 2;
