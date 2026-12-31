@@ -417,7 +417,7 @@ export function HomeScreen() {
             style={styles.morphBarPressable}
           >
             <Animated.View
-              style={[styles.morphBarSurface, { backgroundColor: palette.secondary, borderColor: palette.muted, opacity: barSurfaceOpacity }]}
+              style={[styles.morphBarSurface, { backgroundColor: palette.secondary, opacity: barSurfaceOpacity }]}
             />
             <Animated.View style={{ flex: 1, opacity: expandedContentOpacity }}>
             <View style={styles.morphBarTemperatureWrap}>
@@ -444,7 +444,6 @@ export function HomeScreen() {
               width: Math.min(270, screenWidth - 72),
               top: (StatusBar.currentHeight ?? 24) + 8,
               backgroundColor: palette.secondary,
-              borderColor: palette.muted,
               shadowColor: palette.accent,
               opacity: compactBarOpacity,
               transform: [{ scale: compactBarScale }],
@@ -465,7 +464,7 @@ export function HomeScreen() {
             <Text numberOfLines={1} style={[styles.compactTemperature, { color: palette.foreground }]}>{formatTemp(current.temperature)}</Text>
             <View style={styles.compactConditionGroup}>
               <Text numberOfLines={1} style={[styles.compactCondition, { color: palette.foreground }]}>{condition}</Text>
-              <View style={[styles.compactIcon, { backgroundColor: palette.card, borderColor: palette.accent }]}>
+              <View style={[styles.compactIcon, { backgroundColor: palette.card }]}>
                 <Text style={[styles.compactIconText, { color: palette.accent }]}>{weatherSymbol(weatherCode, isDay)}</Text>
               </View>
             </View>
@@ -479,16 +478,16 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   morphBar: { position: 'absolute', top: (StatusBar.currentHeight ?? 24) + 88, left: 20, height: 210, alignSelf: 'center', justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 8, overflow: 'hidden' },
-  compactWeatherBar: { position: 'absolute', alignSelf: 'center', height: 56, borderRadius: 28, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', elevation: 8, shadowColor: '#000000', shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } },
+  compactWeatherBar: { position: 'absolute', alignSelf: 'center', height: 56, borderRadius: 28, overflow: 'hidden', elevation: 8, shadowColor: '#000000', shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } },
   compactWeatherBarContent: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 13, gap: 10 },
   compactAccentRail: { width: 3, height: 25, borderRadius: 2 },
   compactTemperature: { fontSize: 23, lineHeight: 28, fontWeight: '700', letterSpacing: -0.8, fontVariant: ['tabular-nums'] },
   compactConditionGroup: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8 },
   compactCondition: { flexShrink: 1, fontSize: 12, fontWeight: '600', textAlign: 'right' },
-  compactIcon: { width: 34, height: 34, borderRadius: 17, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  compactIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   compactIconText: { fontSize: 19, fontWeight: '700' },
   morphBarPressable: { flex: 1, justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 8, overflow: 'hidden' },
-  morphBarSurface: { ...StyleSheet.absoluteFill, borderRadius: 28, borderWidth: StyleSheet.hairlineWidth },
+  morphBarSurface: { ...StyleSheet.absoluteFill, borderRadius: 28 },
   morphBarTemperatureWrap: { flex: 1, justifyContent: 'center', paddingLeft: 8 },
   morphBarTemperature: { fontSize: 112, lineHeight: 122, fontWeight: '300', letterSpacing: -5 },
   morphBarCondition: { height: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, paddingHorizontal: 4 },
