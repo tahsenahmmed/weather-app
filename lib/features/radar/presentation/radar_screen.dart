@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/feedback/app_haptics.dart';
 import '../../weather/data/weather_location.dart';
 import '../../home/presentation/expressive.dart';
 
@@ -499,7 +500,7 @@ class _RadarScreenState extends State<RadarScreen> {
         actions: [
           IconButton(
             tooltip: 'Refresh radar',
-            onPressed: _loading ? null : () { _loadRadar(); _loadWeatherGrid(); },
+            onPressed: _loading ? null : () { AppHaptics.mediumImpact(); _loadRadar(); _loadWeatherGrid(); },
             icon: const Icon(Icons.refresh_rounded),
           ),
         ],
@@ -543,6 +544,7 @@ class _RadarScreenState extends State<RadarScreen> {
                             label: Text(_layerLabel(layer)),
                             selected: _selectedLayer == layer,
                             onSelected: (_) {
+                              AppHaptics.selection();
                               setState(() => _selectedLayer = layer);
                               if (layer != _WeatherLayer.rain &&
                                   _weatherGrid.isEmpty &&
@@ -908,7 +910,12 @@ class _RadarScreenState extends State<RadarScreen> {
                       divisions: frames.length > 1 ? frames.length - 1 : null,
                       onChanged: frames.length < 2
                           ? null
-                          : (value) => _selectFrame(value.round()),
+                          : (value) {
+                              if (value.round() != _frameIndex) {
+                                AppHaptics.selection();
+                              }
+                              _selectFrame(value.round());
+                            },
                     ),
                     Row(
                       children: [
@@ -916,17 +923,25 @@ class _RadarScreenState extends State<RadarScreen> {
                           tooltip: 'Previous frame',
                           onPressed: frames.length < 2
                               ? null
-                              : () => _selectFrame(
-                                  (_frameIndex - 1)
-                                      .clamp(0, frames.length - 1)
-                                      .toInt(),
-                                ),
+                              : () {
+                                  AppHaptics.selection();
+                                  _selectFrame(
+                                    (_frameIndex - 1)
+                                        .clamp(0, frames.length - 1)
+                                        .toInt(),
+                                  );
+                                },
                           icon: const Icon(Icons.skip_previous_rounded),
                         ),
                         const SizedBox(width: 8),
                         FilledButton.icon(
                           onPressed:
-                              frames.length < 2 ? null : _togglePlayback,
+                              frames.length < 2
+                              ? null
+                              : () {
+                                  AppHaptics.mediumImpact();
+                                  _togglePlayback();
+                                },
                           icon: Icon(
                             _playing
                                 ? Icons.pause_rounded
@@ -939,11 +954,14 @@ class _RadarScreenState extends State<RadarScreen> {
                           tooltip: 'Next frame',
                           onPressed: frames.length < 2
                               ? null
-                              : () => _selectFrame(
-                                  (_frameIndex + 1)
-                                      .clamp(0, frames.length - 1)
-                                      .toInt(),
-                                ),
+                              : () {
+                                  AppHaptics.selection();
+                                  _selectFrame(
+                                    (_frameIndex + 1)
+                                        .clamp(0, frames.length - 1)
+                                        .toInt(),
+                                  );
+                                },
                           icon: const Icon(Icons.skip_next_rounded),
                         ),
                         const Spacer(),
