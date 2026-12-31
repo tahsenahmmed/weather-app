@@ -6,6 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { WeatherLocation } from '../location/currentLocation';
 import { selectionHaptic } from '../feedback/haptics';
 import type { WeatherUnits } from '../data/weatherUnits';
+import { spacing, radii, typeScale, fontWeight, layout } from '../theme/designTokens';
 
 const LOCATIONS_KEY = 'atmos.saved-locations.v1';
 
@@ -208,28 +209,28 @@ export function SettingsScreen(props: Props) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  content: { padding: 20, paddingTop: 28, paddingBottom: 48, gap: 14 },
-  heading: { gap: 8, marginBottom: 12 },
-  back: { alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 18 },
-  backText: { fontSize: 13, fontWeight: '700' },
-  title: { fontSize: 34, fontWeight: '800', letterSpacing: -1 },
-  subtitle: { fontSize: 14 },
-  section: { fontSize: 11, fontWeight: '800', letterSpacing: 1.5, marginTop: 8 },
-  group: { borderRadius: 22, overflow: 'hidden' },
-  row: { minHeight: 66, paddingHorizontal: 16, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  content: { padding: layout.screenGutter, paddingTop: 28, paddingBottom: 48, gap: 14 },
+  heading: { gap: spacing.sm, marginBottom: 12 },
+  back: { alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, borderRadius: radii.md },
+  backText: { fontSize: 13, fontWeight: fontWeight.bold },
+  title: { fontSize: typeScale.headline + 6, fontWeight: fontWeight.heavy, letterSpacing: -1 },
+  subtitle: { fontSize: typeScale.body },
+  section: { fontSize: 11, fontWeight: fontWeight.heavy, letterSpacing: 1.5, marginTop: 8 },
+  group: { borderRadius: radii.xl, overflow: 'hidden' },
+  row: { minHeight: 66, paddingHorizontal: spacing.lg, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   rowCopy: { flex: 1, gap: 4 },
-  rowTitle: { fontSize: 14, fontWeight: '800' },
+  rowTitle: { fontSize: typeScale.body, fontWeight: fontWeight.heavy },
   rowHint: { fontSize: 11 },
-  value: { fontSize: 12, fontWeight: '800' },
+  value: { fontSize: typeScale.caption, fontWeight: fontWeight.heavy },
   separator: { height: StyleSheet.hairlineWidth, marginLeft: 16 },
-  searchRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  input: { flex: 1, minHeight: 44, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, fontSize: 13 },
-  searchButton: { borderRadius: 14, minWidth: 76, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
-  searchText: { color: '#101318', fontWeight: '800', fontSize: 12 },
+  searchRow: { flexDirection: 'row', gap: spacing.sm, marginTop: 12 },
+  input: { flex: 1, minHeight: layout.minimumTouchTarget, borderWidth: 1, borderRadius: radii.sm, paddingHorizontal: 12, fontSize: 13 },
+  searchButton: { borderRadius: radii.sm, minWidth: 76, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  searchText: { color: '#101318', fontWeight: fontWeight.heavy, fontSize: typeScale.caption },
   message: { fontSize: 11, marginTop: 10 },
-  placeRow: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  placeName: { flex: 1, fontSize: 12, fontWeight: '600' },
-  remove: { color: '#FF8A80', fontSize: 11, fontWeight: '700' },
-  empty: { fontSize: 12, padding: 16 },
+  placeRow: { minHeight: layout.minimumTouchTarget, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  placeName: { flex: 1, fontSize: typeScale.caption, fontWeight: fontWeight.semibold },
+  remove: { color: '#FF8A80', fontSize: 11, fontWeight: fontWeight.bold },
+  empty: { fontSize: typeScale.caption, padding: 16 },
   footer: { fontSize: 11, textAlign: 'center', marginTop: 10 },
 });
