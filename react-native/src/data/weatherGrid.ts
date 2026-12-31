@@ -45,16 +45,22 @@ export const WEATHER_MODEL_LAYERS: WeatherModelLayer[] = [
   'clouds', 'temperature', 'wind', 'humidity', 'uv', 'pressure',
 ];
 
+function normalizeLongitude(longitude: number): number {
+  return ((longitude + 180) % 360 + 360) % 360 - 180;
+}
+
 export function buildWeatherGridCoordinates(
   latitude: number,
   longitude: number,
 ): WeatherGridCoordinates {
+  const centerLatitude = Math.max(-90, Math.min(90, latitude));
+  const centerLongitude = normalizeLongitude(longitude);
   const latitudes: number[] = [];
   const longitudes: number[] = [];
   for (let row = -GRID_RADIUS; row <= GRID_RADIUS; row += 1) {
     for (let column = -GRID_RADIUS; column <= GRID_RADIUS; column += 1) {
-      latitudes.push(latitude + row * WEATHER_GRID_SPACING);
-      longitudes.push(longitude + column * WEATHER_GRID_SPACING);
+      latitudes.push(Math.max(-90, Math.min(90, centerLatitude + row * WEATHER_GRID_SPACING)));
+      longitudes.push(normalizeLongitude(centerLongitude + column * WEATHER_GRID_SPACING));
     }
   }
   return { latitudes, longitudes };
