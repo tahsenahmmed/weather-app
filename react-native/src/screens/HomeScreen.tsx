@@ -94,6 +94,59 @@ export function HomeScreen() {
     new Date(value).toLocaleTimeString([], { hour: 'numeric' });
   const formatDay = (value: string, index: number) =>
     index === 0 ? 'Today' : new Date(`${value}T12:00:00`).toLocaleDateString([], { weekday: 'short' });
+  const weatherNotices = useMemo(() => {
+    if (!snapshot) return [];
+    const notices: { title: string; detail: string; level: 'severe' | 'caution' }[] = [];
+    const nearHours = snapshot.hourly.slice(0, 6);
+    const thunderstorm = nearHours.find(hour => [95, 96, 99].includes(hour.weatherCode));
+    if ([95, 96, 99].includes(snapshot.current.weatherCode) || thunderstorm) {
+      notices.push({
+        title: 'Thunderstorm risk',
+        detail: 'Thunderstorm conditions appear in the current or upcoming hourly forecast. Seek shelter if thunder is heard.',
+        level: 'severe',
+      });
+    }
+    const heavyRain = nearHours.find(hour =>
+      [65, 67, 82].includes(hour.weatherCode) || hour.precipitationProbability >= 80,
+    );
+    if (heavyRain && !thunderstorm) {
+      notices.push({
+        title: 'Heavy rain possible',
+        detail: `The forecast indicates a high chance of rain around ${formatHour(heavyRain.time)}. Plan for wet conditions.`,
+        level: 'caution',
+      });
+    }
+    const peakUv = snapshot.daily.reduce((peak, day) => Math.max(peak, day.uvIndexMax ?? 0), 0);
+    if (peakUv >= 11) {
+      notices.push({
+        title: 'Extreme UV forecast',
+        detail: `UV index may reach ${Math.round(peakUv)} during the forecast period. Limit midday sun exposure and use sun protection.`,
+        level: 'severe',
+      });
+    } else if (peakUv >= 8) {
+      notices.push({
+        title: 'Very high UV forecast',
+        detail: `UV index may reach ${Math.round(peakUv)}. Shade and sun protection are recommended around midday.`,
+        level: 'caution',
+      });
+    }
+    const peakHeat = snapshot.daily.reduce((peak, day) => Math.max(peak, day.maxTemperature), -Infinity);
+    if (peakHeat >= 40) {
+      notices.push({
+        title: 'Extreme heat forecast',
+        detail: `Daytime temperatures may reach ${Math.round(peakHeat)}°C. Stay hydrated and reduce strenuous outdoor activity during the hottest hours.`,
+        level: 'severe',
+      });
+    } else if (peakHeat >= 37) {
+      notices.push({
+        title: 'High heat forecast',
+        detail: `Daytime temperatures may reach ${Math.round(peakHeat)}°C. Take breaks and stay hydrated.`,
+        level: 'caution',
+      });
+    }
+    return notices.slice(0, 4);
+  }, [snapshot]);
+
   const aqi = snapshot?.airQuality?.europeanAqi;
   const aqiLabel = aqi == null
     ? 'Unavailable'
@@ -274,6 +327,33 @@ export function HomeScreen() {
         ) : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
+        {weatherNotices.length > 0 ? (
+          <View style={styles.noticeSection}>
+            <View style={styles.noticeHeading}>
+              <Text style={[styles.noticeSectionTitle, { color: palette.foreground }]}>Weather watches</Text>
+              <Text style={[styles.noticeMeta, { color: palette.muted }]}>FORECAST-BASED</Text>
+            </View>
+            {weatherNotices.map(notice => {
+              const warningColor = notice.level === 'severe' ? '#FF6B5F' : '#FFB547';
+              return (
+                <View
+                  key={notice.title}
+                  style={[styles.noticeCard, { backgroundColor: dark ? '#211918' : '#FFF0E9', borderLeftColor: warningColor }]}
+                >
+                  <View style={styles.noticeTitleRow}>
+                    <View style={[styles.noticeDot, { backgroundColor: warningColor }]} />
+                    <Text style={[styles.noticeTitle, { color: dark ? '#FFF2ED' : '#54241D' }]}>{notice.title}</Text>
+                  </View>
+                  <Text style={[styles.noticeDetail, { color: dark ? '#D8BDB7' : '#70483F' }]}>{notice.detail}</Text>
+                </View>
+              );
+            })}
+            <Text style={[styles.noticeDisclaimer, { color: palette.muted }]}>
+              Based on Open-Meteo forecast data. These are not official weather alerts.
+            </Text>
+          </View>
+        ) : null}
+
         <View style={styles.sectionHeading}>
           <Text style={[styles.sectionTitle, { color: palette.foreground }]}>Your forecast</Text>
           <Pressable
@@ -415,6 +495,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   floatingBarText: { color: '#101318', fontSize: 14, fontWeight: '800' },
+  noticeSection: { gap: 9, marginTop: 4 },
+  noticeHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 1 },
+  noticeSectionTitle: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4 },
+  noticeMeta: { fontSize: 10, fontWeight: '800', letterSpacing: 1.1 },
+  noticeCard: { borderRadius: 18, borderLeftWidth: 4, paddingHorizontal: 14, paddingVertical: 13, gap: 6 },
+  noticeTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  noticeDot: { width: 8, height: 8, borderRadius: 4 },
+  noticeDetail: { fontSize: 12, lineHeight: 18, fontWeight: '500' },
+  noticeDisclaimer: { fontSize: 10, lineHeight: 14, paddingHorizontal: 2 },
   sectionHeading: {
     marginTop: 10, marginBottom: 2, flexDirection: 'row',
     justifyContent: 'space-between', alignItems: 'center',
