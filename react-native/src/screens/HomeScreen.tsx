@@ -109,6 +109,12 @@ export function HomeScreen() {
   const formatDay = (value: string, index: number) =>
     index === 0 ? 'Today' : new Date(`${value}T12:00:00`).toLocaleDateString([], { weekday: 'short' });
   const weatherNotices = useMemo(() => buildWeatherNotices(snapshot, units), [snapshot, units]);
+  const translucentSurface = (color: string, opacity = 0.72) => {
+    const value = color.replace('#', '');
+    const normalized = value.length === 3 ? value.split('').map(part => part + part).join('') : value;
+    const numeric = parseInt(normalized, 16);
+    return `rgba(${(numeric >> 16) & 255}, ${(numeric >> 8) & 255}, ${numeric & 255}, ${opacity})`;
+  };
 
   const airQuality = snapshot?.airQuality;
   const aqi = airQuality?.europeanAqi ?? null;
@@ -145,7 +151,7 @@ export function HomeScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Open sun and moon details"
                 onPress={() => { selectionHaptic(); navigation.navigate('SunMoon'); }}
-                style={({ pressed }) => [styles.iconControl, { backgroundColor: palette.secondary, opacity: pressed ? 0.72 : 1 }]}
+                style={({ pressed }) => [styles.iconControl, { backgroundColor: translucentSurface(palette.secondary, 0.58), opacity: pressed ? 0.72 : 1 }]}
               >
                 <Text style={[styles.iconControlText, { color: palette.foreground }]}>☼</Text>
               </Pressable>
@@ -552,7 +558,7 @@ export function HomeScreen() {
             style={styles.morphBarPressable}
           >
             <Animated.View
-              style={[styles.morphBarSurface, { backgroundColor: palette.secondary, opacity: barSurfaceOpacity }]}
+              style={[styles.morphBarSurface, { backgroundColor: translucentSurface(palette.secondary, 0.72), opacity: barSurfaceOpacity }]}
             />
             <Animated.View style={{ flex: 1, opacity: expandedContentOpacity }}>
             <View style={styles.morphBarTemperatureWrap}>
@@ -581,6 +587,7 @@ export function HomeScreen() {
               // The transformed morph surface is the single source of the pill background.
               // Keeping this overlay transparent avoids two rounded surfaces meeting at a hairline.
               backgroundColor: 'transparent',
+              borderWidth: 0,
               opacity: compactBarOpacity,
               transform: [{ translateY: compactBarTranslateY }, { scale: compactBarScale }],
             },
@@ -623,7 +630,7 @@ const styles = StyleSheet.create({
   compactIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   compactIconText: { fontSize: 19, fontWeight: '700' },
   morphBarPressable: { flex: 1, justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 8, overflow: 'hidden', borderWidth: 0, borderColor: 'transparent', backgroundColor: 'transparent', elevation: 0 },
-  morphBarSurface: { ...StyleSheet.absoluteFill, borderRadius: 28, borderWidth: 0, borderColor: 'transparent', elevation: 0 },
+  morphBarSurface: { ...StyleSheet.absoluteFill, borderRadius: 28, borderWidth: 0, borderColor: 'transparent', elevation: 0, shadowColor: 'transparent', shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 0, height: 0 } },
   morphBarTemperatureWrap: { flex: 1, justifyContent: 'center', paddingLeft: 8 },
   morphBarTemperature: { fontSize: 112, lineHeight: 122, fontWeight: '300', letterSpacing: -5 },
   morphBarCondition: { height: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, paddingHorizontal: 4 },
@@ -655,7 +662,7 @@ const styles = StyleSheet.create({
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   statusNotice: { borderRadius: 14, paddingHorizontal: 13, paddingVertical: 10 },
   statusNoticeText: { fontSize: 11, lineHeight: 16, fontWeight: fontWeight.semibold },
-  retryButton: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radii.md, backgroundColor: '#39201E' },
+  retryButton: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radii.md, backgroundColor: 'rgba(120, 55, 48, 0.42)' },
   retryText: { color: '#FFB4A9', fontSize: typeScale.caption, fontWeight: fontWeight.heavy },
   header: { paddingTop: 18, paddingBottom: 4, gap: 11 },
   headerTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
