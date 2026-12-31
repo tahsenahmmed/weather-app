@@ -32,7 +32,7 @@ function weatherSymbol(code: number, isDay: boolean): string {
 export function HomeScreen() {
   const {
     snapshot, error, refreshing, location, dark, units,
-    loadWeather, toggleTheme, updateUnit,
+    loadWeather, toggleTheme, updateUnit, locationNotice, cacheAgeMs, cacheIsStale,
   } = useWeather();
   const navigation = useNavigation<any>();
 
@@ -152,6 +152,18 @@ export function HomeScreen() {
             <Pressable onPress={() => { void loadWeather(); }} disabled={refreshing} style={styles.retryButton}>
               <Text style={styles.retryText}>{refreshing ? 'Retrying…' : 'Retry'}</Text>
             </Pressable>
+          </View>
+        ) : null}
+        {locationNotice ? (
+          <View style={[styles.statusNotice, { backgroundColor: palette.secondary }]}>
+            <Text style={[styles.statusNoticeText, { color: palette.foreground }]}>{locationNotice}</Text>
+          </View>
+        ) : null}
+        {snapshot && cacheAgeMs != null && cacheAgeMs > 0 && (cacheIsStale || refreshing) ? (
+          <View style={[styles.statusNotice, { backgroundColor: palette.secondary }]}>
+            <Text style={[styles.statusNoticeText, { color: palette.muted }]}>
+              {refreshing ? 'Updating forecast · showing saved weather' : 'Showing saved weather'} · updated {Math.max(1, Math.round(cacheAgeMs / 60000))} min ago
+            </Text>
           </View>
         ) : null}
 
@@ -313,6 +325,8 @@ const styles = StyleSheet.create({
   loadingText: { fontSize: 13, fontWeight: '600' },
   error: { color: '#FF8A80', fontSize: 13, fontWeight: '600', paddingVertical: 8, flex: 1 },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  statusNotice: { borderRadius: 14, paddingHorizontal: 13, paddingVertical: 10 },
+  statusNoticeText: { fontSize: 11, lineHeight: 16, fontWeight: '600' },
   retryButton: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 16, backgroundColor: '#39201E' },
   retryText: { color: '#FFB4A9', fontSize: 12, fontWeight: '800' },
   header: { paddingTop: 12, paddingBottom: 10, gap: 5 },
