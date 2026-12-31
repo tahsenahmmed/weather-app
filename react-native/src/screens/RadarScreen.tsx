@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -51,6 +51,7 @@ export function RadarScreen() {
   const [selectedLayer, setSelectedLayer] = useState<'rain' | WeatherModelLayer>('rain');
   const [weatherGrid, setWeatherGrid] = useState<WeatherGridPoint[]>([]);
   const [gridLoading, setGridLoading] = useState(false);
+  const gridRequestRef = useRef<AbortController | null>(null);
   const palette = getWeatherPalette(
     snapshot?.current.weatherCode ?? 2,
     snapshot?.current.isDay ?? true,
@@ -85,19 +86,33 @@ export function RadarScreen() {
   }, [loadRadar]);
 
   const loadModelGrid = useCallback(async () => {
+    gridRequestRef.current?.abort();
+    const controller = new AbortController();
+    gridRequestRef.current = controller;
     setGridLoading(true);
     try {
-      const points = await fetchWeatherGrid(location.latitude, location.longitude);
-      setWeatherGrid(points);
+      const points = await fetchWeatherGrid(
+        location.latitude,
+        location.longitude,
+        controller.signal,
+      );
+      if (!controller.signal.aborted) setWeatherGrid(points);
     } catch {
-      setWeatherGrid([]);
+      if (!controller.signal.aborted) setWeatherGrid([]);
     } finally {
-      setGridLoading(false);
+      if (gridRequestRef.current === controller) {
+        gridRequestRef.current = null;
+        setGridLoading(false);
+      }
     }
   }, [location.latitude, location.longitude]);
 
   useEffect(() => {
     void loadModelGrid();
+    return () => {
+      gridRequestRef.current?.abort();
+      gridRequestRef.current = null;
+    };
   }, [loadModelGrid]);
 
   useEffect(() => {
@@ -152,6 +167,7 @@ export function RadarScreen() {
         androidView="texture"
       >
         <Camera
+          key={`${location.latitude}:${location.longitude}`}
           initialViewState={{
             center: [location.longitude, location.latitude],
             zoom: 5.5,
