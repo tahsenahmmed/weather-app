@@ -41,7 +41,6 @@ npm run android
 - [x] Strict TypeScript setup
 - [x] Initial AMOLED weather home screen with opaque weather-colored surfaces
 - [x] Reusable forecast card and weather palette
-- [ ] Connect existing weather API and location providers
 - [ ] Port caching and unit conversion
 - [ ] Port settings, themes, and haptics
 - [ ] Port radar and map experience
