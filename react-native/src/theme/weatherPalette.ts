@@ -14,7 +14,9 @@ type WeatherColorSet = {
   light: { card: string; secondary: string; tertiary: string; foreground: string; muted: string };
 };
 
-const WEATHER_COLORS: Record<string, WeatherColorSet> = {
+type WeatherFamily = 'clear' | 'cloud' | 'rain' | 'snow' | 'storm' | 'fog';
+
+const WEATHER_COLORS: Record<WeatherFamily, WeatherColorSet> = {
   clear: {
     accent: '#FFC247',
     dark: { card: '#392A0D', secondary: '#493612', tertiary: '#30291A', foreground: '#FFF8E8', muted: '#E5C98C' },
