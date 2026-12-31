@@ -8,27 +8,53 @@ export type WeatherPalette = {
   background: string;
 };
 
-function mix(hexA: string, hexB: string, amountB: number): string {
-  const a = hexA.replace('#', '');
-  const b = hexB.replace('#', '');
-  const channels = [0, 2, 4].map(index => {
-    const first = Number.parseInt(a.slice(index, index + 2), 16);
-    const second = Number.parseInt(b.slice(index, index + 2), 16);
-    return Math.round(first + (second - first) * amountB)
-      .toString(16).padStart(2, '0');
-  });
-  return `#${channels.join('')}`;
-}
+type WeatherColorSet = {
+  accent: string;
+  dark: { card: string; secondary: string; tertiary: string; foreground: string; muted: string };
+  light: { card: string; secondary: string; tertiary: string; foreground: string; muted: string };
+};
 
-function weatherAccent(code: number, isDay: boolean): string {
-  if (code === 0 || code === 1) return isDay ? '#FFB300' : '#9FA8DA';
-  if (code === 2) return '#26A69A';
-  if (code === 3) return '#90A4AE';
-  if (code === 45 || code === 48) return '#78909C';
-  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return '#42A5F5';
-  if (code >= 71 && code <= 86) return '#26C6DA';
-  if (code >= 95) return '#AB7CFF';
-  return '#26A69A';
+const WEATHER_COLORS: Record<string, WeatherColorSet> = {
+  clear: {
+    accent: '#FFC247',
+    dark: { card: '#392A0D', secondary: '#493612', tertiary: '#30291A', foreground: '#FFF8E8', muted: '#E5C98C' },
+    light: { card: '#FFF0C7', secondary: '#FFE5A4', tertiary: '#F8E9C9', foreground: '#382A0A', muted: '#73551A' },
+  },
+  cloud: {
+    accent: '#91BFD5',
+    dark: { card: '#263944', secondary: '#344B58', tertiary: '#293C4B', foreground: '#F1F8FC', muted: '#B9D0DC' },
+    light: { card: '#E2F0F6', secondary: '#D3E7F0', tertiary: '#E2E9F2', foreground: '#1C303B', muted: '#526D7A' },
+  },
+  rain: {
+    accent: '#69BDF4',
+    dark: { card: '#12334D', secondary: '#1C4563', tertiary: '#203B5B', foreground: '#F0F8FF', muted: '#B5D8F0' },
+    light: { card: '#DDEEFF', secondary: '#CBE5FA', tertiary: '#DCE8FA', foreground: '#17334A', muted: '#4D6F89' },
+  },
+  snow: {
+    accent: '#68D4D8',
+    dark: { card: '#123A40', secondary: '#1B5056', tertiary: '#203D52', foreground: '#EDFFFF', muted: '#B4E2E2' },
+    light: { card: '#D9F5F2', secondary: '#C7ECE9', tertiary: '#DCEEF4', foreground: '#14383A', muted: '#4C7372' },
+  },
+  storm: {
+    accent: '#B69AFF',
+    dark: { card: '#302346', secondary: '#42305D', tertiary: '#273650', foreground: '#F8F2FF', muted: '#D2C1EF' },
+    light: { card: '#EEE4FF', secondary: '#E2D4FA', tertiary: '#DDE8FA', foreground: '#302344', muted: '#6D5A86' },
+  },
+  fog: {
+    accent: '#A9BAC5',
+    dark: { card: '#303A40', secondary: '#414E55', tertiary: '#303B4A', foreground: '#F4F7F9', muted: '#C5D0D6' },
+    light: { card: '#E8EEF1', secondary: '#DCE5E9', tertiary: '#E5E9F2', foreground: '#29363D', muted: '#5F7079' },
+  },
+};
+
+function weatherFamily(code: number, isDay: boolean): keyof typeof WEATHER_COLORS {
+  if (code === 0 || code === 1) return isDay ? 'clear' : 'cloud';
+  if (code === 2 || code === 3) return 'cloud';
+  if (code === 45 || code === 48) return 'fog';
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+  if (code >= 71 && code <= 86) return 'snow';
+  if (code >= 95) return 'storm';
+  return 'cloud';
 }
 
 export function getWeatherPalette(
@@ -36,17 +62,16 @@ export function getWeatherPalette(
   isDay: boolean,
   dark = true,
 ): WeatherPalette {
-  const accent = weatherAccent(weatherCode, isDay);
-  const secondaryTone = mix(accent, '#26A69A', 0.38);
-  const tertiaryTone = mix(accent, '#AB7CFF', 0.42);
+  const family = WEATHER_COLORS[weatherFamily(weatherCode, isDay)];
+  const tones = dark ? family.dark : family.light;
 
   return {
-    accent,
-    card: mix(accent, dark ? '#101014' : '#FFFFFF', dark ? 0.48 : 0.74),
-    secondary: mix(secondaryTone, dark ? '#101014' : '#FFFFFF', dark ? 0.58 : 0.76),
-    tertiary: mix(tertiaryTone, dark ? '#101014' : '#FFFFFF', dark ? 0.56 : 0.76),
-    foreground: dark ? '#F7F8FC' : '#17212B',
-    muted: dark ? '#B9C4D0' : '#52616D',
-    background: dark ? '#000000' : '#F4F6FA',
+    accent: family.accent,
+    card: tones.card,
+    secondary: tones.secondary,
+    tertiary: tones.tertiary,
+    foreground: tones.foreground,
+    muted: tones.muted,
+    background: dark ? '#000000' : '#F5F7FA',
   };
 }
