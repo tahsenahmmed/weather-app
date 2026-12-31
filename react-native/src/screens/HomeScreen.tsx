@@ -147,8 +147,10 @@ export function HomeScreen() {
         </View>
 
         <View style={styles.hero}>
-          <Animated.View pointerEvents="none" style={[styles.heroAura, { backgroundColor: palette.accent, opacity: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [0.055, 0.15] }), transform: [{ scale: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [0.88, 1.12] }), }, { translateX: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [18, -10] }) }] }]} />
+          <Animated.View pointerEvents="none" style={[styles.heroAura, { backgroundColor: palette.accent, opacity: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [0.055, 0.15] }), transform: [{ scale: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [0.88, 1.12] }) }, { translateX: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [18, -10] }) }] }]} />
           <View pointerEvents="none" style={[styles.heroAuraCore, { backgroundColor: palette.secondary }]} />
+          <View pointerEvents="none" style={[styles.heroOrbitOuter, { borderColor: palette.accent }]} />
+          <View pointerEvents="none" style={[styles.heroOrbitInner, { borderColor: palette.accent }]} />
           <View style={styles.heroTop}>
             <View style={styles.heroHeading}>
               <Text style={[styles.heroLabel, { color: palette.muted }]}>RIGHT NOW</Text>
@@ -317,11 +319,17 @@ export function HomeScreen() {
                   </Text>
                 </View>
                 <View style={styles.dailyMeta}>
-                  <Text style={[styles.dailyMetaText, { color: palette.muted }]}>Rain {day.precipitationProbabilityMax == null ? '—' : `${Math.round(day.precipitationProbabilityMax)}%`}</Text>
-                  <Text style={[styles.dailyMetaText, { color: palette.muted }]}>Max UV {day.uvIndexMax == null ? '—' : day.uvIndexMax.toFixed(1)}</Text>
+                  <View style={styles.dailyRainMeta}>
+                    <Text style={[styles.dailyMetaText, { color: palette.muted }]}>RAIN</Text>
+                    <Text style={[styles.dailyMetaText, { color: palette.accent }]}>{day.precipitationProbabilityMax == null ? '—' : `${Math.round(day.precipitationProbabilityMax)}%`}</Text>
+                  </View>
+                  <Text style={[styles.dailyMetaText, { color: palette.muted }]}>MAX UV {day.uvIndexMax == null ? '—' : day.uvIndexMax.toFixed(1)}</Text>
                 </View>
                 <View style={[styles.dailyRangeTrack, { backgroundColor: palette.secondary }]}>
                   <View style={[styles.dailyRangeFill, { left: `${rangeStart}%`, width: `${rangeWidth}%`, backgroundColor: palette.accent }]} />
+                </View>
+                <View style={[styles.dailyRainTrack, { backgroundColor: palette.secondary }]}>
+                  <View style={[styles.dailyRainFill, { width: `${Math.max(0, Math.min(100, day.precipitationProbabilityMax ?? 0))}%`, backgroundColor: palette.accent }]} />
                 </View>
               </View>
             );
@@ -529,7 +537,9 @@ const styles = StyleSheet.create({
   condition: { fontSize: 16, fontWeight: fontWeight.semibold, letterSpacing: 0.1 },
   hero: { position: 'relative', borderRadius: 36, paddingHorizontal: 24, paddingVertical: 27, minHeight: 365, overflow: 'hidden' },
   heroAura: { position: 'absolute', width: 250, height: 250, borderRadius: 125, top: 8, right: -82 },
-  heroAuraCore: { position: 'absolute', width: 150, height: 150, borderRadius: 75, top: 45, right: -48, opacity: 0.18 }, 
+  heroAuraCore: { position: 'absolute', width: 150, height: 150, borderRadius: 75, top: 45, right: -48, opacity: 0.18 },
+  heroOrbitOuter: { position: 'absolute', width: 286, height: 286, borderRadius: 143, borderWidth: 1, top: 22, right: -156, opacity: 0.18 },
+  heroOrbitInner: { position: 'absolute', width: 224, height: 224, borderRadius: 112, borderWidth: 1, top: 53, right: -125, opacity: 0.13 }, 
   heroTop: { minHeight: 112, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   heroHeading: { flex: 1, gap: 6 },
   heroLabel: { fontSize: 10, fontWeight: '900', letterSpacing: 2.4 },
@@ -560,7 +570,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 25, fontWeight: fontWeight.heavy, letterSpacing: -0.9 },
   sectionHint: { fontSize: 11, fontWeight: fontWeight.heavy, letterSpacing: 1.3 },
   hourlyList: { gap: 11, paddingRight: 5 },
-  hourCard: { width: 104, minHeight: 158, borderRadius: 27, padding: 16, alignItems: 'center', justifyContent: 'space-between', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
+  hourCard: { width: 108, minHeight: 164, borderRadius: 27, padding: 16, alignItems: 'center', justifyContent: 'space-between', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
   hourLabel: { fontSize: 11, fontWeight: fontWeight.bold },
   hourSymbol: { fontSize: 22, lineHeight: 26, color: '#FFFFFF' },
   hourTemperature: { fontSize: 17, fontWeight: fontWeight.heavy },
@@ -571,8 +581,11 @@ const styles = StyleSheet.create({
   hourUv: { fontSize: 9, fontWeight: fontWeight.semibold },
   dailyCard: { borderRadius: 30, paddingHorizontal: 20, paddingVertical: 13, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
   dailyItem: { paddingVertical: 15, gap: 10 },
-  dailyMeta: { flexDirection: 'row', justifyContent: 'space-between', marginLeft: 77, marginRight: 2 },
+  dailyMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginLeft: 77, marginRight: 2 },
+  dailyRainMeta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   dailyMetaText: { fontSize: 10, fontWeight: fontWeight.semibold },
+  dailyRainTrack: { height: 3, borderRadius: 2, marginLeft: 77, marginRight: 2, overflow: 'hidden' },
+  dailyRainFill: { height: 3, borderRadius: 2 },
   dailyMain: { minHeight: 27, flexDirection: 'row', alignItems: 'center', gap: 8 },
   dailyDay: { width: 45, fontSize: typeScale.caption, fontWeight: fontWeight.heavy },
   dailySymbol: { width: 24, fontSize: 18, textAlign: 'center', color: '#FFFFFF' },
