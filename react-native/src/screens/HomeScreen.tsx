@@ -1,7 +1,9 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import {
   ActivityIndicator,
+  Animated,
+  Dimensions,
   FlatList,
   Pressable,
   RefreshControl,
@@ -38,6 +40,13 @@ export function HomeScreen() {
     loadWeather, toggleTheme, updateUnit, locationNotice, cacheAgeMs, cacheIsStale,
   } = useWeather();
   const navigation = useNavigation<any>();
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const screenWidth = Dimensions.get('window').width;
+  const collapse = scrollY.interpolate({ inputRange: [0, 280], outputRange: [0, 1], extrapolate: 'clamp' });
+  const barScaleX = collapse.interpolate({ inputRange: [0, 1], outputRange: [1, Math.min(250, screenWidth - 88) / Math.max(1, screenWidth - 40)] });
+  const barScaleY = collapse.interpolate({ inputRange: [0, 1], outputRange: [1, 52 / 210] });
+  const barOffsetY = collapse.interpolate({ inputRange: [0, 1], outputRange: [0, -82] });
+  const barSurfaceOpacity = collapse.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 0, 1] });
 
   const weatherCode = snapshot?.current.weatherCode ?? 2;
   const isDay = snapshot?.current.isDay ?? true;
@@ -72,7 +81,9 @@ export function HomeScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: palette.background }]}>
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
-      <ScrollView
+      <Animated.ScrollView
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
+        scrollEventThrottle={16}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -368,13 +379,48 @@ export function HomeScreen() {
         <Text style={[styles.disclaimer, { color: palette.muted }]}>
           Live forecast · Open-Meteo · {location.label}
         </Text>
-      </ScrollView>
+      </Animated.ScrollView>
+      {current ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.morphBar,
+            {
+              width: screenWidth - 40,
+              transform: [{ translateY: barOffsetY }, { scaleX: barScaleX }, { scaleY: barScaleY }],
+            },
+          ]}
+        >
+          <Animated.View
+            style={[styles.morphBarSurface, { backgroundColor: palette.secondary, borderColor: palette.muted, opacity: barSurfaceOpacity }]}
+          />
+          <View style={styles.morphBarTemperatureWrap}>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.morphBarTemperature, { color: palette.foreground }]}>
+              {formatTemp(current.temperature)}
+            </Text>
+          </View>
+          <View style={styles.morphBarCondition}>
+            <Text numberOfLines={1} style={[styles.morphBarConditionText, { color: palette.foreground }]}>{condition}</Text>
+            <View style={[styles.morphBarIcon, { backgroundColor: palette.card }]}>
+              <Text style={[styles.morphBarIconText, { color: palette.accent }]}>{weatherSymbol(weatherCode, isDay)}</Text>
+            </View>
+          </View>
+        </Animated.View>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  morphBar: { position: 'absolute', top: (StatusBar.currentHeight ?? 24) + 88, left: 20, height: 210, alignSelf: 'center', justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 8, overflow: 'hidden' },
+  morphBarSurface: { ...StyleSheet.absoluteFillObject, borderRadius: 28, borderWidth: StyleSheet.hairlineWidth },
+  morphBarTemperatureWrap: { flex: 1, justifyContent: 'center', paddingLeft: 8 },
+  morphBarTemperature: { fontSize: 112, lineHeight: 122, fontWeight: '300', letterSpacing: -5 },
+  morphBarCondition: { height: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, paddingHorizontal: 4 },
+  morphBarConditionText: { maxWidth: '78%', fontSize: 44, lineHeight: 50, fontWeight: '500' },
+  morphBarIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+  morphBarIconText: { fontSize: 26, fontWeight: '700' },
   content: { paddingHorizontal: layout.screenGutter, paddingTop: 20, paddingBottom: 48, gap: 16 },
   loading: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
   loadingText: { fontSize: 13, fontWeight: fontWeight.semibold },
