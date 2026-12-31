@@ -29,10 +29,10 @@ export function SettingsRoute() {
 
 export function SunMoonRoute() {
   const navigation = useNavigation<any>();
-  const { snapshot, dark } = useWeather();
+  const { snapshot } = useWeather();
   const palette = useWeatherPalette();
   return (
-    <SunMoonScreen days={snapshot?.daily ?? []} dark={dark} accent={palette.accent}
+    <SunMoonScreen days={snapshot?.daily ?? []} accent={palette.accent}
       foreground={palette.foreground} muted={palette.muted} card={palette.card}
       secondary={palette.secondary} background={palette.background}
       onBack={() => navigation.navigate('Home')}
