@@ -13,6 +13,17 @@ import { useWeather } from '../state/WeatherProvider';
 import { getWeatherPalette } from '../theme/weatherPalette';
 import { spacing, radii, typeScale, fontWeight } from '../theme/designTokens';
 import {
+  buildWeatherGridGeoJson,
+  fetchWeatherGrid,
+  formatWeatherLayerValue,
+  weatherLayerDescription,
+  weatherLayerLabel,
+  weatherLayerLegend,
+  WEATHER_MODEL_LAYERS,
+  type WeatherGridPoint,
+  type WeatherModelLayer,
+} from '../data/weatherGrid';
+import {
   buildRadarTileUrl,
   fetchRadarFeed,
   getLatestObservedFrameIndex,
@@ -36,7 +47,10 @@ export function RadarScreen() {
   const [frameIndex, setFrameIndex] = useState(-1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [playing, setPlaying] = useState(false);\n  const [selectedLayer, setSelectedLayer] = useState<'rain' | WeatherModelLayer>('rain');\n  const [weatherGrid, setWeatherGrid] = useState<WeatherGridPoint[]>([]);\n  const [gridLoading, setGridLoading] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [selectedLayer, setSelectedLayer] = useState<'rain' | WeatherModelLayer>('rain');
+  const [weatherGrid, setWeatherGrid] = useState<WeatherGridPoint[]>([]);
+  const [gridLoading, setGridLoading] = useState(false);
   const palette = getWeatherPalette(
     snapshot?.current.weatherCode ?? 2,
     snapshot?.current.isDay ?? true,
@@ -195,9 +209,9 @@ export function RadarScreen() {
                   : weatherLayerLabel(selectedLayer)}
               </Text>
               <Text style={[styles.footerText, { color: palette.muted }]}>
-                {loading
+                {selectedLayer === 'rain' && loading
                   ? 'Fetching the latest radar frames…'
-                  : error
+                  : selectedLayer === 'rain' && error
                     ? 'Radar imagery could not be loaded. Check your connection and retry.'
                     : selectedLayer === 'rain'
                     ? `${feed?.source ?? 'Radar'} · ${frame?.kind === 'nowcast' ? 'Forecast' : 'Observed'} · ${frame ? formatFrameTime(frame.time) : ''}`
@@ -208,7 +222,7 @@ export function RadarScreen() {
                         : `${weatherLayerDescription(selectedLayer)} · Near ${formatWeatherLayerValue(selectedLayer, selectedValue)}`}
               </Text>
             </View>
-            {loading ? (
+            {selectedLayer === 'rain' ? (loading ? (
               <ActivityIndicator color={palette.accent} />
             ) : (
               <Pressable
@@ -218,6 +232,17 @@ export function RadarScreen() {
                   if (selectedLayer === 'rain') void loadRadar();
                   else void loadModelGrid();
                 }}
+                style={[styles.refreshButton, { backgroundColor: palette.secondary }]}
+              >
+                <Text style={[styles.refreshText, { color: palette.foreground }]}>Refresh</Text>
+              </Pressable>
+            )) : gridLoading ? (
+              <ActivityIndicator color={palette.accent} />
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Refresh weather model"
+                onPress={() => void loadModelGrid()}
                 style={[styles.refreshButton, { backgroundColor: palette.secondary }]}
               >
                 <Text style={[styles.refreshText, { color: palette.foreground }]}>Refresh</Text>
