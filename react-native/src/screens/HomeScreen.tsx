@@ -70,6 +70,7 @@ export function HomeScreen() {
   const expandedContentOpacity = collapse.interpolate({ inputRange: [0, 0.58, 0.82], outputRange: [1, 1, 0], extrapolate: 'clamp' });
   const compactBarOpacity = collapse.interpolate({ inputRange: [0.58, 0.82, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' });
   const compactBarScale = collapse.interpolate({ inputRange: [0.58, 0.82, 1], outputRange: [0.96, 1, 1], extrapolate: 'clamp' });
+  const compactBarTranslateY = collapse.interpolate({ inputRange: [0.58, 0.82, 1], outputRange: [10, 0, 0], extrapolate: 'clamp' });
 
   const weatherCode = snapshot?.current.weatherCode ?? 2;
   const isDay = snapshot?.current.isDay ?? true;
@@ -78,6 +79,13 @@ export function HomeScreen() {
     [weatherCode, isDay, dark],
   );
   const current = snapshot?.current;
+  const today = days[0];
+  const todayLow = today?.minTemperature ?? null;
+  const todayHigh = today?.maxTemperature ?? null;
+  const todayRange = todayLow != null && todayHigh != null ? Math.max(1, todayHigh - todayLow) : 1;
+  const currentRangeProgress = current && todayLow != null && todayHigh != null
+    ? Math.max(0, Math.min(1, (current.temperature - todayLow) / todayRange))
+    : 0.5;
   const condition = current ? describeWeather(current.weatherCode) : 'Loading conditions…';
   const hours = snapshot?.hourly ?? [];
   const days = snapshot?.daily ?? [];
@@ -165,6 +173,19 @@ export function HomeScreen() {
           <Text style={[styles.feelsLike, { color: palette.muted }]}>
             {current ? `Feels like ${formatTemp(current.feelsLike)}` : 'Connecting to Open-Meteo…'}
           </Text>
+          {todayLow != null && todayHigh != null ? (
+            <View style={styles.todayRange}>
+              <View style={styles.todayRangeLabels}>
+                <Text style={[styles.todayRangeLabel, { color: palette.muted }]}>LOW <Text style={{ color: palette.foreground }}>{formatTemp(todayLow)}</Text></Text>
+                <Text style={[styles.todayRangeCaption, { color: palette.muted }]}>TODAY'S RANGE</Text>
+                <Text style={[styles.todayRangeLabel, { color: palette.muted }]}>HIGH <Text style={{ color: palette.foreground }}>{formatTemp(todayHigh)}</Text></Text>
+              </View>
+              <View style={[styles.todayRangeTrack, { backgroundColor: palette.secondary }]}>
+                <View style={[styles.todayRangeFill, { backgroundColor: palette.accent }]} />
+                <View style={[styles.todayRangeMarker, { left: `${currentRangeProgress * 100}%`, backgroundColor: palette.foreground, borderColor: palette.card }]} />
+              </View>
+            </View>
+          ) : null}
           <View style={[styles.heroDivider, { backgroundColor: palette.muted }]} />
           <View style={styles.heroStats}>
             <View style={styles.heroStat}>
@@ -500,7 +521,7 @@ export function HomeScreen() {
               backgroundColor: palette.secondary,
               shadowColor: palette.accent,
               opacity: compactBarOpacity,
-              transform: [{ scale: compactBarScale }],
+              transform: [{ translateY: compactBarTranslateY }, { scale: compactBarScale }],
             },
           ]}
         >
@@ -577,7 +598,14 @@ const styles = StyleSheet.create({
   heroSymbol: { fontSize: 102, lineHeight: 116, marginRight: 2, color: '#FFFFFF' },
   temperature: { fontSize: 126, lineHeight: 132, fontWeight: '200', letterSpacing: -7, marginTop: -2 },
   feelsLike: { fontSize: 15, fontWeight: fontWeight.semibold, marginTop: 1 },
-  heroDivider: { height: StyleSheet.hairlineWidth, opacity: 0.45, marginTop: 30, marginBottom: 22 },
+  todayRange: { marginTop: 18, gap: 8 },
+  todayRangeLabels: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  todayRangeLabel: { fontSize: 10, fontWeight: fontWeight.heavy, letterSpacing: 0.35 },
+  todayRangeCaption: { fontSize: 8, fontWeight: fontWeight.heavy, letterSpacing: 1.25 },
+  todayRangeTrack: { height: 5, borderRadius: 3, overflow: 'visible', position: 'relative' },
+  todayRangeFill: { height: 5, width: '100%', borderRadius: 3, opacity: 0.72 },
+  todayRangeMarker: { position: 'absolute', width: 11, height: 11, borderRadius: 6, top: -3, marginLeft: -5.5, borderWidth: 2 },
+  heroDivider: { height: StyleSheet.hairlineWidth, opacity: 0.45, marginTop: 24, marginBottom: 22 },
   heroStats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   heroStat: { flex: 1, gap: 4 },
   heroStatLabel: { fontSize: 9, fontWeight: fontWeight.heavy, letterSpacing: 1.35 },
