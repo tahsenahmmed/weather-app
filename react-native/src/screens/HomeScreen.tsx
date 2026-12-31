@@ -214,6 +214,7 @@ export function HomeScreen() {
               ? `Rain is possible around ${rainWindow ? formatHour(rainWindow.time) : 'soon'}`
               : rainChance >= 30 ? 'A chance of showers in the next few hours' : 'Low chance of rain in the next few hours'}
           color={palette.secondary}
+          iconBackground={palette.card}
           foreground={palette.foreground}
           muted={palette.muted}
         />
@@ -287,6 +288,7 @@ export function HomeScreen() {
             ? 'Air quality feed unavailable'
             : `European AQI · ${Math.round(aqi)} · PM2.5 ${snapshot?.airQuality?.pm25 == null ? '—' : Math.round(snapshot.airQuality.pm25) + ' µg/m³'}`}
           color={palette.tertiary}
+          iconBackground={palette.secondary}
           foreground={palette.foreground}
           muted={palette.muted}
         />
