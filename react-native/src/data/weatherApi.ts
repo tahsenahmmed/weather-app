@@ -5,6 +5,7 @@ export type CurrentConditions = {
   humidity: number;
   precipitation: number;
   windSpeed: number;
+  pressure: number;
   weatherCode: number;
   isDay: boolean;
 };
@@ -43,7 +44,7 @@ export type WeatherSnapshot = {
 
 const CURRENT = [
   'temperature_2m', 'relative_humidity_2m', 'apparent_temperature',
-  'precipitation', 'weather_code', 'is_day', 'wind_speed_10m',
+  'precipitation', 'weather_code', 'is_day', 'wind_speed_10m', 'surface_pressure',
 ].join(',');
 const HOURLY = [
   'temperature_2m', 'precipitation_probability', 'weather_code', 'uv_index',
@@ -188,6 +189,7 @@ export async function fetchWeather(latitude: number, longitude: number): Promise
       humidity: Number(current.relative_humidity_2m ?? 0),
       precipitation: Number(current.precipitation ?? 0),
       windSpeed: Number(current.wind_speed_10m ?? 0),
+      pressure: Number(current.surface_pressure ?? 1013),
       weatherCode: Number(current.weather_code ?? 0),
       isDay: Number(current.is_day ?? 1) === 1,
     },
