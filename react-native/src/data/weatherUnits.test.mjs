@@ -6,6 +6,8 @@ import {
   formatWind,
   formatPressure,
   formatPrecipitation,
+  formatWindDirection,
+  formatVisibility,
 } from './weatherUnits.ts';
 
 test('temperature formatting converts Celsius to Fahrenheit', () => {
@@ -58,4 +60,19 @@ test('forecast validation rejects missing or malformed sections', () => {
   assert.throws(() => validateForecastPayload({
     current: { time: '2026-12-31T12:00' }, hourly: { time: ['bad-time'] }, daily: { time: [] },
   }), /invalid forecast timestamps/);
+});
+
+
+test('wind direction uses 16-point compass labels and handles missing values', () => {
+  assert.equal(formatWindDirection(0), 'N');
+  assert.equal(formatWindDirection(90), 'E');
+  assert.equal(formatWindDirection(225), 'SW');
+  assert.equal(formatWindDirection(360), 'N');
+  assert.equal(formatWindDirection(null), '—');
+});
+
+test('visibility formatting follows the selected wind unit system', () => {
+  assert.equal(formatVisibility(10000, 'kmh'), '10.0 km');
+  assert.equal(formatVisibility(1609.344, 'mph'), '1.0 mi');
+  assert.equal(formatVisibility(null, 'kmh'), '—');
 });
