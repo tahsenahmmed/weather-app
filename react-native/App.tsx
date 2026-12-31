@@ -5,6 +5,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { HomeScreen } from './src/screens/HomeScreen';
+import { RadarScreen } from './src/screens/RadarScreen';
 import { WeatherProvider, useWeatherPreferences } from './src/state/WeatherProvider';
 import {
   ForecastDetailsRoute,
@@ -15,6 +16,7 @@ import {
 type TabParamList = {
   Home: undefined;
   SunMoon: undefined;
+  Radar: undefined;
 };
 
 type RootStackParamList = {
@@ -50,6 +52,11 @@ function MainTabs() {
         name="Home"
         component={HomeScreen}
         options={{ tabBarLabel: 'Weather', tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20, fontWeight: '700' }}>☀</Text> }}
+      />
+      <Tabs.Screen
+        name="Radar"
+        component={RadarScreen}
+        options={{ tabBarLabel: 'Radar', tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 19, fontWeight: '700' }}>◉</Text> }}
       />
       <Tabs.Screen
         name="SunMoon"
