@@ -109,7 +109,7 @@ export function ForecastDetailScreen(props: Props) {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: layout.screenGutter, paddingTop: 28, paddingBottom: 48, gap: 14 },
-  back: { alignSelf: 'flex-start', paddingHorizontal: spacing.md, paddingVertical: 9, borderRadius: radii.md },
+  back: { alignSelf: 'flex-start', paddingHorizontal: spacing.md, paddingVertical: 9, minHeight: layout.minimumTouchTarget, borderRadius: radii.md },
   backText: { fontSize: typeScale.caption + 1, fontWeight: fontWeight.bold },
   title: { fontSize: typeScale.headline + 4, fontWeight: fontWeight.heavy, letterSpacing: -1 },
   subtitle: { fontSize: typeScale.caption + 1 },
