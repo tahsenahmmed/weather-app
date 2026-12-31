@@ -1,28 +1,39 @@
 # Atmos — Native Android
 
-This is the native Android implementation of Atmos, built with Kotlin and Jetpack Compose.
+This directory contains the native Android implementation of Atmos, built with Kotlin and Jetpack Compose. It is developed alongside the existing Flutter application in this same repository; the Flutter project remains untouched during migration.
 
-## Architecture direction
+## Architecture
 
-- Kotlin + Jetpack Compose for the Android application and UI.
-- ViewModel + unidirectional data flow for screen state.
-- Coroutines and Flow for asynchronous work and observable data.
-- Repository-based data layer, with Room for offline persistence and DataStore for preferences.
-- MapLibre Native Android for radar maps.
-- Rust via JNI only for measured compute-heavy workloads.
+- Kotlin + Jetpack Compose with Material 3 Expressive.
+- ViewModels, Coroutines, and Flow with unidirectional state flow.
+- Navigation 3.
+- Ktor Client and Kotlin Serialization for Open-Meteo APIs.
+- Room for weather/cache persistence and DataStore for preferences.
+- Open-Meteo for forecast, air quality, and geocoding; attribution is required.
+- No Rust, JNI, or custom backend.
+
+The exact dependency versions are selected from stable, mutually compatible releases during implementation.
 
 ## Build
 
-Requires JDK 17, Android SDK Platform 37, and Gradle 9.6.
+The canonical build and APK delivery path is GitHub Actions:
+
+- Workflow: `.github/workflows/kotlin-android-ci.yml`
+- Debug and release APKs are published as workflow artifacts.
+- Release signing is configured through GitHub Secrets. Never commit signing material to the repository.
+
+For local builds with a compatible JDK and Android SDK:
 
 ```bash
 gradle -p native-android assembleDebug
 ```
 
-The debug APK is written to:
+Debug APK output:
 
 `native-android/app/build/outputs/apk/debug/app-debug.apk`
 
 ## Migration status
 
-The initial native application shell and Compose design foundation are in place. Weather networking, persistence, location, radar, astronomy, settings, automated tests, and release signing are migrated in subsequent milestones.
+The current code is an initial scaffold, not a completed native migration. The authoritative phase plan, product-preservation inventory, acceptance gates, and working agreement are in [ROADMAP.md](../ROADMAP.md).
+
+The first phase is not complete until GitHub Actions produces an installable APK and the user confirms that installation and in-place update work on a phone.
