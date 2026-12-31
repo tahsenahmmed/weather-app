@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  RefreshControl,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -12,7 +13,21 @@ import { fetchWeath
 export function HomeScreen() {
   const [snapshot, setSnapshot] = useState<WeatherSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const dark = true;
+
+  const loadWeather = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const result = await fetchWeather(23.8103, 90.4125);
+      setSnapshot(result);
+      setError(null);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Unable to load weather');
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -52,6 +67,15 @@ export function HomeScreen() {
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={loadWeather}
+            tintColor={palette.accent}
+            colors={[palette.accent]}
+            progressBackgroundColor={palette.card}
+          />
+        }
       >
         <View style={styles.header}>
           <Text style={[styles.eyebrow, { color: palette.muted }]}>ATMOS WEATHER</Text>
