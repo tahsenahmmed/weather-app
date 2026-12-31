@@ -58,6 +58,7 @@ export function HomeScreen() {
   const barSurfaceOpacity = collapse.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 0, 1] });
   const expandedContentOpacity = collapse.interpolate({ inputRange: [0, 0.58, 0.82], outputRange: [1, 1, 0], extrapolate: 'clamp' });
   const compactBarOpacity = collapse.interpolate({ inputRange: [0.58, 0.82, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' });
+  const compactBarScale = collapse.interpolate({ inputRange: [0.58, 0.82, 1], outputRange: [0.96, 1, 1], extrapolate: 'clamp' });
 
   const weatherCode = snapshot?.current.weatherCode ?? 2;
   const isDay = snapshot?.current.isDay ?? true;
@@ -435,18 +436,36 @@ export function HomeScreen() {
         </Animated.View>
       ) : null}
       {current ? (
-        <Animated.View pointerEvents={isBarCompact ? 'auto' : 'none'} style={[styles.compactWeatherBar, { width: Math.min(250, screenWidth - 88), top: (StatusBar.currentHeight ?? 24) + 8, backgroundColor: palette.secondary, borderColor: palette.muted, opacity: compactBarOpacity }]}>
+        <Animated.View
+          pointerEvents={isBarCompact ? 'auto' : 'none'}
+          style={[
+            styles.compactWeatherBar,
+            {
+              width: Math.min(250, screenWidth - 88),
+              top: (StatusBar.currentHeight ?? 24) + 8,
+              backgroundColor: palette.secondary,
+              borderColor: palette.muted,
+              shadowColor: palette.accent,
+              opacity: compactBarOpacity,
+              transform: [{ scale: compactBarScale }],
+            },
+          ]}
+        >
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Return to top"
+            accessibilityLabel={`Return to top. Current temperature ${formatTemp(current.temperature)}, ${condition}`}
             accessibilityHint="Scrolls the weather overview back to the beginning"
             onPress={() => { selectionHaptic(); scrollViewRef.current?.scrollTo({ y: 0, animated: true }); }}
-            style={styles.compactWeatherBarContent}
+            style={({ pressed }) => [
+              styles.compactWeatherBarContent,
+              { opacity: pressed ? 0.78 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] },
+            ]}
           >
+            <View style={[styles.compactAccentRail, { backgroundColor: palette.accent }]} />
             <Text numberOfLines={1} style={[styles.compactTemperature, { color: palette.foreground }]}>{formatTemp(current.temperature)}</Text>
             <View style={styles.compactConditionGroup}>
               <Text numberOfLines={1} style={[styles.compactCondition, { color: palette.foreground }]}>{condition}</Text>
-              <View style={[styles.compactIcon, { backgroundColor: palette.card }]}>
+              <View style={[styles.compactIcon, { backgroundColor: palette.card, borderColor: palette.accent }]}>
                 <Text style={[styles.compactIconText, { color: palette.accent }]}>{weatherSymbol(weatherCode, isDay)}</Text>
               </View>
             </View>
@@ -461,11 +480,12 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   morphBar: { position: 'absolute', top: (StatusBar.currentHeight ?? 24) + 88, left: 20, height: 210, alignSelf: 'center', justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 8, overflow: 'hidden' },
   compactWeatherBar: { position: 'absolute', alignSelf: 'center', height: 52, borderRadius: 26, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', elevation: 8, shadowColor: '#000000', shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } },
-  compactWeatherBarContent: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 13, gap: 10 },
+  compactWeatherBarContent: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 11, gap: 9 },
+  compactAccentRail: { width: 3, height: 25, borderRadius: 2 },
   compactTemperature: { fontSize: 22, lineHeight: 26, fontWeight: '600', letterSpacing: -0.8, fontVariant: ['tabular-nums'] },
   compactConditionGroup: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8 },
   compactCondition: { flexShrink: 1, fontSize: 12, fontWeight: '600', textAlign: 'right' },
-  compactIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  compactIcon: { width: 32, height: 32, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
   compactIconText: { fontSize: 19, fontWeight: '700' },
   morphBarPressable: { flex: 1, justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 8, overflow: 'hidden' },
   morphBarSurface: { ...StyleSheet.absoluteFill, borderRadius: 28, borderWidth: StyleSheet.hairlineWidth },
