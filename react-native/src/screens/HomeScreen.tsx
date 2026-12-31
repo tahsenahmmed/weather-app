@@ -98,6 +98,14 @@ export function HomeScreen() {
   const formatTemp = (value: number) => formatTemperature(value, units.temperature);
   const formatHour = (value: string) =>
     new Date(value).toLocaleTimeString([], { hour: 'numeric' });
+  const formatClock = (value?: string | null) => {
+    if (!value) return '—';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '—' : date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  };
+  const daylightLabel = today?.daylightSeconds != null
+    ? `${Math.floor(today.daylightSeconds / 3600)}h ${Math.round((today.daylightSeconds % 3600) / 60)}m`
+    : '—';
   const formatDay = (value: string, index: number) =>
     index === 0 ? 'Today' : new Date(`${value}T12:00:00`).toLocaleDateString([], { weekday: 'short' });
   const weatherNotices = useMemo(() => buildWeatherNotices(snapshot, units), [snapshot, units]);
@@ -202,6 +210,37 @@ export function HomeScreen() {
               <Text style={[styles.heroStatLabel, { color: palette.muted }]}>WIND</Text>
               <Text style={[styles.heroStatValue, { color: palette.foreground }]}>{current ? formatWindDirection(current.windDirection) + ' · ' + formatWind(current.windSpeed, units.wind) : '—'}</Text>
             </View>
+          </View>
+        </View>
+
+        <View style={[styles.daylightCard, { backgroundColor: palette.card, borderColor: palette.accent + '24' }]}>
+          <View style={styles.daylightCardHeader}>
+            <View style={styles.daylightCardHeading}>
+              <Text style={[styles.daylightEyebrow, { color: palette.accent }]}>DAYLIGHT</Text>
+              <Text style={[styles.daylightTitle, { color: palette.foreground }]}>The shape of today</Text>
+            </View>
+            <View style={[styles.daylightGlyph, { backgroundColor: palette.secondary }]}>
+              <Text style={[styles.daylightGlyphText, { color: palette.accent }]}>☼</Text>
+            </View>
+          </View>
+          <View style={styles.daylightTimeline}>
+            <View style={styles.daylightPoint}>
+              <View style={[styles.daylightPointDot, { backgroundColor: palette.accent }]} />
+              <Text style={[styles.daylightPointLabel, { color: palette.muted }]}>SUNRISE</Text>
+              <Text style={[styles.daylightPointValue, { color: palette.foreground }]}>{formatClock(today?.sunrise)}</Text>
+            </View>
+            <View style={[styles.daylightTrack, { backgroundColor: palette.secondary }]}>
+              <View style={[styles.daylightTrackFill, { backgroundColor: palette.accent }]} />
+            </View>
+            <View style={[styles.daylightPoint, styles.daylightPointEnd]}>
+              <View style={[styles.daylightPointDot, { backgroundColor: palette.accent }]} />
+              <Text style={[styles.daylightPointLabel, { color: palette.muted }]}>SUNSET</Text>
+              <Text style={[styles.daylightPointValue, { color: palette.foreground }]}>{formatClock(today?.sunset)}</Text>
+            </View>
+          </View>
+          <View style={[styles.daylightDuration, { backgroundColor: palette.secondary }]}>
+            <Text style={[styles.daylightDurationLabel, { color: palette.muted }]}>TOTAL DAYLIGHT</Text>
+            <Text style={[styles.daylightDurationValue, { color: palette.foreground }]}>{daylightLabel}</Text>
           </View>
         </View>
 
@@ -552,8 +591,8 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  morphBar: { position: 'absolute', top: (StatusBar.currentHeight ?? 24) + 88, left: 20, height: 210, alignSelf: 'center', justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 8, overflow: 'hidden' },
-  compactWeatherBar: { position: 'absolute', alignSelf: 'center', height: 56, borderRadius: 28, overflow: 'hidden', elevation: 8, shadowColor: '#000000', shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } },
+  morphBar: { position: 'absolute', top: (StatusBar.currentHeight ?? 24) + 88, left: 20, height: 210, alignSelf: 'center', justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 8, overflow: 'hidden', borderWidth: 0, borderColor: 'transparent', backgroundColor: 'transparent', elevation: 0 },
+  compactWeatherBar: { position: 'absolute', alignSelf: 'center', height: 56, borderRadius: 28, overflow: 'hidden', borderWidth: 0, borderColor: 'transparent', elevation: 8, shadowColor: '#000000', shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 5 } },
   compactWeatherBarContent: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 13, gap: 10 },
   compactAccentRail: { width: 3, height: 25, borderRadius: 2 },
   compactTemperature: { fontSize: 23, lineHeight: 28, fontWeight: '700', letterSpacing: -0.8, fontVariant: ['tabular-nums'] },
@@ -561,15 +600,33 @@ const styles = StyleSheet.create({
   compactCondition: { flexShrink: 1, fontSize: 12, fontWeight: '600', textAlign: 'right' },
   compactIcon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   compactIconText: { fontSize: 19, fontWeight: '700' },
-  morphBarPressable: { flex: 1, justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 8, overflow: 'hidden' },
-  morphBarSurface: { ...StyleSheet.absoluteFill, borderRadius: 28 },
+  morphBarPressable: { flex: 1, justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 8, overflow: 'hidden', borderWidth: 0, borderColor: 'transparent', backgroundColor: 'transparent', elevation: 0 },
+  morphBarSurface: { ...StyleSheet.absoluteFill, borderRadius: 28, borderWidth: 0, borderColor: 'transparent' },
   morphBarTemperatureWrap: { flex: 1, justifyContent: 'center', paddingLeft: 8 },
   morphBarTemperature: { fontSize: 112, lineHeight: 122, fontWeight: '300', letterSpacing: -5 },
   morphBarCondition: { height: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, paddingHorizontal: 4 },
   morphBarConditionText: { maxWidth: '78%', fontSize: 44, lineHeight: 50, fontWeight: '500' },
   morphBarIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   morphBarIconText: { fontSize: 26, fontWeight: '700' },
-  content: { paddingHorizontal: layout.screenGutter, paddingTop: 20, paddingBottom: 84, gap: 27 },
+  daylightCard: { borderRadius: 29, borderWidth: StyleSheet.hairlineWidth, padding: 19, gap: 17 },
+  daylightCardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  daylightCardHeading: { gap: 4 },
+  daylightEyebrow: { fontSize: 9, fontWeight: fontWeight.heavy, letterSpacing: 1.8 },
+  daylightTitle: { fontSize: 19, fontWeight: fontWeight.heavy, letterSpacing: -0.5 },
+  daylightGlyph: { width: 42, height: 42, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  daylightGlyphText: { fontSize: 27, fontWeight: '300' },
+  daylightTimeline: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  daylightPoint: { gap: 5, minWidth: 68 },
+  daylightPointEnd: { alignItems: 'flex-end' },
+  daylightPointDot: { width: 7, height: 7, borderRadius: 4 },
+  daylightPointLabel: { fontSize: 8, fontWeight: fontWeight.heavy, letterSpacing: 1 },
+  daylightPointValue: { fontSize: 14, fontWeight: fontWeight.heavy, fontVariant: ['tabular-nums'] },
+  daylightTrack: { flex: 1, height: 5, borderRadius: 3, overflow: 'hidden' },
+  daylightTrackFill: { width: '100%', height: 5, borderRadius: 3, opacity: 0.75 },
+  daylightDuration: { minHeight: 42, borderRadius: 14, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  daylightDurationLabel: { fontSize: 9, fontWeight: fontWeight.heavy, letterSpacing: 1 },
+  daylightDurationValue: { fontSize: 14, fontWeight: fontWeight.heavy, fontVariant: ['tabular-nums'] },
+  content: { paddingHorizontal: layout.screenGutter, paddingTop: 20, paddingBottom: 84, gap: 23 },
   loading: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
   loadingText: { fontSize: 13, fontWeight: fontWeight.semibold },
   error: { color: '#FF8A80', fontSize: 13, fontWeight: fontWeight.semibold, paddingVertical: 8, flex: 1 },
