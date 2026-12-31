@@ -88,7 +88,6 @@ export function HomeScreen() {
     <View style={[styles.screen, { backgroundColor: palette.background }]}>
       <StatusBar
         barStyle={dark ? 'light-content' : 'dark-content'}
-        backgroundColor={palette.background}
       />
       <ScrollView
         contentContainerStyle={styles.content}
