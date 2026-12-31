@@ -79,6 +79,7 @@ export function HomeScreen() {
     [weatherCode, isDay, dark],
   );
   const current = snapshot?.current;
+  const days = snapshot?.daily ?? [];
   const today = days[0];
   const todayLow = today?.minTemperature ?? null;
   const todayHigh = today?.maxTemperature ?? null;
@@ -88,7 +89,6 @@ export function HomeScreen() {
     : 0.5;
   const condition = current ? describeWeather(current.weatherCode) : 'Loading conditions…';
   const hours = snapshot?.hourly ?? [];
-  const days = snapshot?.daily ?? [];
   const forecastMin = days.length ? Math.min(...days.map(day => day.minTemperature)) : 0;
   const forecastSpan = days.length ? Math.max(1, Math.max(...days.map(day => day.maxTemperature)) - forecastMin) : 1;
   const nextSixHours = hours.slice(0, 6);
