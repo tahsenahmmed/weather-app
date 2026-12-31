@@ -720,12 +720,38 @@ class _EntranceMotion extends StatefulWidget {
 
 class _EntranceMotionState extends State<_EntranceMotion>
     with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 280),
-  )..forward();
-  late final CurvedAnimation _fade =
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut);
+  late final AnimationController _controller;
+  late final CurvedAnimation _fade;
+  late final Animation<Offset> _slide;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 320),
+    );
+    _fade = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutCubic,
+    );
+    _slide = Tween<Offset>(
+      begin: const Offset(0, 0.035),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutCubic,
+    ));
+    if (widget.delay == Duration.zero) {
+      _controller.forward();
+    } else {
+      Future<void>.delayed(widget.delay, () {
+        if (mounted && !MediaQuery.disableAnimationsOf(context)) {
+          _controller.forward();
+        }
+      });
+    }
+  }
 
   @override
   bool get wantKeepAlive => true;
@@ -741,7 +767,10 @@ class _EntranceMotionState extends State<_EntranceMotion>
   Widget build(BuildContext context) {
     super.build(context);
     if (MediaQuery.of(context).disableAnimations) return widget.child;
-    return FadeTransition(opacity: _fade, child: widget.child);
+    return FadeTransition(
+      opacity: _fade,
+      child: SlideTransition(position: _slide, child: widget.child),
+    );
   }
 }
 
