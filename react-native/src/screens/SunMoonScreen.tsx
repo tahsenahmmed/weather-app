@@ -5,7 +5,6 @@ import { spacing, radii, typeScale, fontWeight, layout } from '../theme/designTo
 
 type Props = {
   days: DayForecast[];
-  dark: boolean;
   accent: string;
   foreground: string;
   muted: string;
