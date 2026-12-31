@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  formatTemperature,
+  formatWind,
+  formatPressure,
+  formatPrecipitation,
+} from './weatherUnits.ts';
+
+test('temperature formatting converts Celsius to Fahrenheit', () => {
+  assert.equal(formatTemperature(0, 'celsius'), '0°C');
+  assert.equal(formatTemperature(100, 'fahrenheit'), '212°F');
+  assert.equal(formatTemperature(-40, 'fahrenheit'), '-40°F');
+});
+
+test('wind formatting converts km/h to mph and m/s', () => {
+  assert.equal(formatWind(100, 'kmh'), '100.0 km/h');
+  assert.equal(formatWind(100, 'mph'), '62.1 mph');
+  assert.equal(formatWind(36, 'ms'), '10.0 m/s');
+});
+
+test('pressure formatting converts hPa to inHg', () => {
+  assert.equal(formatPressure(1013.25, 'hpa'), '1013 hPa');
+  assert.equal(formatPressure(1013.25, 'inhg'), '29.92 inHg');
+});
+
+test('precipitation formatting converts millimeters to inches', () => {
+  assert.equal(formatPrecipitation(25.4, 'mm'), '25.4 mm');
+  assert.equal(formatPrecipitation(25.4, 'inch'), '1.0 in');
+});
