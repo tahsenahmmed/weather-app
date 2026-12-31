@@ -262,6 +262,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
       await ref.read(weatherProvider.notifier).refresh();
       _keepStale = false;
+      gpsUpdateFailed ? AppHaptics.error() : AppHaptics.success();
       if (gpsUpdateFailed && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -270,6 +271,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         );
       }
     } catch (_) {
+      AppHaptics.error();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -971,6 +973,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                         leadingIcon: const Icon(Icons.place_outlined, size: 18),
                         onPressed: () {
                           final city = savedLocations[i];
+                          AppHaptics.selection();
                           ref.read(usesCurrentLocationProvider.notifier).state = false;
                           ref.read(selectedLocationProvider.notifier).state = city;
                         },
@@ -987,7 +990,10 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                   start: (savedLocations.length + 1) * 0.055,
                   child: MenuItemButton(
                     leadingIcon: const Icon(Icons.my_location_rounded, size: 18),
-                    onPressed: () => _useCurrentLocation(context, ref),
+                    onPressed: () {
+                      AppHaptics.mediumImpact();
+                      _useCurrentLocation(context, ref);
+                    },
                     child: const Text('Use current location'),
                   ),
                 ),
@@ -996,7 +1002,10 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                   start: (savedLocations.length + 2) * 0.055,
                   child: MenuItemButton(
                     leadingIcon: Icon(isSaved ? Icons.bookmark_remove_rounded : Icons.bookmark_add_outlined, size: 18),
-                    onPressed: () => ref.read(savedLocationsProvider.notifier).toggle(location),
+                    onPressed: () {
+                      AppHaptics.heavyImpact();
+                      ref.read(savedLocationsProvider.notifier).toggle(location);
+                    },
                     child: Text(isSaved ? 'Remove saved place' : 'Save this place'),
                   ),
                 ),
@@ -1405,7 +1414,10 @@ class _SettingsSheet extends ConsumerWidget {
                         ButtonSegment(value: ThemeMode.system, label: Text('System'), icon: Icon(Icons.brightness_auto_rounded)),
                       ],
                       selected: {ref.watch(themeModeProvider)},
-                      onSelectionChanged: (value) => ref.read(themeModeProvider.notifier).setMode(value.first),
+                      onSelectionChanged: (value) {
+                        AppHaptics.selection();
+                        ref.read(themeModeProvider.notifier).setMode(value.first);
+                      },
                     ),
                   ),
                 ],
@@ -1429,12 +1441,34 @@ class _SettingsSheet extends ConsumerWidget {
                         ButtonSegment(value: WeatherUnitSystem.imperial, label: Text('Imperial'), icon: Icon(Icons.swap_horiz_rounded)),
                       ],
                       selected: {ref.watch(weatherUnitSystemProvider)},
-                      onSelectionChanged: (value) => ref.read(weatherUnitSystemProvider.notifier).setSystem(value.first),
+                      onSelectionChanged: (value) {
+                        AppHaptics.selection();
+                        ref.read(weatherUnitSystemProvider.notifier).setSystem(value.first);
+                      },
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(ref.watch(weatherUnitSystemProvider) == WeatherUnitSystem.metric ? '°C · km/h · mm · hPa · km' : '°F · mph · in · inHg · mi',
                     style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11)),
+                  const SizedBox(height: 16),
+                  const Text('Vibration'),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ValueListenableBuilder<HapticStrength>(
+                      valueListenable: AppHaptics.strength,
+                      builder: (context, value, _) => SegmentedButton<HapticStrength>(
+                        showSelectedIcon: false,
+                        segments: const [
+                          ButtonSegment(value: HapticStrength.off, label: Text('Off')),
+                          ButtonSegment(value: HapticStrength.normal, label: Text('Normal')),
+                          ButtonSegment(value: HapticStrength.strong, label: Text('Strong')),
+                        ],
+                        selected: {value},
+                        onSelectionChanged: (set) => AppHaptics.setStrength(set.first),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -1609,6 +1643,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                                         ),
                                       ),
                                       onTap: () {
+                                        AppHaptics.selection();
                                         ref.read(usesCurrentLocationProvider.notifier).state = false;
                                         ref.read(selectedLocationProvider.notifier).state = city;
                                         Navigator.pop(context);
