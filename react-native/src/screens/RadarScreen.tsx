@@ -282,7 +282,12 @@ export function RadarScreen() {
             )}
           </View>
 
-          <View style={styles.layerSelector}>
+          <Text style={[styles.controlEyebrow, { color: palette.muted }]}>MAP LAYERS</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.layerSelector}
+          >
             {(['rain', ...WEATHER_MODEL_LAYERS] as Array<'rain' | WeatherModelLayer>).map(layer => {
               const active = selectedLayer === layer;
               const label = layer === 'rain' ? 'Rain' : weatherLayerLabel(layer);
@@ -310,10 +315,14 @@ export function RadarScreen() {
                 </Pressable>
               );
             })}
-          </View>
+          </ScrollView>
 
           {!loading && !error && selectedLayer === 'rain' && frames.length > 1 ? (
             <View style={styles.playback}>
+              <View style={styles.playbackHeading}>
+                <Text style={[styles.controlEyebrow, { color: palette.muted }]}>RADAR PLAYBACK</Text>
+                <Text style={[styles.frameCountText, { color: palette.muted }]}>{frames.length} frames</Text>
+              </View>
               <View style={styles.playbackButtons}>
                 <Pressable
                   accessibilityRole="button"
@@ -448,7 +457,9 @@ const styles = StyleSheet.create({
   },
   footer: {
     padding: spacing.lg,
-    borderRadius: radii.lg,
+    borderRadius: radii.xl,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(128, 145, 165, 0.24)',
   },
   footerHeading: {
     flexDirection: 'row',
@@ -472,20 +483,28 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   refreshText: { fontSize: typeScale.caption, fontWeight: fontWeight.semibold },
-  layerSelector: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
+  controlEyebrow: {
+    fontSize: 9,
+    fontWeight: fontWeight.bold,
+    letterSpacing: 1.4,
     marginTop: spacing.md,
   },
+  layerSelector: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
+  },
   layerChip: {
-    minHeight: 38,
+    minHeight: 36,
     paddingHorizontal: spacing.md,
     borderRadius: radii.pill,
     justifyContent: 'center',
   },
   layerChipText: { fontSize: typeScale.caption, fontWeight: fontWeight.semibold },
   playback: { marginTop: spacing.md },
+  playbackHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm },
   playbackButtons: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   controlButton: {
     width: 42,
@@ -506,10 +525,10 @@ const styles = StyleSheet.create({
   playText: { fontSize: typeScale.caption, fontWeight: fontWeight.bold },
   frameCount: { flex: 1, alignItems: 'flex-end' },
   frameCountText: { fontSize: typeScale.caption, fontWeight: fontWeight.medium },
-  timeline: { gap: spacing.xs, paddingTop: spacing.md, paddingBottom: spacing.xs },
+  timeline: { gap: spacing.xs, paddingTop: spacing.sm, paddingBottom: spacing.xs },
   timelineItem: {
-    minHeight: 34,
-    paddingHorizontal: spacing.md,
+    minHeight: 32,
+    paddingHorizontal: spacing.sm,
     borderRadius: radii.pill,
     justifyContent: 'center',
   },
