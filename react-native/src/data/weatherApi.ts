@@ -39,6 +39,7 @@ export type DayForecast = {
 export type AirQuality = {
   europeanAqi: number | null;
   pm25: number | null;
+  time: string | null;
 };
 
 export type WeatherSnapshot = {
@@ -237,8 +238,9 @@ export async function fetchWeather(latitude: number, longitude: number): Promise
     hourly: nextHours.slice(0, 24),
     daily: days,
     airQuality: aqiCurrent ? {
-      europeanAqi: typeof aqiCurrent.european_aqi === 'number' ? aqiCurrent.european_aqi : null,
-      pm25: typeof aqiCurrent.pm2_5 === 'number' ? aqiCurrent.pm2_5 : null,
+      europeanAqi: typeof aqiCurrent.european_aqi === 'number' && Number.isFinite(aqiCurrent.european_aqi) ? aqiCurrent.european_aqi : null,
+      pm25: typeof aqiCurrent.pm2_5 === 'number' && Number.isFinite(aqiCurrent.pm2_5) ? aqiCurrent.pm2_5 : null,
+      time: typeof aqiCurrent.time === 'string' ? aqiCurrent.time : null,
     } : null,
     timezone: String(data.timezone ?? 'Local time'),
   };
