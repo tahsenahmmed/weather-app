@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { ForecastCard } from '../components/ForecastCard';
 import { describeWeather } from '../data/weatherApi';
+import { summarizeRainWindow } from '../data/rainSummary';
 import { buildWeatherNotices } from '../data/weatherNotices';
 import { useWeather } from '../state/WeatherProvider';
 import { selectionHaptic } from '../feedback/haptics';
@@ -50,10 +51,8 @@ export function HomeScreen() {
   const forecastMin = days.length ? Math.min(...days.map(day => day.minTemperature)) : 0;
   const forecastSpan = days.length ? Math.max(1, Math.max(...days.map(day => day.maxTemperature)) - forecastMin) : 1;
   const nextSixHours = hours.slice(0, 6);
-  const rainChance = nextSixHours.length
-    ? Math.max(...nextSixHours.map(hour => hour.precipitationProbability))
-    : null;
-  const rainWindow = nextSixHours.find(hour => hour.precipitationProbability === rainChance);
+  const rainSummary = summarizeRainWindow(nextSixHours);
+  const rainChance = rainSummary?.peakProbability ?? null;
   const formatTemp = (value: number) => formatTemperature(value, units.temperature);
   const formatHour = (value: string) =>
     new Date(value).toLocaleTimeString([], { hour: 'numeric' });
@@ -209,11 +208,13 @@ export function HomeScreen() {
         <ForecastCard
           title="RAIN PREDICTION"
           value={rainChance == null ? '—' : `${rainChance}%`}
-          detail={rainChance == null
+          detail={rainSummary == null
             ? 'Precipitation probability unavailable'
-            : rainChance >= 60
-              ? `Rain is possible around ${rainWindow ? formatHour(rainWindow.time) : 'soon'}`
-              : rainChance >= 30 ? 'A chance of showers in the next few hours' : 'Low chance of rain in the next few hours'}
+            : rainSummary.peakProbability < 30
+              ? 'Low chance of rain through the next 6 hours'
+              : rainSummary.windowStart === rainSummary.windowEnd
+                ? `Rain is possible around ${formatHour(rainSummary.windowStart)} · peak chance`
+                : `Rain is possible ${formatHour(rainSummary.windowStart)}–${formatHour(rainSummary.windowEnd)} · highest chance ${rainSummary.peakProbability}%`}
           color={palette.secondary}
           iconBackground={palette.card}
           foreground={palette.foreground}
