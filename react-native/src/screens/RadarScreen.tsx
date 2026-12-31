@@ -56,6 +56,7 @@ export function RadarScreen() {
   const gridRequestRef = useRef<AbortController | null>(null);
   const radarRequestId = useRef(0);
   const sheetMotion = useRef(new Animated.Value(0)).current;
+  const playbackPulse = useRef(new Animated.Value(0)).current;
   const palette = getWeatherPalette(
     snapshot?.current.weatherCode ?? 2,
     snapshot?.current.isDay ?? true,
@@ -102,6 +103,22 @@ export function RadarScreen() {
     entrance.start();
     return () => entrance.stop();
   }, [sheetMotion]);
+
+  useEffect(() => {
+    if (!playing) {
+      playbackPulse.stopAnimation();
+      playbackPulse.setValue(0);
+      return undefined;
+    }
+    const pulse = Animated.loop(
+      Animated.sequence([
+        Animated.timing(playbackPulse, { toValue: 1, duration: 620, useNativeDriver: true, isInteraction: false }),
+        Animated.timing(playbackPulse, { toValue: 0, duration: 620, useNativeDriver: true, isInteraction: false }),
+      ]),
+    );
+    pulse.start();
+    return () => pulse.stop();
+  }, [playing, playbackPulse]);
 
   const loadModelGrid = useCallback(async () => {
     gridRequestRef.current?.abort();
@@ -331,7 +348,10 @@ export function RadarScreen() {
           {!loading && !error && selectedLayer === 'rain' && frames.length > 1 ? (
             <View style={styles.playback}>
               <View style={styles.playbackHeading}>
-                <Text style={[styles.controlEyebrow, { color: palette.muted }]}>RADAR PLAYBACK</Text>
+                <View style={styles.playbackStatus}>
+                  <Animated.View style={[styles.playbackStatusDot, { backgroundColor: playing ? palette.accent : palette.muted, opacity: playing ? playbackPulse.interpolate({ inputRange: [0, 1], outputRange: [0.45, 1] }) : 0.7, transform: [{ scale: playing ? playbackPulse.interpolate({ inputRange: [0, 1], outputRange: [0.82, 1.2] }) : 1 }] }]} />
+                  <Text style={[styles.controlEyebrow, { color: palette.muted }]}>{playing ? 'PLAYING RADAR' : 'RADAR PLAYBACK'}</Text>
+                </View>
                 <Text style={[styles.frameCountText, { color: palette.muted }]}>{frames.length} frames</Text>
               </View>
               <View style={styles.playbackButtons}>
@@ -375,6 +395,9 @@ export function RadarScreen() {
                     {frameIndex + 1} / {frames.length}
                   </Text>
                 </View>
+              </View>
+              <View style={[styles.playbackProgressTrack, { backgroundColor: palette.secondary }]}>
+                <View style={[styles.playbackProgressFill, { backgroundColor: palette.accent, width: `${frames.length > 1 ? (frameIndex / (frames.length - 1)) * 100 : 0}%` }]} />
               </View>
               <ScrollView
                 horizontal
@@ -528,6 +551,10 @@ const styles = StyleSheet.create({
   layerChipText: { fontSize: typeScale.caption, fontWeight: fontWeight.semibold },
   playback: { marginTop: spacing.md },
   playbackHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.sm },
+  playbackStatus: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  playbackStatusDot: { width: 7, height: 7, borderRadius: 4 },
+  playbackProgressTrack: { height: 4, borderRadius: 3, overflow: 'hidden', marginTop: spacing.md },
+  playbackProgressFill: { height: 4, borderRadius: 3 },
   playbackButtons: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   controlButton: {
     width: 42,
