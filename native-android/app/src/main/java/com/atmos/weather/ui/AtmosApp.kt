@@ -48,10 +48,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entry
+import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.runtime.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import androidx.navigation3.ui.entry
-import androidx.navigation3.ui.entryProvider
 import kotlinx.serialization.Serializable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,7 +80,7 @@ private data object SunMoonRoute : NavKey
 
 @Composable
 fun AtmosApp() {
-    val backStack = rememberNavBackStack(WeatherRoute)
+    val backStack = rememberNavBackStack<NavKey>(WeatherRoute)
     val currentRoute = backStack.lastOrNull()
     val colors = MaterialTheme.colorScheme
     val weatherViewModel: WeatherViewModel = viewModel()
@@ -117,7 +119,11 @@ fun AtmosApp() {
         NavDisplay(
             backStack = backStack,
             onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
-            entryProvider = entryProvider {
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator()
+            ),
+            entryProvider = entryProvider<NavKey> {
                 entry<WeatherRoute> {
                     WeatherHome(
                         modifier = Modifier.padding(padding),
