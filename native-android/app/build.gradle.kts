@@ -6,7 +6,10 @@ plugins {
 
 android {
     namespace = "com.atmos.weather"
-    compileSdk = 36
+    // Compose 1.13.0 requires Android API platform 37.1 or newer.
+    // Keep targetSdk independent so this compile-time upgrade does not
+    // opt users into newer runtime behavior.
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.atmos.weather"
