@@ -58,6 +58,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.PullToRefreshBox
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -267,6 +268,11 @@ private fun WeatherHome(
         modifier = modifier.fillMaxSize().background(colors.background)
     ) {
         WeatherBackdrop(weatherCode = current?.weatherCode ?: 3, isDay = current?.isDay ?: 1)
+        PullToRefreshBox(
+            isRefreshing = state.isLoading,
+            onRefresh = onRefresh,
+            modifier = Modifier.fillMaxSize()
+        ) {
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(horizontal = 22.dp).padding(top = 22.dp, bottom = 24.dp),
@@ -453,6 +459,7 @@ private fun WeatherHome(
                 Spacer(Modifier.height(12.dp))
                 HourlyForecast(it, state.units)
             }
+        }
         }
         if (unitsDialogOpen) {
             AlertDialog(
