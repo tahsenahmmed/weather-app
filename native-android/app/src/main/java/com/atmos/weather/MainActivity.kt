@@ -4,46 +4,16 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import com.atmos.weather.data.AppPreferencesStore
-import com.atmos.weather.data.AtmosThemeMode
-import com.atmos.weather.data.isDark
+import androidx.lifecycle.ViewModelProvider
 import com.atmos.weather.ui.AtmosApp
+import com.atmos.weather.ui.WeatherViewModel
 import com.atmos.weather.ui.theme.AtmosTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent {
-            val preferences = remember { AppPreferencesStore(applicationContext) }
-            var themeMode by remember { mutableStateOf(preferences.loadThemeMode()) }
-            var reducedMotion by remember { mutableStateOf(preferences.loadReducedMotion()) }
-            var hapticStrength by remember { mutableStateOf(preferences.loadHapticStrength()) }
-            val darkTheme = themeMode.isDark(isSystemInDarkTheme())
-            AtmosTheme(darkTheme = darkTheme) {
-                AtmosApp(
-                    themeMode = themeMode,
-                    onThemeModeChange = { mode ->
-                        preferences.saveThemeMode(mode)
-                        themeMode = mode
-                    },
-                    hapticStrength = hapticStrength,
-                    onHapticStrengthChange = { strength ->
-                        preferences.saveHapticStrength(strength)
-                        hapticStrength = strength
-                    },
-                    reducedMotion = reducedMotion,
-                    onReducedMotionChange = { enabled ->
-                        preferences.saveReducedMotion(enabled)
-                        reducedMotion = enabled
-                    }
-                )
-            }
-        }
+        val model = ViewModelProvider(this)[WeatherViewModel::class.java]
+        setContent { AtmosTheme { AtmosApp(model) } }
     }
 }
