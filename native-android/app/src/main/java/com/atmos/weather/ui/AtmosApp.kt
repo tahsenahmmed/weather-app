@@ -252,25 +252,41 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                     )
                 ).padding(horizontal = 24.dp, vertical = 22.dp)
         ) {
-            Column(Modifier.fillMaxWidth()) {
-                Text("CURRENT WEATHER", color = palette.muted, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(2.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "${weather.temperature}°",
-                        modifier = Modifier.weight(1f),
-                        fontSize = 88.sp,
-                        lineHeight = 94.sp,
-                        fontWeight = FontWeight.Light,
-                        color = Color.White,
-                        letterSpacing = (-6).sp,
-                        maxLines = 1
-                    )
-                    Text(weatherGlyph(weather.code), fontSize = 54.sp)
-                }
-                Text(weatherDescription(weather.code), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(6.dp))
-                Text("Feels like ${weather.feelsLike}°", color = palette.muted, fontSize = 14.sp)
+            Column(
+                Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    "CURRENT WEATHER",
+                    color = palette.muted,
+                    fontSize = 11.sp,
+                    letterSpacing = 2.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(Modifier.height(16.dp))
+                Text(weatherGlyph(weather.code), fontSize = 52.sp)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "${weather.temperature}°",
+                    fontSize = 104.sp,
+                    lineHeight = 108.sp,
+                    fontWeight = FontWeight.Light,
+                    color = Color.White,
+                    letterSpacing = (-7).sp,
+                    maxLines = 1
+                )
+                Text(
+                    weatherDescription(weather.code),
+                    color = Color.White,
+                    fontSize = 21.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Feels like ${weather.feelsLike}°",
+                    color = palette.muted,
+                    fontSize = 14.sp
+                )
             }
         }
         Spacer(Modifier.height(24.dp))
