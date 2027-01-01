@@ -1,6 +1,9 @@
 package com.atmos.weather.ui
 
+import android.Manifest
 import android.app.Application
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.atmos.weather.data.AirQualityApi
@@ -43,6 +46,7 @@ data class WeatherUiState(
     val airQuality: AirQualityResponse? = null,
     val isAirQualityLoading: Boolean = false,
     val airQualityError: String? = null,
+    val followsDeviceLocation: Boolean = false,
     val units: WeatherUnitPreferences = WeatherUnitPreferences()
 )
 
@@ -66,12 +70,18 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             val saved = locationStore.getLocations()
             val selected = locationStore.getSelectedLocation() ?: DEFAULT_CITY
+            val followsDevice = locationStore.getFollowsDeviceLocation()
             _uiState.value = _uiState.value.copy(
                 savedLocations = saved,
                 selectedLocation = selected,
+                followsDeviceLocation = followsDevice,
                 units = unitStore.load()
             )
-            refresh(selected.latitude, selected.longitude)
+            if (followsDevice && hasLocationPermission()) {
+                useCurrentLocation()
+            } else {
+                refresh(selected.latitude, selected.longitude)
+            }
         }
     }
 
@@ -159,13 +169,23 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    private fun hasLocationPermission(): Boolean {
+        val context = getApplication<Application>()
+        return ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    }
+
     fun selectLocation(city: CityResult) {
         _uiState.value = _uiState.value.copy(
+            followsDeviceLocation = false,
             selectedLocation = city,
             searchResults = emptyList(),
             searchError = null
         )
-        viewModelScope.launch { locationStore.saveSelectedLocation(city) }
+        viewModelScope.launch {
+            locationStore.setFollowsDeviceLocation(false)
+            locationStore.saveSelectedLocation(city)
+        }
         refresh(city.latitude, city.longitude)
     }
 
@@ -191,6 +211,8 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                     searchError = null
                 )
                 locationStore.saveSelectedLocation(city)
+                locationStore.setFollowsDeviceLocation(true)
+                _uiState.value = _uiState.value.copy(followsDeviceLocation = true)
                 refresh(city.latitude, city.longitude)
             } catch (exception: CancellationException) {
                 throw exception
