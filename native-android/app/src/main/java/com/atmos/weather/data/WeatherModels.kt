@@ -12,6 +12,7 @@ data class WeatherResponse(
 
 @Serializable
 data class CurrentWeather(
+    @SerialName("time") val time: String = "",
     @SerialName("temperature_2m") val temperature: Double,
     @SerialName("relative_humidity_2m") val humidity: Int,
     @SerialName("apparent_temperature") val feelsLike: Double,
