@@ -1,0 +1,182 @@
+package com.atmos.weather.ui
+
+import android.annotation.SuppressLint
+import android.webkit.WebChromeClient
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.atmos.weather.data.CityResult
+import org.json.JSONObject
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+fun RadarScreen(location: CityResult, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val html = remember(location.latitude, location.longitude, location.name) {
+        radarDocument(location)
+    }
+    val webView = remember {
+        WebView(context).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.cacheMode = WebSettings.LOAD_DEFAULT
+            settings.loadsImagesAutomatically = true
+            settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            webChromeClient = WebChromeClient()
+            webViewClient = WebViewClient()
+            setBackgroundColor(android.graphics.Color.rgb(18, 27, 34))
+        }
+    }
+
+    Scaffold(modifier = modifier, containerColor = MaterialTheme.colorScheme.background) { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("Weather radar", style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    "Rain observations around ${location.name} · past 2 hours",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            AndroidView(
+                factory = { webView },
+                update = { view ->
+                    if (view.tag != html.hashCode()) {
+                        view.tag = html.hashCode()
+                        view.loadDataWithBaseURL(
+                            "https://www.openstreetmap.org/",
+                            html,
+                            "text/html",
+                            "UTF-8",
+                            null
+                        )
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().height(440.dp)
+            )
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Map layers", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Rain is observed radar imagery. Other layers are Open-Meteo model estimates, not radar observations.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        listOf("Rain", "Clouds", "Temperature", "Wind", "Humidity", "UV", "Pressure").forEach { label ->
+                            AssistChip(
+                                onClick = {
+                                    val key = when (label) {
+                                        "Clouds" -> "clouds"
+                                        "Temperature" -> "temperature"
+                                        "Wind" -> "wind"
+                                        "Humidity" -> "humidity"
+                                        "UV" -> "uv"
+                                        "Pressure" -> "pressure"
+                                        else -> "rain"
+                                    }
+                                    webView.evaluateJavascript("window.atmosSetLayer && window.atmosSetLayer('$key')", null)
+                                },
+                                label = { Text(label) }
+                            )
+                        }
+                    }
+                    Text(
+                        "Use the timeline controls on the map to move through available radar frames or play the recent sequence.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            Text(
+                "Sources: RainViewer, OpenStreetMap and Open-Meteo. RainViewer imagery is limited to the available recent observations; no nowcast is presented.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+private fun radarDocument(location: CityResult): String {
+    val latitude = location.latitude
+    val longitude = location.longitude
+    val place = JSONObject.quote(location.name)
+    return """
+<!doctype html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+html,body,#map{height:100%;width:100%;margin:0;background:#18232b;font-family:system-ui,sans-serif}
+#map{position:absolute;inset:0}
+.panel{position:absolute;z-index:1000;left:12px;right:12px;bottom:12px;padding:12px 14px;border-radius:20px;background:rgba(25,36,44,.92);color:#f3f6f8;box-shadow:0 5px 24px #0005}
+.top{position:absolute;z-index:1000;top:12px;left:12px;padding:8px 12px;border-radius:14px;background:rgba(25,36,44,.92);color:#f3f6f8;font-size:12px}
+.controls{display:flex;align-items:center;gap:9px}.controls button{border:0;border-radius:14px;background:#344b59;color:white;padding:9px 13px;font-size:14px}
+input[type=range]{width:100%;accent-color:#a7d8e7}.meta{font-size:11px;color:#c1cdd3;margin-top:5px}
+.leaflet-control-attribution{font-size:9px!important}
+</style></head>
+<body><div id="map"></div><div class="top" id="place"></div>
+<div class="panel"><div class="controls"><button id="prev">‹</button><button id="play">Play</button><button id="next">›</button><span id="time">Loading radar…</span></div>
+<input id="frame" type="range" min="0" max="0" value="0"><div class="meta" id="source">Recent observed radar · past 2 hours</div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+var lat=$latitude,lon=$longitude,frames=[],index=0,playing=false,timer=null,radar=null,gridLayer=null,layer='rain';
+document.getElementById('place').textContent=$place;
+var map=L.map('map',{zoomControl:false,preferCanvas:true}).setView([lat,lon],5);
+L.control.zoom({position:'topright'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:7,attribution:'© OpenStreetMap'}).addTo(map);
+L.circleMarker([lat,lon],{radius:8,color:'#ffffff',weight:3,fillColor:'#477f9a',fillOpacity:1}).addTo(map);
+function setTime(){var f=frames[index];if(!f)return;document.getElementById('time').textContent=new Date(f.time*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});document.getElementById('frame').value=index;if(radar)map.removeLayer(radar);radar=L.tileLayer(f.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png',{opacity:.78,maxNativeZoom:7,maxZoom:7});if(layer==='rain')radar.addTo(map);}
+function stop(){playing=false;if(timer)clearInterval(timer);timer=null;document.getElementById('play').textContent='Play';}
+function step(delta){if(!frames.length)return;index=(index+delta+frames.length)%frames.length;setTime();}
+document.getElementById('prev').onclick=function(){stop();step(-1)};
+document.getElementById('next').onclick=function(){stop();step(1)};
+document.getElementById('play').onclick=function(){if(playing){stop();return;}if(frames.length<2)return;playing=true;this.textContent='Pause';timer=setInterval(function(){step(1)},700);};
+document.getElementById('frame').oninput=function(){stop();index=Number(this.value);setTime();};
+function color(v){if(layer==='clouds')return v<20?'#8bc9f5':v<50?'#56b4a8':v<80?'#8b9bb2':'#596579';
+if(layer==='temperature')return v<10?'#438ce0':v<20?'#42b9b0':v<30?'#ffb547':'#e85d52';
+if(layer==='wind')return v<10?'#55b98a':v<20?'#b6c94c':v<35?'#ffa34a':'#e65b58';
+if(layer==='humidity')return v<35?'#e5a34b':v<60?'#64b9a8':v<80?'#559fe0':'#7776c8';
+if(layer==='uv')return v<3?'#55b98a':v<6?'#e3c34d':v<8?'#f39a42':'#e65b58';
+return v<1000?'#e68b55':v<1015?'#58b7a8':'#578fce';}
+function loadGrid(){var step=.22,lats=[],lons=[];for(var y=-4;y<=4;y++)for(var x=-4;x<=4;x++){lats.push(lat+y*step);lons.push(lon+x*step);}
+var vars='temperature_2m,cloud_cover,wind_speed_10m,relative_humidity_2m,uv_index,pressure_msl';
+fetch('https://api.open-meteo.com/v1/forecast?latitude='+lats.join(',')+'&longitude='+lons.join(',')+'&current='+vars+'&timezone=auto').then(function(r){return r.json()}).then(function(data){if(!Array.isArray(data))data=[data];if(gridLayer)map.removeLayer(gridLayer);gridLayer=L.layerGroup();data.forEach(function(item,i){var v=item.current||{},key={clouds:'cloud_cover',temperature:'temperature_2m',wind:'wind_speed_10m',humidity:'relative_humidity_2m',uv:'uv_index',pressure:'pressure_msl'}[layer];if(key&&typeof v[key]==='number'){var c=color(v[key]);L.rectangle([[lats[i]-.11,lons[i]-.11],[lats[i]+.11,lons[i]+.11]],{color:c,weight:.4,opacity:.35,fillColor:c,fillOpacity:.42}).addTo(gridLayer);}});gridLayer.addTo(map);}).catch(function(){document.getElementById('source').textContent='Model layer temporarily unavailable';});}
+window.atmosSetLayer=function(value){layer=value;stop();if(value==='rain'){if(gridLayer)map.removeLayer(gridLayer);if(radar)radar.addTo(map);document.getElementById('source').textContent='Observed radar imagery · recent past only';}else{if(radar)map.removeLayer(radar);loadGrid();document.getElementById('source').textContent='Open-Meteo model estimate · not observed radar';}};
+fetch('https://api.rainviewer.com/public/weather-maps.json').then(function(r){if(!r.ok)throw Error('feed');return r.json()}).then(function(data){var now=Math.floor(Date.now()/1000),past=(data.radar&&data.radar.past)||[];frames=past.filter(function(f){return f.time<=now&&f.time>=now-7200;}).map(function(f){return {time:f.time,path:f.path,host:data.host};});frames.sort(function(a,b){return a.time-b.time;});if(!frames.length)throw Error('No recent frames');document.getElementById('frame').max=frames.length-1;index=frames.length-1;setTime();document.getElementById('source').textContent='RainViewer · past 2 hours · max zoom 7';}).catch(function(){document.getElementById('time').textContent='Radar unavailable';document.getElementById('source').textContent='Check your connection and refresh the screen';});
+})();
+</script></body></html>
+""".replace("$latitude", latitude.toString())
+        .replace("$longitude", longitude.toString())
+        .replace("$place", place)
+}
