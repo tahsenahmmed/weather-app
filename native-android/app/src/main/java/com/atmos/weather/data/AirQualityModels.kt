@@ -30,14 +30,15 @@ enum class AirQualityLevel(val label: String) {
     EXTREMELY_POOR("Extremely poor")
 }
 
-fun airQualityLevel(usAqi: Double?): AirQualityLevel? = usAqi?.let { value ->
-    when {
-        value < 0 -> null
-        value <= 50 -> AirQualityLevel.GOOD
-        value <= 100 -> AirQualityLevel.FAIR
-        value <= 150 -> AirQualityLevel.MODERATE
-        value <= 200 -> AirQualityLevel.POOR
-        value <= 300 -> AirQualityLevel.VERY_POOR
-        else -> AirQualityLevel.EXTREMELY_POOR
+fun airQualityLevel(usAqi: Double?): AirQualityLevel? = usAqi
+    ?.takeIf { it.isFinite() && it >= 0.0 }
+    ?.let { value ->
+        when {
+            value <= 50 -> AirQualityLevel.GOOD
+            value <= 100 -> AirQualityLevel.FAIR
+            value <= 150 -> AirQualityLevel.MODERATE
+            value <= 200 -> AirQualityLevel.POOR
+            value <= 300 -> AirQualityLevel.VERY_POOR
+            else -> AirQualityLevel.EXTREMELY_POOR
+        }
     }
-}
