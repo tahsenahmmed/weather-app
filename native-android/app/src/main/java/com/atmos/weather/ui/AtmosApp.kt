@@ -1,6 +1,7 @@
 package com.atmos.weather.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -250,7 +251,7 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                     Brush.linearGradient(
                         listOf(palette.surface.copy(alpha = 0.98f), palette.midBackground.copy(alpha = 0.92f), palette.glow.copy(alpha = 0.42f))
                     )
-                ).padding(horizontal = 24.dp, vertical = 22.dp)
+                ).animateContentSize().padding(horizontal = 24.dp, vertical = 22.dp)
         ) {
             Column(
                 Modifier.fillMaxWidth(),
@@ -264,17 +265,21 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(Modifier.height(16.dp))
-                Text(weatherGlyph(weather.code), fontSize = 52.sp)
+                AnimatedContent(targetState = weather.code, label = "hero-weather-icon") { code ->
+                    Text(weatherGlyph(code), fontSize = 52.sp)
+                }
                 Spacer(Modifier.height(4.dp))
-                Text(
-                    "${weather.temperature}°",
-                    fontSize = 104.sp,
-                    lineHeight = 108.sp,
-                    fontWeight = FontWeight.Light,
-                    color = Color.White,
-                    letterSpacing = (-7).sp,
-                    maxLines = 1
-                )
+                AnimatedContent(targetState = weather.temperature, label = "hero-temperature") { temperature ->
+                    Text(
+                        "$temperature°",
+                        fontSize = 104.sp,
+                        lineHeight = 108.sp,
+                        fontWeight = FontWeight.Light,
+                        color = Color.White,
+                        letterSpacing = (-7).sp,
+                        maxLines = 1
+                    )
+                }
                 Text(
                     weatherDescription(weather.code),
                     color = Color.White,
@@ -421,7 +426,7 @@ private fun SectionLabel(label: String, muted: Color) {
 
 @Composable
 private fun MetricCard(label: String, value: String, modifier: Modifier, palette: com.atmos.weather.ui.theme.AtmosPalette) {
-    Column(modifier.clip(RoundedCornerShape(22.dp)).background(palette.surface.copy(alpha = 0.82f)).padding(horizontal = 15.dp, vertical = 16.dp)) {
+    Column(modifier.clip(RoundedCornerShape(22.dp)).background(palette.surface.copy(alpha = 0.82f)).animateContentSize().padding(horizontal = 15.dp, vertical = 16.dp)) {
         Text(label, color = palette.muted, fontSize = 10.sp, letterSpacing = 0.55.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(10.dp))
         Text(value, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
