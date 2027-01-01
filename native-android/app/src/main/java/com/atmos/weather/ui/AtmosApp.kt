@@ -239,6 +239,9 @@ private fun CitySearchDialog(
 
 @Composable
 private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.ui.theme.AtmosPalette) {
+    val weekLow = weather.daily.minOfOrNull { it.low } ?: 0
+    val weekHigh = weather.daily.maxOfOrNull { it.high } ?: 1
+    val weekSpan = (weekHigh - weekLow).coerceAtLeast(1).toFloat()
     Column(Modifier.fillMaxWidth()) {
         // Expressive temperature hero: the temperature remains the primary visual anchor.
         Box(
@@ -280,9 +283,14 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                         .background(palette.surface.copy(alpha = 0.76f)).padding(vertical = 14.dp, horizontal = 9.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    if (hour.dayLabel.isNotBlank()) {
-                        Text(hour.dayLabel, color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.height(4.dp))
+                    Box(Modifier.height(14.dp), contentAlignment = Alignment.Center) {
+                        Text(
+                            hour.dayLabel.ifBlank { " " },
+                            color = palette.accent,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1
+                        )
                     }
                     Text(hour.time, color = palette.muted, fontSize = 12.sp)
                     Spacer(Modifier.height(12.dp))
@@ -323,15 +331,23 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                     Text(weatherGlyph(day.code), fontSize = 25.sp, modifier = Modifier.width(42.dp))
                     Spacer(Modifier.weight(1f))
                     Text("${day.low}°", color = palette.muted, fontSize = 14.sp, modifier = Modifier.width(38.dp))
-                    Box(
-                        Modifier.width(54.dp).height(5.dp).clip(RoundedCornerShape(50))
-                            .background(palette.muted.copy(alpha = 0.22f))
+                    BoxWithConstraints(
+                        Modifier.width(62.dp).height(6.dp).clip(RoundedCornerShape(50))
+                            .background(palette.muted.copy(alpha = 0.20f))
                     ) {
+                        val rangeStart = ((day.low - weekLow) / weekSpan).coerceIn(0f, 1f)
+                        val rangeEnd = ((day.high - weekLow) / weekSpan).coerceIn(rangeStart, 1f)
                         Box(
-                            Modifier.fillMaxWidth(
-                                ((day.high - day.low).toFloat() / 18f).coerceIn(0.2f, 1f)
-                            ).fillMaxHeight().clip(RoundedCornerShape(50))
-                                .background(Brush.horizontalGradient(listOf(palette.accent.copy(alpha = 0.55f), palette.accent)))
+                            Modifier
+                                .offset(x = maxWidth * rangeStart)
+                                .width((maxWidth * (rangeEnd - rangeStart)).coerceAtLeast(4.dp))
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(50))
+                                .background(
+                                    Brush.horizontalGradient(
+                                        listOf(palette.accent.copy(alpha = 0.55f), palette.accent)
+                                    )
+                                )
                         )
                     }
                     Spacer(Modifier.width(10.dp))
@@ -339,7 +355,7 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                 }
             }
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(28.dp))
         SectionLabel("WEATHER DETAILS", palette.muted)
         Spacer(Modifier.height(12.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
