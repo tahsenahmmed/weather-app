@@ -1,39 +1,44 @@
 package com.atmos.weather.data
 
-import com.google.gson.annotations.SerializedName
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class WeatherResponse(
     val current: CurrentWeather,
     val hourly: HourlyWeather,
     val daily: DailyWeather
 )
 
+@Serializable
 data class CurrentWeather(
-    @SerializedName("temperature_2m") val temperature: Double,
-    @SerializedName("relative_humidity_2m") val humidity: Int,
-    @SerializedName("apparent_temperature") val feelsLike: Double,
-    @SerializedName("is_day") val isDay: Int,
-    @SerializedName("precipitation") val precipitation: Double,
-    @SerializedName("weather_code") val weatherCode: Int,
-    @SerializedName("wind_speed_10m") val windSpeed: Double
+    @SerialName("temperature_2m") val temperature: Double,
+    @SerialName("relative_humidity_2m") val humidity: Int,
+    @SerialName("apparent_temperature") val feelsLike: Double,
+    @SerialName("is_day") val isDay: Int,
+    val precipitation: Double,
+    @SerialName("weather_code") val weatherCode: Int,
+    @SerialName("wind_speed_10m") val windSpeed: Double
 )
 
+@Serializable
 data class HourlyWeather(
-    @SerializedName("time") val time: List<String>,
-    @SerializedName("temperature_2m") val temperatures: List<Double>,
-    @SerializedName("precipitation_probability") val precipitationProbability: List<Int>,
-    @SerializedName("weather_code") val weatherCodes: List<Int>,
-    @SerializedName("uv_index") val uvIndex: List<Double>
+    val time: List<String>,
+    @SerialName("temperature_2m") val temperatures: List<Double>,
+    @SerialName("precipitation_probability") val precipitationProbability: List<Int>,
+    @SerialName("weather_code") val weatherCodes: List<Int>,
+    @SerialName("uv_index") val uvIndex: List<Double>
 )
 
+@Serializable
 data class DailyWeather(
-    @SerializedName("time") val time: List<String>,
-    @SerializedName("weather_code") val weatherCodes: List<Int>,
-    @SerializedName("temperature_2m_max") val maxTemperatures: List<Double>,
-    @SerializedName("temperature_2m_min") val minTemperatures: List<Double>,
-    @SerializedName("precipitation_probability_max") val precipitationProbability: List<Int>,
-    @SerializedName("sunrise") val sunrise: List<String>,
-    @SerializedName("sunset") val sunset: List<String>
+    val time: List<String>,
+    @SerialName("weather_code") val weatherCodes: List<Int>,
+    @SerialName("temperature_2m_max") val maxTemperatures: List<Double>,
+    @SerialName("temperature_2m_min") val minTemperatures: List<Double>,
+    @SerialName("precipitation_probability_max") val precipitationProbability: List<Int>,
+    val sunrise: List<String>,
+    val sunset: List<String>
 )
 
 fun weatherDescription(code: Int): String = when (code) {
