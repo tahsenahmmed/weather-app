@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SystemUpdateAlt
 import androidx.compose.material3.*
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,8 +79,9 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
         finally { loading = false }
     }
 
-    val palette = paletteForWeather(weather?.code ?: 2, weather?.isDay ?: true)
-    MaterialTheme(colorScheme = atmosColorScheme(palette)) {
+    val darkTheme = isSystemInDarkTheme()
+    val palette = paletteForWeather(weather?.code ?: 2, weather?.isDay ?: true, darkTheme)
+    MaterialTheme(colorScheme = atmosColorScheme(palette, darkTheme)) {
         Surface(Modifier.fillMaxSize(), color = palette.background) {
             Column(
                 Modifier.fillMaxSize().background(
@@ -92,7 +94,7 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
                         Spacer(Modifier.height(7.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.LocationOn, null, tint = palette.muted, modifier = Modifier.size(17.dp))
-                            Text(city.displayName, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                            Text(city.displayName, color = palette.foreground, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                         }
                     }
                     Surface(shape = RoundedCornerShape(50), color = palette.surface.copy(alpha = 0.82f)) {
