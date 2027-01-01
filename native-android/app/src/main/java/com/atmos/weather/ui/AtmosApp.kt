@@ -67,7 +67,7 @@ import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.clip\nimport androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -101,7 +101,7 @@ fun AtmosApp() {
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = colors.background,
         bottomBar = {
-            NavigationBar(containerColor = colors.surface, tonalElevation = 0.dp) {
+            NavigationBar(\n                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)\n                    .clip(RoundedCornerShape(30.dp)),\n                containerColor = colors.surface,\n                tonalElevation = 3.dp\n            ) {
                 val tabs = listOf(
                     Triple(WeatherRoute, "Weather", Icons.Rounded.Cloud),
                     Triple(RadarRoute, "Radar", Icons.Rounded.WaterDrop),
@@ -427,7 +427,7 @@ private fun SectionLabel(label: String) {
 @Composable
 private fun MetricCard(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    Surface(modifier = modifier, shape = RoundedCornerShape(22.dp), color = colors.surface, tonalElevation = 1.dp) {
+    Surface(\n        modifier = modifier,\n        shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp, bottomEnd = 26.dp, bottomStart = 14.dp),\n        color = colors.surface,\n        tonalElevation = 1.dp\n    ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 14.dp)) {
             Icon(icon, null, tint = colors.primary, modifier = Modifier.size(18.dp))
             Spacer(Modifier.height(13.dp))
@@ -446,7 +446,7 @@ private fun DailyForecast(weather: WeatherResponse) {
             val day = runCatching { java.time.LocalDate.parse(date).dayOfWeek.name.take(3) }.getOrDefault("--")
             Surface(
                 modifier = Modifier.width(72.dp),
-                shape = RoundedCornerShape(17.dp),
+                shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomEnd = 22.dp, bottomStart = 12.dp),
                 color = colors.surface
             ) {
                 Column(
@@ -477,7 +477,7 @@ private fun HourlyForecast(weather: WeatherResponse) {
     ) {
         weather.hourly.time.take(12).forEachIndexed { index, time ->
             val hour = time.substringAfter("T", "--:--").take(5)
-            Surface(shape = RoundedCornerShape(18.dp), color = colors.surface) {
+            Surface(\n                shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomEnd = 22.dp, bottomStart = 12.dp),\n                color = colors.surface\n            ) {
                 Column(
                     Modifier.width(76.dp).padding(vertical = 13.dp, horizontal = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -601,7 +601,7 @@ private fun PollutantValue(
     val colors = MaterialTheme.colorScheme
     Column(
         modifier = modifier
-            .background(colors.surfaceVariant.copy(alpha = 0.58f), RoundedCornerShape(14.dp))
+            .background(colors.surfaceVariant, RoundedCornerShape(18.dp))
             .padding(horizontal = 10.dp, vertical = 9.dp)
     ) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
