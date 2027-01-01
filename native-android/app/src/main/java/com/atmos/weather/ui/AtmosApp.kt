@@ -234,17 +234,37 @@ private fun CitySearchDialog(
 @Composable
 private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.ui.theme.AtmosPalette) {
     Column(Modifier.fillMaxWidth()) {
-        Text("CURRENT WEATHER", color = palette.muted, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(8.dp))
-        Text("${weather.temperature}°", fontSize = 104.sp, lineHeight = 108.sp, fontWeight = FontWeight.Light, color = Color.White, letterSpacing = (-6).sp)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(weatherGlyph(weather.code), fontSize = 25.sp)
-            Spacer(Modifier.width(10.dp))
-            Text(weatherDescription(weather.code), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium)
+        // Expressive temperature hero: the temperature remains the primary visual anchor.
+        Box(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(36.dp))
+                .background(
+                    Brush.linearGradient(
+                        listOf(palette.surface.copy(alpha = 0.98f), palette.midBackground.copy(alpha = 0.92f), palette.glow.copy(alpha = 0.42f))
+                    )
+                ).padding(start = 22.dp, end = 22.dp, top = 20.dp, bottom = 22.dp)
+        ) {
+            Column(Modifier.fillMaxWidth()) {
+                Text("CURRENT WEATHER", color = palette.muted, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(2.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "${weather.temperature}°",
+                        modifier = Modifier.weight(1f),
+                        fontSize = 104.sp,
+                        lineHeight = 108.sp,
+                        fontWeight = FontWeight.Light,
+                        color = Color.White,
+                        letterSpacing = (-6).sp,
+                        maxLines = 1
+                    )
+                    Text(weatherGlyph(weather.code), fontSize = 54.sp)
+                }
+                Text(weatherDescription(weather.code), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(6.dp))
+                Text("Feels like ${weather.feelsLike}°", color = palette.muted, fontSize = 14.sp)
+            }
         }
-        Spacer(Modifier.height(5.dp))
-        Text("Feels like ${weather.feelsLike}°", color = palette.muted, fontSize = 14.sp)
-        Spacer(Modifier.height(30.dp))
+        Spacer(Modifier.height(28.dp))
         SectionLabel("NEXT 24 HOURS", palette.muted)
         Spacer(Modifier.height(12.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(end = 4.dp)) {
