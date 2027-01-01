@@ -15,6 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -544,18 +545,23 @@ private fun MetricCard(label: String, value: String, icon: androidx.compose.ui.g
 @Composable
 private fun DailyForecast(weather: WeatherResponse, units: WeatherUnitPreferences) {
     val colors = MaterialTheme.colorScheme
+    val locale = LocalConfiguration.current.locales[0]
+    val days = remember(weather) { com.atmos.weather.data.dailyForecastPoints(weather) }
+    var selectedDay by remember(weather) { mutableStateOf<com.atmos.weather.data.DailyForecastPoint?>(null) }
+
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        weather.daily.time.take(7).forEachIndexed { index, date ->
+        days.forEachIndexed { index, point ->
             val day = runCatching {
-                java.time.LocalDate.parse(date).dayOfWeek.name.take(3)
+                java.time.LocalDate.parse(point.date).dayOfWeek.getDisplayName(
+                    java.time.format.TextStyle.SHORT, locale
+                ).uppercase(locale)
             }.getOrDefault("--")
             val isToday = index == 0
-            val rainChance = weather.daily.precipitationProbability.getOrNull(index)
             Surface(
-                modifier = Modifier.width(82.dp),
+                modifier = Modifier.width(82.dp).clickable { selectedDay = point },
                 shape = RoundedCornerShape(
                     topStart = 24.dp,
                     topEnd = 24.dp,
@@ -577,20 +583,20 @@ private fun DailyForecast(weather: WeatherResponse, units: WeatherUnitPreference
                     )
                     Spacer(Modifier.height(11.dp))
                     Icon(
-                        weatherIcon(weather.daily.weatherCodes.getOrNull(index) ?: 3),
+                        weatherIcon(point.weatherCode ?: 3),
                         null,
                         tint = if (isToday) colors.onPrimaryContainer else colors.primary,
                         modifier = Modifier.size(25.dp)
                     )
                     Spacer(Modifier.height(11.dp))
                     Text(
-                        weather.daily.maxTemperatures.getOrNull(index)?.let { formatTemperature(it, units.temperature) } ?: "--",
+                        point.maxTemperature?.let { formatTemperature(it, units.temperature) } ?: "--",
                         style = MaterialTheme.typography.titleMedium,
                         color = if (isToday) colors.onPrimaryContainer else colors.onSurface,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        weather.daily.minTemperatures.getOrNull(index)?.let { formatTemperature(it, units.temperature) } ?: "--",
+                        point.minTemperature?.let { formatTemperature(it, units.temperature) } ?: "--",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isToday) colors.onPrimaryContainer.copy(alpha = 0.76f) else colors.onSurfaceVariant
                     )
@@ -604,7 +610,7 @@ private fun DailyForecast(weather: WeatherResponse, units: WeatherUnitPreference
                         )
                         Spacer(Modifier.width(2.dp))
                         Text(
-                            "${rainChance?.let { "$it%" } ?: "—"}",
+                            "${point.precipitationProbability?.let { "$it%" } ?: "—"}",
                             style = MaterialTheme.typography.labelSmall,
                             color = if (isToday) colors.onPrimaryContainer else colors.onSurfaceVariant
                         )
@@ -613,6 +619,78 @@ private fun DailyForecast(weather: WeatherResponse, units: WeatherUnitPreference
             }
         }
     }
+
+    selectedDay?.let { point ->
+        DailyForecastDetailsDialog(
+            point = point,
+            units = units,
+            locale = locale,
+            onDismiss = { selectedDay = null }
+        )
+    }
+}
+
+@Composable
+private fun DailyForecastDetailsDialog(
+    point: com.atmos.weather.data.DailyForecastPoint,
+    units: WeatherUnitPreferences,
+    locale: java.util.Locale,
+    onDismiss: () -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    val dateLabel = runCatching {
+        java.time.LocalDate.parse(point.date).format(
+            java.time.format.DateTimeFormatter.ofPattern("EEEE, MMM d", locale)
+        )
+    }.getOrDefault(point.date)
+    val rows = listOf(
+        "High" to point.maxTemperature?.let { formatTemperature(it, units.temperature) },
+        "Low" to point.minTemperature?.let { formatTemperature(it, units.temperature) },
+        "Feels-like high" to point.apparentMaxTemperature?.let { formatTemperature(it, units.temperature) },
+        "Feels-like low" to point.apparentMinTemperature?.let { formatTemperature(it, units.temperature) },
+        "Rain chance" to point.precipitationProbability?.let { "$it%" },
+        "Precipitation" to point.precipitationSum?.let { String.format(locale, "%.1f mm", it) },
+        "UV index" to point.uvIndexMax?.let { String.format(locale, "%.1f", it) },
+        "Max wind" to point.maxWindSpeed?.let { formatWindSpeed(it, units.wind) },
+        "Wind gusts" to point.maxWindGusts?.let { formatWindSpeed(it, units.wind) },
+        "Sunrise" to point.sunrise?.let(::formatSolarTime),
+        "Sunset" to point.sunset?.let(::formatSolarTime)
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Column {
+                Text(dateLabel, style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    weatherDescription(point.weatherCode ?: 3),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant
+                )
+            }
+        },
+        text = {
+            Column(
+                Modifier.fillMaxWidth().height(360.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(0.dp)
+            ) {
+                rows.forEach { (label, value) ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 9.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(label, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                        Text(value ?: "—", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Close") }
+        }
+    )
 }
 
 @Composable
