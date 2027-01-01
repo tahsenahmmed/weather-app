@@ -66,7 +66,7 @@ class WeatherRepository {
         val endpoint = "https://api.open-meteo.com/v1/forecast" +
             "?latitude=$latitude&longitude=$longitude" +
             "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,pressure_msl,cloud_cover,visibility,wind_direction_10m,wind_gusts_10m" +
-            "&hourly=temperature_2m,precipitation_probability,weather_code,uv_index" +
+            "&hourly=temperature_2m,precipitation_probability,weather_code,uv_index,visibility" +
             "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,sunrise,sunset" +
             "&forecast_days=7&timezone=auto"
         val root = JSONObject(readUrl(endpoint))
@@ -129,7 +129,7 @@ class WeatherRepository {
             daily = dayForecast,
             pressureHpa = current.optDouble("pressure_msl", 0.0).toInt(),
             cloudCover = current.optInt("cloud_cover", 0),
-            visibilityKm = current.optDouble("visibility", 0.0) / 1000.0,
+            visibilityKm = hourly.getJSONArray("visibility").optDouble(start, 0.0) / 1000.0,
             windDirection = current.optInt("wind_direction_10m", 0),
             windGustKph = current.optDouble("wind_gusts_10m", 0.0).toInt()
         )
