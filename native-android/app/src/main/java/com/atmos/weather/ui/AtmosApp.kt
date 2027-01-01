@@ -291,26 +291,45 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
         Spacer(Modifier.height(26.dp))
         SectionLabel("7-DAY FORECAST", palette.muted)
         Spacer(Modifier.height(12.dp))
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
-                .background(palette.surface.copy(alpha = 0.68f)).padding(horizontal = 16.dp)
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             weather.daily.forEachIndexed { index, day ->
                 Row(
-                    Modifier.fillMaxWidth().padding(vertical = 14.dp),
+                    Modifier.fillMaxWidth().clip(
+                        RoundedCornerShape(
+                            topStart = if (index == 0) 30.dp else 22.dp,
+                            topEnd = if (index == 0) 30.dp else 22.dp,
+                            bottomEnd = if (index == 0) 30.dp else 22.dp,
+                            bottomStart = if (index == 0) 30.dp else 22.dp
+                        )
+                    ).background(
+                        if (index == 0) Brush.linearGradient(
+                            listOf(palette.surface, palette.midBackground.copy(alpha = 0.92f))
+                        ) else Brush.linearGradient(
+                            listOf(palette.surface.copy(alpha = 0.76f), palette.surface.copy(alpha = 0.52f))
+                        )
+                    ).padding(horizontal = 16.dp, vertical = 15.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(day.day, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium,
-                        modifier = Modifier.width(58.dp))
-                    Text(weatherGlyph(day.code), fontSize = 20.sp, modifier = Modifier.width(38.dp))
-                    Text("${day.rainChance}%", color = palette.accent, fontSize = 12.sp,
-                        modifier = Modifier.weight(1f))
-                    Text("${day.low}°", color = palette.muted, fontSize = 14.sp,
-                        modifier = Modifier.width(38.dp))
-                    Text("${day.high}°", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                }
-                if (index != weather.daily.lastIndex) {
-                    HorizontalDivider(color = palette.muted.copy(alpha = 0.16f))
+                    Column(Modifier.width(62.dp)) {
+                        Text(day.day, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text("${day.rainChance}% rain", color = palette.accent, fontSize = 10.sp)
+                    }
+                    Text(weatherGlyph(day.code), fontSize = 25.sp, modifier = Modifier.width(42.dp))
+                    Spacer(Modifier.weight(1f))
+                    Text("${day.low}°", color = palette.muted, fontSize = 14.sp, modifier = Modifier.width(38.dp))
+                    Box(
+                        Modifier.width(54.dp).height(5.dp).clip(RoundedCornerShape(50))
+                            .background(palette.muted.copy(alpha = 0.22f))
+                    ) {
+                        Box(
+                            Modifier.fillMaxWidth(
+                                ((day.high - day.low).toFloat() / 18f).coerceIn(0.2f, 1f)
+                            ).fillMaxHeight().clip(RoundedCornerShape(50))
+                                .background(Brush.horizontalGradient(listOf(palette.accent.copy(alpha = 0.55f), palette.accent)))
+                        )
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Text("${day.high}°", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
