@@ -594,7 +594,7 @@ private fun WeatherIcon(code: Int, tint: Color, modifier: Modifier = Modifier, i
             painter = painterResource(fallbackRes),
             contentDescription = null,
             modifier = modifier,
-            colorFilter = ColorFilter.colorMatrix(invertMatrix)
+            colorFilter = ColorFilter.tint(tint)
         )
     }
 }
