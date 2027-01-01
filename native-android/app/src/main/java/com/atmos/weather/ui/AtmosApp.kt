@@ -1556,10 +1556,11 @@ private fun android.view.View.performAtmosHaptic(
     strength: com.atmos.weather.data.HapticStrength,
     strong: Boolean = false
 ) {
-    if (!com.atmos.weather.data.shouldPlayHapticFeedback(strength)) return
-    val feedback = when {
-        strong -> HapticFeedbackConstants.LONG_PRESS
-        else -> HapticFeedbackConstants.CONFIRM
+    when (com.atmos.weather.data.hapticPattern(strength, strong)) {
+        com.atmos.weather.data.HapticPattern.NONE -> return
+        com.atmos.weather.data.HapticPattern.CONFIRM ->
+            performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+        com.atmos.weather.data.HapticPattern.LONG_PRESS ->
+            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
     }
-    performHapticFeedback(feedback)
 }
