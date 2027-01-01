@@ -275,7 +275,17 @@ private fun WeatherHome(
                     Box(contentAlignment = Alignment.Center) {
                         Box(Modifier.size(190.dp).scale(pulse).border(1.dp, colors.primary.copy(alpha = 0.12f), CircleShape))
                         Box(Modifier.size(148.dp).border(1.dp, colors.primary.copy(alpha = 0.18f), CircleShape))
-                        Icon(weatherIcon(current?.weatherCode ?: 3), null, tint = colors.primary, modifier = Modifier.size(88.dp))
+                        AnimatedContent(
+                            targetState = current?.weatherCode ?: 3,
+                            label = "weather-condition"
+                        ) { weatherCode ->
+                            Icon(
+                                weatherIcon(weatherCode),
+                                contentDescription = current?.let { weatherDescription(it.weatherCode) },
+                                tint = colors.primary,
+                                modifier = Modifier.size(88.dp)
+                            )
+                        }
                     }
                     Spacer(Modifier.height(12.dp))
                     AnimatedContent(targetState = current?.temperature?.roundToInt(), label = "temperature") { temperature ->
