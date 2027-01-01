@@ -30,7 +30,12 @@ data class CurrentWeather(
     val code: Int,
     val isDay: Boolean,
     val hourly: List<HourlyWeather>,
-    val daily: List<DailyWeather>
+    val daily: List<DailyWeather>,
+    val pressureHpa: Int = 0,
+    val cloudCover: Int = 0,
+    val visibilityKm: Double = 0.0,
+    val windDirection: Int = 0,
+    val windGustKph: Int = 0
 )
 
 data class HourlyWeather(val time: String, val temperature: Int, val rainChance: Int, val code: Int, val dayLabel: String = "")
@@ -60,7 +65,7 @@ class WeatherRepository {
         // UV index is an hourly variable in the Forecast API, not a supported current= field.
         val endpoint = "https://api.open-meteo.com/v1/forecast" +
             "?latitude=$latitude&longitude=$longitude" +
-            "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m" +
+            "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,pressure_msl,cloud_cover,visibility,wind_direction_10m,wind_gusts_10m" +
             "&hourly=temperature_2m,precipitation_probability,weather_code,uv_index" +
             "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,sunrise,sunset" +
             "&forecast_days=7&timezone=auto"
@@ -121,7 +126,12 @@ class WeatherRepository {
             code = current.getInt("weather_code"),
             isDay = current.getInt("is_day") == 1,
             hourly = hours,
-            daily = dayForecast
+            daily = dayForecast,
+            pressureHpa = current.optDouble("pressure_msl", 0.0).toInt(),
+            cloudCover = current.optInt("cloud_cover", 0),
+            visibilityKm = current.optDouble("visibility", 0.0) / 1000.0,
+            windDirection = current.optInt("wind_direction_10m", 0),
+            windGustKph = current.optDouble("wind_gusts_10m", 0.0).toInt()
         )
     }
 

@@ -22,13 +22,13 @@ data class AtmosPalette(
 fun paletteForWeather(code: Int, isDay: Boolean, darkTheme: Boolean = true): AtmosPalette =
     if (darkTheme) {
         AtmosPalette(
-            background = Color(0xFF101010),
-            midBackground = Color(0xFF191919),
-            surface = Color(0xFF242424),
+            background = Color(0xFF000000),
+            midBackground = Color(0xFF000000),
+            surface = Color(0xFF000000),
             accent = Color(0xFFF2F2F2),
-            muted = Color(0xFFAAAAAA),
-            glow = Color(0xFF777777),
-            foreground = Color(0xFFFAFAFA)
+            muted = Color(0xFF9E9E9E),
+            glow = Color(0xFF666666),
+            foreground = Color(0xFFF5F5F5)
         )
     } else {
         AtmosPalette(

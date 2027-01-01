@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,8 +30,8 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SystemUpdateAlt
 import androidx.compose.material3.*
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.*
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import com.atmos.weather.data.CityPreferences
 import com.atmos.weather.data.CurrentWeather
 import com.atmos.weather.data.GeoCity
@@ -53,6 +53,12 @@ import com.atmos.weather.data.weatherDescription
 import com.atmos.weather.ui.theme.atmosColorScheme
 import com.atmos.weather.ui.theme.paletteForWeather
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import android.graphics.BitmapFactory
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import java.net.URL
 
 @Composable
 fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {}, apkUpdateMessage: String? = null, checkingApkUpdate: Boolean = false, onCheckApkUpdate: () -> Unit = {}, onDismissApkUpdate: () -> Unit = {}) {
@@ -60,6 +66,7 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
     var weather by remember { mutableStateOf<CurrentWeather?>(null) }
     var city by remember { mutableStateOf(GeoCity("Dhaka", "Bangladesh", null, 23.8103, 90.4125)) }
     var cityReady by remember { mutableStateOf(false) }
+    var savedCities by remember { mutableStateOf(listOf(city)) }
     val context = LocalContext.current
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -68,9 +75,13 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
-        try { city = CityPreferences.load(context) ?: city }
-        catch (_: Exception) { /* Keep the default city if preferences cannot be read. */ }
-        finally { cityReady = true }
+        try {
+            val restoredCity = CityPreferences.load(context) ?: city
+            city = restoredCity
+            savedCities = CityPreferences.loadSavedCities(context, restoredCity)
+        } catch (_: Exception) {
+            savedCities = listOf(city)
+        } finally { cityReady = true }
     }
 
     LaunchedEffect(refreshKey, city, cityReady) {
@@ -90,7 +101,7 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
         finally { loading = false }
     }
 
-    val darkTheme = isSystemInDarkTheme()
+    val darkTheme = true
     val targetPalette = paletteForWeather(weather?.code ?: 2, weather?.isDay ?: true, darkTheme)
     val palette = targetPalette.copy(
         background = animateColorAsState(targetPalette.background, label = "weather-background").value,
@@ -130,6 +141,44 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
                     }
                     IconButton(onClick = { refreshKey++ }, enabled = !loading) {
                         Icon(Icons.Outlined.Refresh, "Refresh weather", tint = palette.foreground)
+                    }
+                }
+                if (savedCities.size > 1) {
+                    Spacer(Modifier.height(4.dp))
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        contentPadding = PaddingValues(start = 2.dp, end = 4.dp)
+                    ) {
+                        items(savedCities, key = { "${it.latitude},${it.longitude}" }) { saved ->
+                            val selected = saved.latitude == city.latitude && saved.longitude == city.longitude
+                            Column(
+                                Modifier.clip(RoundedCornerShape(18.dp))
+                                    .clickable {
+                                        city = saved
+                                        scope.launch {
+                                            try { CityPreferences.save(context, saved) }
+                                            catch (_: Exception) { error = "City selected, but it could not be saved." }
+                                        }
+                                    }
+                                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    saved.name,
+                                    color = if (selected) palette.foreground else palette.muted,
+                                    fontSize = 12.sp,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                    maxLines = 1
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Box(
+                                    Modifier.width(if (selected) 16.dp else 4.dp)
+                                        .height(2.dp)
+                                        .clip(RoundedCornerShape(2.dp))
+                                        .background(if (selected) palette.foreground else palette.muted.copy(alpha = 0.35f))
+                                )
+                            }
+                        }
                     }
                 }
                 Spacer(Modifier.height(24.dp))
@@ -176,8 +225,12 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
                     city = selected
                     showCitySearch = false
                     scope.launch {
-                        try { CityPreferences.save(context, selected) }
-                        catch (_: Exception) { error = "City selected, but it could not be saved on this device." }
+                        try {
+                            CityPreferences.save(context, selected)
+                            savedCities = CityPreferences.loadSavedCities(context, selected)
+                        } catch (_: Exception) {
+                            error = "City selected, but it could not be saved on this device."
+                        }
                     }
                 }
             )
@@ -432,7 +485,15 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
             }
         }
         Spacer(Modifier.height(26.dp))
-        
+        val uriHandler = LocalUriHandler.current
+        Text(
+            "Weather icons by Icons8",
+            color = palette.muted,
+            fontSize = 10.sp,
+            modifier = Modifier.clickable {
+                uriHandler.openUri("https://icons8.com/icons/set/weather--style-pulsar-line")
+            }.padding(vertical = 8.dp)
+        )
         Spacer(Modifier.height(12.dp))
     }
 }
@@ -473,7 +534,17 @@ private fun AtmosLoadingScreen(palette: com.atmos.weather.ui.theme.AtmosPalette)
 
 @Composable
 private fun WeatherIcon(code: Int, tint: Color, modifier: Modifier = Modifier, isDay: Boolean = true) {
-    val iconRes = when {
+    val iconName = when {
+        code == 0 -> if (isDay) "sun" else "night"
+        code in 1..2 -> if (isDay) "partly-cloudy-day" else "clouds"
+        code == 3 -> "clouds"
+        code in 45..48 -> "fog"
+        code in 51..67 || code in 80..82 -> "rain"
+        code in 71..77 || code in 85..86 -> "snow"
+        code in 95..99 -> "cloud-lightning"
+        else -> "cloud"
+    }
+    val fallbackRes = when {
         code == 0 -> if (isDay) R.drawable.weather_sun else R.drawable.weather_moon
         code in 1..2 -> if (isDay) R.drawable.weather_partly_cloudy else R.drawable.weather_cloud_night
         code == 3 -> R.drawable.weather_cloud
@@ -483,7 +554,16 @@ private fun WeatherIcon(code: Int, tint: Color, modifier: Modifier = Modifier, i
         code in 95..99 -> R.drawable.weather_thunderstorm
         else -> R.drawable.weather_cloud
     }
-    val invertForDarkSurface = tint.luminance() > 0.5f
+    val imageBitmap by produceState<ImageBitmap?>(initialValue = null, iconName) {
+        value = withContext(Dispatchers.IO) {
+            try {
+                URL("https://img.icons8.com/pulsar-line/100/$iconName.png")
+                    .openStream().use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+            } catch (_: Exception) {
+                null
+            }
+        }
+    }
     val invertMatrix = remember {
         ColorMatrix(floatArrayOf(
             -1f, 0f, 0f, 0f, 255f,
@@ -492,12 +572,21 @@ private fun WeatherIcon(code: Int, tint: Color, modifier: Modifier = Modifier, i
             0f, 0f, 0f, 1f, 0f
         ))
     }
-    Image(
-        painter = painterResource(iconRes),
-        contentDescription = null,
-        modifier = modifier,
-        colorFilter = if (invertForDarkSurface) ColorFilter.colorMatrix(invertMatrix) else null
-    )
+    if (imageBitmap != null) {
+        Image(
+            bitmap = imageBitmap!!,
+            contentDescription = null,
+            modifier = modifier,
+            colorFilter = ColorFilter.colorMatrix(invertMatrix)
+        )
+    } else {
+        Image(
+            painter = painterResource(fallbackRes),
+            contentDescription = null,
+            modifier = modifier,
+            colorFilter = ColorFilter.colorMatrix(invertMatrix)
+        )
+    }
 }
 
 @Composable
