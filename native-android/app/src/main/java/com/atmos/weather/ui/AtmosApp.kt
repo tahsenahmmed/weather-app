@@ -39,7 +39,7 @@ import com.atmos.weather.ui.theme.paletteForWeather
 import kotlinx.coroutines.launch
 
 @Composable
-fun AtmosApp() {
+fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {}) {
     val repository = remember { WeatherRepository() }
     var weather by remember { mutableStateOf<CurrentWeather?>(null) }
     var city by remember { mutableStateOf(GeoCity("Dhaka", "Bangladesh", null, 23.8103, 90.4125)) }
@@ -102,6 +102,16 @@ fun AtmosApp() {
                     }
                 }
             }
+        }
+        if (updateDownloaded) {
+            AlertDialog(
+                onDismissRequest = {},
+                title = { Text("Atmos update ready") },
+                text = { Text("The update has downloaded. Restart Atmos to finish installing it.") },
+                confirmButton = {
+                    TextButton(onClick = onCompleteUpdate) { Text("Restart now") }
+                }
+            )
         }
         if (showCitySearch) {
             CitySearchDialog(

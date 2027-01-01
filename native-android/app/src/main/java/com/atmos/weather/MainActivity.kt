@@ -1,8 +1,10 @@
 package com.atmos.weather
 
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import com.atmos.weather.ui.AtmosApp
@@ -16,6 +18,7 @@ import com.google.android.play.core.install.model.UpdateAvailability
 
 class MainActivity : ComponentActivity() {
     private lateinit var appUpdateManager: AppUpdateManager
+    private var updateDownloaded by mutableStateOf(false)
 
     private val updateLauncher = registerForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
@@ -27,8 +30,7 @@ class MainActivity : ComponentActivity() {
 
     private val installListener = InstallStateUpdatedListener { state ->
         if (state.installStatus() == InstallStatus.DOWNLOADED) {
-            Toast.makeText(this, "Atmos update ready. Restarting…", Toast.LENGTH_LONG).show()
-            appUpdateManager.completeUpdate()
+            updateDownloaded = true
         }
     }
 
@@ -36,7 +38,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         appUpdateManager = AppUpdateManagerFactory.create(this)
         appUpdateManager.registerListener(installListener)
-        setContent { AtmosApp() }
+        setContent {
+            AtmosApp(
+                updateDownloaded = updateDownloaded,
+                onCompleteUpdate = { appUpdateManager.completeUpdate() }
+            )
+        }
     }
 
     override fun onResume() {
@@ -54,7 +61,7 @@ class MainActivity : ComponentActivity() {
                         AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build()
                     )
                 } else if (info.installStatus() == InstallStatus.DOWNLOADED) {
-                    appUpdateManager.completeUpdate()
+                    updateDownloaded = true
                 }
             }
     }
