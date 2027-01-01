@@ -26,6 +26,14 @@ class SavedLocationStore(context: Context) {
         }
     }
 
+    suspend fun getFollowsDeviceLocation(): Boolean = withContext(Dispatchers.IO) {
+        preferences.getBoolean(KEY_FOLLOW_DEVICE_LOCATION, false)
+    }
+
+    suspend fun setFollowsDeviceLocation(enabled: Boolean) = withContext(Dispatchers.IO) {
+        preferences.edit().putBoolean(KEY_FOLLOW_DEVICE_LOCATION, enabled).apply()
+    }
+
     suspend fun saveSelectedLocation(city: CityResult) = withContext(Dispatchers.IO) {
         preferences.edit()
             .putString(KEY_SELECTED_LOCATION, json.encodeToString(city))
@@ -56,6 +64,7 @@ class SavedLocationStore(context: Context) {
     private companion object {
         const val KEY_LOCATIONS = "saved_city_locations"
         const val KEY_SELECTED_LOCATION = "selected_city_location"
+        const val KEY_FOLLOW_DEVICE_LOCATION = "follow_device_location"
         const val MAX_SAVED_LOCATIONS = 12
     }
 }
