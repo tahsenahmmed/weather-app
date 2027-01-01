@@ -1026,46 +1026,51 @@ private fun AirQualityCard(
                         ?.let { index to it }
                 }
                 if (samples.size >= 2) {
-                    Spacer(Modifier.height(18.dp))
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("HOURLY AQI", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
-                        Text("Next 24 hours", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    val peakIndex = samples.indices.maxByOrNull { samples[it].second } ?: 0
+                    val peak = samples[peakIndex]
+                    val peakTime = hourly.time.getOrNull(peak.first)?.let { raw ->
+                        runCatching {
+                            java.time.LocalDateTime.parse(raw)
+                                .format(java.time.format.DateTimeFormatter.ofPattern("h a", java.util.Locale.US))
+                        }.getOrNull()
                     }
-                    Spacer(Modifier.height(10.dp))
-                    val minAqi = samples.minOf { it.second }
-                    val maxAqi = samples.maxOf { it.second }
-                    val range = (maxAqi - minAqi).coerceAtLeast(1.0)
+                    Spacer(Modifier.height(18.dp))
+                    Text(
+                        "Next ${samples.size} hours · peak ${peak.second.roundToInt()} at ${peakTime ?: "forecast peak"}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(9.dp))
                     androidx.compose.foundation.Canvas(
-                        modifier = Modifier.fillMaxWidth().height(104.dp)
+                        modifier = Modifier.fillMaxWidth().height(54.dp)
                     ) {
-                        val left = 5.dp.toPx()
-                        val right = size.width - 5.dp.toPx()
-                        val top = 8.dp.toPx()
-                        val bottom = size.height - 8.dp.toPx()
-                        val path = Path()
+                        val maxValue = maxOf(100.0, samples.maxOf { it.second })
+                        val slot = size.width / samples.size
+                        val barWidth = (slot - 2.dp.toPx()).coerceAtLeast(1.dp.toPx())
                         samples.forEachIndexed { index, sample ->
-                            val x = left + (right - left) * index / (samples.size - 1).toFloat()
-                            val y = bottom - ((sample.second - minAqi) / range).toFloat() * (bottom - top)
-                            if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                        }
-                        val strokeColor = colors.primary
-                        drawPath(path, strokeColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round))
-                        val peakIndex = samples.indices.maxByOrNull { samples[it].second }
-                        samples.forEachIndexed { index, sample ->
-                            if (index == 0 || index == samples.lastIndex || index == peakIndex) {
-                                val x = left + (right - left) * index / (samples.size - 1).toFloat()
-                                val y = bottom - ((sample.second - minAqi) / range).toFloat() * (bottom - top)
-                                drawCircle(strokeColor, radius = 4.dp.toPx(), center = androidx.compose.ui.geometry.Offset(x, y))
+                            val value = sample.second
+                            val barColor = when {
+                                value <= 50 -> androidx.compose.ui.graphics.Color(0xFF5B9A78)
+                                value <= 100 -> androidx.compose.ui.graphics.Color(0xFFC2A659)
+                                value <= 150 -> androidx.compose.ui.graphics.Color(0xFFC4854F)
+                                value <= 200 -> androidx.compose.ui.graphics.Color(0xFFBA625E)
+                                value <= 300 -> androidx.compose.ui.graphics.Color(0xFF85709E)
+                                else -> androidx.compose.ui.graphics.Color(0xFF7A625A)
                             }
+                            val height = (4.dp.toPx() + (size.height - 4.dp.toPx()) * (value / maxValue).toFloat())
+                                .coerceAtMost(size.height)
+                            val x = index * slot + (slot - barWidth) / 2f
+                            drawRoundRect(
+                                color = barColor,
+                                topLeft = androidx.compose.ui.geometry.Offset(x, size.height - height),
+                                size = androidx.compose.ui.geometry.Size(barWidth, height),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx())
+                            )
                         }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text("Now", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-                        Text("Peak ${maxAqi.roundToInt()}", style = MaterialTheme.typography.labelSmall, color = colors.primary, fontWeight = FontWeight.SemiBold)
+                        Text("Peak ${peak.second.roundToInt()}", style = MaterialTheme.typography.labelSmall, color = colors.primary, fontWeight = FontWeight.SemiBold)
                         Text("24h", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                     }
                 }
