@@ -33,6 +33,32 @@ class DailyForecastPointsTest {
         assertEquals(emptyList<DailyForecastPoint>(), dailyForecastPoints(fixture(), limit = 0))
     }
 
+    @Test
+    fun clampsNegativePrecipitationProbabilityToZero() {
+        val weather = fixture().copy(
+            daily = fixture().daily.copy(precipitationProbability = listOf(-12, 35))
+        )
+        assertEquals(0, dailyForecastPoints(weather)[0].precipitationProbability)
+    }
+
+    @Test
+    fun preservesEveryDateWhenRequiredMetricSeriesAreShort() {
+        val weather = fixture().copy(
+            daily = fixture().daily.copy(
+                weatherCodes = listOf(1),
+                maxTemperatures = listOf(30.0),
+                minTemperatures = emptyList(),
+                precipitationProbability = emptyList()
+            )
+        )
+        val points = dailyForecastPoints(weather)
+        assertEquals(listOf("2027-01-01", "2027-01-02"), points.map { it.date })
+        assertNull(points[1].weatherCode)
+        assertNull(points[1].maxTemperature)
+        assertNull(points[1].minTemperature)
+        assertNull(points[1].precipitationProbability)
+    }
+
     private fun fixture(includeOptional: Boolean = true) = WeatherResponse(
         current = CurrentWeather(
             time = "2027-01-01T12:00",
