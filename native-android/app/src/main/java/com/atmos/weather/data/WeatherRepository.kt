@@ -66,7 +66,8 @@ fun weatherDescription(code: Int): String = when (code) {
     in 71..77 -> "Snow"
     in 80..82 -> "Rain showers"
     in 85..86 -> "Snow showers"
-    else -> "Thunderstorms"
+    in 95..99 -> "Thunderstorms"
+    else -> "Current conditions"
 }
 fun weatherGlyph(code: Int): String = when (code) {
     0 -> "☀"
@@ -75,5 +76,6 @@ fun weatherGlyph(code: Int): String = when (code) {
     45, 48 -> "≋"
     in 51..67, in 80..82 -> "🌧"
     in 71..77, in 85..86 -> "❄"
-    else -> "⛈"
+    in 95..99 -> "⛈"
+    else -> "◌"
 }
