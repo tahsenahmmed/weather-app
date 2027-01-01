@@ -18,6 +18,13 @@ class AppPreferencesTest {
     }
 
     @Test
+    fun hapticsAreEnabledByDefaultAndCanBeDisabled() {
+        assertTrue(shouldPlayHapticFeedback(HapticStrength.STRONG))
+        assertTrue(shouldPlayHapticFeedback(HapticStrength.NORMAL))
+        assertFalse(shouldPlayHapticFeedback(HapticStrength.OFF))
+    }
+
+    @Test
     fun explicitThemeOverridesDeviceSetting() {
         assertFalse(AtmosThemeMode.LIGHT.isDark(systemDark = true))
         assertTrue(AtmosThemeMode.DARK.isDark(systemDark = false))
