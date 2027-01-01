@@ -1,6 +1,6 @@
 package com.atmos.weather.ui
 
-import android.Manifest
+import android.Manifest\nimport android.view.HapticFeedbackConstants
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -72,7 +72,7 @@ import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalConfiguration\nimport androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
@@ -268,7 +268,7 @@ private fun WeatherHome(
                     Spacer(Modifier.height(5.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.clickable { locationPickerOpen = true }
+                        modifier = Modifier.clickable {\n                            hapticView.performAtmosHaptic(hapticStrength)\n                            locationPickerOpen = true\n                        }
                     ) {
                         Icon(Icons.Rounded.LocationOn, null, tint = colors.primary, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(4.dp))
@@ -278,14 +278,14 @@ private fun WeatherHome(
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { unitsDialogOpen = true }) {
+                    IconButton(onClick = {\n                        hapticView.performAtmosHaptic(hapticStrength)\n                        unitsDialogOpen = true\n                    }) {
                         Icon(Icons.Rounded.Settings, contentDescription = "App settings", tint = colors.onSurfaceVariant)
                     }
-                    IconButton(onClick = onSaveLocation) {
+                    IconButton(onClick = {\n                        hapticView.performAtmosHaptic(hapticStrength, strong = true)\n                        onSaveLocation()\n                    }) {
                         Icon(Icons.Rounded.BookmarkAdd, contentDescription = "Save location", tint = colors.primary)
                     }
                     Surface(shape = CircleShape, color = colors.surface, modifier = Modifier.size(44.dp)) {
-                        IconButton(onClick = onRefresh, enabled = !state.isLoading) {
+                        IconButton(onClick = {\n                            hapticView.performAtmosHaptic(hapticStrength, strong = true)\n                            onRefresh()\n                        }, enabled = !state.isLoading) {
                             Icon(Icons.Rounded.Refresh, contentDescription = "Refresh weather", tint = colors.onSurfaceVariant)
                         }
                     }
@@ -457,7 +457,27 @@ private fun WeatherHome(
                             )
                         }
                         TextButton(
-                            onClick = { onReducedMotionChange(!reducedMotion) },
+                            onClick = {
+                                val next = when (hapticStrength) {
+                                    com.atmos.weather.data.HapticStrength.OFF -> com.atmos.weather.data.HapticStrength.NORMAL
+                                    com.atmos.weather.data.HapticStrength.NORMAL -> com.atmos.weather.data.HapticStrength.STRONG
+                                    com.atmos.weather.data.HapticStrength.STRONG -> com.atmos.weather.data.HapticStrength.OFF
+                                }
+                                onHapticStrengthChange(next)
+                                hapticView.performAtmosHaptic(next)
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                "Haptic feedback · " + hapticStrength.name.lowercase().replaceFirstChar { it.uppercase() },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        TextButton(
+                            onClick = { 
+                                hapticView.performAtmosHaptic(hapticStrength)
+                                onReducedMotionChange(!reducedMotion)
+                            },
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
@@ -1435,4 +1455,19 @@ private fun ForecastInsights(weather: WeatherResponse) {
 private fun windDirectionLabel(degrees: Int): String {
     val directions = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
     return directions[((degrees % 360 + 360) % 360 + 22) / 45 % 8]
+}
+
+
+private fun android.view.View.performAtmosHaptic(
+    strength: com.atmos.weather.data.HapticStrength,
+    strong: Boolean = false
+) {
+    if (!com.atmos.weather.data.shouldPlayHapticFeedback(strength)) return
+    val feedback = when {
+        strong && strength == com.atmos.weather.data.HapticStrength.STRONG ->
+            HapticFeedbackConstants.LONG_PRESS
+        strong -> HapticFeedbackConstants.CONTEXT_CLICK
+        else -> HapticFeedbackConstants.KEYBOARD_TAP
+    }
+    performHapticFeedback(feedback)
 }
