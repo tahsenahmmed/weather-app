@@ -178,9 +178,9 @@ fun AtmosApp() {
                     )
                 }
                 entry<RadarRoute> {
-                    PlaceholderScreen(
-                        "Weather radar",
-                        "The native radar experience is planned after a live data source and its usage terms are verified."
+                    RadarScreen(
+                        location = weatherState.selectedLocation,
+                        modifier = Modifier.padding(padding)
                     )
                 }
                 entry<SunMoonRoute> {
