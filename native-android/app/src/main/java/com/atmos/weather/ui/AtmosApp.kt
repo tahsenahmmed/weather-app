@@ -187,15 +187,25 @@ private fun WeatherHome(
                 Column {
                     Text("YOUR WEATHER", fontSize = 10.sp, letterSpacing = 2.sp, color = colors.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(5.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.clickable { locationPickerOpen = true }
+                    ) {
                         Icon(Icons.Rounded.LocationOn, null, tint = colors.primary, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Dhaka, Bangladesh", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(state.selectedLocation.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        Spacer(Modifier.width(4.dp))
+                        Icon(Icons.Rounded.Search, contentDescription = "Choose city", tint = colors.onSurfaceVariant, modifier = Modifier.size(17.dp))
                     }
                 }
-                Surface(shape = CircleShape, color = colors.surface, modifier = Modifier.size(44.dp)) {
-                    IconButton(onClick = onRefresh, enabled = !state.isLoading) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = "Refresh weather", tint = colors.onSurfaceVariant)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onSaveLocation) {
+                        Icon(Icons.Rounded.BookmarkAdd, contentDescription = "Save location", tint = colors.primary)
+                    }
+                    Surface(shape = CircleShape, color = colors.surface, modifier = Modifier.size(44.dp)) {
+                        IconButton(onClick = onRefresh, enabled = !state.isLoading) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = "Refresh weather", tint = colors.onSurfaceVariant)
+                        }
                     }
                 }
             }
@@ -282,6 +292,66 @@ private fun WeatherHome(
                 Spacer(Modifier.height(12.dp))
                 HourlyForecast(it)
             }
+        }
+        if (locationPickerOpen) {
+            AlertDialog(
+                onDismissRequest = { locationPickerOpen = false },
+                title = { Text("Choose a location") },
+                text = {
+                    Column {
+                        OutlinedTextField(
+                            value = cityQuery,
+                            onValueChange = {
+                                cityQuery = it
+                                onSearchCities(it)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("Search city") },
+                            placeholder = { Text("e.g. Dhaka, Tokyo, London") }
+                        )
+                        if (state.isSearching) {
+                            CircularProgressIndicator(modifier = Modifier.padding(12.dp).size(22.dp))
+                        }
+                        state.searchError?.let {
+                            Text(it, color = colors.error, style = MaterialTheme.typography.bodySmall)
+                        }
+                        state.searchResults.forEach { city ->
+                            TextButton(
+                                onClick = {
+                                    onSelectLocation(city)
+                                    cityQuery = ""
+                                    locationPickerOpen = false
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(city.displayName, modifier = Modifier.fillMaxWidth())
+                            }
+                        }
+                        if (state.savedLocations.isNotEmpty()) {
+                            Spacer(Modifier.height(8.dp))
+                            Text("SAVED LOCATIONS", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                            state.savedLocations.forEach { city ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    TextButton(
+                                        onClick = {
+                                            onSelectLocation(city)
+                                            locationPickerOpen = false
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    ) { Text(city.displayName, modifier = Modifier.fillMaxWidth()) }
+                                    IconButton(onClick = { onRemoveLocation(city) }) {
+                                        Icon(Icons.Rounded.Close, contentDescription = "Remove saved location")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { locationPickerOpen = false }) { Text("Done") }
+                }
+            )
         }
     }
 }
