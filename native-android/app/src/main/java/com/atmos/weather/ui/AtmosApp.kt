@@ -117,11 +117,13 @@ fun AtmosApp() {
         containerColor = colors.background,
         bottomBar = {
             Surface(
-                modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
-                shape = RoundedCornerShape(32.dp),
-                color = colors.surface.copy(alpha = 0.94f),
-                tonalElevation = 3.dp,
-                shadowElevation = 8.dp
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 9.dp),
+                shape = RoundedCornerShape(30.dp),
+                color = colors.surface.copy(alpha = 0.88f),
+                contentColor = colors.onSurface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.42f)),
+                tonalElevation = 0.dp,
+                shadowElevation = 12.dp
             ) {
                 NavigationBar(
                     containerColor = Color.Transparent,
