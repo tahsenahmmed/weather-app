@@ -72,6 +72,7 @@ import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
@@ -617,6 +618,7 @@ private fun DailyForecast(weather: WeatherResponse, units: WeatherUnitPreference
 @Composable
 private fun HourlyForecast(weather: WeatherResponse, units: WeatherUnitPreferences) {
     val colors = MaterialTheme.colorScheme
+    val locale = LocalConfiguration.current.locales[0]
     val points = remember(weather) { com.atmos.weather.data.hourlyForecastPoints(weather, limit = 24) }
     var selectedIndex by remember(weather.current.time, points.firstOrNull()?.sourceIndex) {
         mutableStateOf(points.firstOrNull()?.sourceIndex)
@@ -677,7 +679,7 @@ private fun HourlyForecast(weather: WeatherResponse, units: WeatherUnitPreferenc
             val isSelected = point.sourceIndex == selected?.sourceIndex
             val timeLabel = runCatching {
                 java.time.LocalDateTime.parse(point.time).format(
-                    java.time.format.DateTimeFormatter.ofPattern("h a", java.util.Locale.getDefault())
+                    java.time.format.DateTimeFormatter.ofPattern("h a", locale)
                 )
             }.getOrDefault(point.time.substringAfter("T", "--:--").take(5))
             Surface(
@@ -737,7 +739,7 @@ private fun HourlyForecast(weather: WeatherResponse, units: WeatherUnitPreferenc
     selected?.let { point ->
         val selectedTime = runCatching {
             java.time.LocalDateTime.parse(point.time).format(
-                java.time.format.DateTimeFormatter.ofPattern("EEEE, h:mm a", java.util.Locale.getDefault())
+                java.time.format.DateTimeFormatter.ofPattern("EEEE, h:mm a", locale)
             )
         }.getOrDefault(point.time.replace('T', ' '))
         Spacer(Modifier.height(12.dp))
@@ -771,7 +773,7 @@ private fun HourlyForecast(weather: WeatherResponse, units: WeatherUnitPreferenc
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     HourlyDetailValue("RAIN CHANCE", point.precipitationProbability?.let { "$it%" } ?: "—", Modifier.weight(1f))
-                    HourlyDetailValue("PRECIPITATION", point.precipitation?.let { String.format(java.util.Locale.getDefault(), "%.1f mm", it) } ?: "—", Modifier.weight(1f))
+                    HourlyDetailValue("PRECIPITATION", point.precipitation?.let { String.format(locale, "%.1f mm", it) } ?: "—", Modifier.weight(1f))
                     HourlyDetailValue("WIND", point.windSpeed?.let { formatWindSpeed(it, units.wind) } ?: "—", Modifier.weight(1f))
                 }
                 point.humidity?.let {
