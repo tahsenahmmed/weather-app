@@ -24,6 +24,10 @@ class OpenMeteoApiTest {
             assertEquals("7", request.url.parameters["forecast_days"])
             assertEquals("auto", request.url.parameters["timezone"])
             assertEquals("/v1/forecast", request.url.encodedPath)
+            val currentFields = request.url.parameters["current"].orEmpty()
+            listOf("dew_point_2m", "cloud_cover", "pressure_msl", "visibility", "wind_direction_10m", "wind_gusts_10m").forEach { field ->
+                assert(currentFields.contains(field)) { "Missing current field: $field" }
+            }
 
             respond(
                 content = """
@@ -35,7 +39,13 @@ class OpenMeteoApiTest {
                         "is_day": 1,
                         "precipitation": 0.0,
                         "weather_code": 2,
-                        "wind_speed_10m": 8.4
+                        "wind_speed_10m": 8.4,
+                        "dew_point_2m": 22.1,
+                        "cloud_cover": 45,
+                        "pressure_msl": 1012.6,
+                        "visibility": 12000,
+                        "wind_direction_10m": 135,
+                        "wind_gusts_10m": 18.7
                       },
                       "hourly": {
                         "time": ["2027-01-01T12:00"],
@@ -70,6 +80,12 @@ class OpenMeteoApiTest {
         assertEquals(29.5, result.current.temperature, 0.0)
         assertEquals(72, result.current.humidity)
         assertEquals(2, result.current.weatherCode)
+        assertEquals(22.1, result.current.dewPoint!!, 0.0)
+        assertEquals(45, result.current.cloudCover)
+        assertEquals(1012.6, result.current.pressure!!, 0.0)
+        assertEquals(12000.0, result.current.visibility!!, 0.0)
+        assertEquals(135, result.current.windDirection)
+        assertEquals(18.7, result.current.windGusts!!, 0.0)
         assertEquals(31.0, result.daily.maxTemperatures.first(), 0.0)
         client.close()
     }
