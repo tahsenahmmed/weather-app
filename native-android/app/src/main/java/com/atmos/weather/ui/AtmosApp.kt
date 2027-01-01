@@ -5,7 +5,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -14,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.atmos.weather.data.CurrentWeather
+import com.atmos.weather.data.GeoCity
 import com.atmos.weather.data.WeatherRepository
 import com.atmos.weather.data.daylightDuration
 import com.atmos.weather.data.uvCategory
@@ -32,20 +36,27 @@ import com.atmos.weather.data.weatherDescription
 import com.atmos.weather.data.weatherGlyph
 import com.atmos.weather.ui.theme.atmosColorScheme
 import com.atmos.weather.ui.theme.paletteForWeather
+import kotlinx.coroutines.launch
 
 @Composable
 fun AtmosApp() {
+    val repository = remember { WeatherRepository() }
     var weather by remember { mutableStateOf<CurrentWeather?>(null) }
+    var city by remember { mutableStateOf(GeoCity("Dhaka", "Bangladesh", null, 23.8103, 90.4125)) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var refreshKey by remember { mutableIntStateOf(0) }
-    LaunchedEffect(refreshKey) {
+    var showCitySearch by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(refreshKey, city) {
         loading = true
         error = null
-        try { weather = WeatherRepository().loadDhaka() }
+        try { weather = repository.loadWeather(city.latitude, city.longitude) }
         catch (_: Exception) { error = "Couldn't reach the forecast right now." }
         finally { loading = false }
     }
+
     val palette = paletteForWeather(weather?.code ?: 2, weather?.isDay ?: true)
     MaterialTheme(colorScheme = atmosColorScheme(palette)) {
         Surface(Modifier.fillMaxSize(), color = palette.background) {
@@ -60,8 +71,11 @@ fun AtmosApp() {
                         Spacer(Modifier.height(7.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.LocationOn, null, tint = palette.muted, modifier = Modifier.size(17.dp))
-                            Text("Dhaka, Bangladesh", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                            Text(city.displayName, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                         }
+                    }
+                    IconButton(onClick = { showCitySearch = true }) {
+                        Icon(Icons.Outlined.Search, "Search city", tint = Color.White)
                     }
                     IconButton(onClick = { refreshKey++ }, enabled = !loading) {
                         Icon(Icons.Outlined.Refresh, "Refresh weather", tint = Color.White)
@@ -81,7 +95,97 @@ fun AtmosApp() {
                 }
             }
         }
+        if (showCitySearch) {
+            CitySearchDialog(
+                repository = repository,
+                palette = palette,
+                onDismiss = { showCitySearch = false },
+                onSelect = { selected ->
+                    city = selected
+                    showCitySearch = false
+                    scope.launch {
+                        loading = true
+                        error = null
+                    }
+                }
+            )
+        }
     }
+}
+
+@Composable
+private fun CitySearchDialog(
+    repository: WeatherRepository,
+    palette: com.atmos.weather.ui.theme.AtmosPalette,
+    onDismiss: () -> Unit,
+    onSelect: (GeoCity) -> Unit
+) {
+    var query by remember { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<GeoCity>>(emptyList()) }
+    var searching by remember { mutableStateOf(false) }
+    var searched by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
+    fun search() {
+        if (query.trim().length < 2 || searching) return
+        scope.launch {
+            searching = true
+            searched = true
+            message = null
+            try {
+                results = repository.searchCities(query)
+                if (results.isEmpty()) message = "No matching cities found."
+            } catch (_: Exception) {
+                message = "Search failed. Check your connection and try again."
+            } finally { searching = false }
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Find a city") },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    placeholder = { Text("Search city or place") },
+                    trailingIcon = {
+                        IconButton(onClick = { search() }, enabled = query.trim().length >= 2 && !searching) {
+                            Icon(Icons.Outlined.Search, "Search")
+                        }
+                    }
+                )
+                Spacer(Modifier.height(8.dp))
+                if (searching) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                } else if (message != null) {
+                    Text(message!!, color = palette.muted, modifier = Modifier.padding(vertical = 12.dp))
+                } else if (!searched) {
+                    Text("Search worldwide by city name.", color = palette.muted, fontSize = 13.sp)
+                }
+                LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                    items(results) { result ->
+                        Column(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                                .clickable { onSelect(result) }.padding(vertical = 12.dp, horizontal = 8.dp)
+                        ) {
+                            Text(result.name, color = Color.White, fontWeight = FontWeight.SemiBold)
+                            Text(listOfNotNull(result.admin1, result.country).distinct().joinToString(", "),
+                                color = palette.muted, fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { search() }, enabled = query.trim().length >= 2 && !searching) { Text("Search") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } }
+    )
 }
 
 @Composable
