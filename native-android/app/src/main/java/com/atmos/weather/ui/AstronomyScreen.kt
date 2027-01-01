@@ -31,8 +31,9 @@ import kotlin.math.sin
 @Composable
 fun AstronomyScreen(state: WeatherUiState, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    val zone = runCatching { ZoneId.of(state.selectedLocation.timezone) }
-        .getOrElse { ZoneId.systemDefault() }
+    val zone = state.selectedLocation.timezone?.let { value ->
+        runCatching { ZoneId.of(value) }.getOrNull()
+    } ?: ZoneId.systemDefault()
     val today = LocalDate.now(zone).toString()
     val daily = state.weather?.daily
     val index = daily?.time?.indexOf(today)?.takeIf { it >= 0 } ?: 0
@@ -117,7 +118,7 @@ private fun SolarArc(progress: Float, active: Boolean) {
     val colors = MaterialTheme.colorScheme
     Canvas(Modifier.fillMaxWidth().height(112.dp)) {
         val stroke = 7.dp.toPx()
-        val radius = size.width / 2f - stroke
+        val radius = (size.width / 2f - stroke).coerceAtMost(size.height - stroke)
         val arcSize = Size(radius * 2f, radius * 2f)
         val top = size.height - radius - stroke
         val left = (size.width - arcSize.width) / 2f
