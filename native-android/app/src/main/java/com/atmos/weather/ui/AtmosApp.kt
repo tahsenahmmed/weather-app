@@ -9,6 +9,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,9 +32,15 @@ import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.BookmarkAdd
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +53,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -127,7 +135,11 @@ fun AtmosApp() {
                     WeatherHome(
                         modifier = Modifier.padding(padding),
                         state = weatherState,
-                        onRefresh = weatherViewModel::refresh
+                        onRefresh = weatherViewModel::refresh,
+                        onSearchCities = weatherViewModel::searchCities,
+                        onSelectLocation = weatherViewModel::selectLocation,
+                        onSaveLocation = weatherViewModel::saveSelectedLocation,
+                        onRemoveLocation = weatherViewModel::removeSavedLocation
                     )
                 }
                 entry<RadarRoute> {
@@ -151,9 +163,15 @@ fun AtmosApp() {
 private fun WeatherHome(
     modifier: Modifier = Modifier,
     state: WeatherUiState,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    onSearchCities: (String) -> Unit,
+    onSelectLocation: (com.atmos.weather.data.CityResult) -> Unit,
+    onSaveLocation: () -> Unit,
+    onRemoveLocation: (com.atmos.weather.data.CityResult) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
+    var locationPickerOpen by remember { mutableStateOf(false) }
+    var cityQuery by remember { mutableStateOf("") }
     val weather = state.weather
     val current = weather?.current
     val transition = rememberInfiniteTransition(label = "weather-atmosphere")
