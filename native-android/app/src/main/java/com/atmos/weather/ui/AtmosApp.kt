@@ -12,6 +12,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -230,7 +231,7 @@ private fun WeatherHome(
     Box(
         modifier = modifier.fillMaxSize().background(colors.background)
     ) {
-        WeatherBackdrop(weatherCode = current?.weatherCode ?: 3)
+        WeatherBackdrop(weatherCode = current?.weatherCode ?: 3, isDay = current?.isDay ?: 1)
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(horizontal = 22.dp).padding(top = 22.dp, bottom = 24.dp),
@@ -695,7 +696,7 @@ private fun weatherIcon(code: Int) = when (code) {
 }
 
 @Composable
-private fun WeatherBackdrop(weatherCode: Int) {
+private fun WeatherBackdrop(weatherCode: Int, isDay: Int) {
     val colors = MaterialTheme.colorScheme
     val tint = when (weatherCode) {
         0, 1 -> Color(0xFFFFC66D)
@@ -705,27 +706,104 @@ private fun WeatherBackdrop(weatherCode: Int) {
         95, 96, 99 -> Color(0xFF9D91D0)
         else -> colors.primary
     }
+    val isClear = weatherCode <= 1
+    val isPrecipitation = weatherCode in 51..67 || weatherCode in 80..82
+    val isSnow = weatherCode in 71..77 || weatherCode in 85..86
+    val isStorm = weatherCode >= 95
     Box(Modifier.fillMaxSize()) {
         Box(
-            Modifier
-                .align(Alignment.TopEnd)
-                .offset(x = 150.dp, y = (-190).dp)
-                .size(430.dp)
+            Modifier.fillMaxWidth().height(440.dp).align(Alignment.TopCenter)
                 .background(
-                    Brush.radialGradient(
-                        listOf(tint.copy(alpha = 0.075f), Color.Transparent)
-                    ),
-                    CircleShape
+                    Brush.verticalGradient(
+                        listOf(
+                            tint.copy(alpha = if (isDay == 1) 0.105f else 0.085f),
+                            tint.copy(alpha = 0.035f),
+                            Color.Transparent
+                        )
+                    )
                 )
         )
+        Canvas(
+            modifier = Modifier.fillMaxWidth().height(390.dp).align(Alignment.TopCenter)
+        ) {
+            val w = size.width
+            val h = size.height
+            if (isClear && isDay == 1) {
+                drawCircle(
+                    color = tint.copy(alpha = 0.055f),
+                    radius = w * 0.23f,
+                    center = androidx.compose.ui.geometry.Offset(w * 0.88f, h * 0.08f)
+                )
+                drawCircle(
+                    color = tint.copy(alpha = 0.11f),
+                    radius = w * 0.105f,
+                    center = androidx.compose.ui.geometry.Offset(w * 0.88f, h * 0.08f)
+                )
+            } else if (isClear) {
+                val moon = androidx.compose.ui.geometry.Offset(w * 0.86f, h * 0.12f)
+                drawCircle(tint.copy(alpha = 0.12f), w * 0.075f, moon)
+                drawCircle(colors.background, w * 0.068f, androidx.compose.ui.geometry.Offset(moon.x + w * 0.035f, moon.y - h * 0.018f))
+                listOf(
+                    androidx.compose.ui.geometry.Offset(w * 0.68f, h * 0.10f),
+                    androidx.compose.ui.geometry.Offset(w * 0.96f, h * 0.25f),
+                    androidx.compose.ui.geometry.Offset(w * 0.76f, h * 0.34f)
+                ).forEach { drawCircle(colors.onSurface.copy(alpha = 0.18f), 2.2.dp.toPx(), it) }
+            } else {
+                val cloud = tint.copy(alpha = if (isDay == 1) 0.065f else 0.05f)
+                val cx = w * 0.82f
+                val cy = h * 0.10f
+                drawCircle(cloud, w * 0.085f, androidx.compose.ui.geometry.Offset(cx - w * 0.075f, cy + h * 0.025f))
+                drawCircle(cloud, w * 0.11f, androidx.compose.ui.geometry.Offset(cx, cy))
+                drawCircle(cloud, w * 0.075f, androidx.compose.ui.geometry.Offset(cx + w * 0.085f, cy + h * 0.03f))
+                drawRoundRect(
+                    color = cloud,
+                    topLeft = androidx.compose.ui.geometry.Offset(cx - w * 0.15f, cy + h * 0.025f),
+                    size = androidx.compose.ui.geometry.Size(w * 0.30f, h * 0.085f),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(h * 0.05f)
+                )
+                if (isPrecipitation || isStorm) {
+                    val rain = tint.copy(alpha = 0.12f)
+                    for (i in 0..5) {
+                        val x = cx - w * 0.105f + i * w * 0.042f
+                        drawLine(
+                            rain,
+                            androidx.compose.ui.geometry.Offset(x, cy + h * 0.15f),
+                            androidx.compose.ui.geometry.Offset(x - w * 0.018f, cy + h * 0.205f),
+                            strokeWidth = 1.5.dp.toPx()
+                        )
+                    }
+                } else if (isSnow) {
+                    for (i in 0..5) {
+                        val x = cx - w * 0.105f + i * w * 0.042f
+                        drawCircle(
+                            tint.copy(alpha = 0.20f),
+                            2.2.dp.toPx(),
+                            androidx.compose.ui.geometry.Offset(x, cy + h * 0.17f + (i % 2) * h * 0.035f)
+                        )
+                    }
+                }
+                if (isStorm) {
+                    drawLine(
+                        Color(0xFF9D91D0).copy(alpha = 0.18f),
+                        androidx.compose.ui.geometry.Offset(cx + w * 0.015f, cy + h * 0.12f),
+                        androidx.compose.ui.geometry.Offset(cx - w * 0.015f, cy + h * 0.20f),
+                        strokeWidth = 3.dp.toPx()
+                    )
+                    drawLine(
+                        Color(0xFF9D91D0).copy(alpha = 0.18f),
+                        androidx.compose.ui.geometry.Offset(cx - w * 0.015f, cy + h * 0.20f),
+                        androidx.compose.ui.geometry.Offset(cx + w * 0.025f, cy + h * 0.20f),
+                        strokeWidth = 3.dp.toPx()
+                    )
+                }
+            }
+        }
         Box(
-            Modifier
-                .align(Alignment.BottomStart)
-                .offset(x = (-210).dp, y = 210.dp)
+            Modifier.align(Alignment.BottomStart).offset(x = (-210).dp, y = 210.dp)
                 .size(390.dp)
                 .background(
                     Brush.radialGradient(
-                        listOf(colors.tertiary.copy(alpha = 0.035f), Color.Transparent)
+                        listOf(colors.tertiary.copy(alpha = 0.025f), Color.Transparent)
                     ),
                     CircleShape
                 )
