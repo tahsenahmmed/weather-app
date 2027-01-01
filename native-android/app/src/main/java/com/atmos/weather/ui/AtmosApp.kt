@@ -251,11 +251,13 @@ private fun WeatherHome(
             Box(
                 modifier = Modifier.fillMaxWidth().height(350.dp)
                     .background(
-                        Brush.radialGradient(
-                            colors = listOf(colors.primary.copy(alpha = 0.22f), Color.Transparent),
-                            radius = 620f
-                        ),
-                        RoundedCornerShape(36.dp)
+                        color = colors.surfaceVariant,
+                        shape = RoundedCornerShape(
+                            topStart = 36.dp,
+                            topEnd = 36.dp,
+                            bottomEnd = 36.dp,
+                            bottomStart = 16.dp
+                        )
                     ),
                 contentAlignment = Alignment.Center
             ) {
