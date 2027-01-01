@@ -8,7 +8,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Refresh
@@ -26,10 +28,8 @@ import com.atmos.weather.data.CurrentWeather
 import com.atmos.weather.data.WeatherRepository
 import com.atmos.weather.data.weatherDescription
 import com.atmos.weather.data.weatherGlyph
-
-private val Ink = Color(0xFF101923)
-private val Muted = Color(0xFFB7C4D2)
-private val Accent = Color(0xFFB9D9FF)
+import com.atmos.weather.ui.theme.atmosColorScheme
+import com.atmos.weather.ui.theme.paletteForWeather
 
 @Composable
 fun AtmosApp() {
@@ -44,22 +44,20 @@ fun AtmosApp() {
         catch (_: Exception) { error = "Couldn't reach the forecast right now." }
         finally { loading = false }
     }
-    MaterialTheme(colorScheme = darkColorScheme(
-        background = Ink, surface = Color(0xFF202E3C), primary = Accent,
-        onBackground = Color(0xFFF4F7FB), onSurface = Color(0xFFF4F7FB)
-    )) {
-        Surface(Modifier.fillMaxSize(), color = Ink) {
+    val palette = paletteForWeather(weather?.code ?: 2, weather?.isDay ?: true)
+    MaterialTheme(colorScheme = atmosColorScheme(palette)) {
+        Surface(Modifier.fillMaxSize(), color = palette.background) {
             Column(
-                Modifier.fillMaxSize()
-                    .background(Brush.verticalGradient(listOf(Color(0xFF263D52), Color(0xFF172532), Ink)))
-                    .padding(horizontal = 22.dp, vertical = 22.dp)
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(listOf(palette.midBackground, palette.background, palette.background))
+                ).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 20.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("ATMOS", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
+                        Text("ATMOS", color = palette.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
                         Spacer(Modifier.height(7.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.LocationOn, null, tint = Muted, modifier = Modifier.size(17.dp))
+                            Icon(Icons.Outlined.LocationOn, null, tint = palette.muted, modifier = Modifier.size(17.dp))
                             Text("Dhaka, Bangladesh", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                         }
                     }
@@ -67,16 +65,16 @@ fun AtmosApp() {
                         Icon(Icons.Outlined.Refresh, "Refresh weather", tint = Color.White)
                     }
                 }
-                Spacer(Modifier.height(34.dp))
+                Spacer(Modifier.height(28.dp))
                 AnimatedContent(
                     targetState = Triple(weather, loading, error),
                     transitionSpec = { fadeIn() togetherWith fadeOut() },
                     label = "weather-state"
                 ) { state ->
                     when {
-                        state.second -> LoadingWeather()
-                        state.first != null -> WeatherContent(state.first!!)
-                        else -> ErrorWeather(state.third ?: "Weather is unavailable.") { refreshKey++ }
+                        state.second -> LoadingWeather(palette)
+                        state.first != null -> WeatherContent(state.first!!, palette)
+                        else -> ErrorWeather(state.third ?: "Weather is unavailable.", palette) { refreshKey++ }
                     }
                 }
             }
@@ -85,72 +83,84 @@ fun AtmosApp() {
 }
 
 @Composable
-private fun WeatherContent(weather: CurrentWeather) {
-    Column(Modifier.fillMaxSize()) {
-        Text("CURRENT WEATHER", color = Muted, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(12.dp))
+private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.ui.theme.AtmosPalette) {
+    Column(Modifier.fillMaxWidth()) {
+        Text("CURRENT WEATHER", color = palette.muted, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(8.dp))
         Text("${weather.temperature}°", fontSize = 104.sp, lineHeight = 108.sp, fontWeight = FontWeight.Light, color = Color.White, letterSpacing = (-6).sp)
-        Text(weatherDescription(weather.code), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(weatherGlyph(weather.code), fontSize = 25.sp)
+            Spacer(Modifier.width(10.dp))
+            Text(weatherDescription(weather.code), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Medium)
+        }
         Spacer(Modifier.height(5.dp))
-        Text("Feels like ${weather.feelsLike}°", color = Muted, fontSize = 14.sp)
+        Text("Feels like ${weather.feelsLike}°", color = palette.muted, fontSize = 14.sp)
         Spacer(Modifier.height(30.dp))
-        Text("THE NEXT HOURS", color = Muted, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
+        SectionLabel("THE NEXT HOURS", palette.muted)
         Spacer(Modifier.height(12.dp))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(end = 4.dp)) {
             items(weather.hourly) { hour ->
                 Column(
-                    Modifier.width(76.dp).clip(RoundedCornerShape(24.dp))
-                        .background(Color(0x332F465A)).padding(vertical = 15.dp, horizontal = 10.dp),
+                    Modifier.width(76.dp).clip(RoundedCornerShape(26.dp))
+                        .background(palette.surface.copy(alpha = 0.72f)).padding(vertical = 15.dp, horizontal = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(hour.time, color = Muted, fontSize = 12.sp)
+                    Text(hour.time, color = palette.muted, fontSize = 12.sp)
                     Spacer(Modifier.height(12.dp))
                     Text(weatherGlyph(hour.code), fontSize = 23.sp)
                     Spacer(Modifier.height(10.dp))
                     Text("${hour.temperature}°", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(5.dp))
-                    Text("${hour.rainChance}%", color = Accent, fontSize = 11.sp)
+                    Text("${hour.rainChance}%", color = palette.accent, fontSize = 11.sp)
                 }
             }
         }
-        Spacer(Modifier.height(24.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MetricCard("FEELS LIKE", "${weather.feelsLike}°", Modifier.weight(1f))
-            MetricCard("HUMIDITY", "${weather.humidity}%", Modifier.weight(1f))
-            MetricCard("WIND", "${weather.windKph}", Modifier.weight(1f), "km/h")
-        }
+        Spacer(Modifier.height(26.dp))
+        SectionLabel("WEATHER DETAILS", palette.muted)
         Spacer(Modifier.height(12.dp))
-        Text("Rain now · ${weather.precipitation} mm", color = Muted, fontSize = 12.sp)
-        Spacer(Modifier.weight(1f))
-        Text("Weather data · Open-Meteo", color = Muted.copy(alpha = 0.72f), fontSize = 11.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            MetricCard("FEELS LIKE", "${weather.feelsLike}°", Modifier.weight(1f), palette)
+            MetricCard("HUMIDITY", "${weather.humidity}%", Modifier.weight(1f), palette)
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            MetricCard("WIND", "${weather.windKph}", Modifier.weight(1f), palette, "km/h")
+            MetricCard("PRECIPITATION", "${weather.precipitation} mm", Modifier.weight(1f), palette)
+        }
+        Spacer(Modifier.height(26.dp))
+        Text("Weather data · Open-Meteo", color = palette.muted.copy(alpha = 0.75f), fontSize = 11.sp)
+        Spacer(Modifier.height(12.dp))
     }
 }
 
 @Composable
-private fun MetricCard(label: String, value: String, modifier: Modifier = Modifier, unit: String = "") {
-    Column(
-        modifier.clip(RoundedCornerShape(22.dp)).background(Color(0x332F465A)).padding(13.dp)
-    ) {
-        Text(label, color = Muted, fontSize = 9.sp, letterSpacing = 1.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(Modifier.height(9.dp))
-        Text(value, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
-        if (unit.isNotEmpty()) Text(unit, color = Muted, fontSize = 10.sp)
+private fun SectionLabel(label: String, muted: Color) {
+    Text(label, color = muted, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
+}
+
+@Composable
+private fun MetricCard(label: String, value: String, modifier: Modifier, palette: com.atmos.weather.ui.theme.AtmosPalette, unit: String = "") {
+    Column(modifier.clip(RoundedCornerShape(26.dp)).background(palette.surface.copy(alpha = 0.78f)).padding(16.dp)) {
+        Text(label, color = palette.muted, fontSize = 9.sp, letterSpacing = 1.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(10.dp))
+        Text(value, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        if (unit.isNotEmpty()) Text(unit, color = palette.muted, fontSize = 10.sp)
     }
 }
 
 @Composable
-private fun LoadingWeather() {
+private fun LoadingWeather(palette: com.atmos.weather.ui.theme.AtmosPalette) {
     Box(Modifier.fillMaxWidth().height(360.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = Accent, strokeWidth = 2.dp, modifier = Modifier.size(30.dp))
+            CircularProgressIndicator(color = palette.accent, strokeWidth = 2.dp, modifier = Modifier.size(30.dp))
             Spacer(Modifier.height(16.dp))
-            Text("Reading the atmosphere…", color = Muted, fontSize = 14.sp)
+            Text("Reading the atmosphere…", color = palette.muted, fontSize = 14.sp)
         }
     }
 }
 
 @Composable
-private fun ErrorWeather(message: String, retry: () -> Unit) {
+private fun ErrorWeather(message: String, palette: com.atmos.weather.ui.theme.AtmosPalette, retry: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(top = 90.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(message, color = Color.White, fontSize = 17.sp)
         Spacer(Modifier.height(12.dp))
