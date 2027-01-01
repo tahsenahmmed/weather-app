@@ -68,8 +68,9 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
         val lon = longitude ?: location.longitude
         refreshJob?.cancel()
         airQualityJob?.cancel()
+        // Keep the last successful reading visible while refreshing. If the request
+        // fails, the dashboard can still show useful (clearly marked stale) data.
         _uiState.value = _uiState.value.copy(
-            airQuality = null,
             isAirQualityLoading = true,
             airQualityError = null
         )
