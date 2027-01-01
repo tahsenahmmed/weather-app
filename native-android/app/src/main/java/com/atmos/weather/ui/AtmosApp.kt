@@ -560,10 +560,10 @@ private object PulsarIconCache {
 @Composable
 private fun WeatherIcon(code: Int, tint: Color, modifier: Modifier = Modifier, isDay: Boolean = true) {
     val iconName = when {
-        code == 0 -> if (isDay) "sun" else "night"
-        code in 1..2 -> if (isDay) "partly-cloudy-day" else "clouds"
-        code == 3 -> "clouds"
-        code in 45..48 -> "fog"
+        code == 0 -> if (isDay) "sun" else "partly-cloudy-night"
+        code in 1..2 -> if (isDay) "partly-cloudy-day" else "partly-cloudy-night"
+        code == 3 -> "cloud"
+        code in 45..48 -> "fog-night"
         code in 51..67 || code in 80..82 -> "rain"
         code in 71..77 || code in 85..86 -> "snow"
         code in 95..99 -> "cloud-lightning"
