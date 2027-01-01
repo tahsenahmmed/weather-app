@@ -102,33 +102,40 @@ fun AtmosApp() {
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = colors.background,
         bottomBar = {
-            NavigationBar(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                    .clip(RoundedCornerShape(30.dp)),
-                containerColor = colors.surface,
-                tonalElevation = 3.dp
+            Surface(
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+                shape = RoundedCornerShape(32.dp),
+                color = colors.surface.copy(alpha = 0.94f),
+                tonalElevation = 3.dp,
+                shadowElevation = 8.dp
             ) {
-                val tabs = listOf(
-                    Triple(WeatherRoute, "Weather", Icons.Rounded.Cloud),
-                    Triple(RadarRoute, "Radar", Icons.Rounded.WaterDrop),
-                    Triple(SunMoonRoute, "Sun & Moon", Icons.Rounded.WbSunny)
-                )
-                tabs.forEach { (route, label, icon) ->
-                    NavigationBarItem(
-                        selected = currentRoute == route,
-                        onClick = {
-                            if (currentRoute != route && backStack.isNotEmpty()) backStack[backStack.lastIndex] = route
-                        },
-                        icon = { Icon(icon, contentDescription = null) },
-                        label = { Text(label) },
-                        colors = NavigationBarItemDefaults.colors(
-                            indicatorColor = colors.secondary.copy(alpha = 0.22f),
-                            selectedIconColor = colors.primary,
-                            selectedTextColor = colors.onSurface,
-                            unselectedIconColor = colors.onSurfaceVariant,
-                            unselectedTextColor = colors.onSurfaceVariant
-                        )
+                NavigationBar(
+                    containerColor = Color.Transparent,
+                    tonalElevation = 0.dp
+                ) {
+                    val tabs = listOf(
+                        Triple(WeatherRoute, "Weather", Icons.Rounded.Cloud),
+                        Triple(RadarRoute, "Radar", Icons.Rounded.WaterDrop),
+                        Triple(SunMoonRoute, "Sun & Moon", Icons.Rounded.WbSunny)
                     )
+                    tabs.forEach { (route, label, icon) ->
+                        NavigationBarItem(
+                            selected = currentRoute == route,
+                            onClick = {
+                                if (currentRoute != route && backStack.isNotEmpty()) backStack[backStack.lastIndex] = route
+                            },
+                            icon = { Icon(icon, contentDescription = null) },
+                            label = { Text(label) },
+                            alwaysShowLabel = false,
+                            colors = NavigationBarItemDefaults.colors(
+                                indicatorColor = colors.secondaryContainer,
+                                selectedIconColor = colors.onSecondaryContainer,
+                                selectedTextColor = colors.onSurface,
+                                unselectedIconColor = colors.onSurfaceVariant,
+                                unselectedTextColor = colors.onSurfaceVariant
+                            )
+                        )
+                    }
                 }
             }
         }
