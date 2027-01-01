@@ -99,7 +99,7 @@ fun AtmosApp() {
                     NavigationBarItem(
                         selected = currentRoute == route,
                         onClick = {
-                            if (currentRoute != route) backStack.add(route)
+                            if (currentRoute != route && backStack.isNotEmpty()) backStack[backStack.lastIndex] = route
                         },
                         icon = { Icon(icon, contentDescription = null) },
                         label = { Text(label) },
@@ -218,7 +218,7 @@ private fun WeatherHome(
                     Box(contentAlignment = Alignment.Center) {
                         Box(Modifier.size(190.dp).scale(pulse).border(1.dp, colors.primary.copy(alpha = 0.12f), CircleShape))
                         Box(Modifier.size(148.dp).border(1.dp, colors.primary.copy(alpha = 0.18f), CircleShape))
-                        Icon(Icons.Rounded.Cloud, null, tint = colors.primary, modifier = Modifier.size(88.dp))
+                        Icon(weatherIcon(current?.weatherCode ?: 3), null, tint = colors.primary, modifier = Modifier.size(88.dp))
                     }
                     Spacer(Modifier.height(12.dp))
                     AnimatedContent(targetState = current?.temperature?.roundToInt(), label = "temperature") { temperature ->
@@ -308,11 +308,11 @@ private fun MetricCard(label: String, value: String, icon: androidx.compose.ui.g
 @Composable
 private fun DailyForecast(weather: WeatherResponse) {
     val colors = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-        weather.daily.time.take(5).forEachIndexed { index, date ->
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        weather.daily.time.take(7).forEachIndexed { index, date ->
             val day = runCatching { java.time.LocalDate.parse(date).dayOfWeek.name.take(3) }.getOrDefault("--")
             Surface(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.width(72.dp),
                 shape = RoundedCornerShape(17.dp),
                 color = colors.surface
             ) {
@@ -323,7 +323,7 @@ private fun DailyForecast(weather: WeatherResponse) {
                     Text(if (index == 0) "TODAY" else day, fontSize = 9.sp, color = colors.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(10.dp))
                     Icon(
-                        if ((weather.daily.weatherCodes.getOrNull(index) ?: 3) == 0) Icons.Rounded.WbSunny else Icons.Rounded.Cloud,
+                        weatherIcon(weather.daily.weatherCodes.getOrNull(index) ?: 3),
                         null, tint = colors.primary, modifier = Modifier.size(22.dp)
                     )
                     Spacer(Modifier.height(10.dp))
@@ -351,7 +351,7 @@ private fun HourlyForecast(weather: WeatherResponse) {
                 ) {
                     Text(if (index == 0) "NOW" else hour, fontSize = 10.sp, color = colors.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(10.dp))
-                    Icon(Icons.Rounded.Cloud, null, tint = colors.primary, modifier = Modifier.size(23.dp))
+                    Icon(weatherIcon(weather.hourly.weatherCodes.getOrNull(index) ?: 3), null, tint = colors.primary, modifier = Modifier.size(23.dp))
                     Spacer(Modifier.height(9.dp))
                     Text("${weather.hourly.temperatures.getOrNull(index)?.roundToInt() ?: "--"}°", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                     Text("${weather.hourly.precipitationProbability.getOrNull(index) ?: 0}%", fontSize = 10.sp, color = colors.onSurfaceVariant)
@@ -359,6 +359,12 @@ private fun HourlyForecast(weather: WeatherResponse) {
             }
         }
     }
+}
+
+private fun weatherIcon(code: Int) = when (code) {
+    0, 1 -> Icons.Rounded.WbSunny
+    51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 85, 86, 95, 96, 99 -> Icons.Rounded.WaterDrop
+    else -> Icons.Rounded.Cloud
 }
 
 @Composable
