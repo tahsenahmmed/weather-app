@@ -14,23 +14,26 @@ class OpenMeteoApi(
 ) {
     suspend fun forecast(latitude: Double, longitude: Double): WeatherResponse {
         requireValidCoordinates(latitude, longitude)
-        return client.get("${BASE_URL}/v1/forecast") {
+        return client.get("$BASE_URL/v1/forecast") {
             parameter("latitude", latitude)
             parameter("longitude", longitude)
             parameter(
                 "current",
-                "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,dew_point_2m,cloud_cover,pressure_msl,visibility,wind_direction_10m,wind_gusts_10m"
+                "temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,uv_index,is_day,precipitation,weather_code,cloud_cover,visibility,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m"
             )
             parameter(
                 "hourly",
-                "temperature_2m,precipitation_probability,weather_code,uv_index"
+                "temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation_probability,precipitation,rain,showers,snowfall,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day"
             )
             parameter(
                 "daily",
-                "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"
+                "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,sunrise,sunset,uv_index_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max"
             )
             parameter("forecast_days", 7)
             parameter("timezone", "auto")
+            parameter("temperature_unit", "celsius")
+            parameter("wind_speed_unit", "kmh")
+            parameter("precipitation_unit", "mm")
         }.body()
     }
 
@@ -40,9 +43,9 @@ class OpenMeteoApi(
         private fun createHttpClient() = HttpClient {
             expectSuccess = true
             install(HttpTimeout) {
-                requestTimeoutMillis = 15_000
-                connectTimeoutMillis = 10_000
-                socketTimeoutMillis = 15_000
+                requestTimeoutMillis = 20_000
+                connectTimeoutMillis = 12_000
+                socketTimeoutMillis = 20_000
             }
             install(ContentNegotiation) {
                 json(
