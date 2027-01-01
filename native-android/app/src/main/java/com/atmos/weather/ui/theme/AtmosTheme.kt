@@ -2,6 +2,7 @@ package com.atmos.weather.ui.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
 data class AtmosPalette(
@@ -10,7 +11,8 @@ data class AtmosPalette(
     val surface: Color,
     val accent: Color,
     val muted: Color,
-    val glow: Color
+    val glow: Color,
+    val foreground: Color
 )
 
 private fun palette(
@@ -22,12 +24,21 @@ private fun palette(
     glow: Long
 ) = AtmosPalette(
     Color(background), Color(middle), Color(surface),
-    Color(accent), Color(muted), Color(glow)
+    Color(accent), Color(muted), Color(glow), Color(0xFFF7F9FC)
 )
 
-fun paletteForWeather(code: Int, isDay: Boolean): AtmosPalette {
+private fun blend(from: Color, to: Color, amount: Float) =
+    Color(
+        red = from.red + (to.red - from.red) * amount,
+        green = from.green + (to.green - from.green) * amount,
+        blue = from.blue + (to.blue - from.blue) * amount,
+        alpha = 1f
+    )
+
+/** Weather hue is selected by condition; contrast is then adapted to the system theme. */
+fun paletteForWeather(code: Int, isDay: Boolean, darkTheme: Boolean = true): AtmosPalette {
     val night = !isDay
-    return when (code) {
+    val weatherPalette = when (code) {
         0, 1 -> if (night) {
             palette(0xFF0B1425, 0xFF15243B, 0xFF21334D, 0xFFC7D8FF, 0xFFAABBD4, 0xFF536FA8)
         } else {
@@ -69,15 +80,42 @@ fun paletteForWeather(code: Int, isDay: Boolean): AtmosPalette {
             palette(0xFF263746, 0xFF3B5365, 0xFF486477, 0xFFE1D6B9, 0xFFD0D9E0, 0xFF8BA9B9)
         }
     }
+    if (darkTheme) return weatherPalette
+
+    // Soft tinted daylight surfaces retain each weather family's hue without sacrificing legibility.
+    val paper = Color(0xFFF5F7FA)
+    val lightBackground = blend(paper, weatherPalette.background, 0.10f)
+    val lightMiddle = blend(paper, weatherPalette.midBackground, 0.16f)
+    val lightSurface = blend(paper, weatherPalette.surface, 0.20f)
+    val lightAccent = blend(weatherPalette.accent, weatherPalette.background, 0.22f)
+    return weatherPalette.copy(
+        background = lightBackground,
+        midBackground = lightMiddle,
+        surface = lightSurface,
+        accent = lightAccent,
+        muted = Color(0xFF536273),
+        glow = blend(paper, weatherPalette.glow, 0.28f),
+        foreground = Color(0xFF17212D)
+    )
 }
 
-fun atmosColorScheme(palette: AtmosPalette): ColorScheme = darkColorScheme(
-    primary = palette.accent,
-    onPrimary = palette.background,
-    background = palette.background,
-    onBackground = Color(0xFFF7F9FC),
-    surface = palette.surface,
-    onSurface = Color(0xFFF7F9FC),
-    secondary = palette.muted,
-    onSecondary = palette.background
-)
+fun atmosColorScheme(palette: AtmosPalette, darkTheme: Boolean = true): ColorScheme =
+    if (darkTheme) darkColorScheme(
+        primary = palette.accent,
+        onPrimary = palette.background,
+        background = palette.background,
+        onBackground = palette.foreground,
+        surface = palette.surface,
+        onSurface = palette.foreground,
+        secondary = palette.muted,
+        onSecondary = palette.background
+    ) else lightColorScheme(
+        primary = palette.accent,
+        onPrimary = Color.White,
+        background = palette.background,
+        onBackground = palette.foreground,
+        surface = palette.surface,
+        onSurface = palette.foreground,
+        secondary = palette.muted,
+        onSecondary = Color.White
+    )
