@@ -21,6 +21,11 @@ class AirQualityApi(
                 "current",
                 "european_aqi,us_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone"
             )
+            parameter(
+                "hourly",
+                "european_aqi,us_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone"
+            )
+            parameter("forecast_days", 2)
             parameter("timezone", "auto")
         }.body()
     }
