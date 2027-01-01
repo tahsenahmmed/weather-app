@@ -19,12 +19,12 @@ data class CurrentWeather(
     val precipitation: Double,
     @SerialName("weather_code") val weatherCode: Int,
     @SerialName("wind_speed_10m") val windSpeed: Double,
-    @SerialName("dew_point_2m") val dewPoint: Double,
-    @SerialName("cloud_cover") val cloudCover: Int,
-    @SerialName("pressure_msl") val pressure: Double,
-    @SerialName("visibility") val visibility: Double,
-    @SerialName("wind_direction_10m") val windDirection: Int,
-    @SerialName("wind_gusts_10m") val windGusts: Double
+    @SerialName("dew_point_2m") val dewPoint: Double? = null,
+    @SerialName("cloud_cover") val cloudCover: Int? = null,
+    @SerialName("pressure_msl") val pressure: Double? = null,
+    @SerialName("visibility") val visibility: Double? = null,
+    @SerialName("wind_direction_10m") val windDirection: Int? = null,
+    @SerialName("wind_gusts_10m") val windGusts: Double? = null
 )
 
 @Serializable
