@@ -1,5 +1,8 @@
 package com.atmos.weather.ui
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -139,7 +142,8 @@ fun AtmosApp() {
                         onSearchCities = weatherViewModel::searchCities,
                         onSelectLocation = weatherViewModel::selectLocation,
                         onSaveLocation = weatherViewModel::saveSelectedLocation,
-                        onRemoveLocation = weatherViewModel::removeSavedLocation
+                        onRemoveLocation = weatherViewModel::removeSavedLocation,
+                        onUseCurrentLocation = weatherViewModel::useCurrentLocation
                     )
                 }
                 entry<RadarRoute> {
@@ -167,11 +171,19 @@ private fun WeatherHome(
     onSearchCities: (String) -> Unit,
     onSelectLocation: (com.atmos.weather.data.CityResult) -> Unit,
     onSaveLocation: () -> Unit,
-    onRemoveLocation: (com.atmos.weather.data.CityResult) -> Unit
+    onRemoveLocation: (com.atmos.weather.data.CityResult) -> Unit,
+    onUseCurrentLocation: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     var locationPickerOpen by remember { mutableStateOf(false) }
     var cityQuery by remember { mutableStateOf("") }
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        if (permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        ) onUseCurrentLocation()
+    }
     val weather = state.weather
     val current = weather?.current
     val transition = rememberInfiniteTransition(label = "weather-atmosphere")
@@ -317,6 +329,18 @@ private fun WeatherHome(
                 title = { Text("Choose a location") },
                 text = {
                     Column {
+                        TextButton(
+                            onClick = {
+                                locationPermissionLauncher.launch(
+                                    arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Rounded.LocationOn, contentDescription = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Use current device location")
+                        }
                         OutlinedTextField(
                             value = cityQuery,
                             onValueChange = {
