@@ -53,7 +53,15 @@ fun AtmosApp() {
         loading = true
         error = null
         try { weather = repository.loadWeather(city.latitude, city.longitude) }
-        catch (_: Exception) { error = "Couldn't reach the forecast right now." }
+        catch (exception: Exception) {
+            error = when {
+                exception.message?.contains("Unable to resolve host", ignoreCase = true) == true ->
+                    "No internet connection. Check your network and retry."
+                exception.message?.contains("timed out", ignoreCase = true) == true ->
+                    "The weather service took too long to respond. Try again."
+                else -> "Weather couldn't load: ${exception.message ?: "Unknown network error"}"
+            }
+        }
         finally { loading = false }
     }
 
