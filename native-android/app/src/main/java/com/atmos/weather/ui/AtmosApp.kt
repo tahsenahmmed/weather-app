@@ -553,6 +553,15 @@ private fun AirQualityCard(
                 PollutantValue("PM10", air?.pm10, Modifier.weight(1f))
                 PollutantValue("O₃", air?.ozone, Modifier.weight(1f))
             }
+            Spacer(Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                PollutantValue("NO₂", air?.nitrogenDioxide, Modifier.weight(1f))
+                PollutantValue("SO₂", air?.sulphurDioxide, Modifier.weight(1f))
+                PollutantValue("CO", air?.carbonMonoxide, Modifier.weight(1f))
+            }
             if (state.airQualityError != null) {
                 Spacer(Modifier.height(10.dp))
                 Text(
