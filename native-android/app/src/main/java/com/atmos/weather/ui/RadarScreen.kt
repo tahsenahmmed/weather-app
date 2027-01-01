@@ -122,7 +122,7 @@ fun RadarScreen(location: CityResult, modifier: Modifier = Modifier) {
                 }
             }
             Text(
-                "Sources: RainViewer, OpenStreetMap and Open-Meteo. LibreWXR provides observed frames and a short-range nowcast; RainViewer is used as a recent-observation fallback.",
+                "Sources: LibreWXR (primary radar/nowcast), RainViewer (fallback), OpenStreetMap and Open-Meteo. Point readouts are model estimates, not station observations.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -146,6 +146,8 @@ html,body,#map{height:100%;width:100%;margin:0;background:#18232b;font-family:sy
 .controls{display:flex;align-items:center;gap:9px}.controls button{border:0;border-radius:14px;background:#344b59;color:white;padding:9px 13px;font-size:14px}
 input[type=range]{width:100%;accent-color:#a7d8e7}.meta{font-size:11px;color:#c1cdd3;margin-top:5px}
 .leaflet-control-attribution{font-size:9px!important}
+.legend{position:absolute;z-index:1000;left:12px;bottom:118px;max-width:calc(100% - 24px);padding:9px 12px;border-radius:14px;background:rgba(25,36,44,.92);color:#f3f6f8;font-size:11px;box-shadow:0 3px 16px #0004}
+.readout{position:absolute;z-index:1000;top:52px;left:12px;right:52px;padding:9px 12px;border-radius:14px;background:rgba(25,36,44,.92);color:#f3f6f8;font-size:11px;line-height:1.45;pointer-events:none}
 </style></head>
 <body><div id="map"></div><div class="top" id="place"></div>
 <div class="panel"><div class="controls"><button id="prev">‹</button><button id="play">Play</button><button id="next">›</button><span id="time">Loading radar…</span></div>
@@ -153,19 +155,21 @@ input[type=range]{width:100%;accent-color:#a7d8e7}.meta{font-size:11px;color:#c1
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function(){
-var lat=$latitude,lon=$longitude,frames=[],index=0,playing=false,timer=null,radar=null,gridLayer=null,layer='rain';
+var lat=$latitude,lon=$longitude,frames=[],index=0,playing=false,timer=null,radar=null,gridLayer=null,layer='rain',radarMaxZoom=7,readoutRequest=0;
 document.getElementById('place').textContent=$place;
 var map=L.map('map',{zoomControl:false,preferCanvas:true}).setView([lat,lon],5);
 L.control.zoom({position:'topright'}).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:7,attribution:'© OpenStreetMap'}).addTo(map);
 L.circleMarker([lat,lon],{radius:8,color:'#ffffff',weight:3,fillColor:'#477f9a',fillOpacity:1}).addTo(map);
-function setTime(){var f=frames[index];if(!f)return;document.getElementById('time').textContent=new Date(f.time*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+(f.forecast?' · nowcast':'');document.getElementById('frame').value=index;if(radar)map.removeLayer(radar);radar=L.tileLayer(f.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png',{opacity:.78,maxNativeZoom:7,maxZoom:7});if(layer==='rain')radar.addTo(map);}
+function setTime(){var f=frames[index];if(!f)return;document.getElementById('time').textContent=new Date(f.time*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+(f.forecast?' · nowcast':'');document.getElementById('frame').value=index;if(radar)map.removeLayer(radar);radar=L.tileLayer(f.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png',{opacity:.78,maxNativeZoom:radarMaxZoom,maxZoom:radarMaxZoom});if(layer==='rain')radar.addTo(map);}
 function stop(){playing=false;if(timer)clearInterval(timer);timer=null;document.getElementById('play').textContent='Play';}
 function step(delta){if(!frames.length)return;index=(index+delta+frames.length)%frames.length;setTime();}
 document.getElementById('prev').onclick=function(){stop();step(-1)};
 document.getElementById('next').onclick=function(){stop();step(1)};
 document.getElementById('play').onclick=function(){if(playing){stop();return;}if(frames.length<2)return;playing=true;this.textContent='Pause';timer=setInterval(function(){step(1)},700);};
 document.getElementById('frame').oninput=function(){stop();index=Number(this.value);setTime();};
+function updateLegend(){var labels={rain:'Rain · observed precipitation',clouds:'Cloud cover · %',temperature:'Temperature · °C',wind:'Wind speed · km/h',humidity:'Relative humidity · %',uv:'UV index',pressure:'Sea-level pressure · hPa'};document.getElementById('legend').textContent=labels[layer]||'Weather layer';}
+map.on('click',function(e){var request=++readoutRequest,el=document.getElementById('readout');el.textContent='Loading local conditions…';var url='https://api.open-meteo.com/v1/forecast?latitude='+e.latlng.lat.toFixed(3)+'&longitude='+e.latlng.lng.toFixed(3)+'&current=temperature_2m,cloud_cover,wind_speed_10m,relative_humidity_2m,uv_index,pressure_msl&timezone=auto';fetch(url).then(function(r){if(!r.ok)throw Error('weather');return r.json();}).then(function(data){if(request!==readoutRequest)return;var v=data.current||{},fmt=function(n,suffix){return typeof n==='number'?n+suffix:'—'};el.textContent='Selected point · '+e.latlng.lat.toFixed(2)+'°, '+e.latlng.lng.toFixed(2)+'°  |  '+fmt(v.temperature_2m,'°C')+' · wind '+fmt(v.wind_speed_10m,' km/h')+' · humidity '+fmt(v.relative_humidity_2m,'%')+' · clouds '+fmt(v.cloud_cover,'%')+' · UV '+fmt(v.uv_index,'')+' · pressure '+fmt(v.pressure_msl,' hPa');}).catch(function(){if(request===readoutRequest)el.textContent='Local conditions unavailable for this point';});});
 function color(v){if(layer==='clouds')return v<20?'#8bc9f5':v<50?'#56b4a8':v<80?'#8b9bb2':'#596579';
 if(layer==='temperature')return v<10?'#438ce0':v<20?'#42b9b0':v<30?'#ffb547':'#e85d52';
 if(layer==='wind')return v<10?'#55b98a':v<20?'#b6c94c':v<35?'#ffa34a':'#e65b58';
@@ -175,8 +179,8 @@ return v<1000?'#e68b55':v<1015?'#58b7a8':'#578fce';}
 function loadGrid(){var step=.22,lats=[],lons=[];for(var y=-4;y<=4;y++)for(var x=-4;x<=4;x++){lats.push(lat+y*step);lons.push(lon+x*step);}
 var vars='temperature_2m,cloud_cover,wind_speed_10m,relative_humidity_2m,uv_index,pressure_msl';
 fetch('https://api.open-meteo.com/v1/forecast?latitude='+lats.join(',')+'&longitude='+lons.join(',')+'&current='+vars+'&timezone=auto').then(function(r){return r.json()}).then(function(data){if(!Array.isArray(data))data=[data];if(gridLayer)map.removeLayer(gridLayer);gridLayer=L.layerGroup();data.forEach(function(item,i){var v=item.current||{},key={clouds:'cloud_cover',temperature:'temperature_2m',wind:'wind_speed_10m',humidity:'relative_humidity_2m',uv:'uv_index',pressure:'pressure_msl'}[layer];if(key&&typeof v[key]==='number'){var c=color(v[key]);L.rectangle([[lats[i]-.11,lons[i]-.11],[lats[i]+.11,lons[i]+.11]],{color:c,weight:.4,opacity:.35,fillColor:c,fillOpacity:.42}).addTo(gridLayer);}});gridLayer.addTo(map);}).catch(function(){document.getElementById('source').textContent='Model layer temporarily unavailable';});}
-window.atmosSetLayer=function(value){layer=value;stop();if(value==='rain'){if(gridLayer)map.removeLayer(gridLayer);if(radar)radar.addTo(map);document.getElementById('source').textContent='Observed radar imagery · recent past only';}else{if(radar)map.removeLayer(radar);loadGrid();document.getElementById('source').textContent='Open-Meteo model estimate · not observed radar';}};
-function applyFeed(data,source,maxZoom,includeNowcast){var now=Math.floor(Date.now()/1000),radarData=data.radar||{},past=radarData.past||[],future=includeNowcast?(radarData.nowcast||[]):[];frames=past.concat(future).filter(function(f){return f&&typeof f.time==='number'&&typeof f.path==='string'&&f.time>=now-7200;}).map(function(f){return {time:f.time,path:f.path,host:data.host,forecast:f.time>now};});frames.sort(function(a,b){return a.time-b.time;});if(!frames.length)throw Error('No usable radar frames');map.setMaxZoom(maxZoom);document.getElementById('frame').max=frames.length-1;var observed=-1;for(var i=0;i<frames.length;i++){if(!frames[i].forecast)observed=i;}index=observed>=0?observed:0;setTime();document.getElementById('source').textContent=source+(future.length?' · observed + short-range nowcast':' · recent observations')+' · max zoom '+maxZoom;}
+window.atmosSetLayer=function(value){layer=value;stop();updateLegend();if(value==='rain'){if(gridLayer)map.removeLayer(gridLayer);if(radar)radar.addTo(map);document.getElementById('source').textContent='Observed radar imagery · recent past only';}else{if(radar)map.removeLayer(radar);loadGrid();document.getElementById('source').textContent='Open-Meteo model estimate · not observed radar';}};updateLegend();
+function applyFeed(data,source,maxZoom,includeNowcast){var now=Math.floor(Date.now()/1000),radarData=data.radar||{},past=radarData.past||[],future=includeNowcast?(radarData.nowcast||[]):[];frames=past.concat(future).filter(function(f){return f&&typeof f.time==='number'&&typeof f.path==='string'&&f.time>=now-7200;}).map(function(f){return {time:f.time,path:f.path,host:data.host,forecast:f.time>now};});frames.sort(function(a,b){return a.time-b.time;});if(!frames.length)throw Error('No usable radar frames');radarMaxZoom=maxZoom;map.setMaxZoom(maxZoom);document.getElementById('frame').max=frames.length-1;var observed=-1;for(var i=0;i<frames.length;i++){if(!frames[i].forecast)observed=i;}index=observed>=0?observed:0;setTime();document.getElementById('source').textContent=source+(future.length?' · observed + short-range nowcast':' · recent observations')+' · max zoom '+maxZoom;}
 function loadRadar(){document.getElementById('time').textContent='Loading radar…';fetch('https://api.librewxr.net/public/weather-maps.json').then(function(r){if(!r.ok)throw Error('LibreWXR feed');return r.json();}).then(function(data){applyFeed(data,'LibreWXR',12,true);}).catch(function(){fetch('https://api.rainviewer.com/public/weather-maps.json').then(function(r){if(!r.ok)throw Error('RainViewer feed');return r.json();}).then(function(data){applyFeed(data,'RainViewer fallback',7,false);}).catch(function(){document.getElementById('time').textContent='Radar unavailable';document.getElementById('source').textContent='Both radar providers are unavailable. Check your connection and retry.';});});}
 window.atmosRefreshRadar=loadRadar;loadRadar();
 })();
