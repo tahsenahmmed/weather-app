@@ -261,7 +261,7 @@ private fun WeatherHome(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { unitsDialogOpen = true }) {
-                        Icon(Icons.Rounded.Settings, contentDescription = "Weather units", tint = colors.onSurfaceVariant)
+                        Icon(Icons.Rounded.Settings, contentDescription = "App settings", tint = colors.onSurfaceVariant)
                     }
                     IconButton(onClick = onSaveLocation) {
                         Icon(Icons.Rounded.BookmarkAdd, contentDescription = "Save location", tint = colors.primary)
