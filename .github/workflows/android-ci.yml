@@ -2,7 +2,7 @@ name: Atmos Android CI
 
 on:
   push:
-    branches: [main, kotlin-migration]
+    branches: [main, kotlin-migration, multi-city-weather]
   pull_request:
     branches: [main]
   workflow_dispatch:
