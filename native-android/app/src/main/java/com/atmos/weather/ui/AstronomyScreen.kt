@@ -56,7 +56,7 @@ fun AstronomyScreen(state: WeatherUiState, modifier: Modifier = Modifier) {
             Text("SKY & ASTRONOMY", style = MaterialTheme.typography.labelMedium, color = colors.primary)
             Text("Sun & Moon", style = MaterialTheme.typography.headlineLarge)
             Text(
-                "Daylight and lunar conditions for \${state.selectedLocation.displayName}",
+                "Daylight and lunar conditions for ${state.selectedLocation.displayName}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant
             )
@@ -81,7 +81,7 @@ fun AstronomyScreen(state: WeatherUiState, modifier: Modifier = Modifier) {
                     ) {
                         Text("Total daylight", color = colors.onSecondaryContainer)
                         Text(
-                            daylight?.let { "\${it / 60}h \${it % 60}m" } ?: "Unavailable",
+                            daylight?.let { "${it / 60}h ${it % 60}m" } ?: "Unavailable",
                             style = MaterialTheme.typography.titleMedium,
                             color = colors.onSecondaryContainer
                         )
