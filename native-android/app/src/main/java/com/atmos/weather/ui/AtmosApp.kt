@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.SystemUpdateAlt
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -39,7 +40,7 @@ import com.atmos.weather.ui.theme.paletteForWeather
 import kotlinx.coroutines.launch
 
 @Composable
-fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {}) {
+fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {}, apkUpdateMessage: String? = null, checkingApkUpdate: Boolean = false, onCheckApkUpdate: () -> Unit = {}) {
     val repository = remember { WeatherRepository() }
     var weather by remember { mutableStateOf<CurrentWeather?>(null) }
     var city by remember { mutableStateOf(GeoCity("Dhaka", "Bangladesh", null, 23.8103, 90.4125)) }
@@ -85,6 +86,10 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
                     IconButton(onClick = { showCitySearch = true }) {
                         Icon(Icons.Outlined.Search, "Search city", tint = Color.White)
                     }
+                    TextButton(onClick = onCheckApkUpdate, enabled = !checkingApkUpdate) {
+                        if (checkingApkUpdate) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                        else Icon(Icons.Outlined.SystemUpdateAlt, contentDescription = "Check APK updates", tint = Color.White)
+                    }
                     IconButton(onClick = { refreshKey++ }, enabled = !loading) {
                         Icon(Icons.Outlined.Refresh, "Refresh weather", tint = Color.White)
                     }
@@ -102,6 +107,15 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
                     }
                 }
             }
+        }
+        if (apkUpdateMessage != null) {
+            AlertDialog(
+                onDismissRequest = {},
+                title = { Text("Atmos APK updater") },
+                text = { Text(apkUpdateMessage) },
+                confirmButton = { TextButton(onClick = onCheckApkUpdate) { Text("Check again") } },
+                dismissButton = { TextButton(onClick = {}) { Text("Close") } }
+            )
         }
         if (updateDownloaded) {
             AlertDialog(

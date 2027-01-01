@@ -10,10 +10,28 @@ android {
         applicationId = "com.atmos.weather"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = (System.getenv("ATMOS_VERSION_CODE") ?: "1").toInt()
+        versionName = System.getenv("ATMOS_VERSION_NAME") ?: "0.1.0"
     }
-    buildTypes { release { isMinifyEnabled = false } }
+    signingConfigs {
+        val keystorePath = System.getenv("ATMOS_KEYSTORE_PATH")
+        if (!keystorePath.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("ATMOS_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ATMOS_KEY_ALIAS")
+                keyPassword = System.getenv("ATMOS_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            if (!System.getenv("ATMOS_KEYSTORE_PATH").isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -32,6 +50,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.10.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("androidx.core:core-ktx:1.17.0")
     implementation("com.google.android.play:app-update-ktx:2.1.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
