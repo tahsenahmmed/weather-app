@@ -94,9 +94,7 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
     MaterialTheme(colorScheme = atmosColorScheme(palette, darkTheme)) {
         Surface(Modifier.fillMaxSize(), color = palette.background) {
             Column(
-                Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(listOf(palette.midBackground, palette.background, palette.background))
-                ).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp)
+                Modifier.fillMaxSize().background(palette.background).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp)
             ) {
                 if (loading && weather == null) {
                     AtmosLoadingScreen(palette)
@@ -259,15 +257,13 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
     val weekLow = weather.daily.minOfOrNull { it.low } ?: 0
     val weekHigh = weather.daily.maxOfOrNull { it.high } ?: 1
     val weekSpan = (weekHigh - weekLow).coerceAtLeast(1).toFloat()
+    var selectedHourTime by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxWidth()) {
         // Expressive temperature hero: the temperature remains the primary visual anchor.
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp))
-                .background(
-                    Brush.linearGradient(
-                        listOf(palette.surface.copy(alpha = 0.98f), palette.midBackground.copy(alpha = 0.92f), palette.glow.copy(alpha = 0.42f))
-                    )
-                ).animateContentSize().padding(horizontal = 24.dp, vertical = 22.dp)
+                .background(palette.surface)
+                .animateContentSize().padding(horizontal = 24.dp, vertical = 22.dp)
         ) {
             Column(
                 Modifier.fillMaxWidth(),
@@ -331,9 +327,17 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
         Spacer(Modifier.height(12.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(end = 4.dp)) {
             items(weather.hourly) { hour ->
+                val selected = selectedHourTime == hour.time
+                val cardColor by animateColorAsState(
+                    if (selected) palette.accent.copy(alpha = 0.18f) else palette.surface.copy(alpha = 0.58f),
+                    label = "hour-card-selection"
+                )
                 Column(
                     Modifier.width(72.dp).clip(RoundedCornerShape(22.dp))
-                        .background(palette.surface.copy(alpha = 0.76f)).padding(vertical = 14.dp, horizontal = 9.dp),
+                        .background(cardColor)
+                        .clickable { selectedHourTime = if (selected) null else hour.time }
+                        .animateContentSize()
+                        .padding(vertical = 14.dp, horizontal = 9.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(Modifier.height(14.dp), contentAlignment = Alignment.Center) {
@@ -352,6 +356,30 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                     Text("${hour.temperature}°", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(5.dp))
                     Text("${hour.rainChance}%", color = palette.accent, fontSize = 11.sp)
+                }
+            }
+        }
+        selectedHourTime?.let { selectedTime ->
+            weather.hourly.firstOrNull { it.time == selectedTime }?.let { selected ->
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).animateContentSize(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = palette.surface,
+                    tonalElevation = 1.dp
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column {
+                            Text("HOURLY DETAILS", color = palette.muted, fontSize = 10.sp, letterSpacing = 1.sp, fontWeight = FontWeight.SemiBold)
+                            Text(selected.time, color = palette.foreground, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                        }
+                        Text(weatherGlyph(selected.code), fontSize = 25.sp)
+                        Text("${selected.temperature}°", color = palette.foreground, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+                        Text("${selected.rainChance}% rain", color = palette.accent, fontSize = 12.sp)
+                    }
                 }
             }
         }
