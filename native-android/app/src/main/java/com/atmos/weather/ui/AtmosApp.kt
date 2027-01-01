@@ -47,7 +47,6 @@ import com.atmos.weather.data.WeatherRepository
 import com.atmos.weather.data.daylightDuration
 import com.atmos.weather.data.uvCategory
 import com.atmos.weather.data.weatherDescription
-import com.atmos.weather.data.weatherGlyph
 import com.atmos.weather.ui.theme.atmosColorScheme
 import com.atmos.weather.ui.theme.paletteForWeather
 import kotlinx.coroutines.launch
@@ -106,7 +105,7 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
                 contentAlignment = Alignment.TopCenter
             ) {
             Column(
-                Modifier.fillMaxWidth().widthIn(max = 600.dp).verticalScroll(rememberScrollState())
+                Modifier.widthIn(max = 600.dp).fillMaxWidth().verticalScroll(rememberScrollState())
                     .padding(horizontal = 22.dp, vertical = 10.dp)
             ) {
                 if (loading && weather == null) {
@@ -119,21 +118,15 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
                             Text(city.displayName, color = palette.foreground, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                         }
                     }
-                    Surface(shape = RoundedCornerShape(50), color = palette.surface.copy(alpha = 0.82f)) {
-                        IconButton(onClick = { showCitySearch = true }) {
-                            Icon(Icons.Outlined.Search, "Search city", tint = palette.accent)
-                        }
+                    IconButton(onClick = { showCitySearch = true }) {
+                        Icon(Icons.Outlined.Search, "Search city", tint = palette.foreground)
                     }
-                    Surface(shape = RoundedCornerShape(50), color = palette.surface.copy(alpha = 0.82f)) {
-                        IconButton(onClick = onCheckApkUpdate, enabled = !checkingApkUpdate) {
-                            if (checkingApkUpdate) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                            else Icon(Icons.Outlined.SystemUpdateAlt, contentDescription = "Check APK updates", tint = palette.accent)
-                        }
+                    IconButton(onClick = onCheckApkUpdate, enabled = !checkingApkUpdate) {
+                        if (checkingApkUpdate) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        else Icon(Icons.Outlined.SystemUpdateAlt, contentDescription = "Check APK updates", tint = palette.foreground)
                     }
-                    Surface(shape = RoundedCornerShape(50), color = palette.surface.copy(alpha = 0.82f)) {
-                        IconButton(onClick = { refreshKey++ }, enabled = !loading) {
-                            Icon(Icons.Outlined.Refresh, "Refresh weather", tint = palette.accent)
-                        }
+                    IconButton(onClick = { refreshKey++ }, enabled = !loading) {
+                        Icon(Icons.Outlined.Refresh, "Refresh weather", tint = palette.foreground)
                     }
                 }
                 Spacer(Modifier.height(24.dp))
@@ -465,31 +458,6 @@ private fun AtmosLoadingScreen(palette: com.atmos.weather.ui.theme.AtmosPalette)
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Surface(
-                shape = RoundedCornerShape(28.dp),
-                color = palette.surface,
-                tonalElevation = 3.dp,
-                modifier = Modifier.size(76.dp)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        "A",
-                        color = palette.accent,
-                        fontSize = 38.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            }
-            Spacer(Modifier.height(28.dp))
-            Text(
-                "ATMOS",
-                color = palette.foreground,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 3.sp
-            )
-            Spacer(Modifier.height(8.dp))
-            Spacer(Modifier.height(20.dp))
             CircularProgressIndicator(
                 modifier = Modifier.size(28.dp),
                 color = palette.accent,
