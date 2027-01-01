@@ -55,10 +55,11 @@ class WeatherRepository {
     suspend fun loadDhaka(): CurrentWeather = loadWeather(23.8103, 90.4125)
 
     suspend fun loadWeather(latitude: Double, longitude: Double): CurrentWeather = withContext(Dispatchers.IO) {
+        // UV index is an hourly variable in the Forecast API, not a supported current= field.
         val endpoint = "https://api.open-meteo.com/v1/forecast" +
             "?latitude=$latitude&longitude=$longitude" +
-            "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,uv_index" +
-            "&hourly=temperature_2m,precipitation_probability,weather_code" +
+            "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m" +
+            "&hourly=temperature_2m,precipitation_probability,weather_code,uv_index" +
             "&daily=sunrise,sunset&forecast_days=1&timezone=auto"
         val root = JSONObject(readUrl(endpoint))
         val current = root.getJSONObject("current")
@@ -68,6 +69,7 @@ class WeatherRepository {
         val temps = hourly.getJSONArray("temperature_2m")
         val rain = hourly.getJSONArray("precipitation_probability")
         val codes = hourly.getJSONArray("weather_code")
+        val uvValues = hourly.getJSONArray("uv_index")
         val now = current.getString("time").takeLast(5)
         val start = (0 until times.length()).firstOrNull { times.getString(it).endsWith(now) } ?: 0
         val hours = (start until minOf(start + 12, times.length())).map { i ->
@@ -84,7 +86,7 @@ class WeatherRepository {
             humidity = current.getInt("relative_humidity_2m"),
             windKph = current.getDouble("wind_speed_10m").toInt(),
             precipitation = current.getDouble("precipitation"),
-            uvIndex = current.optDouble("uv_index", 0.0),
+            uvIndex = uvValues.optDouble(start, 0.0),
             sunrise = daily.getJSONArray("sunrise").optString(0).substringAfter("T", "--:--"),
             sunset = daily.getJSONArray("sunset").optString(0).substringAfter("T", "--:--"),
             code = current.getInt("weather_code"),
@@ -96,13 +98,18 @@ class WeatherRepository {
     private fun readUrl(endpoint: String): String {
         val connection = URL(endpoint).openConnection() as HttpURLConnection
         try {
-            connection.connectTimeout = 12_000
-            connection.readTimeout = 12_000
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 15_000
             connection.requestMethod = "GET"
+            connection.setRequestProperty("Accept", "application/json")
             val status = connection.responseCode
             val stream = if (status in 200..299) connection.inputStream else connection.errorStream
             val body = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
-            if (status !in 200..299) error("Weather service returned HTTP $status")
+            if (status !in 200..299) {
+                val detail = body.take(180).ifBlank { connection.responseMessage.orEmpty() }
+                error("Weather service HTTP $status: $detail")
+            }
+            if (body.isBlank()) error("Weather service returned an empty response.")
             return body
         } finally {
             connection.disconnect()
