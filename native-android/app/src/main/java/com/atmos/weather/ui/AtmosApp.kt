@@ -287,6 +287,22 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                     color = palette.muted,
                     fontSize = 14.sp
                 )
+                weather.daily.firstOrNull()?.let { today ->
+                    Spacer(Modifier.height(18.dp))
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = Color.White.copy(alpha = 0.08f)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                            horizontalArrangement = Arrangement.spacedBy(18.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("H ${today.high}°", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text("L ${today.low}°", color = palette.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        }
+                    }
+                }
             }
         }
         Spacer(Modifier.height(24.dp))
