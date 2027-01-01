@@ -1,65 +1,42 @@
-# Atmos Weather
+# Atmos — Native Android Weather
 
-A cross-platform weather application built with Flutter and Dart for Android and Web.
+Atmos is being rebuilt as a native Android weather app using **Kotlin, Jetpack Compose, and Material 3 Expressive**.
 
 ## Product direction
 
-- Apple Weather-inspired visual language with an original interface.
-- Open-Meteo as the initial weather data provider.
-- No custom backend in the initial release.
-- Responsive layouts for mobile, tablet, and desktop web.
+- The current temperature is the primary visual hero; UV and other measurements remain supporting information.
+- Weather-responsive color and lighting, expressive but readable surfaces, and restrained motion.
+- No haptic feedback.
+- Build each feature as one complete slice: interface, API/data integration, state, persistence where needed, and tests.
+- No separate custom server is required for the current product. The Android app consumes documented weather and geocoding providers directly.
 
-## Current implementation
+## Data sources
 
-- Flutter application shell and Material 3 dark theme.
-- Riverpod state management.
-- Expanded Open-Meteo current, hourly, and daily weather variables, aligned to the selected location's current local hour.
-- Air-quality forecast integration with pollutant concentrations, AQI, and region-dependent pollen data from CAMS.
-- Dhaka coordinates as the initial fallback location.
-- City search using the Open-Meteo Geocoding API.
-- Device GPS location with runtime permission handling on Android.
-- Weather refreshes automatically when the selected city or location changes.
-- Loading, error, retry, and pull-to-refresh states.
-- Responsive dashboard layout.
+- [Open-Meteo Forecast API](https://open-meteo.com/en/docs) — current conditions, hourly and daily forecasts.
+- [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) — AQI and pollutant concentrations.
+- [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api) — city search.
+- [OpenStreetMap Nominatim](https://nominatim.org/release-docs/latest/api/Reverse/) — reverse geocoding, subject to its usage policy.
 
-## Development
+Dhaka is the initial fallback location. Weather cache and API behavior are implemented in the Kotlin data layer and are being integrated into the rebuilt screens. Preserve provider attribution and comply with each provider's terms.
 
-Install the Flutter SDK, then run:
+## Repository layout
 
-```bash
-flutter pub get
-flutter analyze
-flutter test
-flutter run -d chrome
-```
+- `native-android/` — the sole application project.
+- `docs/MU3E_IMPLEMENTATION_SPEC.md` — Atmos design implementation guide.
+- `ROADMAP.md` — rebuild sequence and acceptance criteria.
+- `.github/workflows/kotlin-android-ci.yml` — Android lint, tests, and APK builds.
 
-For Android:
+Flutter, React Native, and Rust prototypes have been removed from the active branch. Git history remains available.
+
+## Build and test
+
+Install a compatible JDK and Android SDK, then run:
 
 ```bash
-flutter run
-flutter build apk --release
+gradle -p native-android :app:lint
+gradle -p native-android :app:testDebugUnitTest
+gradle -p native-android :app:assembleDebug
+gradle -p native-android :app:assembleRelease
 ```
 
-For production web:
-
-```bash
-flutter build web --release
-```
-
-## Roadmap
-
-1. Saved locations, settings, and local persistence.
-2. Improved WMO weather condition icons and dynamic backgrounds.
-3. Forecast charts, UV index, visibility, pressure, and air quality.
-4. Weather maps and precipitation layers.
-5. Sunrise, sunset, moon phases, and astronomy.
-6. Notifications, accessibility, offline handling, and expanded tests.
-7. CI builds and production deployment.
-
-## Icon credits
-
-Weather condition icons use the [Pulsar Color weather icon collection](https://icons8.com/icons/set/weather--style-pulsar-color) by [Icons8](https://icons8.com/). Icons are loaded from the collection's official image CDN. Review the [Icons8 license](https://icons8.com/vue-static/landings/pricing/icons8-license.pdf) before redistributing or publishing the app; attribution and usage terms depend on the account/license used.
-
-## Data
-
-Weather forecasts are retrieved from [Open-Meteo](https://open-meteo.com/). Review its applicable terms and attribution requirements before public or commercial distribution.
+GitHub Actions is the canonical CI and APK artifact delivery path. A successful CI build does not replace installation and testing on a physical device.

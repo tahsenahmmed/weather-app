@@ -5,14 +5,18 @@ on:
     branches: [kotlin-migration]
     paths:
       - "native-android/**"
-      - ".github/workflows/kotlin-android-ci.yml"
+      - "docs/**"
+      - "README.md"
       - "ROADMAP.md"
+      - ".github/workflows/kotlin-android-ci.yml"
   pull_request:
     branches: [react-native-migration, main]
     paths:
       - "native-android/**"
-      - ".github/workflows/kotlin-android-ci.yml"
+      - "docs/**"
+      - "README.md"
       - "ROADMAP.md"
+      - ".github/workflows/kotlin-android-ci.yml"
   workflow_dispatch:
 
 permissions:
