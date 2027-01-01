@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.unit.dp
 import java.time.Duration
 import java.time.Instant
@@ -22,7 +23,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor
@@ -44,7 +44,8 @@ fun AstronomyScreen(state: WeatherUiState, modifier: Modifier = Modifier) {
     val progress = if (sunrise != null && daylight != null) {
         (Duration.between(sunrise, now).toMinutes().toFloat() / daylight).coerceIn(0f, 1f)
     } else 0f
-    val formatter = DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
+    val locale = LocalLocale.current.platformLocale
+    val formatter = DateTimeFormatter.ofPattern("h:mm a", locale)
     val phase = lunarPhase(Instant.now())
     val illumination = ((1.0 - cos(2.0 * PI * phase)) / 2.0 * 100.0).toInt()
 
