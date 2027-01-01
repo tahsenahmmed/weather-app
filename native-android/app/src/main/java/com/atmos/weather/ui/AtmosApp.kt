@@ -310,7 +310,19 @@ private fun WeatherHome(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 MetricCard("FEELS LIKE", current?.let { "${it.feelsLike.roundToInt()}°" } ?: "--°", Icons.Rounded.Air, Modifier.weight(1f))
                 MetricCard("HUMIDITY", current?.let { "${it.humidity}%" } ?: "--%", Icons.Rounded.WaterDrop, Modifier.weight(1f))
-                MetricCard("WIND", current?.let { "${it.windSpeed.roundToInt()}" } ?: "--", Icons.Rounded.Air, Modifier.weight(1f))
+                MetricCard("WIND", current?.let { "${it.windSpeed.roundToInt()} km/h" } ?: "--", Icons.Rounded.Air, Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                MetricCard("DEW POINT", current?.dewPoint?.let { "${it.roundToInt()}°" } ?: "—", Icons.Rounded.WaterDrop, Modifier.weight(1f))
+                MetricCard("PRESSURE", current?.pressure?.let { "${it.roundToInt()} hPa" } ?: "—", Icons.Rounded.Air, Modifier.weight(1f))
+                MetricCard("CLOUD COVER", current?.cloudCover?.let { "$it%" } ?: "—", Icons.Rounded.Cloud, Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                MetricCard("VISIBILITY", current?.visibility?.let { "${(it / 1000.0).roundToInt()} km" } ?: "—", Icons.Rounded.Cloud, Modifier.weight(1f))
+                MetricCard("WIND GUST", current?.windGusts?.let { "${it.roundToInt()} km/h" } ?: "—", Icons.Rounded.Air, Modifier.weight(1f))
+                MetricCard("WIND DIRECTION", current?.windDirection?.let { "${windDirectionLabel(it)} $it°" } ?: "—", Icons.Rounded.Air, Modifier.weight(1f))
             }
 
             Spacer(Modifier.height(22.dp))
@@ -600,4 +612,10 @@ private fun PollutantValue(
         )
         Text("µg/m³", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
     }
+}
+
+
+private fun windDirectionLabel(degrees: Int): String {
+    val directions = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+    return directions[((degrees % 360 + 360) % 360 + 22) / 45 % 8]
 }
