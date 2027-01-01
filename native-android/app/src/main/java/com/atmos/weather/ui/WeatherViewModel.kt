@@ -10,6 +10,8 @@ import com.atmos.weather.data.CitySearchApi
 import com.atmos.weather.data.DeviceLocationProvider
 import com.atmos.weather.data.SavedLocationStore
 import com.atmos.weather.data.WeatherRepository
+import com.atmos.weather.data.WeatherUnitPreferences
+import com.atmos.weather.data.WeatherUnitStore
 import com.atmos.weather.data.WeatherResponse
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -39,7 +41,8 @@ data class WeatherUiState(
     val searchError: String? = null,
     val airQuality: AirQualityResponse? = null,
     val isAirQualityLoading: Boolean = false,
-    val airQualityError: String? = null
+    val airQualityError: String? = null,
+    val units: WeatherUnitPreferences = WeatherUnitPreferences()
 )
 
 class WeatherViewModel(application: Application) : AndroidViewModel(application) {
@@ -48,6 +51,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     private val airQualityApi = AirQualityApi()
     private val deviceLocation = DeviceLocationProvider(application)
     private val locationStore = SavedLocationStore(application)
+    private val unitStore = WeatherUnitStore(application)
     private var refreshJob: Job? = null
     private var searchJob: Job? = null
     private var airQualityJob: Job? = null
@@ -59,7 +63,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     init {
         viewModelScope.launch {
             val saved = locationStore.getLocations()
-            _uiState.value = _uiState.value.copy(savedLocations = saved)
+            _uiState.value = _uiState.value.copy(savedLocations = saved, units = unitStore.load())
             refresh()
         }
     }
@@ -189,6 +193,11 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                 )
             }
         }
+    }
+
+    fun updateUnits(units: WeatherUnitPreferences) {
+        unitStore.save(units)
+        _uiState.value = _uiState.value.copy(units = units)
     }
 
     fun saveSelectedLocation() {
