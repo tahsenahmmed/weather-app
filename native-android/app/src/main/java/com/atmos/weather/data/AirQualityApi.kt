@@ -12,8 +12,9 @@ import kotlinx.serialization.json.Json
 class AirQualityApi(
     private val client: HttpClient = createHttpClient()
 ) {
-    suspend fun current(latitude: Double, longitude: Double): AirQualityResponse =
-        client.get("$BASE_URL/v1/air-quality") {
+    suspend fun current(latitude: Double, longitude: Double): AirQualityResponse {
+        requireValidCoordinates(latitude, longitude)
+        return client.get("$BASE_URL/v1/air-quality") {
             parameter("latitude", latitude)
             parameter("longitude", longitude)
             parameter(
@@ -22,6 +23,7 @@ class AirQualityApi(
             )
             parameter("timezone", "auto")
         }.body()
+    }
 
     companion object {
         private const val BASE_URL = "https://air-quality-api.open-meteo.com"
