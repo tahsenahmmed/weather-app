@@ -12,6 +12,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -26,7 +27,7 @@ class OpenMeteoApiTest {
             assertEquals("/v1/forecast", request.url.encodedPath)
             val currentFields = request.url.parameters["current"].orEmpty()
             listOf("dew_point_2m", "cloud_cover", "pressure_msl", "visibility", "wind_direction_10m", "wind_gusts_10m").forEach { field ->
-                assert(currentFields.contains(field)) { "Missing current field: $field" }
+                assertTrue("Missing current field: $field", currentFields.contains(field))
             }
 
             respond(
