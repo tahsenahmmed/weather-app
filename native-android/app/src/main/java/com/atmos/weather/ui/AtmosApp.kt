@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.atmos.weather.data.WeatherResponse
+import com.atmos.weather.data.airQualityLevel
 import com.atmos.weather.data.weatherDescription
 import kotlin.math.roundToInt
 
@@ -312,6 +313,14 @@ private fun WeatherHome(
                 MetricCard("WIND", current?.let { "${it.windSpeed.roundToInt()}" } ?: "--", Icons.Rounded.Air, Modifier.weight(1f))
             }
 
+            Spacer(Modifier.height(22.dp))
+            SectionLabel("AIR QUALITY")
+            Spacer(Modifier.height(12.dp))
+            AirQualityCard(
+                state = state,
+                modifier = Modifier.fillMaxWidth()
+            )
+
             weather?.let {
                 Spacer(Modifier.height(24.dp))
                 SectionLabel("7-DAY FORECAST")
@@ -489,5 +498,97 @@ private fun PlaceholderScreen(title: String, description: String) {
         Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(10.dp))
         Text(description, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+    }
+}
+
+
+@Composable
+private fun AirQualityCard(
+    state: WeatherUiState,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    val air = state.airQuality?.current
+    val aqi = air?.usAqi
+    val level = airQualityLevel(aqi)
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(24.dp),
+        color = colors.surface,
+        tonalElevation = 1.dp
+    ) {
+        Column(Modifier.padding(18.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text("US AIR QUALITY INDEX", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    Text(
+                        aqi?.roundToInt()?.toString() ?: if (state.isAirQualityLoading) "Loading…" else "—",
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        level?.label ?: if (state.airQualityError != null) "Unavailable" else "Waiting for data",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = colors.primary
+                    )
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("European AQI", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    Text(
+                        air?.europeanAqi?.roundToInt()?.toString() ?: "—",
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                PollutantValue("PM2.5", air?.pm25, Modifier.weight(1f))
+                PollutantValue("PM10", air?.pm10, Modifier.weight(1f))
+                PollutantValue("O₃", air?.ozone, Modifier.weight(1f))
+            }
+            if (state.airQualityError != null) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    "Air quality data couldn't be refreshed. Your weather forecast is still available.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Source: Open-Meteo Air Quality",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun PollutantValue(
+    label: String,
+    value: Double?,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = modifier
+            .background(colors.surfaceVariant.copy(alpha = 0.58f), RoundedCornerShape(14.dp))
+            .padding(horizontal = 10.dp, vertical = 9.dp)
+    ) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        Text(
+            value?.let { String.format(java.util.Locale.US, "%.1f", it) } ?: "—",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium
+        )
+        Text("µg/m³", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
     }
 }
