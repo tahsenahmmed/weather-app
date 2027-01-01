@@ -21,6 +21,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -47,6 +48,7 @@ fun RadarScreen(location: CityResult, modifier: Modifier = Modifier) {
     val html = remember(location.latitude, location.longitude, location.name) {
         radarDocument(location)
     }
+    var selectedLayer by remember { mutableStateOf("Rain") }
     var mapLoading by remember { mutableStateOf(true) }
     var mapLoadFailed by remember { mutableStateOf(false) }
     val webView = remember {
@@ -179,8 +181,10 @@ fun RadarScreen(location: CityResult, modifier: Modifier = Modifier) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         listOf("Rain", "Clouds", "Temperature", "Wind", "Humidity", "UV", "Pressure").forEach { label ->
-                            AssistChip(
+                            FilterChip(
+                                selected = selectedLayer == label,
                                 onClick = {
+                                    selectedLayer = label
                                     val key = when (label) {
                                         "Clouds" -> "clouds"
                                         "Temperature" -> "temperature"
