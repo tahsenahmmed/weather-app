@@ -20,6 +20,18 @@ class SavedLocationStore(context: Context) {
         }.orEmpty()
     }
 
+    suspend fun getSelectedLocation(): CityResult? = withContext(Dispatchers.IO) {
+        preferences.getString(KEY_SELECTED_LOCATION, null)?.let { encoded ->
+            runCatching { json.decodeFromString<CityResult>(encoded) }.getOrNull()
+        }
+    }
+
+    suspend fun saveSelectedLocation(city: CityResult) = withContext(Dispatchers.IO) {
+        preferences.edit()
+            .putString(KEY_SELECTED_LOCATION, json.encodeToString(city))
+            .apply()
+    }
+
     suspend fun saveLocation(city: CityResult): List<CityResult> = withContext(Dispatchers.IO) {
         val updated = getLocationsUnsafe().filterNot {
             it.latitude == city.latitude && it.longitude == city.longitude
@@ -43,6 +55,7 @@ class SavedLocationStore(context: Context) {
 
     private companion object {
         const val KEY_LOCATIONS = "saved_city_locations"
+        const val KEY_SELECTED_LOCATION = "selected_city_location"
         const val MAX_SAVED_LOCATIONS = 12
     }
 }
