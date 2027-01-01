@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.atmos.weather.data.CityResult
 import com.atmos.weather.data.CitySearchApi
+import com.atmos.weather.data.DeviceLocationProvider
 import com.atmos.weather.data.SavedLocationStore
 import com.atmos.weather.data.WeatherRepository
 import com.atmos.weather.data.WeatherResponse
@@ -37,6 +38,7 @@ data class WeatherUiState(
 class WeatherViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = WeatherRepository(application)
     private val citySearch = CitySearchApi()
+    private val deviceLocation = DeviceLocationProvider(application)
     private val locationStore = SavedLocationStore(application)
     private val _uiState = MutableStateFlow(WeatherUiState())
     val uiState: StateFlow<WeatherUiState> = _uiState.asStateFlow()
@@ -101,6 +103,36 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
             searchError = null
         )
         refresh(city.latitude, city.longitude)
+    }
+
+    fun useCurrentLocation() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+            try {
+                val location = deviceLocation.currentLocation()
+                val city = CityResult(
+                    name = "Current location",
+                    latitude = location.latitude,
+                    longitude = location.longitude,
+                    country = "",
+                    admin1 = "",
+                    timezone = java.util.TimeZone.getDefault().id
+                )
+                _uiState.value = _uiState.value.copy(
+                    selectedLocation = city,
+                    searchResults = emptyList(),
+                    searchError = null
+                )
+                refresh(city.latitude, city.longitude)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    error = exception.message ?: "Unable to determine your current location."
+                )
+            }
+        }
     }
 
     fun saveSelectedLocation() {
