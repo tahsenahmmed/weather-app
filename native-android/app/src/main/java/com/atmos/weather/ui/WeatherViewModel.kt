@@ -9,6 +9,7 @@ import com.atmos.weather.data.CityResult
 import com.atmos.weather.data.CitySearchApi
 import com.atmos.weather.data.DeviceLocationProvider
 import com.atmos.weather.data.SavedLocationStore
+import com.atmos.weather.data.ReverseGeocodingApi
 import com.atmos.weather.data.WeatherRepository
 import com.atmos.weather.data.WeatherUnitPreferences
 import com.atmos.weather.data.WeatherUnitStore
@@ -50,6 +51,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     private val citySearch = CitySearchApi()
     private val airQualityApi = AirQualityApi()
     private val deviceLocation = DeviceLocationProvider(application)
+    private val reverseGeocoding = ReverseGeocodingApi()
     private val locationStore = SavedLocationStore(application)
     private val unitStore = WeatherUnitStore(application)
     private var refreshJob: Job? = null
@@ -172,12 +174,15 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             try {
                 val location = deviceLocation.currentLocation()
+                val resolved = runCatching {
+                    reverseGeocoding.reverse(location.latitude, location.longitude)
+                }.getOrNull()
                 val city = CityResult(
-                    name = "Current location",
+                    name = resolved?.name ?: "Current location",
                     latitude = location.latitude,
                     longitude = location.longitude,
-                    country = null,
-                    admin1 = null,
+                    country = resolved?.country,
+                    admin1 = resolved?.admin1,
                     timezone = java.util.TimeZone.getDefault().id
                 )
                 _uiState.value = _uiState.value.copy(
