@@ -3,6 +3,8 @@ package com.atmos.weather.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.atmos.weather.data.AirQualityApi
+import com.atmos.weather.data.AirQualityResponse
 import com.atmos.weather.data.CityResult
 import com.atmos.weather.data.CitySearchApi
 import com.atmos.weather.data.DeviceLocationProvider
@@ -34,16 +36,21 @@ data class WeatherUiState(
     val savedLocations: List<CityResult> = emptyList(),
     val searchResults: List<CityResult> = emptyList(),
     val isSearching: Boolean = false,
-    val searchError: String? = null
+    val searchError: String? = null,
+    val airQuality: AirQualityResponse? = null,
+    val isAirQualityLoading: Boolean = false,
+    val airQualityError: String? = null
 )
 
 class WeatherViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = WeatherRepository(application)
     private val citySearch = CitySearchApi()
+    private val airQualityApi = AirQualityApi()
     private val deviceLocation = DeviceLocationProvider(application)
     private val locationStore = SavedLocationStore(application)
     private var refreshJob: Job? = null
     private var searchJob: Job? = null
+    private var airQualityJob: Job? = null
     private val _uiState = MutableStateFlow(WeatherUiState())
     val uiState: StateFlow<WeatherUiState> = _uiState.asStateFlow()
 
@@ -60,6 +67,29 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
         val lat = latitude ?: location.latitude
         val lon = longitude ?: location.longitude
         refreshJob?.cancel()
+        airQualityJob?.cancel()
+        _uiState.value = _uiState.value.copy(
+            airQuality = null,
+            isAirQualityLoading = true,
+            airQualityError = null
+        )
+        airQualityJob = viewModelScope.launch {
+            try {
+                val result = airQualityApi.current(lat, lon)
+                _uiState.value = _uiState.value.copy(
+                    airQuality = result,
+                    isAirQualityLoading = false,
+                    airQualityError = null
+                )
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    isAirQualityLoading = false,
+                    airQualityError = "Air quality is temporarily unavailable."
+                )
+            }
+        }
         refreshJob = viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             try {
