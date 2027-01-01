@@ -16,6 +16,8 @@ The exact dependency versions are selected from stable, mutually compatible rele
 
 ## Build
 
+The Android module compiles against Android API 37. The CI workflow installs the Android 37.1 platform and Build Tools 37.0.0 required by the current AndroidX dependency set. The target SDK remains at 36 so compile-time compatibility is updated independently of runtime behavior opt-in.
+
 The canonical build and APK delivery path is GitHub Actions:
 
 - Workflow: `.github/workflows/kotlin-android-ci.yml`
