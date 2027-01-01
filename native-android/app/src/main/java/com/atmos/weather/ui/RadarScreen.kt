@@ -60,7 +60,7 @@ fun RadarScreen(location: CityResult, modifier: Modifier = Modifier) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text("Weather radar", style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    "Rain observations around ${location.name} · past 2 hours",
+                    "Rain observations + short-range nowcast around ${location.name}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -111,15 +111,18 @@ fun RadarScreen(location: CityResult, modifier: Modifier = Modifier) {
                             )
                         }
                     }
+                    Button(onClick = { webView.evaluateJavascript("window.atmosRefreshRadar && window.atmosRefreshRadar()", null) }) {
+                        Text("Refresh radar")
+                    }
                     Text(
-                        "Use the timeline controls on the map to move through available radar frames or play the recent sequence.",
+                        "Use the timeline controls on the map to move through observed frames and the available short-range nowcast.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
             Text(
-                "Sources: RainViewer, OpenStreetMap and Open-Meteo. RainViewer imagery is limited to the available recent observations; no nowcast is presented.",
+                "Sources: RainViewer, OpenStreetMap and Open-Meteo. LibreWXR provides observed frames and a short-range nowcast; RainViewer is used as a recent-observation fallback.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -146,7 +149,7 @@ input[type=range]{width:100%;accent-color:#a7d8e7}.meta{font-size:11px;color:#c1
 </style></head>
 <body><div id="map"></div><div class="top" id="place"></div>
 <div class="panel"><div class="controls"><button id="prev">‹</button><button id="play">Play</button><button id="next">›</button><span id="time">Loading radar…</span></div>
-<input id="frame" type="range" min="0" max="0" value="0"><div class="meta" id="source">Recent observed radar · past 2 hours</div></div>
+<input id="frame" type="range" min="0" max="0" value="0"><div class="meta" id="source">LibreWXR observed radar + short-range nowcast · RainViewer fallback</div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function(){
@@ -173,7 +176,9 @@ function loadGrid(){var step=.22,lats=[],lons=[];for(var y=-4;y<=4;y++)for(var x
 var vars='temperature_2m,cloud_cover,wind_speed_10m,relative_humidity_2m,uv_index,pressure_msl';
 fetch('https://api.open-meteo.com/v1/forecast?latitude='+lats.join(',')+'&longitude='+lons.join(',')+'&current='+vars+'&timezone=auto').then(function(r){return r.json()}).then(function(data){if(!Array.isArray(data))data=[data];if(gridLayer)map.removeLayer(gridLayer);gridLayer=L.layerGroup();data.forEach(function(item,i){var v=item.current||{},key={clouds:'cloud_cover',temperature:'temperature_2m',wind:'wind_speed_10m',humidity:'relative_humidity_2m',uv:'uv_index',pressure:'pressure_msl'}[layer];if(key&&typeof v[key]==='number'){var c=color(v[key]);L.rectangle([[lats[i]-.11,lons[i]-.11],[lats[i]+.11,lons[i]+.11]],{color:c,weight:.4,opacity:.35,fillColor:c,fillOpacity:.42}).addTo(gridLayer);}});gridLayer.addTo(map);}).catch(function(){document.getElementById('source').textContent='Model layer temporarily unavailable';});}
 window.atmosSetLayer=function(value){layer=value;stop();if(value==='rain'){if(gridLayer)map.removeLayer(gridLayer);if(radar)radar.addTo(map);document.getElementById('source').textContent='Observed radar imagery · recent past only';}else{if(radar)map.removeLayer(radar);loadGrid();document.getElementById('source').textContent='Open-Meteo model estimate · not observed radar';}};
-fetch('https://api.rainviewer.com/public/weather-maps.json').then(function(r){if(!r.ok)throw Error('feed');return r.json()}).then(function(data){var now=Math.floor(Date.now()/1000),past=(data.radar&&data.radar.past)||[];frames=past.filter(function(f){return f.time<=now&&f.time>=now-7200;}).map(function(f){return {time:f.time,path:f.path,host:data.host};});frames.sort(function(a,b){return a.time-b.time;});if(!frames.length)throw Error('No recent frames');document.getElementById('frame').max=frames.length-1;index=frames.length-1;setTime();document.getElementById('source').textContent='RainViewer · past 2 hours · max zoom 7';}).catch(function(){document.getElementById('time').textContent='Radar unavailable';document.getElementById('source').textContent='Check your connection and refresh the screen';});
+function applyFeed(data,source,maxZoom,includeNowcast){var now=Math.floor(Date.now()/1000),radarData=data.radar||{},past=radarData.past||[],future=includeNowcast?(radarData.nowcast||[]):[];frames=past.concat(future).filter(function(f){return f&&typeof f.time==='number'&&typeof f.path==='string'&&f.time>=now-7200;}).map(function(f){return {time:f.time,path:f.path,host:data.host,forecast:f.time>now};});frames.sort(function(a,b){return a.time-b.time;});if(!frames.length)throw Error('No usable radar frames');map.setMaxZoom(maxZoom);document.getElementById('frame').max=frames.length-1;var observed=-1;for(var i=0;i<frames.length;i++){if(!frames[i].forecast)observed=i;}index=observed>=0?observed:0;setTime();document.getElementById('source').textContent=source+(future.length?' · observed + short-range nowcast':' · recent observations')+' · max zoom '+maxZoom;}
+function loadRadar(){document.getElementById('time').textContent='Loading radar…';fetch('https://api.librewxr.net/public/weather-maps.json').then(function(r){if(!r.ok)throw Error('LibreWXR feed');return r.json();}).then(function(data){applyFeed(data,'LibreWXR',12,true);}).catch(function(){fetch('https://api.rainviewer.com/public/weather-maps.json').then(function(r){if(!r.ok)throw Error('RainViewer feed');return r.json();}).then(function(data){applyFeed(data,'RainViewer fallback',7,false);}).catch(function(){document.getElementById('time').textContent='Radar unavailable';document.getElementById('source').textContent='Both radar providers are unavailable. Check your connection and retry.';});});}
+window.atmosRefreshRadar=loadRadar;loadRadar();
 })();
 </script></body></html>
 """.replace("$latitude", latitude.toString())
