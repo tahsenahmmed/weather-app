@@ -14,7 +14,7 @@ class HourlyForecastPointsTest {
 
     @Test
     fun safelyHandlesShortOptionalSeriesAndClampsProbability() {
-        val result = hourlyForecastPoints(fixture(probabilities = listOf(15, 140)))
+        val result = hourlyForecastPoints(fixture(probabilities = listOf(15, 35, 140)))
         assertEquals(100, result[1].precipitationProbability)
         assertNull(result[1].windSpeed)
         assertNull(result[1].humidity)
