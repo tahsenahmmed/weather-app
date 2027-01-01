@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.WaterDrop
@@ -78,6 +79,15 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.atmos.weather.data.WeatherResponse
+import com.atmos.weather.data.WeatherUnitPreferences
+import com.atmos.weather.data.TemperatureUnit
+import com.atmos.weather.data.WindUnit
+import com.atmos.weather.data.PressureUnit
+import com.atmos.weather.data.VisibilityUnit
+import com.atmos.weather.data.formatTemperature
+import com.atmos.weather.data.formatWindSpeed
+import com.atmos.weather.data.formatPressure
+import com.atmos.weather.data.formatVisibility
 import com.atmos.weather.data.airQualityLevel
 import com.atmos.weather.data.weatherDescription
 import kotlin.math.roundToInt
@@ -158,7 +168,8 @@ fun AtmosApp() {
                         onSelectLocation = weatherViewModel::selectLocation,
                         onSaveLocation = weatherViewModel::saveSelectedLocation,
                         onRemoveLocation = weatherViewModel::removeSavedLocation,
-                        onUseCurrentLocation = weatherViewModel::useCurrentLocation
+                        onUseCurrentLocation = weatherViewModel::useCurrentLocation,
+                        onUpdateUnits = weatherViewModel::updateUnits
                     )
                 }
                 entry<RadarRoute> {
@@ -187,11 +198,13 @@ private fun WeatherHome(
     onSelectLocation: (com.atmos.weather.data.CityResult) -> Unit,
     onSaveLocation: () -> Unit,
     onRemoveLocation: (com.atmos.weather.data.CityResult) -> Unit,
-    onUseCurrentLocation: () -> Unit
+    onUseCurrentLocation: () -> Unit,
+    onUpdateUnits: (WeatherUnitPreferences) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     var locationPickerOpen by remember { mutableStateOf(false) }
     var cityQuery by remember { mutableStateOf("") }
+    var unitsDialogOpen by remember { mutableStateOf(false) }
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -244,6 +257,9 @@ private fun WeatherHome(
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { unitsDialogOpen = true }) {
+                        Icon(Icons.Rounded.Settings, contentDescription = "Weather units", tint = colors.onSurfaceVariant)
+                    }
                     IconButton(onClick = onSaveLocation) {
                         Icon(Icons.Rounded.BookmarkAdd, contentDescription = "Save location", tint = colors.primary)
                     }
@@ -290,7 +306,7 @@ private fun WeatherHome(
                     Spacer(Modifier.height(12.dp))
                     AnimatedContent(targetState = current?.temperature?.roundToInt(), label = "temperature") { temperature ->
                         Text(
-                            temperature?.let { "$it°" } ?: "--°",
+                            temperature?.let { formatTemperature(it.toDouble(), state.units.temperature) } ?: "--°",
                             fontSize = 76.sp, lineHeight = 82.sp,
                             fontWeight = FontWeight.Light, letterSpacing = (-4).sp
                         )
@@ -334,20 +350,20 @@ private fun WeatherHome(
             SectionLabel("WEATHER AT A GLANCE")
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                MetricCard("FEELS LIKE", current?.let { "${it.feelsLike.roundToInt()}°" } ?: "--°", Icons.Rounded.Air, Modifier.weight(1f))
+                MetricCard("FEELS LIKE", current?.let { formatTemperature(it.feelsLike, state.units.temperature) } ?: "--", Icons.Rounded.Air, Modifier.weight(1f))
                 MetricCard("HUMIDITY", current?.let { "${it.humidity}%" } ?: "--%", Icons.Rounded.WaterDrop, Modifier.weight(1f))
-                MetricCard("WIND", current?.let { "${it.windSpeed.roundToInt()} km/h" } ?: "--", Icons.Rounded.Air, Modifier.weight(1f))
+                MetricCard("WIND", current?.let { formatWindSpeed(it.windSpeed, state.units.wind) } ?: "--", Icons.Rounded.Air, Modifier.weight(1f))
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                MetricCard("DEW POINT", current?.dewPoint?.let { "${it.roundToInt()}°" } ?: "—", Icons.Rounded.WaterDrop, Modifier.weight(1f))
-                MetricCard("PRESSURE", current?.pressure?.let { "${it.roundToInt()} hPa" } ?: "—", Icons.Rounded.Air, Modifier.weight(1f))
+                MetricCard("DEW POINT", current?.dewPoint?.let { formatTemperature(it, state.units.temperature) } ?: "—", Icons.Rounded.WaterDrop, Modifier.weight(1f))
+                MetricCard("PRESSURE", current?.pressure?.let { formatPressure(it, state.units.pressure) } ?: "—", Icons.Rounded.Air, Modifier.weight(1f))
                 MetricCard("CLOUD COVER", current?.cloudCover?.let { "$it%" } ?: "—", Icons.Rounded.Cloud, Modifier.weight(1f))
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                MetricCard("VISIBILITY", current?.visibility?.let { "${(it / 1000.0).roundToInt()} km" } ?: "—", Icons.Rounded.Cloud, Modifier.weight(1f))
-                MetricCard("WIND GUST", current?.windGusts?.let { "${it.roundToInt()} km/h" } ?: "—", Icons.Rounded.Air, Modifier.weight(1f))
+                MetricCard("VISIBILITY", current?.visibility?.let { formatVisibility(it, state.units.visibility) } ?: "—", Icons.Rounded.Cloud, Modifier.weight(1f))
+                MetricCard("WIND GUST", current?.windGusts?.let { formatWindSpeed(it, state.units.wind) } ?: "—", Icons.Rounded.Air, Modifier.weight(1f))
                 MetricCard("WIND DIRECTION", current?.windDirection?.let { "${windDirectionLabel(it)} $it°" } ?: "—", Icons.Rounded.Air, Modifier.weight(1f))
             }
 
@@ -373,12 +389,43 @@ private fun WeatherHome(
                 Spacer(Modifier.height(24.dp))
                 SectionLabel("7-DAY FORECAST")
                 Spacer(Modifier.height(12.dp))
-                DailyForecast(it)
+                DailyForecast(it, state.units)
                 Spacer(Modifier.height(24.dp))
                 SectionLabel("NEXT HOURS")
                 Spacer(Modifier.height(12.dp))
-                HourlyForecast(it)
+                HourlyForecast(it, state.units)
             }
+        }
+        if (unitsDialogOpen) {
+            AlertDialog(
+                onDismissRequest = { unitsDialogOpen = false },
+                title = { Text("Weather units") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton(onClick = {
+                            onUpdateUnits(state.units.copy(temperature = if (state.units.temperature == TemperatureUnit.CELSIUS) TemperatureUnit.FAHRENHEIT else TemperatureUnit.CELSIUS))
+                        }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Temperature · ${if (state.units.temperature == TemperatureUnit.CELSIUS) "°C" else "°F"}", modifier = Modifier.fillMaxWidth())
+                        }
+                        TextButton(onClick = {
+                            onUpdateUnits(state.units.copy(wind = if (state.units.wind == WindUnit.KILOMETERS_PER_HOUR) WindUnit.MILES_PER_HOUR else WindUnit.KILOMETERS_PER_HOUR))
+                        }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Wind speed · ${if (state.units.wind == WindUnit.KILOMETERS_PER_HOUR) "km/h" else "mph"}", modifier = Modifier.fillMaxWidth())
+                        }
+                        TextButton(onClick = {
+                            onUpdateUnits(state.units.copy(pressure = if (state.units.pressure == PressureUnit.HECTOPASCAL) PressureUnit.INCHES_OF_MERCURY else PressureUnit.HECTOPASCAL))
+                        }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Pressure · ${if (state.units.pressure == PressureUnit.HECTOPASCAL) "hPa" else "inHg"}", modifier = Modifier.fillMaxWidth())
+                        }
+                        TextButton(onClick = {
+                            onUpdateUnits(state.units.copy(visibility = if (state.units.visibility == VisibilityUnit.KILOMETERS) VisibilityUnit.MILES else VisibilityUnit.KILOMETERS))
+                        }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Visibility · ${if (state.units.visibility == VisibilityUnit.KILOMETERS) "km" else "mi"}", modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { unitsDialogOpen = false }) { Text("Done") } }
+            )
         }
         if (locationPickerOpen) {
             AlertDialog(
@@ -480,7 +527,7 @@ private fun MetricCard(label: String, value: String, icon: androidx.compose.ui.g
 }
 
 @Composable
-private fun DailyForecast(weather: WeatherResponse) {
+private fun DailyForecast(weather: WeatherResponse, units: WeatherUnitPreferences) {
     val colors = MaterialTheme.colorScheme
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -522,13 +569,13 @@ private fun DailyForecast(weather: WeatherResponse) {
                     )
                     Spacer(Modifier.height(11.dp))
                     Text(
-                        "${weather.daily.maxTemperatures.getOrNull(index)?.roundToInt() ?: "--"}°",
+                        weather.daily.maxTemperatures.getOrNull(index)?.let { formatTemperature(it, units.temperature) } ?: "--",
                         style = MaterialTheme.typography.titleMedium,
                         color = if (isToday) colors.onPrimaryContainer else colors.onSurface,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        "${weather.daily.minTemperatures.getOrNull(index)?.roundToInt() ?: "--"}°",
+                        weather.daily.minTemperatures.getOrNull(index)?.let { formatTemperature(it, units.temperature) } ?: "--",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isToday) colors.onPrimaryContainer.copy(alpha = 0.76f) else colors.onSurfaceVariant
                     )
@@ -554,7 +601,7 @@ private fun DailyForecast(weather: WeatherResponse) {
 }
 
 @Composable
-private fun HourlyForecast(weather: WeatherResponse) {
+private fun HourlyForecast(weather: WeatherResponse, units: WeatherUnitPreferences) {
     val colors = MaterialTheme.colorScheme
     val currentTime = weather.current.time
     val firstUpcomingIndex = if (currentTime.isBlank()) {
@@ -612,7 +659,7 @@ private fun HourlyForecast(weather: WeatherResponse) {
                     )
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        "${weather.hourly.temperatures.getOrNull(index)?.roundToInt() ?: "--"}°",
+                        weather.hourly.temperatures.getOrNull(index)?.let { formatTemperature(it, units.temperature) } ?: "--",
                         style = MaterialTheme.typography.titleMedium,
                         color = if (offset == 0) colors.onSecondaryContainer else colors.onSurface,
                         fontWeight = FontWeight.SemiBold
