@@ -539,11 +539,21 @@ private fun HourlyForecast(weather: WeatherResponse) {
     val firstUpcomingIndex = if (currentTime.isBlank()) {
         0
     } else {
-        weather.hourly.time.indexOfFirst { it >= currentTime }.coerceAtLeast(0)
+        weather.hourly.time.indexOfFirst { it >= currentTime }
     }
-    val upcomingHours = weather.hourly.time
-        .drop(firstUpcomingIndex)
-        .take(12)
+    val upcomingHours = if (firstUpcomingIndex < 0) {
+        emptyList()
+    } else {
+        weather.hourly.time.drop(firstUpcomingIndex).take(12)
+    }
+
+    if (upcomingHours.isEmpty()) {
+        Text(
+            "No upcoming hourly forecast is available yet.",
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant
+        )
+    }
 
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
