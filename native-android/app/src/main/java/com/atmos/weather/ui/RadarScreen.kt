@@ -230,13 +230,13 @@ html,body,#map{height:100%;width:100%;margin:0;background:#18232b;font-family:sy
 .top{position:absolute;z-index:1000;top:12px;left:12px;padding:8px 12px;border-radius:14px;background:rgba(25,36,44,.92);color:#f3f6f8;font-size:12px}
 .controls{display:flex;align-items:center;gap:9px}.controls button{border:0;border-radius:14px;background:#344b59;color:white;padding:9px 13px;font-size:14px}
 input[type=range]{width:100%;accent-color:#a7d8e7}.meta{font-size:11px;color:#c1cdd3;margin-top:5px}
-.leaflet-control-attribution{font-size:9px!important}
+.leaflet-control-attribution{font-size:9px!important}\nbutton:focus-visible,input:focus-visible{outline:3px solid #a7d8e7;outline-offset:3px}\nbutton:disabled{opacity:.55;cursor:not-allowed}
 .legend{position:absolute;z-index:1000;left:12px;bottom:118px;max-width:calc(100% - 24px);padding:9px 12px;border-radius:14px;background:rgba(25,36,44,.92);color:#f3f6f8;font-size:11px;box-shadow:0 3px 16px #0004}
 .readout{position:absolute;z-index:1000;top:52px;left:12px;right:52px;padding:9px 12px;border-radius:14px;background:rgba(25,36,44,.92);color:#f3f6f8;font-size:11px;line-height:1.45;pointer-events:none;box-shadow:0 3px 16px #0004}.readout[hidden]{display:none}.legend{pointer-events:none}
 </style></head>
-<body><div id="map"></div><div class="top" id="place"></div><div class="readout" id="readout" hidden>Tap the map to inspect local model conditions.</div><div class="legend" id="legend">Rain · observed precipitation</div>
-<div class="panel"><div class="controls"><button id="prev">‹</button><button id="play">Play</button><button id="next">›</button><span id="time">Loading radar…</span></div>
-<input id="frame" type="range" min="0" max="0" value="0"><div class="meta" id="source">LibreWXR observed radar + short-range nowcast · RainViewer fallback</div></div>
+<body><div id="map" role="application" aria-label="Interactive weather map"></div><div class="top" id="place"></div><div class="readout" id="readout" aria-live="polite" hidden>Tap the map to inspect local model conditions.</div><div class="legend" id="legend" aria-live="polite">Rain · observed precipitation</div>
+<div class="panel"><div class="controls"><button id="prev" type="button" aria-label="Previous radar frame" title="Previous frame">‹</button><button id="play" type="button" aria-label="Play radar animation">Play</button><button id="next" type="button" aria-label="Next radar frame" title="Next frame">›</button><span id="time" role="status" aria-live="polite">Loading radar…</span></div>
+<input id="frame" type="range" min="0" max="0" value="0" aria-label="Radar timeline"><div class="meta" id="source" role="status" aria-live="polite">LibreWXR observed radar + short-range nowcast · RainViewer fallback</div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function(){
