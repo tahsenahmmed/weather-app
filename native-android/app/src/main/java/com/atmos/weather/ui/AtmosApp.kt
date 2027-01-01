@@ -83,29 +83,29 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
             Column(
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(listOf(palette.midBackground, palette.background, palette.background))
-                ).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 20.dp)
+                ).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Column(Modifier.weight(1f)) {
                         Text("ATMOS", color = palette.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
                         Spacer(Modifier.height(7.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.LocationOn, null, tint = palette.muted, modifier = Modifier.size(17.dp))
-                            Text(city.displayName, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                            Text(city.displayName, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                         }
                     }
                     IconButton(onClick = { showCitySearch = true }) {
                         Icon(Icons.Outlined.Search, "Search city", tint = Color.White)
                     }
-                    TextButton(onClick = onCheckApkUpdate, enabled = !checkingApkUpdate) {
-                        if (checkingApkUpdate) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    IconButton(onClick = onCheckApkUpdate, enabled = !checkingApkUpdate) {
+                        if (checkingApkUpdate) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                         else Icon(Icons.Outlined.SystemUpdateAlt, contentDescription = "Check APK updates", tint = Color.White)
                     }
                     IconButton(onClick = { refreshKey++ }, enabled = !loading) {
                         Icon(Icons.Outlined.Refresh, "Refresh weather", tint = Color.White)
                     }
                 }
-                Spacer(Modifier.height(28.dp))
+                Spacer(Modifier.height(24.dp))
                 AnimatedContent(
                     targetState = Triple(weather, loading, error),
                     transitionSpec = { fadeIn() togetherWith fadeOut() },
@@ -236,12 +236,12 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
     Column(Modifier.fillMaxWidth()) {
         // Expressive temperature hero: the temperature remains the primary visual anchor.
         Box(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(36.dp))
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp))
                 .background(
                     Brush.linearGradient(
                         listOf(palette.surface.copy(alpha = 0.98f), palette.midBackground.copy(alpha = 0.92f), palette.glow.copy(alpha = 0.42f))
                     )
-                ).padding(start = 22.dp, end = 22.dp, top = 20.dp, bottom = 22.dp)
+                ).padding(horizontal = 24.dp, vertical = 22.dp)
         ) {
             Column(Modifier.fillMaxWidth()) {
                 Text("CURRENT WEATHER", color = palette.muted, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
@@ -250,8 +250,8 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                     Text(
                         "${weather.temperature}°",
                         modifier = Modifier.weight(1f),
-                        fontSize = 104.sp,
-                        lineHeight = 108.sp,
+                        fontSize = 88.sp,
+                        lineHeight = 94.sp,
                         fontWeight = FontWeight.Light,
                         color = Color.White,
                         letterSpacing = (-6).sp,
@@ -264,14 +264,14 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                 Text("Feels like ${weather.feelsLike}°", color = palette.muted, fontSize = 14.sp)
             }
         }
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(24.dp))
         SectionLabel("NEXT 24 HOURS", palette.muted)
         Spacer(Modifier.height(12.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(end = 4.dp)) {
             items(weather.hourly) { hour ->
                 Column(
-                    Modifier.width(76.dp).clip(RoundedCornerShape(26.dp))
-                        .background(palette.surface.copy(alpha = 0.72f)).padding(vertical = 15.dp, horizontal = 10.dp),
+                    Modifier.width(72.dp).clip(RoundedCornerShape(22.dp))
+                        .background(palette.surface.copy(alpha = 0.76f)).padding(vertical = 14.dp, horizontal = 9.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     if (hour.dayLabel.isNotBlank()) {
@@ -288,7 +288,7 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                 }
             }
         }
-        Spacer(Modifier.height(26.dp))
+        Spacer(Modifier.height(24.dp))
         SectionLabel("7-DAY FORECAST", palette.muted)
         Spacer(Modifier.height(12.dp))
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -333,7 +333,7 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                 }
             }
         }
-        Spacer(Modifier.height(26.dp))
+        Spacer(Modifier.height(24.dp))
         SectionLabel("WEATHER DETAILS", palette.muted)
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -362,13 +362,13 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
 
 @Composable
 private fun SectionLabel(label: String, muted: Color) {
-    Text(label, color = muted, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
+    Text(label, color = muted, fontSize = 12.sp, letterSpacing = 1.6.sp, fontWeight = FontWeight.SemiBold)
 }
 
 @Composable
 private fun MetricCard(label: String, value: String, modifier: Modifier, palette: com.atmos.weather.ui.theme.AtmosPalette) {
-    Column(modifier.clip(RoundedCornerShape(26.dp)).background(palette.surface.copy(alpha = 0.78f)).padding(16.dp)) {
-        Text(label, color = palette.muted, fontSize = 9.sp, letterSpacing = 1.sp, fontWeight = FontWeight.SemiBold)
+    Column(modifier.clip(RoundedCornerShape(26.dp)).background(palette.surface.copy(alpha = 0.78f)).padding(horizontal = 16.dp, vertical = 15.dp)) {
+        Text(label, color = palette.muted, fontSize = 10.sp, letterSpacing = 0.7.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(10.dp))
         Text(value, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
