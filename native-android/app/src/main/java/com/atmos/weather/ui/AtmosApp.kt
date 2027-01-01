@@ -419,11 +419,7 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                                 .width((maxWidth * (rangeEnd - rangeStart)).coerceAtLeast(4.dp))
                                 .fillMaxHeight()
                                 .clip(RoundedCornerShape(50))
-                                .background(
-                                    Brush.horizontalGradient(
-                                        listOf(palette.accent.copy(alpha = 0.55f), palette.accent)
-                                    )
-                                )
+                                .background(palette.accent)
                         )
                     }
                     Spacer(Modifier.width(10.dp))
