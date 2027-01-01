@@ -63,8 +63,13 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     init {
         viewModelScope.launch {
             val saved = locationStore.getLocations()
-            _uiState.value = _uiState.value.copy(savedLocations = saved, units = unitStore.load())
-            refresh()
+            val selected = locationStore.getSelectedLocation() ?: DEFAULT_CITY
+            _uiState.value = _uiState.value.copy(
+                savedLocations = saved,
+                selectedLocation = selected,
+                units = unitStore.load()
+            )
+            refresh(selected.latitude, selected.longitude)
         }
     }
 
@@ -80,8 +85,6 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
         weatherCoordinates = requestedCoordinates
         airQualityCoordinates = requestedCoordinates
 
-        // Never carry one city's readings into another city's dashboard. For a
-        // same-location refresh, retain the last good values until replacements arrive.
         _uiState.value = _uiState.value.copy(
             weather = if (weatherLocationChanged) null else _uiState.value.weather,
             error = null,
@@ -128,8 +131,6 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun searchCities(query: String) {
-        // Cancel before handling short input too, otherwise an older request can
-        // finish later and repopulate results for a query the user has cleared.
         searchJob?.cancel()
         if (query.trim().length < 2) {
             _uiState.value = _uiState.value.copy(
@@ -162,6 +163,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
             searchResults = emptyList(),
             searchError = null
         )
+        viewModelScope.launch { locationStore.saveSelectedLocation(city) }
         refresh(city.latitude, city.longitude)
     }
 
@@ -183,6 +185,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                     searchResults = emptyList(),
                     searchError = null
                 )
+                locationStore.saveSelectedLocation(city)
                 refresh(city.latitude, city.longitude)
             } catch (exception: CancellationException) {
                 throw exception
