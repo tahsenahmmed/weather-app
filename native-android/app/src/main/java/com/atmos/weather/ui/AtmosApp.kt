@@ -453,11 +453,11 @@ private fun WeatherHome(
                 Spacer(Modifier.height(24.dp))
                 SectionLabel("7-DAY FORECAST")
                 Spacer(Modifier.height(12.dp))
-                DailyForecast(it, state.units)
+                DailyForecast(it, state.units, hapticStrength)
                 Spacer(Modifier.height(24.dp))
                 SectionLabel("NEXT HOURS")
                 Spacer(Modifier.height(12.dp))
-                HourlyForecast(it, state.units)
+                HourlyForecast(it, state.units, hapticStrength)
             }
         }
         }
@@ -647,7 +647,8 @@ private fun MetricCard(label: String, value: String, icon: androidx.compose.ui.g
 }
 
 @Composable
-private fun DailyForecast(weather: WeatherResponse, units: WeatherUnitPreferences) {
+private fun DailyForecast(weather: WeatherResponse, units: WeatherUnitPreferences, hapticStrength: com.atmos.weather.data.HapticStrength) {
+    val hapticView = LocalView.current
     val colors = MaterialTheme.colorScheme
     val locale = LocalConfiguration.current.locales[0]
     val days = remember(weather) { com.atmos.weather.data.dailyForecastPoints(weather) }
@@ -668,7 +669,10 @@ private fun DailyForecast(weather: WeatherResponse, units: WeatherUnitPreference
             }.getOrDefault("--")
             val isToday = index == 0
             Surface(
-                modifier = Modifier.width(82.dp).clickable { selectedDay = point },
+                modifier = Modifier.width(82.dp).clickable {
+                    hapticView.performAtmosHaptic(hapticStrength)
+                    selectedDay = point
+                },
                 shape = RoundedCornerShape(
                     topStart = 24.dp,
                     topEnd = 24.dp,
@@ -851,7 +855,8 @@ private fun DailyForecastDetailsDialog(
 }
 
 @Composable
-private fun HourlyForecast(weather: WeatherResponse, units: WeatherUnitPreferences) {
+private fun HourlyForecast(weather: WeatherResponse, units: WeatherUnitPreferences, hapticStrength: com.atmos.weather.data.HapticStrength) {
+    val hapticView = LocalView.current
     val colors = MaterialTheme.colorScheme
     val locale = LocalConfiguration.current.locales[0]
     val points = remember(weather) { com.atmos.weather.data.hourlyForecastPoints(weather, limit = 24) }
@@ -921,7 +926,10 @@ private fun HourlyForecast(weather: WeatherResponse, units: WeatherUnitPreferenc
                 modifier = Modifier
                     .width(76.dp)
                     .clip(RoundedCornerShape(21.dp))
-                    .clickable { selectedIndex = point.sourceIndex },
+                    .clickable {
+                        hapticView.performAtmosHaptic(hapticStrength)
+                        selectedIndex = point.sourceIndex
+                    },
                 shape = RoundedCornerShape(21.dp),
                 color = if (isSelected) colors.secondaryContainer else colors.surface,
                 tonalElevation = if (isSelected) 0.dp else 1.dp,
@@ -1550,10 +1558,8 @@ private fun android.view.View.performAtmosHaptic(
 ) {
     if (!com.atmos.weather.data.shouldPlayHapticFeedback(strength)) return
     val feedback = when {
-        strong && strength == com.atmos.weather.data.HapticStrength.STRONG ->
-            HapticFeedbackConstants.LONG_PRESS
-        strong -> HapticFeedbackConstants.CONTEXT_CLICK
-        else -> HapticFeedbackConstants.KEYBOARD_TAP
+        strong -> HapticFeedbackConstants.LONG_PRESS
+        else -> HapticFeedbackConstants.CONFIRM
     }
     performHapticFeedback(feedback)
 }
