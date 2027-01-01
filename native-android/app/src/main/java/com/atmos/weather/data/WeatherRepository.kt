@@ -33,7 +33,7 @@ data class CurrentWeather(
     val daily: List<DailyWeather>
 )
 
-data class HourlyWeather(val time: String, val temperature: Int, val rainChance: Int, val code: Int)
+data class HourlyWeather(val time: String, val temperature: Int, val rainChance: Int, val code: Int, val dayLabel: String = "")
 data class DailyWeather(val day: String, val high: Int, val low: Int, val rainChance: Int, val code: Int)
 
 class WeatherRepository {
@@ -88,14 +88,25 @@ class WeatherRepository {
         val rain = hourly.getJSONArray("precipitation_probability")
         val codes = hourly.getJSONArray("weather_code")
         val uvValues = hourly.getJSONArray("uv_index")
-        val now = current.getString("time").takeLast(5)
-        val start = (0 until times.length()).firstOrNull { times.getString(it).endsWith(now) } ?: 0
-        val hours = (start until minOf(start + 12, times.length())).map { i ->
+        val currentTime = current.getString("time")
+        val start = (0 until times.length()).firstOrNull { times.getString(it) == currentTime }
+            ?: (0 until times.length()).firstOrNull { times.getString(it) > currentTime }
+            ?: 0
+        val firstForecastDate = times.getString(start).substringBefore("T")
+        val hours = (start until minOf(start + 24, times.length())).map { i ->
+            val timestamp = times.getString(i)
+            val forecastDate = timestamp.substringBefore("T")
+            val dayLabel = if (i == start || forecastDate != times.getString(i - 1).substringBefore("T")) {
+                if (forecastDate == firstForecastDate) "Today"
+                else java.time.LocalDate.parse(forecastDate)
+                    .format(java.time.format.DateTimeFormatter.ofPattern("EEE"))
+            } else ""
             HourlyWeather(
-                times.getString(i).substringAfter("T"),
-                temps.getDouble(i).toInt(),
-                rain.optInt(i),
-                codes.optInt(i)
+                time = timestamp.substringAfter("T"),
+                temperature = temps.getDouble(i).toInt(),
+                rainChance = rain.optInt(i),
+                code = codes.optInt(i),
+                dayLabel = dayLabel
             )
         }
         CurrentWeather(

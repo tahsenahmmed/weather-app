@@ -245,7 +245,7 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
         Spacer(Modifier.height(5.dp))
         Text("Feels like ${weather.feelsLike}°", color = palette.muted, fontSize = 14.sp)
         Spacer(Modifier.height(30.dp))
-        SectionLabel("THE NEXT HOURS", palette.muted)
+        SectionLabel("NEXT 24 HOURS", palette.muted)
         Spacer(Modifier.height(12.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(end = 4.dp)) {
             items(weather.hourly) { hour ->
@@ -254,6 +254,10 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                         .background(palette.surface.copy(alpha = 0.72f)).padding(vertical = 15.dp, horizontal = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    if (hour.dayLabel.isNotBlank()) {
+                        Text(hour.dayLabel, color = palette.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.height(4.dp))
+                    }
                     Text(hour.time, color = palette.muted, fontSize = 12.sp)
                     Spacer(Modifier.height(12.dp))
                     Text(weatherGlyph(hour.code), fontSize = 23.sp)
