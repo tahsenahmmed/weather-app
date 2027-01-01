@@ -9,10 +9,6 @@ enum class HapticStrength { OFF, NORMAL, STRONG }
 fun shouldPlayHapticFeedback(strength: HapticStrength): Boolean =
     strength != HapticStrength.OFF
 
-enum class HapticStrength { OFF, NORMAL, STRONG }
-
-fun shouldPlayHapticFeedback(strength: HapticStrength): Boolean =
-    strength != HapticStrength.OFF
 
 fun AtmosThemeMode.isDark(systemDark: Boolean): Boolean = when (this) {
     AtmosThemeMode.SYSTEM -> systemDark
