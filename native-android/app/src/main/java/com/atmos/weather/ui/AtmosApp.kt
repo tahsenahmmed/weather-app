@@ -376,6 +376,11 @@ private fun WeatherHome(
 
             weather?.let { forecast ->
                 Spacer(Modifier.height(22.dp))
+                ForecastInsights(forecast)
+            }
+
+            weather?.let { forecast ->
+                Spacer(Modifier.height(22.dp))
                 SectionLabel("SUNRISE & SUNSET")
                 Spacer(Modifier.height(12.dp))
                 SunCycleCard(
