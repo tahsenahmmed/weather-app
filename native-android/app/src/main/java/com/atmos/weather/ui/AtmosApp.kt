@@ -271,69 +271,71 @@ private fun WeatherHome(
                 }
             }
 
-            Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.height(24.dp))
             Box(
                 modifier = Modifier.fillMaxWidth().height(350.dp)
-                    .clip(
-                        RoundedCornerShape(
-                            topStart = 36.dp,
-                            topEnd = 36.dp,
-                            bottomEnd = 36.dp,
-                            bottomStart = 16.dp
+                    .clip(RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp, bottomEnd = 40.dp, bottomStart = 20.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(colors.surfaceVariant, colors.surfaceVariant.copy(alpha = 0.88f), colors.primaryContainer.copy(alpha = 0.52f))
                         )
                     )
-                    .background(colors.surfaceVariant),
-                contentAlignment = Alignment.Center
+                    .padding(22.dp)
             ) {
-                HeroAtmosphere(
-                    weatherCode = current?.weatherCode ?: 3,
-                    isDay = current?.isDay ?: 1
-                )
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("CURRENT CONDITIONS", fontSize = 10.sp, letterSpacing = 2.2.sp, color = colors.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.height(18.dp))
-                    Box(contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(190.dp).scale(pulse).border(1.dp, colors.primary.copy(alpha = 0.12f), CircleShape))
-                        Box(Modifier.size(148.dp).border(1.dp, colors.primary.copy(alpha = 0.18f), CircleShape))
-                        AnimatedContent(
-                            targetState = current?.weatherCode ?: 3,
-                            label = "weather-condition"
-                        ) { weatherCode ->
-                            Icon(
-                                weatherIcon(weatherCode),
-                                contentDescription = current?.let { weatherDescription(it.weatherCode) },
-                                tint = colors.primary,
-                                modifier = Modifier.size(88.dp)
-                            )
+                HeroAtmosphere(weatherCode = current?.weatherCode ?: 3, isDay = current?.isDay ?: 1)
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column {
+                            Text("RIGHT NOW", style = MaterialTheme.typography.labelMedium, letterSpacing = 1.8.sp, color = colors.onSurfaceVariant, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(3.dp))
+                            Text(current?.let { weatherDescription(it.weatherCode) } ?: "Current conditions", style = MaterialTheme.typography.titleMedium, color = colors.onSurface, fontWeight = FontWeight.Medium)
+                        }
+                        Surface(shape = CircleShape, color = colors.surface.copy(alpha = 0.72f)) {
+                            Row(Modifier.padding(horizontal = 11.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(6.dp).background(colors.primary, CircleShape))
+                                Spacer(Modifier.width(6.dp))
+                                Text(if (state.isLoading) "UPDATING" else "LIVE", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+                            }
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
-                    AnimatedContent(targetState = current?.temperature?.roundToInt(), label = "temperature") { temperature ->
-                        Text(
-                            temperature?.let { formatTemperature(it.toDouble(), state.units.temperature) } ?: "--°",
-                            fontSize = 76.sp, lineHeight = 82.sp,
-                            fontWeight = FontWeight.Light, letterSpacing = (-4).sp
-                        )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            AnimatedContent(targetState = current?.temperature?.roundToInt(), label = "temperature") { temperature ->
+                                Text(
+                                    temperature?.let { formatTemperature(it.toDouble(), state.units.temperature) } ?: "--°",
+                                    fontSize = 78.sp, lineHeight = 82.sp, fontWeight = FontWeight.Light, letterSpacing = (-5).sp, color = colors.onSurface
+                                )
+                            }
+                            Spacer(Modifier.height(5.dp))
+                            Text(current?.let { "Feels like ${formatTemperature(it.feelsLike, state.units.temperature)}" } ?: "Feels like —", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                        }
+                        Box(Modifier.size(142.dp), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(136.dp).scale(pulse).border(1.dp, colors.primary.copy(alpha = 0.18f), CircleShape))
+                            Box(
+                                Modifier.size(108.dp).background(colors.surface.copy(alpha = 0.42f), CircleShape).border(1.dp, colors.onSurface.copy(alpha = 0.06f), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                AnimatedContent(targetState = current?.weatherCode ?: 3, label = "weather-condition") { weatherCode ->
+                                    Icon(weatherIcon(weatherCode), contentDescription = current?.let { weatherDescription(it.weatherCode) }, tint = colors.primary, modifier = Modifier.size(62.dp))
+                                }
+                            }
+                        }
                     }
-                    Text(
-                        current?.let { weatherDescription(it.weatherCode) } ?: if (state.isLoading) "Finding the weather…" else "Weather unavailable",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = colors.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(7.dp))
-                    Text(
-                        when {
-                            state.isLoading && current == null -> "Connecting to Open-Meteo"
-                            state.error != null -> "Showing the last available conditions"
-                            current != null -> "Updated from Open-Meteo"
-                            else -> "Pull to refresh"
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant.copy(alpha = 0.78f)
-                    )
-                    if (state.isLoading && current == null) {
-                        Spacer(Modifier.height(14.dp))
-                        CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp, color = colors.primary)
+                    Column {
+                        Box(Modifier.fillMaxWidth().height(1.dp).background(colors.onSurface.copy(alpha = 0.10f)))
+                        Spacer(Modifier.height(12.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                when {
+                                    state.isLoading && current == null -> "Connecting to Open-Meteo"
+                                    state.error != null -> "Showing last available conditions"
+                                    current != null -> "Weather conditions updated"
+                                    else -> "Pull to refresh"
+                                },
+                                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant
+                            )
+                            if (state.isLoading && current == null) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = colors.primary)
+                        }
                     }
                 }
             }
@@ -516,16 +518,18 @@ private fun MetricCard(label: String, value: String, icon: androidx.compose.ui.g
     val colors = MaterialTheme.colorScheme
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp, bottomEnd = 26.dp, bottomStart = 14.dp),
-        color = colors.surface,
-        tonalElevation = 1.dp
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomEnd = 24.dp, bottomStart = 12.dp),
+        color = colors.surfaceVariant.copy(alpha = 0.72f),
+        tonalElevation = 0.dp
     ) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 14.dp)) {
-            Icon(icon, null, tint = colors.primary, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.height(13.dp))
-            Text(value, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(4.dp))
-            Text(label, fontSize = 9.sp, letterSpacing = 0.6.sp, color = colors.onSurfaceVariant, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 13.dp)) {
+            Box(Modifier.size(32.dp).background(colors.secondaryContainer.copy(alpha = 0.82f), CircleShape), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = colors.onSecondaryContainer, modifier = Modifier.size(17.dp))
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Spacer(Modifier.height(3.dp))
+            Text(label, style = MaterialTheme.typography.labelSmall, letterSpacing = 0.45.sp, color = colors.onSurfaceVariant, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }
