@@ -7,9 +7,9 @@ This directory contains the in-progress native Android implementation of Atmos, 
 The native app is an early scaffold, not feature parity with Flutter.
 
 - Kotlin + Jetpack Compose with a basic Material 3 weather dashboard.
-- Open-Meteo forecast requests use Ktor Client and Kotlin Serialization.
-- Weather response parsing and WMO weather-code mapping have unit tests.
-- Navigation is currently a simple in-screen tab switch, not Navigation 3.
+- Open-Meteo forecast requests use Ktor Client and Kotlin Serialization, with bounded request/connect/socket timeouts and non-success HTTP response handling.
+- Weather response parsing, WMO weather-code mapping, request parameters, response decoding, and server-error handling have unit-test coverage.
+- Top-level Weather, Radar, and Sun & Moon destinations now use Navigation 3 (stable 1.2.2), with saveable entry state and ViewModel-store decorators.
 - Room persistence, DataStore preferences, location search/GPS behavior, air quality, and the full Flutter feature inventory have not yet been migrated.
 - Radar and Sun & Moon are placeholders; they are not working product screens.
 
@@ -23,7 +23,7 @@ Canonical workflow: [Atmos Kotlin Android CI](https://github.com/tahsenahmmed/we
 
 The workflow runs Android lint, unit tests, and debug/release APK builds, then uploads both APKs as the `atmos-kotlin-android-apks` artifact. Artifacts are temporary and expire according to GitHub Actions retention settings.
 
-Latest verified run: [Run #42](https://github.com/tahsenahmmed/weather-app/actions/runs/53089504586) passed Android lint, unit tests, debug APK build, release APK build, and artifact upload. Its artifact expires January 15, 2027.
+Latest verified run: [Run #42](https://github.com/tahsenahmmed/weather-app/actions/runs/53089504586) passed Android lint, unit tests, debug APK build, release APK build, and artifact upload. That run predates the latest Ktor hardening and Navigation 3 commits; their CI result is pending.
 
 Release signing must use GitHub Secrets. Never commit keystores, passwords, signing keys, or other credentials.
 
@@ -44,6 +44,6 @@ Release APK output:
 
 ## Migration status
 
-CI success verifies the configured static checks, unit tests, and APK builds. It does not establish device installation, runtime correctness, release signing, or feature parity.
+CI success verifies the configured static checks, unit tests, and APK builds. The latest Navigation 3 and Ktor hardening changes have not yet received a confirmed CI result. CI does not establish device installation, runtime correctness, release signing, or feature parity.
 
 Phase 1 is not complete until the Flutter source audit is finished, the native architecture is brought in line with the roadmap, and the user confirms installation and update behavior on a phone.
