@@ -51,6 +51,8 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     private var refreshJob: Job? = null
     private var searchJob: Job? = null
     private var airQualityJob: Job? = null
+    private var weatherCoordinates: Pair<Double, Double>? = null
+    private var airQualityCoordinates: Pair<Double, Double>? = null
     private val _uiState = MutableStateFlow(WeatherUiState())
     val uiState: StateFlow<WeatherUiState> = _uiState.asStateFlow()
 
@@ -68,9 +70,19 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
         val lon = longitude ?: location.longitude
         refreshJob?.cancel()
         airQualityJob?.cancel()
-        // Keep the last successful reading visible while refreshing. If the request
-        // fails, the dashboard can still show useful (clearly marked stale) data.
+        val requestedCoordinates = lat to lon
+        val weatherLocationChanged = weatherCoordinates != requestedCoordinates
+        val airQualityLocationChanged = airQualityCoordinates != requestedCoordinates
+        weatherCoordinates = requestedCoordinates
+        airQualityCoordinates = requestedCoordinates
+
+        // Never carry one city's readings into another city's dashboard. For a
+        // same-location refresh, retain the last good values until replacements arrive.
         _uiState.value = _uiState.value.copy(
+            weather = if (weatherLocationChanged) null else _uiState.value.weather,
+            error = null,
+            isLoading = true,
+            airQuality = if (airQualityLocationChanged) null else _uiState.value.airQuality,
             isAirQualityLoading = true,
             airQualityError = null
         )
@@ -112,11 +124,17 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun searchCities(query: String) {
+        // Cancel before handling short input too, otherwise an older request can
+        // finish later and repopulate results for a query the user has cleared.
+        searchJob?.cancel()
         if (query.trim().length < 2) {
-            _uiState.value = _uiState.value.copy(searchResults = emptyList(), searchError = null, isSearching = false)
+            _uiState.value = _uiState.value.copy(
+                searchResults = emptyList(),
+                searchError = null,
+                isSearching = false
+            )
             return
         }
-        searchJob?.cancel()
         searchJob = viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isSearching = true, searchError = null)
             try {
