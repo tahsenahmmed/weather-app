@@ -617,85 +617,183 @@ private fun DailyForecast(weather: WeatherResponse, units: WeatherUnitPreference
 @Composable
 private fun HourlyForecast(weather: WeatherResponse, units: WeatherUnitPreferences) {
     val colors = MaterialTheme.colorScheme
-    val currentTime = weather.current.time
-    val firstUpcomingIndex = if (currentTime.isBlank()) {
-        0
-    } else {
-        weather.hourly.time.indexOfFirst { it >= currentTime }
+    val points = remember(weather) { com.atmos.weather.data.hourlyForecastPoints(weather, limit = 24) }
+    var selectedIndex by remember(weather.current.time, points.firstOrNull()?.sourceIndex) {
+        mutableStateOf(points.firstOrNull()?.sourceIndex)
     }
-    val upcomingHours = if (firstUpcomingIndex < 0) {
-        emptyList()
-    } else {
-        weather.hourly.time.drop(firstUpcomingIndex).take(12)
-    }
+    val selected = points.firstOrNull { it.sourceIndex == selectedIndex } ?: points.firstOrNull()
 
-    if (upcomingHours.isEmpty()) {
+    if (points.isEmpty()) {
         Text(
             "No upcoming hourly forecast is available yet.",
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant
         )
+        return
+    }
+
+    val temperatures = points.mapNotNull { it.temperature }
+    if (temperatures.size >= 2) {
+        val minimum = temperatures.minOrNull() ?: 0.0
+        val maximum = temperatures.maxOrNull() ?: minimum + 1.0
+        val range = (maximum - minimum).takeIf { it > 0.0 } ?: 1.0
+        Canvas(Modifier.fillMaxWidth().height(76.dp).padding(horizontal = 6.dp)) {
+            val valid = points.mapIndexedNotNull { index, point ->
+                point.temperature?.let { index to it }
+            }
+            if (valid.size >= 2) {
+                val stepX = size.width / (points.size - 1).coerceAtLeast(1)
+                val path = Path()
+                valid.forEachIndexed { position, entry ->
+                    val x = entry.first * stepX
+                    val y = size.height - (((entry.second - minimum) / range).toFloat() * (size.height - 12.dp.toPx())) - 6.dp.toPx()
+                    if (position == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                drawPath(path, colors.primary, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
+                valid.forEach { entry ->
+                    val x = entry.first * stepX
+                    val y = size.height - (((entry.second - minimum) / range).toFloat() * (size.height - 12.dp.toPx())) - 6.dp.toPx()
+                    drawCircle(colors.primary.copy(alpha = 0.22f), radius = 5.dp.toPx(), center = androidx.compose.ui.geometry.Offset(x, y))
+                    drawCircle(colors.primary, radius = 2.5.dp.toPx(), center = androidx.compose.ui.geometry.Offset(x, y))
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Temperature trend", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            Text(
+                "${formatTemperature(minimum, units.temperature)} – ${formatTemperature(maximum, units.temperature)}",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.onSurfaceVariant
+            )
+        }
+        Spacer(Modifier.height(10.dp))
     }
 
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(9.dp)
     ) {
-        upcomingHours.forEachIndexed { offset, time ->
-            val index = firstUpcomingIndex + offset
-            val hour = time.substringAfter("T", "--:--").take(5)
+        points.forEachIndexed { offset, point ->
+            val isSelected = point.sourceIndex == selected?.sourceIndex
+            val timeLabel = runCatching {
+                java.time.LocalDateTime.parse(point.time).format(
+                    java.time.format.DateTimeFormatter.ofPattern("h a", java.util.Locale.getDefault())
+                )
+            }.getOrDefault(point.time.substringAfter("T", "--:--").take(5))
             Surface(
-                shape = RoundedCornerShape(
-                    topStart = 22.dp,
-                    topEnd = 22.dp,
-                    bottomEnd = 22.dp,
-                    bottomStart = 12.dp
-                ),
-                color = if (offset == 0) colors.secondaryContainer else colors.surface,
-                tonalElevation = if (offset == 0) 0.dp else 1.dp
+                modifier = Modifier
+                    .width(76.dp)
+                    .clip(RoundedCornerShape(21.dp))
+                    .clickable { selectedIndex = point.sourceIndex },
+                shape = RoundedCornerShape(21.dp),
+                color = if (isSelected) colors.secondaryContainer else colors.surface,
+                tonalElevation = if (isSelected) 0.dp else 1.dp,
+                border = if (isSelected) androidx.compose.foundation.BorderStroke(1.dp, colors.primary.copy(alpha = 0.48f)) else null
             ) {
                 Column(
-                    Modifier.width(78.dp).padding(vertical = 13.dp, horizontal = 8.dp),
+                    Modifier.padding(vertical = 12.dp, horizontal = 7.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        if (offset == 0) "NOW" else hour,
+                        if (offset == 0) "NOW" else timeLabel,
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (offset == 0) colors.onSecondaryContainer else colors.onSurfaceVariant,
+                        color = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant,
                         fontWeight = FontWeight.SemiBold
                     )
-                    Spacer(Modifier.height(11.dp))
+                    Spacer(Modifier.height(9.dp))
                     Icon(
-                        weatherIcon(weather.hourly.weatherCodes.getOrNull(index) ?: 3),
-                        null,
-                        tint = if (offset == 0) colors.onSecondaryContainer else colors.primary,
-                        modifier = Modifier.size(25.dp)
+                        weatherIcon(point.weatherCode ?: 3),
+                        contentDescription = com.atmos.weather.data.weatherDescription(point.weatherCode ?: 3),
+                        tint = if (isSelected) colors.onSecondaryContainer else colors.primary,
+                        modifier = Modifier.size(24.dp)
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(8.dp))
                     Text(
-                        weather.hourly.temperatures.getOrNull(index)?.let { formatTemperature(it, units.temperature) } ?: "--",
+                        point.temperature?.let { formatTemperature(it, units.temperature) } ?: "—",
                         style = MaterialTheme.typography.titleMedium,
-                        color = if (offset == 0) colors.onSecondaryContainer else colors.onSurface,
+                        color = if (isSelected) colors.onSecondaryContainer else colors.onSurface,
                         fontWeight = FontWeight.SemiBold
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(5.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             Icons.Rounded.WaterDrop,
-                            contentDescription = null,
+                            contentDescription = "Precipitation chance",
                             modifier = Modifier.size(11.dp),
-                            tint = if (offset == 0) colors.onSecondaryContainer else colors.primary
+                            tint = if (isSelected) colors.onSecondaryContainer else colors.primary
                         )
                         Spacer(Modifier.width(2.dp))
                         Text(
-                            "${weather.hourly.precipitationProbability.getOrNull(index) ?: 0}%",
+                            "${point.precipitationProbability?.let { "$it%" } ?: "—"}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (offset == 0) colors.onSecondaryContainer else colors.onSurfaceVariant
+                            color = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant
                         )
                     }
                 }
             }
         }
+    }
+
+    selected?.let { point ->
+        val selectedTime = runCatching {
+            java.time.LocalDateTime.parse(point.time).format(
+                java.time.format.DateTimeFormatter.ofPattern("EEEE, h:mm a", java.util.Locale.getDefault())
+            )
+        }.getOrDefault(point.time.replace('T', ' '))
+        Spacer(Modifier.height(12.dp))
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            color = colors.surfaceContainer,
+            contentColor = colors.onSurface
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(selectedTime, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            com.atmos.weather.data.weatherDescription(point.weatherCode ?: 3),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant
+                        )
+                    }
+                    Text(
+                        point.temperature?.let { formatTemperature(it, units.temperature) } ?: "—",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = colors.primary
+                    )
+                }
+                Spacer(Modifier.height(14.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HourlyDetailValue("RAIN CHANCE", point.precipitationProbability?.let { "$it%" } ?: "—", Modifier.weight(1f))
+                    HourlyDetailValue("PRECIPITATION", point.precipitation?.let { String.format(java.util.Locale.getDefault(), "%.1f mm", it) } ?: "—", Modifier.weight(1f))
+                    HourlyDetailValue("WIND", point.windSpeed?.let { formatWindSpeed(it, units.wind) } ?: "—", Modifier.weight(1f))
+                }
+                point.humidity?.let {
+                    Spacer(Modifier.height(9.dp))
+                    Text("Humidity · $it%", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HourlyDetailValue(label: String, value: String, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = modifier
+            .background(colors.surfaceVariant, RoundedCornerShape(15.dp))
+            .padding(horizontal = 9.dp, vertical = 10.dp)
+    ) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant, maxLines = 1)
+        Spacer(Modifier.height(4.dp))
+        Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
