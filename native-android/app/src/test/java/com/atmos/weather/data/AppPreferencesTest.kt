@@ -12,6 +12,12 @@ class AppPreferencesTest {
     }
 
     @Test
+    fun reducedMotionDisablesContinuousWeatherPulse() {
+        assertFalse(shouldAnimateWeatherEffects(reducedMotion = true))
+        assertTrue(shouldAnimateWeatherEffects(reducedMotion = false))
+    }
+
+    @Test
     fun explicitThemeOverridesDeviceSetting() {
         assertFalse(AtmosThemeMode.LIGHT.isDark(systemDark = true))
         assertTrue(AtmosThemeMode.DARK.isDark(systemDark = false))
