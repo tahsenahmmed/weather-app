@@ -1,6 +1,13 @@
 package com.atmos.weather.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
@@ -26,6 +33,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -98,6 +107,9 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
                     Brush.verticalGradient(listOf(palette.midBackground, palette.background, palette.background))
                 ).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp)
             ) {
+                if (loading && weather == null) {
+                    AtmosLoadingScreen(palette)
+                } else {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Column(Modifier.weight(1f)) {
                         Text("ATMOS", color = palette.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
@@ -131,10 +143,11 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
                     label = "weather-state"
                 ) { state ->
                     when {
-                        state.second -> LoadingWeather(palette)
+                        state.second && state.first != null -> WeatherContent(state.first!!, palette)
                         state.first != null -> WeatherContent(state.first!!, palette)
                         else -> ErrorWeather(state.third ?: "Weather is unavailable.", palette) { refreshKey++ }
                     }
+                }
                 }
             }
         }
@@ -446,12 +459,65 @@ private fun MetricCard(label: String, value: String, modifier: Modifier, palette
 }
 
 @Composable
-private fun LoadingWeather(palette: com.atmos.weather.ui.theme.AtmosPalette) {
-    Box(Modifier.fillMaxWidth().height(360.dp), contentAlignment = Alignment.Center) {
+private fun AtmosLoadingScreen(palette: com.atmos.weather.ui.theme.AtmosPalette) {
+    val transition = rememberInfiniteTransition(label = "atmos-loading")
+    val pulse by transition.animateFloat(
+        initialValue = 0.88f,
+        targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1800, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "orb-pulse"
+    )
+    val orbit by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(9000, easing = LinearEasing)),
+        label = "orbit-rotation"
+    )
+    Box(Modifier.fillMaxWidth().height(650.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = palette.accent, strokeWidth = 2.dp, modifier = Modifier.size(30.dp))
-            Spacer(Modifier.height(16.dp))
-            Text("Reading the atmosphere…", color = palette.muted, fontSize = 14.sp)
+            Box(Modifier.size(190.dp), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(174.dp).graphicsLayer { rotationZ = orbit }
+                        .border(1.dp, palette.accent.copy(alpha = 0.22f), RoundedCornerShape(50))
+                )
+                Box(
+                    Modifier.size(132.dp).graphicsLayer { scaleX = pulse; scaleY = pulse }
+                        .clip(RoundedCornerShape(48.dp))
+                        .background(Brush.radialGradient(listOf(palette.glow.copy(alpha = 0.95f), palette.accent.copy(alpha = 0.30f), Color.Transparent)))
+                )
+                Box(
+                    Modifier.size(76.dp).clip(RoundedCornerShape(28.dp))
+                        .background(Brush.linearGradient(listOf(palette.accent, palette.glow))),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("A", color = palette.background, fontSize = 42.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            Spacer(Modifier.height(34.dp))
+            Text("ATMOS", color = palette.foreground, fontSize = 19.sp, fontWeight = FontWeight.Bold, letterSpacing = 6.sp)
+            Spacer(Modifier.height(12.dp))
+            Text("A little closer to the sky.", color = palette.muted, fontSize = 14.sp)
+            Spacer(Modifier.height(34.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+                repeat(3) { index ->
+                    val dotScale by transition.animateFloat(
+                        initialValue = 0.45f,
+                        targetValue = 1f,
+                        animationSpec = infiniteRepeatable(
+                            animation = tween(650, delayMillis = index * 180, easing = FastOutSlowInEasing),
+                            repeatMode = RepeatMode.Reverse
+                        ),
+                        label = "loading-dot-$index"
+                    )
+                    Box(
+                        Modifier.size(6.dp).graphicsLayer { scaleX = dotScale; scaleY = dotScale }
+                            .clip(RoundedCornerShape(50)).background(palette.accent.copy(alpha = 0.85f))
+                    )
+                }
+            }
         }
     }
 }
