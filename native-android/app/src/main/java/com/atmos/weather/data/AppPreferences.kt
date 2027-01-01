@@ -6,9 +6,17 @@ enum class AtmosThemeMode { SYSTEM, LIGHT, DARK }
 
 enum class HapticStrength { OFF, NORMAL, STRONG }
 
+enum class HapticPattern { NONE, CONFIRM, LONG_PRESS }
+
+fun hapticPattern(strength: HapticStrength, strong: Boolean = false): HapticPattern =
+    when {
+        strength == HapticStrength.OFF -> HapticPattern.NONE
+        strong || strength == HapticStrength.STRONG -> HapticPattern.LONG_PRESS
+        else -> HapticPattern.CONFIRM
+    }
+
 fun shouldPlayHapticFeedback(strength: HapticStrength): Boolean =
     strength != HapticStrength.OFF
-
 
 fun AtmosThemeMode.isDark(systemDark: Boolean): Boolean = when (this) {
     AtmosThemeMode.SYSTEM -> systemDark
