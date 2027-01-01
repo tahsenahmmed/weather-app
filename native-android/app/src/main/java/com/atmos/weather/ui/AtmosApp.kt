@@ -26,7 +26,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -237,7 +236,7 @@ private fun CitySearchDialog(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                                 .clickable { onSelect(result) }.padding(vertical = 12.dp, horizontal = 8.dp)
                         ) {
-                            Text(result.name, color = Color.White, fontWeight = FontWeight.SemiBold)
+                            Text(result.name, color = palette.foreground, fontWeight = FontWeight.SemiBold)
                             Text(listOfNotNull(result.admin1, result.country).distinct().joinToString(", "),
                                 color = palette.muted, fontSize = 12.sp)
                         }
@@ -287,14 +286,14 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                         fontSize = 104.sp,
                         lineHeight = 108.sp,
                         fontWeight = FontWeight.Light,
-                        color = Color.White,
+                        color = palette.foreground,
                         letterSpacing = (-7).sp,
                         maxLines = 1
                     )
                 }
                 Text(
                     weatherDescription(weather.code),
-                    color = Color.White,
+                    color = palette.foreground,
                     fontSize = 21.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -308,14 +307,14 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                     Spacer(Modifier.height(18.dp))
                     Surface(
                         shape = RoundedCornerShape(50),
-                        color = Color.White.copy(alpha = 0.08f)
+                        color = palette.foreground.copy(alpha = 0.08f)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
                             horizontalArrangement = Arrangement.spacedBy(18.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("H ${today.high}°", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text("H ${today.high}°", color = palette.foreground, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             Text("L ${today.low}°", color = palette.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                         }
                     }
@@ -353,7 +352,7 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                     Spacer(Modifier.height(12.dp))
                     Text(weatherGlyph(hour.code), fontSize = 23.sp)
                     Spacer(Modifier.height(10.dp))
-                    Text("${hour.temperature}°", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    Text("${hour.temperature}°", color = palette.foreground, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(5.dp))
                     Text("${hour.rainChance}%", color = palette.accent, fontSize = 11.sp)
                 }
@@ -397,16 +396,12 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                             bottomStart = if (index == 0) 30.dp else 22.dp
                         )
                     ).background(
-                        if (index == 0) Brush.linearGradient(
-                            listOf(palette.surface, palette.midBackground.copy(alpha = 0.92f))
-                        ) else Brush.linearGradient(
-                            listOf(palette.surface.copy(alpha = 0.76f), palette.surface.copy(alpha = 0.52f))
-                        )
+                        if (index == 0) palette.surface else palette.surface.copy(alpha = 0.68f)
                     ).padding(horizontal = 16.dp, vertical = 15.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.width(62.dp)) {
-                        Text(day.day, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                        Text(day.day, color = palette.foreground, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         Text("${day.rainChance}% rain", color = palette.accent, fontSize = 10.sp)
                     }
                     Text(weatherGlyph(day.code), fontSize = 25.sp, modifier = Modifier.width(42.dp))
@@ -432,7 +427,7 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                         )
                     }
                     Spacer(Modifier.width(10.dp))
-                    Text("${day.high}°", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("${day.high}°", color = palette.foreground, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -473,7 +468,7 @@ private fun MetricCard(label: String, value: String, modifier: Modifier, palette
     Column(modifier.clip(RoundedCornerShape(22.dp)).background(palette.surface.copy(alpha = 0.82f)).animateContentSize().padding(horizontal = 15.dp, vertical = 16.dp)) {
         Text(label, color = palette.muted, fontSize = 10.sp, letterSpacing = 0.55.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(10.dp))
-        Text(value, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(value, color = palette.foreground, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
@@ -530,7 +525,7 @@ private fun AtmosLoadingScreen(palette: com.atmos.weather.ui.theme.AtmosPalette)
 @Composable
 private fun ErrorWeather(message: String, palette: com.atmos.weather.ui.theme.AtmosPalette, retry: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(top = 90.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(message, color = Color.White, fontSize = 17.sp)
+        Text(message, color = palette.foreground, fontSize = 17.sp)
         Spacer(Modifier.height(12.dp))
         TextButton(onClick = retry) { Text("Try again") }
     }
