@@ -3,6 +3,7 @@ package com.atmos.weather.data
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.ServerResponseException
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -11,6 +12,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class OpenMeteoApiTest {
@@ -69,6 +71,29 @@ class OpenMeteoApiTest {
         assertEquals(72, result.current.humidity)
         assertEquals(2, result.current.weatherCode)
         assertEquals(31.0, result.daily.maxTemperatures.first(), 0.0)
+        client.close()
+    }
+
+    @Test
+    fun serverErrorIsNotDecodedAsWeatherData() = runBlocking {
+        val client = HttpClient(
+            MockEngine {
+                respond(
+                    content = """{"reason":"temporary service failure"}""",
+                    status = HttpStatusCode.ServiceUnavailable,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
+        ) {
+            expectSuccess = true
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true })
+            }
+        }
+
+        assertThrows(ServerResponseException::class.java) {
+            runBlocking { OpenMeteoApi(client).forecast(23.8103, 90.4125) }
+        }
         client.close()
     }
 }
