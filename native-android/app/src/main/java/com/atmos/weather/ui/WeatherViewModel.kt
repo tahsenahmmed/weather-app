@@ -114,8 +114,8 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                     name = "Current location",
                     latitude = location.latitude,
                     longitude = location.longitude,
-                    country = "",
-                    admin1 = "",
+                    country = null,
+                    admin1 = null,
                     timezone = java.util.TimeZone.getDefault().id
                 )
                 _uiState.value = _uiState.value.copy(
