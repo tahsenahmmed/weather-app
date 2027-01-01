@@ -27,13 +27,17 @@ jobs:
       - name: Prepare signing key
         env:
           ATMOS_KEYSTORE_BASE64: ${{ secrets.ATMOS_KEYSTORE_BASE64 }}
+          ATMOS_KEYSTORE_PASSWORD: ${{ secrets.ATMOS_KEYSTORE_PASSWORD }}
+          ATMOS_KEY_ALIAS: ${{ secrets.ATMOS_KEY_ALIAS }}
+          ATMOS_KEY_PASSWORD: ${{ secrets.ATMOS_KEY_PASSWORD }}
         run: |
           test -n "$ATMOS_KEYSTORE_BASE64" || { echo "Missing ATMOS_KEYSTORE_BASE64 repository secret"; exit 1; }
-          test -n "${{ secrets.ATMOS_KEYSTORE_PASSWORD }}" || { echo "Missing ATMOS_KEYSTORE_PASSWORD repository secret"; exit 1; }
-          test -n "${{ secrets.ATMOS_KEY_ALIAS }}" || { echo "Missing ATMOS_KEY_ALIAS repository secret"; exit 1; }
-          test -n "${{ secrets.ATMOS_KEY_PASSWORD }}" || { echo "Missing ATMOS_KEY_PASSWORD repository secret"; exit 1; }
+          test -n "$ATMOS_KEYSTORE_PASSWORD" || { echo "Missing ATMOS_KEYSTORE_PASSWORD repository secret"; exit 1; }
+          test -n "$ATMOS_KEY_ALIAS" || { echo "Missing ATMOS_KEY_ALIAS repository secret"; exit 1; }
+          test -n "$ATMOS_KEY_PASSWORD" || { echo "Missing ATMOS_KEY_PASSWORD repository secret"; exit 1; }
           mkdir -p "$RUNNER_TEMP/atmos-signing"
-          echo "$ATMOS_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/atmos-signing/release.jks"
+          printf '%s' "$ATMOS_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/atmos-signing/release.jks"
+          test -s "$RUNNER_TEMP/atmos-signing/release.jks"
       - name: Build signed release APK
         env:
           ATMOS_KEYSTORE_PATH: ${{ runner.temp }}/atmos-signing/release.jks
