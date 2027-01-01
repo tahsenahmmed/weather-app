@@ -2,6 +2,7 @@ package com.atmos.weather.data
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
@@ -12,7 +13,7 @@ class OpenMeteoApi(
     private val client: HttpClient = createHttpClient()
 ) {
     suspend fun forecast(latitude: Double, longitude: Double): WeatherResponse =
-        client.get("$BASE_URL/v1/forecast") {
+        client.get("$"+"{BASE_URL}/v1/forecast") {
             parameter("latitude", latitude)
             parameter("longitude", longitude)
             parameter(
@@ -35,6 +36,12 @@ class OpenMeteoApi(
         private const val BASE_URL = "https://api.open-meteo.com"
 
         private fun createHttpClient() = HttpClient {
+            expectSuccess = true
+            install(HttpTimeout) {
+                requestTimeoutMillis = 15_000
+                connectTimeoutMillis = 10_000
+                socketTimeoutMillis = 15_000
+            }
             install(ContentNegotiation) {
                 json(
                     Json {
