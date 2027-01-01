@@ -7,6 +7,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -274,17 +275,21 @@ private fun WeatherHome(
             Spacer(Modifier.height(22.dp))
             Box(
                 modifier = Modifier.fillMaxWidth().height(350.dp)
-                    .background(
-                        color = colors.surfaceVariant,
-                        shape = RoundedCornerShape(
+                    .clip(
+                        RoundedCornerShape(
                             topStart = 36.dp,
                             topEnd = 36.dp,
                             bottomEnd = 36.dp,
                             bottomStart = 16.dp
                         )
-                    ),
+                    )
+                    .background(colors.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
+                HeroAtmosphere(
+                    weatherCode = current?.weatherCode ?: 3,
+                    isDay = current?.isDay ?: 1
+                )
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("CURRENT CONDITIONS", fontSize = 10.sp, letterSpacing = 2.2.sp, color = colors.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(18.dp))
@@ -689,6 +694,54 @@ private fun weatherIcon(code: Int) = when (code) {
     0, 1 -> Icons.Rounded.WbSunny
     51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 85, 86, 95, 96, 99 -> Icons.Rounded.WaterDrop
     else -> Icons.Rounded.Cloud
+}
+
+@Composable
+private fun HeroAtmosphere(
+    weatherCode: Int,
+    isDay: Int
+) {
+    val colors = MaterialTheme.colorScheme
+    val weatherTint = when (weatherCode) {
+        0, 1 -> Color(0xFFFFC66D)
+        2, 3, 45, 48 -> Color(0xFF8FB7C7)
+        51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82 -> Color(0xFF73A9D8)
+        71, 73, 75, 77, 85, 86 -> Color(0xFFB8D9E8)
+        95, 96, 99 -> Color(0xFF9D91D0)
+        else -> colors.primary
+    }
+    val atmosphereScale by animateFloatAsState(
+        targetValue = if (isDay == 1) 1f else 0.78f,
+        animationSpec = tween(durationMillis = 900, easing = FastOutSlowInEasing),
+        label = "day-night-atmosphere"
+    )
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .align(Alignment.TopStart)
+                .offset(x = (-76).dp, y = (-88).dp)
+                .size(250.dp)
+                .scale(atmosphereScale)
+                .background(
+                    Brush.radialGradient(
+                        listOf(weatherTint.copy(alpha = if (isDay == 1) 0.34f else 0.22f), Color.Transparent)
+                    ),
+                    CircleShape
+                )
+        )
+        Box(
+            Modifier
+                .align(Alignment.BottomEnd)
+                .offset(x = 82.dp, y = 94.dp)
+                .size(270.dp)
+                .background(
+                    Brush.radialGradient(
+                        listOf(colors.tertiary.copy(alpha = 0.20f), Color.Transparent)
+                    ),
+                    CircleShape
+                )
+        )
+    }
 }
 
 @Composable
