@@ -1,5 +1,7 @@
 package com.atmos.weather.ui
 
+import com.atmos.weather.R
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
