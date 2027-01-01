@@ -2,7 +2,7 @@ package com.atmos.weather.data
 
 import android.content.Context
 
-enum class AtmosThemeMode { SYSTEM, LIGHT, DARK }
+enum class AtmosThemeMode { SYSTEM, LIGHT, DARK }\n\nenum class HapticStrength { OFF, NORMAL, STRONG }\n\nfun shouldPlayHapticFeedback(strength: HapticStrength): Boolean =\n    strength != HapticStrength.OFF
 
 fun AtmosThemeMode.isDark(systemDark: Boolean): Boolean = when (this) {
     AtmosThemeMode.SYSTEM -> systemDark
@@ -27,6 +27,17 @@ class AppPreferencesStore(context: Context) {
 
     fun saveReducedMotion(enabled: Boolean) {
         preferences.edit().putBoolean("reduced_motion", enabled).apply()
+    }
+
+    fun loadHapticStrength(): HapticStrength =
+        preferences.getString("haptic_strength", null)?.let {
+            runCatching { HapticStrength.valueOf(it.uppercase(java.util.Locale.ROOT)) }.getOrNull()
+        } ?: HapticStrength.STRONG
+
+    fun saveHapticStrength(strength: HapticStrength) {
+        preferences.edit()
+            .putString("haptic_strength", strength.name.lowercase(java.util.Locale.ROOT))
+            .apply()
     }
 }
 
