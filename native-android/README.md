@@ -8,9 +8,10 @@ The native app is an early scaffold, not feature parity with Flutter.
 
 - Kotlin + Jetpack Compose with a basic Material 3 weather dashboard.
 - Open-Meteo forecast requests use Ktor Client and Kotlin Serialization, with bounded request/connect/socket timeouts and non-success HTTP response handling.
+- The latest successful forecast is persisted locally per coordinate pair. Cached conditions appear while a refresh runs and remain visible when the network request fails; corrupt cache entries are safely ignored.
 - Weather response parsing, WMO weather-code mapping, request parameters, response decoding, and server-error handling have unit-test coverage.
 - Top-level Weather, Radar, and Sun & Moon destinations now use Navigation 3 (stable 1.2.2), with saveable entry state and ViewModel-store decorators.
-- Room persistence, DataStore preferences, location search/GPS behavior, air quality, and the full Flutter feature inventory have not yet been migrated.
+- Room persistence, DataStore preferences, location search/GPS behavior, air quality, and the full Flutter feature inventory have not yet been migrated. The current forecast cache uses private app preferences as a small interim persistence layer.
 - Radar and Sun & Moon are placeholders; they are not working product screens.
 
 The intended architecture and migration acceptance gates are documented in [ROADMAP.md](../ROADMAP.md). Do not infer that a listed target technology or feature is already implemented.
