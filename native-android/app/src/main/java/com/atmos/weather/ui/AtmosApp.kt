@@ -178,7 +178,9 @@ fun AtmosApp(themeMode: AtmosThemeMode, onThemeModeChange: (AtmosThemeMode) -> U
                         onSaveLocation = weatherViewModel::saveSelectedLocation,
                         onRemoveLocation = weatherViewModel::removeSavedLocation,
                         onUseCurrentLocation = weatherViewModel::useCurrentLocation,
-                        onUpdateUnits = weatherViewModel::updateUnits
+                        onUpdateUnits = weatherViewModel::updateUnits,
+                        themeMode = themeMode,
+                        onThemeModeChange = onThemeModeChange
                     )
                 }
                 entry<RadarRoute> {
@@ -205,7 +207,9 @@ private fun WeatherHome(
     onSaveLocation: () -> Unit,
     onRemoveLocation: (com.atmos.weather.data.CityResult) -> Unit,
     onUseCurrentLocation: () -> Unit,
-    onUpdateUnits: (WeatherUnitPreferences) -> Unit
+    onUpdateUnits: (WeatherUnitPreferences) -> Unit,
+    themeMode: AtmosThemeMode,
+    onThemeModeChange: (AtmosThemeMode) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     var locationPickerOpen by remember { mutableStateOf(false) }
