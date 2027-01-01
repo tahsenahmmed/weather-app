@@ -118,6 +118,11 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
                 Modifier.fillMaxSize().background(palette.background).windowInsetsPadding(WindowInsets.safeDrawing),
                 contentAlignment = Alignment.TopCenter
             ) {
+                WeatherScene(
+                    weatherCode = weather?.code ?: 3,
+                    isDay = weather?.isDay ?: true,
+                    modifier = Modifier.matchParentSize()
+                )
             Column(
                 Modifier.widthIn(max = 600.dp).fillMaxWidth().verticalScroll(rememberScrollState())
                     .padding(horizontal = 22.dp, vertical = 10.dp)
