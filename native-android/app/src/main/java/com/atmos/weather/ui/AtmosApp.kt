@@ -265,6 +265,32 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
             }
         }
         Spacer(Modifier.height(26.dp))
+        SectionLabel("7-DAY FORECAST", palette.muted)
+        Spacer(Modifier.height(12.dp))
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
+                .background(palette.surface.copy(alpha = 0.68f)).padding(horizontal = 16.dp)
+        ) {
+            weather.daily.forEachIndexed { index, day ->
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(day.day, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium,
+                        modifier = Modifier.width(58.dp))
+                    Text(weatherGlyph(day.code), fontSize = 20.sp, modifier = Modifier.width(38.dp))
+                    Text("${day.rainChance}%", color = palette.accent, fontSize = 12.sp,
+                        modifier = Modifier.weight(1f))
+                    Text("${day.low}°", color = palette.muted, fontSize = 14.sp,
+                        modifier = Modifier.width(38.dp))
+                    Text("${day.high}°", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                }
+                if (index != weather.daily.lastIndex) {
+                    HorizontalDivider(color = palette.muted.copy(alpha = 0.16f))
+                }
+            }
+        }
+        Spacer(Modifier.height(26.dp))
         SectionLabel("WEATHER DETAILS", palette.muted)
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

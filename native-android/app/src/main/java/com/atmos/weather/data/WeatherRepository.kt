@@ -29,10 +29,12 @@ data class CurrentWeather(
     val sunset: String,
     val code: Int,
     val isDay: Boolean,
-    val hourly: List<HourlyWeather>
+    val hourly: List<HourlyWeather>,
+    val daily: List<DailyWeather>
 )
 
 data class HourlyWeather(val time: String, val temperature: Int, val rainChance: Int, val code: Int)
+data class DailyWeather(val day: String, val high: Int, val low: Int, val rainChance: Int, val code: Int)
 
 class WeatherRepository {
     suspend fun searchCities(query: String): List<GeoCity> = withContext(Dispatchers.IO) {
@@ -60,11 +62,27 @@ class WeatherRepository {
             "?latitude=$latitude&longitude=$longitude" +
             "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m" +
             "&hourly=temperature_2m,precipitation_probability,weather_code,uv_index" +
-            "&daily=sunrise,sunset&forecast_days=1&timezone=auto"
+            "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,sunrise,sunset" +
+            "&forecast_days=7&timezone=auto"
         val root = JSONObject(readUrl(endpoint))
         val current = root.getJSONObject("current")
         val hourly = root.getJSONObject("hourly")
         val daily = root.getJSONObject("daily")
+        val dailyTimes = daily.getJSONArray("time")
+        val dailyHighs = daily.getJSONArray("temperature_2m_max")
+        val dailyLows = daily.getJSONArray("temperature_2m_min")
+        val dailyRain = daily.getJSONArray("precipitation_probability_max")
+        val dailyCodes = daily.getJSONArray("weather_code")
+        val dayForecast = (0 until dailyTimes.length()).map { i ->
+            val date = java.time.LocalDate.parse(dailyTimes.getString(i))
+            DailyWeather(
+                day = if (i == 0) "Today" else date.format(java.time.format.DateTimeFormatter.ofPattern("EEE")),
+                high = dailyHighs.optDouble(i).toInt(),
+                low = dailyLows.optDouble(i).toInt(),
+                rainChance = dailyRain.optInt(i),
+                code = dailyCodes.optInt(i)
+            )
+        }
         val times = hourly.getJSONArray("time")
         val temps = hourly.getJSONArray("temperature_2m")
         val rain = hourly.getJSONArray("precipitation_probability")
@@ -91,7 +109,8 @@ class WeatherRepository {
             sunset = daily.getJSONArray("sunset").optString(0).substringAfter("T", "--:--"),
             code = current.getInt("weather_code"),
             isDay = current.getInt("is_day") == 1,
-            hourly = hours
+            hourly = hours,
+            daily = dayForecast
         )
     }
 
