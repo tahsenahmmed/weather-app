@@ -3,6 +3,9 @@ package com.atmos.weather.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.atmos.weather.data.CityResult
+import com.atmos.weather.data.CitySearchApi
+import com.atmos.weather.data.SavedLocationStore
 import com.atmos.weather.data.WeatherRepository
 import com.atmos.weather.data.WeatherResponse
 import kotlinx.coroutines.CancellationException
@@ -11,33 +14,54 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+private val DEFAULT_CITY = CityResult(
+    name = "Dhaka",
+    latitude = 23.8103,
+    longitude = 90.4125,
+    country = "Bangladesh",
+    admin1 = "Dhaka Division",
+    timezone = "Asia/Dhaka"
+)
+
 data class WeatherUiState(
     val isLoading: Boolean = true,
     val weather: WeatherResponse? = null,
-    val error: String? = null
+    val error: String? = null,
+    val selectedLocation: CityResult = DEFAULT_CITY,
+    val savedLocations: List<CityResult> = emptyList(),
+    val searchResults: List<CityResult> = emptyList(),
+    val isSearching: Boolean = false,
+    val searchError: String? = null
 )
 
-class WeatherViewModel(
-    application: Application
-) : AndroidViewModel(application) {
+class WeatherViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = WeatherRepository(application)
+    private val citySearch = CitySearchApi()
+    private val locationStore = SavedLocationStore(application)
     private val _uiState = MutableStateFlow(WeatherUiState())
     val uiState: StateFlow<WeatherUiState> = _uiState.asStateFlow()
 
     init {
-        refresh()
+        viewModelScope.launch {
+            val saved = locationStore.getLocations()
+            _uiState.value = _uiState.value.copy(savedLocations = saved)
+            refresh()
+        }
     }
 
-    fun refresh(latitude: Double = 23.8103, longitude: Double = 90.4125) {
+    fun refresh(latitude: Double? = null, longitude: Double? = null) {
+        val location = _uiState.value.selectedLocation
+        val lat = latitude ?: location.latitude
+        val lon = longitude ?: location.longitude
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             try {
-                val cached = repository.getCachedForecast(latitude, longitude)
-                if (cached != null && _uiState.value.weather == null) {
+                val cached = repository.getCachedForecast(lat, lon)
+                if (cached != null) {
                     _uiState.value = _uiState.value.copy(weather = cached)
                 }
-                val fresh = repository.getForecast(latitude, longitude)
-                _uiState.value = WeatherUiState(isLoading = false, weather = fresh)
+                val fresh = repository.getForecast(lat, lon)
+                _uiState.value = _uiState.value.copy(isLoading = false, weather = fresh, error = null)
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
@@ -46,6 +70,49 @@ class WeatherViewModel(
                     error = exception.message ?: "Unable to load weather. Check your connection."
                 )
             }
+        }
+    }
+
+    fun searchCities(query: String) {
+        if (query.trim().length < 2) {
+            _uiState.value = _uiState.value.copy(searchResults = emptyList(), searchError = null, isSearching = false)
+            return
+        }
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isSearching = true, searchError = null)
+            try {
+                val results = citySearch.search(query)
+                _uiState.value = _uiState.value.copy(searchResults = results, isSearching = false)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    isSearching = false,
+                    searchError = "City search is unavailable. Check your connection."
+                )
+            }
+        }
+    }
+
+    fun selectLocation(city: CityResult) {
+        _uiState.value = _uiState.value.copy(
+            selectedLocation = city,
+            searchResults = emptyList(),
+            searchError = null
+        )
+        refresh(city.latitude, city.longitude)
+    }
+
+    fun saveSelectedLocation() {
+        val city = _uiState.value.selectedLocation
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(savedLocations = locationStore.saveLocation(city))
+        }
+    }
+
+    fun removeSavedLocation(city: CityResult) {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(savedLocations = locationStore.removeLocation(city))
         }
     }
 }
