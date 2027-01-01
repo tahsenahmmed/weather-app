@@ -53,7 +53,8 @@ class MainActivity : ComponentActivity() {
                 onCompleteUpdate = { appUpdateManager.completeUpdate() },
                 apkUpdateMessage = apkUpdateMessage,
                 checkingApkUpdate = checkingApkUpdate,
-                onCheckApkUpdate = ::checkGithubApkUpdate
+                onCheckApkUpdate = ::checkGithubApkUpdate,
+                onDismissApkUpdate = { apkUpdateMessage = null }
             )
         }
     }

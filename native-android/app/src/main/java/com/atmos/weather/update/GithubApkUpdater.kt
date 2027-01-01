@@ -96,7 +96,7 @@ object GithubApkUpdater {
             connection.setRequestProperty("User-Agent", "Atmos-Android")
             val status = connection.responseCode
             if (status !in 200..299) error("APK download failed (HTTP $status).")
-            connection.inputStream.use { input -> target.outputStream().use(input::copyTo) }
+            connection.inputStream.use { input -> target.outputStream().use { output -> input.copyTo(output) } }
         } finally { connection.disconnect() }
     }
 }
