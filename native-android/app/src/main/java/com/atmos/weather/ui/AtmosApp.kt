@@ -184,10 +184,7 @@ fun AtmosApp() {
                     )
                 }
                 entry<SunMoonRoute> {
-                    PlaceholderScreen(
-                        "Sun & Moon",
-                        "Solar timing and lunar information are part of the astronomy migration."
-                    )
+                    AstronomyScreen(state = weatherState, modifier = Modifier.padding(padding))
                 }
             }
         )
