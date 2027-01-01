@@ -1,6 +1,8 @@
 package com.atmos.weather.ui
 
-import android.Manifest\nimport android.view.HapticFeedbackConstants
+import android.Manifest
+import android.view.HapticFeedbackConstants
+import android.view.HapticFeedbackConstants
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -72,7 +74,9 @@ import androidx.navigation3.ui.NavDisplay
 import kotlinx.serialization.Serializable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration\nimport androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
@@ -113,8 +117,11 @@ fun AtmosApp(
     themeMode: AtmosThemeMode,
     onThemeModeChange: (AtmosThemeMode) -> Unit,
     reducedMotion: Boolean,
-    onReducedMotionChange: (Boolean) -> Unit
+    onReducedMotionChange: (Boolean) -> Unit,
+    hapticStrength: com.atmos.weather.data.HapticStrength,
+    onHapticStrengthChange: (com.atmos.weather.data.HapticStrength) -> Unit
 ) {
+    val hapticView = LocalView.current
     val backStack = rememberNavBackStack(WeatherRoute)
     val currentRoute = backStack.lastOrNull()
     val colors = MaterialTheme.colorScheme
@@ -147,7 +154,10 @@ fun AtmosApp(
                         NavigationBarItem(
                             selected = currentRoute == route,
                             onClick = {
-                                if (currentRoute != route && backStack.isNotEmpty()) backStack[backStack.lastIndex] = route
+                                if (currentRoute != route && backStack.isNotEmpty()) {
+                                    hapticView.performAtmosHaptic(hapticStrength)
+                                    backStack[backStack.lastIndex] = route
+                                }
                             },
                             icon = { Icon(icon, contentDescription = null) },
                             label = { Text(label) },
@@ -187,7 +197,9 @@ fun AtmosApp(
                         themeMode = themeMode,
                         onThemeModeChange = onThemeModeChange,
                         reducedMotion = reducedMotion,
-                        onReducedMotionChange = onReducedMotionChange
+                        onReducedMotionChange = onReducedMotionChange,
+                        hapticStrength = hapticStrength,
+                        onHapticStrengthChange = onHapticStrengthChange
                     )
                 }
                 entry<RadarRoute> {
@@ -218,8 +230,11 @@ private fun WeatherHome(
     themeMode: AtmosThemeMode,
     onThemeModeChange: (AtmosThemeMode) -> Unit,
     reducedMotion: Boolean,
-    onReducedMotionChange: (Boolean) -> Unit
+    onReducedMotionChange: (Boolean) -> Unit,
+    hapticStrength: com.atmos.weather.data.HapticStrength,
+    onHapticStrengthChange: (com.atmos.weather.data.HapticStrength) -> Unit
 ) {
+    val hapticView = LocalView.current
     val colors = MaterialTheme.colorScheme
     var locationPickerOpen by remember { mutableStateOf(false) }
     var cityQuery by remember { mutableStateOf("") }
@@ -268,7 +283,10 @@ private fun WeatherHome(
                     Spacer(Modifier.height(5.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.clickable {\n                            hapticView.performAtmosHaptic(hapticStrength)\n                            locationPickerOpen = true\n                        }
+                        modifier = Modifier.clickable {
+                            hapticView.performAtmosHaptic(hapticStrength)
+                            locationPickerOpen = true
+                        }
                     ) {
                         Icon(Icons.Rounded.LocationOn, null, tint = colors.primary, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(4.dp))
@@ -278,14 +296,23 @@ private fun WeatherHome(
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = {\n                        hapticView.performAtmosHaptic(hapticStrength)\n                        unitsDialogOpen = true\n                    }) {
+                    IconButton(onClick = {
+                        hapticView.performAtmosHaptic(hapticStrength)
+                        unitsDialogOpen = true
+                    }) {
                         Icon(Icons.Rounded.Settings, contentDescription = "App settings", tint = colors.onSurfaceVariant)
                     }
-                    IconButton(onClick = {\n                        hapticView.performAtmosHaptic(hapticStrength, strong = true)\n                        onSaveLocation()\n                    }) {
+                    IconButton(onClick = {
+                        hapticView.performAtmosHaptic(hapticStrength, strong = true)
+                        onSaveLocation()
+                    }) {
                         Icon(Icons.Rounded.BookmarkAdd, contentDescription = "Save location", tint = colors.primary)
                     }
                     Surface(shape = CircleShape, color = colors.surface, modifier = Modifier.size(44.dp)) {
-                        IconButton(onClick = {\n                            hapticView.performAtmosHaptic(hapticStrength, strong = true)\n                            onRefresh()\n                        }, enabled = !state.isLoading) {
+                        IconButton(onClick = {
+                            hapticView.performAtmosHaptic(hapticStrength, strong = true)
+                            onRefresh()
+                        }, enabled = !state.isLoading) {
                             Icon(Icons.Rounded.Refresh, contentDescription = "Refresh weather", tint = colors.onSurfaceVariant)
                         }
                     }
