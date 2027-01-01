@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -59,6 +58,7 @@ import android.graphics.BitmapFactory
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import java.net.URL
+import java.util.concurrent.ConcurrentHashMap
 
 @Composable
 fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {}, apkUpdateMessage: String? = null, checkingApkUpdate: Boolean = false, onCheckApkUpdate: () -> Unit = {}, onDismissApkUpdate: () -> Unit = {}) {
@@ -222,10 +222,12 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
                 palette = palette,
                 onDismiss = { showCitySearch = false },
                 onSelect = { selected ->
+                    val previousCity = city
                     city = selected
                     showCitySearch = false
                     scope.launch {
                         try {
+                            CityPreferences.save(context, previousCity)
                             CityPreferences.save(context, selected)
                             savedCities = CityPreferences.loadSavedCities(context, selected)
                         } catch (_: Exception) {
@@ -483,6 +485,14 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                 MetricCard("SUNSET", weather.sunset, Modifier.weight(1f), palette)
                 MetricCard("DAYLIGHT", daylightDuration(weather.sunrise, weather.sunset), Modifier.weight(1f), palette)
             }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                MetricCard("PRESSURE", if (weather.pressureHpa > 0) "${weather.pressureHpa} hPa" else "—", Modifier.weight(1f), palette)
+                MetricCard("CLOUD COVER", "${weather.cloudCover}%", Modifier.weight(1f), palette)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                MetricCard("VISIBILITY", if (weather.visibilityKm > 0) String.format("%.1f km", weather.visibilityKm) else "—", Modifier.weight(1f), palette)
+                MetricCard("WIND GUSTS", "${weather.windGustKph} km/h", Modifier.weight(1f), palette)
+            }
         }
         Spacer(Modifier.height(26.dp))
         val uriHandler = LocalUriHandler.current
@@ -532,6 +542,21 @@ private fun AtmosLoadingScreen(palette: com.atmos.weather.ui.theme.AtmosPalette)
     }
 }
 
+
+private object PulsarIconCache {
+    private val cache = ConcurrentHashMap<String, ImageBitmap>()
+
+    suspend fun load(name: String): ImageBitmap? {
+        cache[name]?.let { return it }
+        return withContext(Dispatchers.IO) {
+            cache[name] ?: runCatching {
+                URL("https://img.icons8.com/pulsar-line/100/$name.png")
+                    .openStream().use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+            }.getOrNull()?.also { cache[name] = it }
+        }
+    }
+}
+
 @Composable
 private fun WeatherIcon(code: Int, tint: Color, modifier: Modifier = Modifier, isDay: Boolean = true) {
     val iconName = when {
@@ -555,29 +580,14 @@ private fun WeatherIcon(code: Int, tint: Color, modifier: Modifier = Modifier, i
         else -> R.drawable.weather_cloud
     }
     val imageBitmap by produceState<ImageBitmap?>(initialValue = null, iconName) {
-        value = withContext(Dispatchers.IO) {
-            try {
-                URL("https://img.icons8.com/pulsar-line/100/$iconName.png")
-                    .openStream().use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
-            } catch (_: Exception) {
-                null
-            }
-        }
-    }
-    val invertMatrix = remember {
-        ColorMatrix(floatArrayOf(
-            -1f, 0f, 0f, 0f, 255f,
-            0f, -1f, 0f, 0f, 255f,
-            0f, 0f, -1f, 0f, 255f,
-            0f, 0f, 0f, 1f, 0f
-        ))
+        value = PulsarIconCache.load(iconName)
     }
     if (imageBitmap != null) {
         Image(
             bitmap = imageBitmap!!,
             contentDescription = null,
             modifier = modifier,
-            colorFilter = ColorFilter.colorMatrix(invertMatrix)
+            colorFilter = ColorFilter.tint(tint)
         )
     } else {
         Image(
