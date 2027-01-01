@@ -4,6 +4,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.atmos.weather.data.AppPreferencesStore
+import com.atmos.weather.data.AtmosThemeMode
+import com.atmos.weather.data.isDark
 import com.atmos.weather.ui.AtmosApp
 import com.atmos.weather.ui.theme.AtmosTheme
 
@@ -12,8 +20,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            AtmosTheme {
-                AtmosApp()
+            val preferences = remember { AppPreferencesStore(applicationContext) }
+            var themeMode by remember { mutableStateOf(preferences.loadThemeMode()) }
+            val darkTheme = themeMode.isDark(isSystemInDarkTheme())
+            AtmosTheme(darkTheme = darkTheme) {
+                AtmosApp(
+                    themeMode = themeMode,
+                    onThemeModeChange = { mode ->
+                        preferences.saveThemeMode(mode)
+                        themeMode = mode
+                    }
+                )
             }
         }
     }
