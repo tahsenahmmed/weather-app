@@ -13,15 +13,61 @@ data class AtmosPalette(
     val glow: Color
 )
 
+private fun palette(
+    background: Long,
+    middle: Long,
+    surface: Long,
+    accent: Long,
+    muted: Long,
+    glow: Long
+) = AtmosPalette(
+    Color(background), Color(middle), Color(surface),
+    Color(accent), Color(muted), Color(glow)
+)
+
 fun paletteForWeather(code: Int, isDay: Boolean): AtmosPalette {
     val night = !isDay
     return when (code) {
-        0, 1 -> if (night) AtmosPalette(Color(0xFF101827), Color(0xFF18283B), Color(0xFF25364B), Color(0xFFC6D9FF), Color(0xFFB5C3D8), Color(0xFF425B88))
-            else AtmosPalette(Color(0xFF172B43), Color(0xFF29496A), Color(0xFF355978), Color(0xFFFFD28A), Color(0xFFD0DDED), Color(0xFFB77D45))
-        2, 3, 45, 48 -> AtmosPalette(Color(0xFF17232F), Color(0xFF263847), Color(0xFF344958), Color(0xFFBBD7E8), Color(0xFFC0CDD7), Color(0xFF63849A))
-        in 95..99 -> AtmosPalette(Color(0xFF15172D), Color(0xFF29294A), Color(0xFF38395C), Color(0xFFD0C7FF), Color(0xFFC5C3D8), Color(0xFF7771C2))
-        in 51..67, in 80..82 -> AtmosPalette(Color(0xFF101F2D), Color(0xFF1C3548), Color(0xFF29475B), Color(0xFF9DD7F2), Color(0xFFB9CEDB), Color(0xFF4B9BC0))
-        else -> AtmosPalette(Color(0xFF17232F), Color(0xFF263847), Color(0xFF344958), Color(0xFFBBD7E8), Color(0xFFC0CDD7), Color(0xFF63849A))
+        0, 1 -> if (night) {
+            palette(0xFF0B1425, 0xFF15243B, 0xFF21334D, 0xFFC7D8FF, 0xFFAABBD4, 0xFF536FA8)
+        } else {
+            palette(0xFF172B43, 0xFF29496A, 0xFF355978, 0xFFFFD28A, 0xFFD0DDED, 0xFFB77D45)
+        }
+        2, 3 -> if (night) {
+            palette(0xFF111B2A, 0xFF202F43, 0xFF2B3D52, 0xFFB9CDE4, 0xFFAAB8C9, 0xFF607D9C)
+        } else {
+            palette(0xFF263746, 0xFF3B5365, 0xFF486477, 0xFFE1D6B9, 0xFFD0D9E0, 0xFF8BA9B9)
+        }
+        45, 48 -> if (night) {
+            palette(0xFF151D29, 0xFF273442, 0xFF344452, 0xFFC0CCD5, 0xFFAAB6C0, 0xFF718795)
+        } else {
+            palette(0xFF344653, 0xFF4A606D, 0xFF586F7C, 0xFFE1E7E8, 0xFFD1DADD, 0xFF9BB0B8)
+        }
+        in 51..57 -> if (night) {
+            palette(0xFF0D1D2B, 0xFF183246, 0xFF234257, 0xFF9ED8F2, 0xFFB3C9D8, 0xFF397FA3)
+        } else {
+            palette(0xFF18384B, 0xFF28566B, 0xFF32677C, 0xFFB6E7F8, 0xFFD0E0E8, 0xFF5BAAC5)
+        }
+        in 61..67, in 80..82 -> if (night) {
+            palette(0xFF0A1928, 0xFF142D42, 0xFF1E3C52, 0xFF91CFF0, 0xFFAFC5D4, 0xFF347DA5)
+        } else {
+            palette(0xFF123247, 0xFF1E4B63, 0xFF285C73, 0xFFB4E4F6, 0xFFD0E0E8, 0xFF4E9DBD)
+        }
+        in 71..77, 85..86 -> if (night) {
+            palette(0xFF101D31, 0xFF1C304B, 0xFF293F5C, 0xFFD5E7FF, 0xFFB8C9DF, 0xFF789AC8)
+        } else {
+            palette(0xFF314B63, 0xFF496985, 0xFF587995, 0xFFF0F6FF, 0xFFD9E5F0, 0xFFA8C8E8)
+        }
+        in 95..99 -> if (night) {
+            palette(0xFF111326, 0xFF22243F, 0xFF303354, 0xFFD2C8FF, 0xFFC1BED8, 0xFF7772C6)
+        } else {
+            palette(0xFF20243A, 0xFF343B5A, 0xFF41496B, 0xFFE0D5FF, 0xFFD0CDE0, 0xFF8B83D1)
+        }
+        else -> if (night) {
+            palette(0xFF111B2A, 0xFF202F43, 0xFF2B3D52, 0xFFB9CDE4, 0xFFAAB8C9, 0xFF607D9C)
+        } else {
+            palette(0xFF263746, 0xFF3B5365, 0xFF486477, 0xFFE1D6B9, 0xFFD0D9E0, 0xFF8BA9B9)
+        }
     }
 }
 
