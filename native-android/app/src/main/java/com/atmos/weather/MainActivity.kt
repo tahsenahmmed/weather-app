@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val preferences = remember { AppPreferencesStore(applicationContext) }
             var themeMode by remember { mutableStateOf(preferences.loadThemeMode()) }
-            var reducedMotion by remember { mutableStateOf(preferences.loadReducedMotion()) }
+            var reducedMotion by remember { mutableStateOf(preferences.loadReducedMotion()) }\n            var hapticStrength by remember { mutableStateOf(preferences.loadHapticStrength()) }
             val darkTheme = themeMode.isDark(isSystemInDarkTheme())
             AtmosTheme(darkTheme = darkTheme) {
                 AtmosApp(
@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
                         preferences.saveThemeMode(mode)
                         themeMode = mode
                     },
-                    reducedMotion = reducedMotion,
+                    hapticStrength = hapticStrength,\n                    onHapticStrengthChange = { strength ->\n                        preferences.saveHapticStrength(strength)\n                        hapticStrength = strength\n                    },\n                    reducedMotion = reducedMotion,
                     onReducedMotionChange = { enabled ->
                         preferences.saveReducedMotion(enabled)
                         reducedMotion = enabled
