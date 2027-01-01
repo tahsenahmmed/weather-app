@@ -45,7 +45,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+          packages: "platform-tools platforms;android-37.1 build-tools;37.0.0"
 
       - name: Run Android lint
         run: gradle -p native-android --no-daemon :app:lint
