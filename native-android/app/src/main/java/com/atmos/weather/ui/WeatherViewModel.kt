@@ -1,6 +1,7 @@
 package com.atmos.weather.ui
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.atmos.weather.data.WeatherRepository
 import com.atmos.weather.data.WeatherResponse
@@ -17,8 +18,9 @@ data class WeatherUiState(
 )
 
 class WeatherViewModel(
-    private val repository: WeatherRepository = WeatherRepository()
-) : ViewModel() {
+    application: Application
+) : AndroidViewModel(application) {
+    private val repository = WeatherRepository(application)
     private val _uiState = MutableStateFlow(WeatherUiState())
     val uiState: StateFlow<WeatherUiState> = _uiState.asStateFlow()
 
@@ -30,14 +32,17 @@ class WeatherViewModel(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             try {
-                val result = repository.getForecast(latitude, longitude)
-                _uiState.value = WeatherUiState(isLoading = false, weather = result)
+                val cached = repository.getCachedForecast(latitude, longitude)
+                if (cached != null && _uiState.value.weather == null) {
+                    _uiState.value = _uiState.value.copy(weather = cached)
+                }
+                val fresh = repository.getForecast(latitude, longitude)
+                _uiState.value = WeatherUiState(isLoading = false, weather = fresh)
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
-                _uiState.value = WeatherUiState(
+                _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    weather = _uiState.value.weather,
                     error = exception.message ?: "Unable to load weather. Check your connection."
                 )
             }
