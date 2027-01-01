@@ -643,6 +643,9 @@ private fun DailyForecast(weather: WeatherResponse, units: WeatherUnitPreference
     val colors = MaterialTheme.colorScheme
     val locale = LocalConfiguration.current.locales[0]
     val days = remember(weather) { com.atmos.weather.data.dailyForecastPoints(weather) }
+    val weeklyMinimum = days.mapNotNull { it.minTemperature }.minOrNull()
+    val weeklyMaximum = days.mapNotNull { it.maxTemperature }.maxOrNull()
+    val weeklyRange = ((weeklyMaximum ?: 0.0) - (weeklyMinimum ?: 0.0)).takeIf { it > 0.0 } ?: 1.0
     var selectedDay by remember(weather) { mutableStateOf<com.atmos.weather.data.DailyForecastPoint?>(null) }
 
     Row(
@@ -696,6 +699,29 @@ private fun DailyForecast(weather: WeatherResponse, units: WeatherUnitPreference
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isToday) colors.onPrimaryContainer.copy(alpha = 0.76f) else colors.onSurfaceVariant
                     )
+                    if (weeklyMinimum != null && weeklyMaximum != null &&
+                        point.minTemperature != null && point.maxTemperature != null
+                    ) {
+                        Spacer(Modifier.height(7.dp))
+                        Canvas(Modifier.width(54.dp).height(5.dp)) {
+                            val track = colors.onSurfaceVariant.copy(alpha = if (isToday) 0.24f else 0.16f)
+                            drawRoundRect(
+                                color = track,
+                                size = androidx.compose.ui.geometry.Size(size.width, size.height),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2f)
+                            )
+                            val start = ((point.minTemperature - weeklyMinimum) / weeklyRange).toFloat()
+                                .coerceIn(0f, 1f) * size.width
+                            val end = ((point.maxTemperature - weeklyMinimum) / weeklyRange).toFloat()
+                                .coerceIn(0f, 1f) * size.width
+                            drawRoundRect(
+                                color = if (isToday) colors.onPrimaryContainer else colors.primary,
+                                topLeft = androidx.compose.ui.geometry.Offset(start, 0f),
+                                size = androidx.compose.ui.geometry.Size((end - start).coerceAtLeast(2.dp.toPx()), size.height),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2f)
+                            )
+                        }
+                    }
                     Spacer(Modifier.height(7.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
@@ -768,9 +794,36 @@ private fun DailyForecastDetailsDialog(
         },
         text = {
             Column(
-                Modifier.fillMaxWidth().height(360.dp).verticalScroll(rememberScrollState()),
+                Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(0.dp)
             ) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    color = colors.surfaceContainerHigh
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column {
+                            Text("LOW", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                            Text(
+                                point.minTemperature?.let { formatTemperature(it, units.temperature) } ?: "—",
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("HIGH", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                            Text(
+                                point.maxTemperature?.let { formatTemperature(it, units.temperature) } ?: "—",
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+                }
                 rows.forEach { (label, value) ->
                     Row(
                         Modifier.fillMaxWidth().padding(vertical = 9.dp),
