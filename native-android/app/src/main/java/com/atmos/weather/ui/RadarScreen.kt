@@ -234,7 +234,9 @@ html,body,#map{height:100%;width:100%;margin:0;background:#18232b;font-family:sy
 .top{position:absolute;z-index:1000;top:12px;left:12px;padding:8px 12px;border-radius:14px;background:rgba(25,36,44,.92);color:#f3f6f8;font-size:12px}
 .controls{display:flex;align-items:center;gap:9px}.controls button{border:0;border-radius:14px;background:#344b59;color:white;padding:9px 13px;font-size:14px}
 input[type=range]{width:100%;accent-color:#a7d8e7}.meta{font-size:11px;color:#c1cdd3;margin-top:5px}
-.leaflet-control-attribution{font-size:9px!important}\nbutton:focus-visible,input:focus-visible{outline:3px solid #a7d8e7;outline-offset:3px}\nbutton:disabled{opacity:.55;cursor:not-allowed}
+.leaflet-control-attribution{font-size:9px!important}
+button:focus-visible,input:focus-visible{outline:3px solid #a7d8e7;outline-offset:3px}
+button:disabled{opacity:.55;cursor:not-allowed}
 .legend{position:absolute;z-index:1000;left:12px;bottom:118px;max-width:calc(100% - 24px);padding:9px 12px;border-radius:14px;background:rgba(25,36,44,.92);color:#f3f6f8;font-size:11px;box-shadow:0 3px 16px #0004}
 .readout{position:absolute;z-index:1000;top:52px;left:12px;right:52px;padding:9px 12px;border-radius:14px;background:rgba(25,36,44,.92);color:#f3f6f8;font-size:11px;line-height:1.45;pointer-events:none;box-shadow:0 3px 16px #0004}.readout[hidden]{display:none}.legend{pointer-events:none}
 </style></head>
