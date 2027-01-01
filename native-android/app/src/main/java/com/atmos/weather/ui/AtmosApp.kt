@@ -7,14 +7,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import com.atmos.weather.data.CityPreferences
 import com.atmos.weather.data.CurrentWeather
@@ -276,7 +277,7 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 AnimatedContent(targetState = weather.code, label = "hero-weather-icon") { code ->
-                    WeatherIcon(code, palette.foreground, Modifier.size(76.dp))
+                    WeatherIcon(code, palette.foreground, Modifier.size(76.dp), weather.isDay)
                 }
                 Spacer(Modifier.height(12.dp))
                 AnimatedContent(targetState = weather.temperature, label = "hero-temperature") { temperature ->
@@ -469,52 +470,32 @@ private fun AtmosLoadingScreen(palette: com.atmos.weather.ui.theme.AtmosPalette)
 }
 
 @Composable
-private fun WeatherIcon(code: Int, tint: Color, modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val unit = minOf(size.width, size.height) / 48f
-        fun p(x: Float, y: Float) = Offset(x * size.width / 48f, y * size.height / 48f)
-        val line = Stroke(width = 2.3f * unit, cap = StrokeCap.Round)
-        when (code) {
-            0 -> {
-                drawCircle(tint, 8f * unit, p(24f, 24f), style = line)
-                for (i in 0 until 8) {
-                    val a = Math.PI * i / 4.0
-                    drawLine(tint, p(24f + kotlin.math.cos(a).toFloat() * 14f, 24f + kotlin.math.sin(a).toFloat() * 14f),
-                        p(24f + kotlin.math.cos(a).toFloat() * 19f, 24f + kotlin.math.sin(a).toFloat() * 19f),
-                        line.width, cap = StrokeCap.Round)
-                }
-            }
-            else -> {
-                val cloud = Path().apply {
-                    moveTo(p(8f, 31f))
-                    quadraticTo(p(4f, 31f).x, p(4f, 31f).y, p(5f, 24f).x, p(5f, 24f).y)
-                    quadraticTo(p(7f, 17f).x, p(7f, 17f).y, p(14f, 17f).x, p(14f, 17f).y)
-                    quadraticTo(p(17f, 6f).x, p(17f, 6f).y, p(28f, 9f).x, p(28f, 9f).y)
-                    quadraticTo(p(36f, 10f).x, p(36f, 10f).y, p(37f, 19f).x, p(37f, 19f).y)
-                    quadraticTo(p(45f, 18f).x, p(45f, 18f).y, p(45f, 25f).x, p(45f, 25f).y)
-                    quadraticTo(p(45f, 31f).x, p(45f, 31f).y, p(38f, 31f).x, p(38f, 31f).y)
-                    close()
-                }
-                drawPath(cloud, tint, style = line)
-                when (code) {
-                    in 51..67, in 80..82 -> listOf(15f, 25f, 35f).forEach { x ->
-                        drawLine(tint, p(x, 35f), p(x - 3f, 42f), line.width, cap = StrokeCap.Round)
-                    }
-                    in 71..77, in 85..86 -> {
-                        drawLine(tint, p(17f, 35f), p(17f, 43f), line.width)
-                        drawLine(tint, p(13f, 39f), p(21f, 39f), line.width)
-                        drawLine(tint, p(14f, 36f), p(20f, 42f), line.width)
-                        drawLine(tint, p(20f, 36f), p(14f, 42f), line.width)
-                    }
-                    in 95..99 -> {
-                        val bolt = Path().apply { moveTo(p(27f, 33f)); lineTo(p(20f, 42f)); lineTo(p(26f, 42f)); lineTo(p(23f, 48f)); lineTo(p(34f, 38f)); lineTo(p(28f, 38f)); close() }
-                        drawPath(bolt, tint)
-                    }
-                    45, 48 -> listOf(37f, 43f).forEach { y -> drawLine(tint, p(9f, y), p(39f, y), line.width, cap = StrokeCap.Round) }
-                }
-            }
-        }
+private fun WeatherIcon(code: Int, tint: Color, modifier: Modifier = Modifier, isDay: Boolean = true) {
+    val iconRes = when {
+        code == 0 -> if (isDay) R.drawable.weather_sun else R.drawable.weather_moon
+        code in 1..2 -> if (isDay) R.drawable.weather_partly_cloudy else R.drawable.weather_cloud_night
+        code == 3 -> R.drawable.weather_cloud
+        code in 45..48 -> R.drawable.weather_wind
+        code in 51..67 || code in 80..82 -> R.drawable.weather_rain
+        code in 71..77 || code in 85..86 -> R.drawable.weather_snow
+        code in 95..99 -> R.drawable.weather_thunderstorm
+        else -> R.drawable.weather_cloud
     }
+    val invertForDarkSurface = tint.luminance() > 0.5f
+    val invertMatrix = remember {
+        ColorMatrix(floatArrayOf(
+            -1f, 0f, 0f, 0f, 255f,
+            0f, -1f, 0f, 0f, 255f,
+            0f, 0f, -1f, 0f, 255f,
+            0f, 0f, 0f, 1f, 0f
+        ))
+    }
+    Image(
+        painter = painterResource(iconRes),
+        contentDescription = null,
+        modifier = modifier,
+        colorFilter = if (invertForDarkSurface) ColorFilter.colorMatrix(invertMatrix) else null
+    )
 }
 
 @Composable
