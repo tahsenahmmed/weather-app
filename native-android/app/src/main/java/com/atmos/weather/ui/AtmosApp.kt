@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import com.atmos.weather.data.CityPreferences
 import com.atmos.weather.data.CurrentWeather
 import com.atmos.weather.data.GeoCity
 import com.atmos.weather.data.WeatherRepository
@@ -44,13 +46,22 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
     val repository = remember { WeatherRepository() }
     var weather by remember { mutableStateOf<CurrentWeather?>(null) }
     var city by remember { mutableStateOf(GeoCity("Dhaka", "Bangladesh", null, 23.8103, 90.4125)) }
+    var cityReady by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var refreshKey by remember { mutableIntStateOf(0) }
     var showCitySearch by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(refreshKey, city) {
+    LaunchedEffect(Unit) {
+        try { city = CityPreferences.load(context) ?: city }
+        catch (_: Exception) { /* Keep the default city if preferences cannot be read. */ }
+        finally { cityReady = true }
+    }
+
+    LaunchedEffect(refreshKey, city, cityReady) {
+        if (!cityReady) return@LaunchedEffect
         loading = true
         error = null
         try { weather = repository.loadWeather(city.latitude, city.longitude) }
@@ -136,8 +147,8 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
                     city = selected
                     showCitySearch = false
                     scope.launch {
-                        loading = true
-                        error = null
+                        try { CityPreferences.save(context, selected) }
+                        catch (_: Exception) { error = "City selected, but it could not be saved on this device." }
                     }
                 }
             )
