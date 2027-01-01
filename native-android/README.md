@@ -1,41 +1,46 @@
 # Atmos — Native Android
 
-This directory contains the native Android implementation of Atmos, built with Kotlin and Jetpack Compose. It is developed alongside the existing Flutter application in this same repository; the Flutter project remains untouched during migration.
+This directory contains the in-progress native Android implementation of Atmos, built with Kotlin and Jetpack Compose. It lives alongside the existing Flutter application in this same repository. Flutter remains the read-only product and design reference until the migration audit and acceptance checks are complete.
 
-## Architecture
+## Current implementation status
 
-- Kotlin + Jetpack Compose with Material 3 Expressive.
-- ViewModels, Coroutines, and Flow with unidirectional state flow.
-- Navigation 3.
-- Ktor Client and Kotlin Serialization for Open-Meteo APIs.
-- Room for weather/cache persistence and DataStore for preferences.
-- Open-Meteo for forecast, air quality, and geocoding; attribution is required.
-- No Rust, JNI, or custom backend.
+The native app is an early scaffold, not feature parity with Flutter.
 
-The exact dependency versions are selected from stable, mutually compatible releases during implementation.
+- Kotlin + Jetpack Compose and a basic Material 3 weather dashboard.
+- A basic Open-Meteo forecast request for the Dhaka fallback coordinates.
+- Retrofit + Gson are still used by the scaffold; they are temporary and do not represent the agreed final networking architecture.
+- Navigation is currently a simple in-screen tab switch, not Navigation 3.
+- Room persistence, DataStore preferences, location search/GPS behavior, air quality, and the full Flutter feature inventory have not yet been migrated.
 
-## Build
+The intended architecture and migration acceptance gates are documented in [ROADMAP.md](../ROADMAP.md). Do not infer that a listed target technology or feature is already implemented.
 
-The Android module compiles against Android API 37. The CI workflow installs the Android 37.1 platform and Build Tools 37.0.0 required by the current AndroidX dependency set. The target SDK remains at 36 so compile-time compatibility is updated independently of runtime behavior opt-in.
+## Build and APK delivery
 
-The canonical build and APK delivery path is GitHub Actions:
+The Android module currently compiles against Android API 36, targets API 36, and uses Java 17. The GitHub Actions workflow installs Android platform 36 and Build Tools 36.0.0.
 
-- Workflow: `.github/workflows/kotlin-android-ci.yml`
-- Debug and release APKs are published as workflow artifacts.
-- Release signing is configured through GitHub Secrets. Never commit signing material to the repository.
+Canonical workflow: [Atmos Kotlin Android CI](https://github.com/tahsenahmmed/weather-app/actions/workflows/kotlin-android-ci.yml)
+
+The workflow runs Android lint, unit tests, and debug/release APK builds, then uploads both APKs as the `atmos-kotlin-android-apks` artifact. Artifacts are temporary and expire according to GitHub Actions retention settings. The first successful run after the SDK baseline correction is run #33.
+
+Release signing must use GitHub Secrets. Never commit keystores, passwords, signing keys, or other credentials.
 
 For local builds with a compatible JDK and Android SDK:
 
 ```bash
 gradle -p native-android assembleDebug
+gradle -p native-android assembleRelease
 ```
 
 Debug APK output:
 
 `native-android/app/build/outputs/apk/debug/app-debug.apk`
 
+Release APK output:
+
+`native-android/app/build/outputs/apk/release/app-release-unsigned.apk`
+
 ## Migration status
 
-The current code is an initial scaffold, not a completed native migration. The authoritative phase plan, product-preservation inventory, acceptance gates, and working agreement are in [ROADMAP.md](../ROADMAP.md).
+CI run #33 passed all configured steps: Android lint, unit tests, debug APK build, release APK build, and artifact upload. This verifies the current scaffold's build pipeline; it does not establish device installation, runtime correctness, release signing, or feature parity.
 
-The first phase is not complete until GitHub Actions produces an installable APK and the user confirms that installation and in-place update work on a phone.
+Phase 1 is not complete until the Flutter source audit is finished, the native architecture is brought in line with the roadmap, and the user confirms installation and update behavior on a phone.
