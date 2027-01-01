@@ -12,8 +12,9 @@ import kotlinx.serialization.json.Json
 class OpenMeteoApi(
     private val client: HttpClient = createHttpClient()
 ) {
-    suspend fun forecast(latitude: Double, longitude: Double): WeatherResponse =
-        client.get("${BASE_URL}/v1/forecast") {
+    suspend fun forecast(latitude: Double, longitude: Double): WeatherResponse {
+        requireValidCoordinates(latitude, longitude)
+        return client.get("${BASE_URL}/v1/forecast") {
             parameter("latitude", latitude)
             parameter("longitude", longitude)
             parameter(
@@ -31,6 +32,7 @@ class OpenMeteoApi(
             parameter("forecast_days", 7)
             parameter("timezone", "auto")
         }.body()
+    }
 
     companion object {
         private const val BASE_URL = "https://api.open-meteo.com"
