@@ -109,7 +109,12 @@ private data object RadarRoute : NavKey
 private data object SunMoonRoute : NavKey
 
 @Composable
-fun AtmosApp(themeMode: AtmosThemeMode, onThemeModeChange: (AtmosThemeMode) -> Unit) {
+fun AtmosApp(
+    themeMode: AtmosThemeMode,
+    onThemeModeChange: (AtmosThemeMode) -> Unit,
+    reducedMotion: Boolean,
+    onReducedMotionChange: (Boolean) -> Unit
+) {
     val backStack = rememberNavBackStack(WeatherRoute)
     val currentRoute = backStack.lastOrNull()
     val colors = MaterialTheme.colorScheme
@@ -180,7 +185,9 @@ fun AtmosApp(themeMode: AtmosThemeMode, onThemeModeChange: (AtmosThemeMode) -> U
                         onUseCurrentLocation = weatherViewModel::useCurrentLocation,
                         onUpdateUnits = weatherViewModel::updateUnits,
                         themeMode = themeMode,
-                        onThemeModeChange = onThemeModeChange
+                        onThemeModeChange = onThemeModeChange,
+                        reducedMotion = reducedMotion,
+                        onReducedMotionChange = onReducedMotionChange
                     )
                 }
                 entry<RadarRoute> {
@@ -209,7 +216,9 @@ private fun WeatherHome(
     onUseCurrentLocation: () -> Unit,
     onUpdateUnits: (WeatherUnitPreferences) -> Unit,
     themeMode: AtmosThemeMode,
-    onThemeModeChange: (AtmosThemeMode) -> Unit
+    onThemeModeChange: (AtmosThemeMode) -> Unit,
+    reducedMotion: Boolean,
+    onReducedMotionChange: (Boolean) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
     var locationPickerOpen by remember { mutableStateOf(false) }
@@ -224,16 +233,21 @@ private fun WeatherHome(
     }
     val weather = state.weather
     val current = weather?.current
-    val transition = rememberInfiniteTransition(label = "weather-atmosphere")
-    val pulse by transition.animateFloat(
-        initialValue = 0.96f,
-        targetValue = 1.035f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(4600, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "hero-pulse"
-    )
+    val pulse = if (!com.atmos.weather.data.shouldAnimateWeatherEffects(reducedMotion)) {
+        1f
+    } else {
+        val transition = rememberInfiniteTransition(label = "weather-atmosphere")
+        val animatedPulse by transition.animateFloat(
+            initialValue = 0.96f,
+            targetValue = 1.035f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(4600, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "hero-pulse"
+        )
+        animatedPulse
+    }
 
     Box(
         modifier = modifier.fillMaxSize().background(colors.background)
@@ -439,6 +453,15 @@ private fun WeatherHome(
                                     AtmosThemeMode.LIGHT -> "Light"
                                     AtmosThemeMode.DARK -> "Dark"
                                 },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        TextButton(
+                            onClick = { onReducedMotionChange(!reducedMotion) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                "Reduced motion · " + if (reducedMotion) "On" else "Off",
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
