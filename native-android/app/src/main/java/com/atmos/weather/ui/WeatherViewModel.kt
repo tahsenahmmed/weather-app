@@ -10,6 +10,8 @@ import com.atmos.weather.data.SavedLocationStore
 import com.atmos.weather.data.WeatherRepository
 import com.atmos.weather.data.WeatherResponse
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,6 +42,8 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     private val citySearch = CitySearchApi()
     private val deviceLocation = DeviceLocationProvider(application)
     private val locationStore = SavedLocationStore(application)
+    private var refreshJob: Job? = null
+    private var searchJob: Job? = null
     private val _uiState = MutableStateFlow(WeatherUiState())
     val uiState: StateFlow<WeatherUiState> = _uiState.asStateFlow()
 
@@ -55,7 +59,8 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
         val location = _uiState.value.selectedLocation
         val lat = latitude ?: location.latitude
         val lon = longitude ?: location.longitude
-        viewModelScope.launch {
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             try {
                 val cached = repository.getCachedForecast(lat, lon)
@@ -80,10 +85,12 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
             _uiState.value = _uiState.value.copy(searchResults = emptyList(), searchError = null, isSearching = false)
             return
         }
-        viewModelScope.launch {
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isSearching = true, searchError = null)
             try {
-                val results = citySearch.search(query)
+                delay(300)
+                val results = citySearch.search(query.trim())
                 _uiState.value = _uiState.value.copy(searchResults = results, isSearching = false)
             } catch (exception: CancellationException) {
                 throw exception
