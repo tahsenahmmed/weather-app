@@ -21,4 +21,13 @@ class AppPreferencesStore(context: Context) {
     fun saveThemeMode(mode: AtmosThemeMode) {
         preferences.edit().putString("theme_mode", mode.name).apply()
     }
+
+    fun loadReducedMotion(): Boolean =
+        preferences.getBoolean("reduced_motion", false)
+
+    fun saveReducedMotion(enabled: Boolean) {
+        preferences.edit().putBoolean("reduced_motion", enabled).apply()
+    }
 }
+
+fun shouldAnimateWeatherEffects(reducedMotion: Boolean): Boolean = !reducedMotion
