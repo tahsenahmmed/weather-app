@@ -18,7 +18,7 @@ class OpenMeteoApi(
             parameter("longitude", longitude)
             parameter(
                 "current",
-                "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m"
+                "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,dew_point_2m,cloud_cover,pressure_msl,visibility,wind_direction_10m,wind_gusts_10m"
             )
             parameter(
                 "hourly",
