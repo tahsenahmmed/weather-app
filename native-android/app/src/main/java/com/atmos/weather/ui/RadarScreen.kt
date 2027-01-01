@@ -5,7 +5,10 @@ import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceError
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,7 +27,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -39,6 +47,8 @@ fun RadarScreen(location: CityResult, modifier: Modifier = Modifier) {
     val html = remember(location.latitude, location.longitude, location.name) {
         radarDocument(location)
     }
+    var mapLoading by remember { mutableStateOf(true) }
+    var mapLoadFailed by remember { mutableStateOf(false) }
     val webView = remember {
         WebView(context).apply {
             settings.javaScriptEnabled = true
@@ -47,8 +57,37 @@ fun RadarScreen(location: CityResult, modifier: Modifier = Modifier) {
             settings.loadsImagesAutomatically = true
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             webChromeClient = WebChromeClient()
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                    mapLoading = true
+                    mapLoadFailed = false
+                }
+
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    mapLoading = false
+                }
+
+                override fun onReceivedError(
+                    view: WebView?,
+                    request: WebResourceRequest?,
+                    error: WebResourceError?
+                ) {
+                    if (request?.isForMainFrame == true) {
+                        mapLoading = false
+                        mapLoadFailed = true
+                    }
+                }
+            }
             setBackgroundColor(android.graphics.Color.rgb(18, 27, 34))
+        }
+    }
+
+    DisposableEffect(webView) {
+        onDispose {
+            webView.stopLoading()
+            webView.loadUrl("about:blank")
+            webView.removeAllViews()
+            webView.destroy()
         }
     }
 
@@ -65,22 +104,68 @@ fun RadarScreen(location: CityResult, modifier: Modifier = Modifier) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            AndroidView(
-                factory = { webView },
-                update = { view ->
-                    if (view.tag != html.hashCode()) {
-                        view.tag = html.hashCode()
-                        view.loadDataWithBaseURL(
-                            "https://www.openstreetmap.org/",
-                            html,
-                            "text/html",
-                            "UTF-8",
-                            null
+            Box(Modifier.fillMaxWidth().height(440.dp)) {
+                AndroidView(
+                    factory = { webView },
+                    update = { view ->
+                        if (view.tag != html.hashCode()) {
+                            view.tag = html.hashCode()
+                            mapLoading = true
+                            mapLoadFailed = false
+                            view.loadDataWithBaseURL(
+                                "https://www.openstreetmap.org/",
+                                html,
+                                "text/html",
+                                "UTF-8",
+                                null
+                            )
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+                if (mapLoading) {
+                    Card(
+                        modifier = Modifier.align(Alignment.Center),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                         )
+                    ) {
+                        Row(
+                            Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            CircularProgressIndicator()
+                            Text("Loading weather map…")
+                        }
                     }
-                },
-                modifier = Modifier.fillMaxWidth().height(440.dp)
-            )
+                }
+                if (mapLoadFailed) {
+                    Card(
+                        modifier = Modifier.align(Alignment.Center),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        )
+                    ) {
+                        Column(
+                            Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text("Map couldn't load", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "Check your connection and try again.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Button(onClick = {
+                                mapLoading = true
+                                mapLoadFailed = false
+                                webView.reload()
+                            }) { Text("Retry map") }
+                        }
+                    }
+                }
+            }
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Map layers", style = MaterialTheme.typography.titleMedium)
