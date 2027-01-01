@@ -1113,6 +1113,96 @@ private fun PollutantValue(
 }
 
 
+@Composable
+private fun ForecastInsights(weather: WeatherResponse) {
+    val insight = remember(weather) { com.atmos.weather.data.buildWeatherInsights(weather) }
+    val colors = MaterialTheme.colorScheme
+
+    insight.warning?.let { warning ->
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            color = colors.tertiaryContainer,
+            contentColor = colors.onTertiaryContainer
+        ) {
+            Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("⚠", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.width(10.dp))
+                Text(warning, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        color = colors.surfaceContainer,
+        contentColor = colors.onSurface
+    ) {
+        Row(Modifier.padding(horizontal = 15.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(if (insight.alert.isSnow) "❄" else "☂", style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(insight.alert.headline, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.height(3.dp))
+                Text(insight.alert.detail, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            }
+            Text(insight.alert.precipitationProbability?.toString()?.plus("%") ?: "—",
+                style = MaterialTheme.typography.titleLarge,
+                color = if (insight.alert.isSevere) colors.tertiary else colors.primary,
+                fontWeight = FontWeight.SemiBold)
+        }
+    }
+
+    Spacer(Modifier.height(14.dp))
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = colors.surfaceContainer,
+        contentColor = colors.onSurface
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column {
+                    Text("RAIN OUTLOOK", style = MaterialTheme.typography.labelLarge, letterSpacing = 1.1.sp)
+                    Spacer(Modifier.height(3.dp))
+                    Text("Next 12 hours", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                }
+                Text(insight.peakProbability.toString() + "% peak", style = MaterialTheme.typography.labelLarge, color = colors.primary, fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.height(12.dp))
+            if (insight.nextHours.isEmpty()) {
+                Text("Hourly precipitation forecast unavailable.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            } else {
+                Canvas(Modifier.fillMaxWidth().height(76.dp)) {
+                    val slot = size.width / insight.nextHours.size
+                    val barWidth = (slot - 3.dp.toPx()).coerceAtLeast(2.dp.toPx())
+                    insight.nextHours.forEachIndexed { index, sample ->
+                        val barHeight = (5.dp.toPx() + (size.height - 5.dp.toPx()) * sample.probability / 100f).coerceAtMost(size.height)
+                        val left = index * slot + (slot - barWidth) / 2f
+                        drawRoundRect(
+                            color = colors.primary.copy(alpha = 0.18f + 0.72f * sample.probability / 100f),
+                            topLeft = androidx.compose.ui.geometry.Offset(left, size.height - barHeight),
+                            size = androidx.compose.ui.geometry.Size(barWidth, barHeight),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(5.dp.toPx())
+                        )
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Now", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    Text(
+                        insight.firstLikelyRainTime?.substringAfter('T')?.take(5)?.let { "Rain from " + it } ?: "No significant rain expected",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.onSurfaceVariant
+                    )
+                    Text("12h", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
 private fun windDirectionLabel(degrees: Int): String {
     val directions = listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
     return directions[((degrees % 360 + 360) % 360 + 22) / 45 % 8]
