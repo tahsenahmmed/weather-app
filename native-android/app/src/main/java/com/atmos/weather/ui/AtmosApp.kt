@@ -1,6 +1,7 @@
 package com.atmos.weather.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -80,7 +81,16 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
     }
 
     val darkTheme = isSystemInDarkTheme()
-    val palette = paletteForWeather(weather?.code ?: 2, weather?.isDay ?: true, darkTheme)
+    val targetPalette = paletteForWeather(weather?.code ?: 2, weather?.isDay ?: true, darkTheme)
+    val palette = targetPalette.copy(
+        background = animateColorAsState(targetPalette.background, label = "weather-background").value,
+        midBackground = animateColorAsState(targetPalette.midBackground, label = "weather-midground").value,
+        surface = animateColorAsState(targetPalette.surface, label = "weather-surface").value,
+        accent = animateColorAsState(targetPalette.accent, label = "weather-accent").value,
+        muted = animateColorAsState(targetPalette.muted, label = "weather-muted").value,
+        glow = animateColorAsState(targetPalette.glow, label = "weather-glow").value,
+        foreground = animateColorAsState(targetPalette.foreground, label = "weather-foreground").value
+    )
     MaterialTheme(colorScheme = atmosColorScheme(palette, darkTheme)) {
         Surface(Modifier.fillMaxSize(), color = palette.background) {
             Column(
