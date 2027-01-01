@@ -1,17 +1,48 @@
 package com.atmos.weather.data
 
-import retrofit2.http.GET
-import retrofit2.http.Query
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.get
+import io.ktor.client.request.parameter
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
 
-interface OpenMeteoApi {
-    @GET("v1/forecast")
-    suspend fun forecast(
-        @Query("latitude") latitude: Double,
-        @Query("longitude") longitude: Double,
-        @Query("current") current: String = "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m",
-        @Query("hourly") hourly: String = "temperature_2m,precipitation_probability,weather_code,uv_index",
-        @Query("daily") daily: String = "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset",
-        @Query("forecast_days") forecastDays: Int = 7,
-        @Query("timezone") timezone: String = "auto"
-    ): WeatherResponse
+class OpenMeteoApi(
+    private val client: HttpClient = createHttpClient()
+) {
+    suspend fun forecast(latitude: Double, longitude: Double): WeatherResponse =
+        client.get("$BASE_URL/v1/forecast") {
+            parameter("latitude", latitude)
+            parameter("longitude", longitude)
+            parameter(
+                "current",
+                "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m"
+            )
+            parameter(
+                "hourly",
+                "temperature_2m,precipitation_probability,weather_code,uv_index"
+            )
+            parameter(
+                "daily",
+                "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset"
+            )
+            parameter("forecast_days", 7)
+            parameter("timezone", "auto")
+        }.body()
+
+    companion object {
+        private const val BASE_URL = "https://api.open-meteo.com"
+
+        private fun createHttpClient() = HttpClient {
+            install(ContentNegotiation) {
+                json(
+                    Json {
+                        ignoreUnknownKeys = true
+                        isLenient = false
+                    }
+                )
+            }
+        }
+    }
 }
