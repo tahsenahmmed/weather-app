@@ -13,7 +13,7 @@ class OpenMeteoApi(
     private val client: HttpClient = createHttpClient()
 ) {
     suspend fun forecast(latitude: Double, longitude: Double): WeatherResponse =
-        client.get("$"+"{BASE_URL}/v1/forecast") {
+        client.get("${BASE_URL}/v1/forecast") {
             parameter("latitude", latitude)
             parameter("longitude", longitude)
             parameter(
