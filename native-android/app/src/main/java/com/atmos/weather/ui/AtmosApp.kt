@@ -454,27 +454,71 @@ private fun MetricCard(label: String, value: String, icon: androidx.compose.ui.g
 @Composable
 private fun DailyForecast(weather: WeatherResponse) {
     val colors = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
         weather.daily.time.take(7).forEachIndexed { index, date ->
-            val day = runCatching { java.time.LocalDate.parse(date).dayOfWeek.name.take(3) }.getOrDefault("--")
+            val day = runCatching {
+                java.time.LocalDate.parse(date).dayOfWeek.name.take(3)
+            }.getOrDefault("--")
+            val isToday = index == 0
+            val rainChance = weather.daily.precipitationProbability.getOrNull(index)
             Surface(
-                modifier = Modifier.width(72.dp),
-                shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomEnd = 22.dp, bottomStart = 12.dp),
-                color = colors.surface
+                modifier = Modifier.width(82.dp),
+                shape = RoundedCornerShape(
+                    topStart = 24.dp,
+                    topEnd = 24.dp,
+                    bottomEnd = 24.dp,
+                    bottomStart = 12.dp
+                ),
+                color = if (isToday) colors.primaryContainer else colors.surface,
+                tonalElevation = if (isToday) 0.dp else 1.dp
             ) {
                 Column(
-                    Modifier.padding(vertical = 12.dp, horizontal = 5.dp),
+                    Modifier.padding(vertical = 13.dp, horizontal = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(if (index == 0) "TODAY" else day, fontSize = 9.sp, color = colors.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        if (isToday) "TODAY" else day,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isToday) colors.onPrimaryContainer else colors.onSurfaceVariant,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(Modifier.height(11.dp))
                     Icon(
                         weatherIcon(weather.daily.weatherCodes.getOrNull(index) ?: 3),
-                        null, tint = colors.primary, modifier = Modifier.size(22.dp)
+                        null,
+                        tint = if (isToday) colors.onPrimaryContainer else colors.primary,
+                        modifier = Modifier.size(25.dp)
                     )
-                    Spacer(Modifier.height(10.dp))
-                    Text("${weather.daily.maxTemperatures.getOrNull(index)?.roundToInt() ?: "--"}°", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                    Text("${weather.daily.minTemperatures.getOrNull(index)?.roundToInt() ?: "--"}°", fontSize = 12.sp, color = colors.onSurfaceVariant)
+                    Spacer(Modifier.height(11.dp))
+                    Text(
+                        "${weather.daily.maxTemperatures.getOrNull(index)?.roundToInt() ?: "--"}°",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (isToday) colors.onPrimaryContainer else colors.onSurface,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        "${weather.daily.minTemperatures.getOrNull(index)?.roundToInt() ?: "--"}°",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isToday) colors.onPrimaryContainer.copy(alpha = 0.76f) else colors.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(7.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Rounded.WaterDrop,
+                            contentDescription = null,
+                            modifier = Modifier.size(11.dp),
+                            tint = if (isToday) colors.onPrimaryContainer else colors.primary
+                        )
+                        Spacer(Modifier.width(2.dp))
+                        Text(
+                            "${rainChance?.let { "$it%" } ?: "—"}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (isToday) colors.onPrimaryContainer else colors.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }
@@ -484,26 +528,72 @@ private fun DailyForecast(weather: WeatherResponse) {
 @Composable
 private fun HourlyForecast(weather: WeatherResponse) {
     val colors = MaterialTheme.colorScheme
+    val currentTime = weather.current.time
+    val firstUpcomingIndex = if (currentTime.isBlank()) {
+        0
+    } else {
+        weather.hourly.time.indexOfFirst { it >= currentTime }.coerceAtLeast(0)
+    }
+    val upcomingHours = weather.hourly.time
+        .drop(firstUpcomingIndex)
+        .take(12)
+
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        weather.hourly.time.take(12).forEachIndexed { index, time ->
+        upcomingHours.forEachIndexed { offset, time ->
+            val index = firstUpcomingIndex + offset
             val hour = time.substringAfter("T", "--:--").take(5)
             Surface(
-                shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomEnd = 22.dp, bottomStart = 12.dp),
-                color = colors.surface
+                shape = RoundedCornerShape(
+                    topStart = 22.dp,
+                    topEnd = 22.dp,
+                    bottomEnd = 22.dp,
+                    bottomStart = 12.dp
+                ),
+                color = if (offset == 0) colors.secondaryContainer else colors.surface,
+                tonalElevation = if (offset == 0) 0.dp else 1.dp
             ) {
                 Column(
-                    Modifier.width(76.dp).padding(vertical = 13.dp, horizontal = 8.dp),
+                    Modifier.width(78.dp).padding(vertical = 13.dp, horizontal = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(if (index == 0) "NOW" else hour, fontSize = 10.sp, color = colors.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        if (offset == 0) "NOW" else hour,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (offset == 0) colors.onSecondaryContainer else colors.onSurfaceVariant,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(Modifier.height(11.dp))
+                    Icon(
+                        weatherIcon(weather.hourly.weatherCodes.getOrNull(index) ?: 3),
+                        null,
+                        tint = if (offset == 0) colors.onSecondaryContainer else colors.primary,
+                        modifier = Modifier.size(25.dp)
+                    )
                     Spacer(Modifier.height(10.dp))
-                    Icon(weatherIcon(weather.hourly.weatherCodes.getOrNull(index) ?: 3), null, tint = colors.primary, modifier = Modifier.size(23.dp))
-                    Spacer(Modifier.height(9.dp))
-                    Text("${weather.hourly.temperatures.getOrNull(index)?.roundToInt() ?: "--"}°", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                    Text("${weather.hourly.precipitationProbability.getOrNull(index) ?: 0}%", fontSize = 10.sp, color = colors.onSurfaceVariant)
+                    Text(
+                        "${weather.hourly.temperatures.getOrNull(index)?.roundToInt() ?: "--"}°",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (offset == 0) colors.onSecondaryContainer else colors.onSurface,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Rounded.WaterDrop,
+                            contentDescription = null,
+                            modifier = Modifier.size(11.dp),
+                            tint = if (offset == 0) colors.onSecondaryContainer else colors.primary
+                        )
+                        Spacer(Modifier.width(2.dp))
+                        Text(
+                            "${weather.hourly.precipitationProbability.getOrNull(index) ?: 0}%",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (offset == 0) colors.onSecondaryContainer else colors.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }
