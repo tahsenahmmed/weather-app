@@ -85,6 +85,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.atmos.weather.data.WeatherResponse
+import com.atmos.weather.data.AtmosThemeMode
 import com.atmos.weather.data.WeatherUnitPreferences
 import com.atmos.weather.data.TemperatureUnit
 import com.atmos.weather.data.WindUnit
@@ -108,7 +109,7 @@ private data object RadarRoute : NavKey
 private data object SunMoonRoute : NavKey
 
 @Composable
-fun AtmosApp() {
+fun AtmosApp(themeMode: AtmosThemeMode, onThemeModeChange: (AtmosThemeMode) -> Unit) {
     val backStack = rememberNavBackStack(WeatherRoute)
     val currentRoute = backStack.lastOrNull()
     val colors = MaterialTheme.colorScheme
@@ -412,9 +413,33 @@ private fun WeatherHome(
         if (unitsDialogOpen) {
             AlertDialog(
                 onDismissRequest = { unitsDialogOpen = false },
-                title = { Text("Weather units") },
+                title = { Text("Settings") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("APPEARANCE", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                        TextButton(
+                            onClick = {
+                                onThemeModeChange(
+                                    when (themeMode) {
+                                        AtmosThemeMode.SYSTEM -> AtmosThemeMode.LIGHT
+                                        AtmosThemeMode.LIGHT -> AtmosThemeMode.DARK
+                                        AtmosThemeMode.DARK -> AtmosThemeMode.SYSTEM
+                                    }
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                "Theme · " + when (themeMode) {
+                                    AtmosThemeMode.SYSTEM -> "System"
+                                    AtmosThemeMode.LIGHT -> "Light"
+                                    AtmosThemeMode.DARK -> "Dark"
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        androidx.compose.material3.HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.5f))
+                        Text("WEATHER UNITS", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                         TextButton(onClick = {
                             onUpdateUnits(state.units.copy(temperature = if (state.units.temperature == TemperatureUnit.CELSIUS) TemperatureUnit.FAHRENHEIT else TemperatureUnit.CELSIUS))
                         }, modifier = Modifier.fillMaxWidth()) {
