@@ -159,7 +159,7 @@ var map=L.map('map',{zoomControl:false,preferCanvas:true}).setView([lat,lon],5);
 L.control.zoom({position:'topright'}).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:7,attribution:'© OpenStreetMap'}).addTo(map);
 L.circleMarker([lat,lon],{radius:8,color:'#ffffff',weight:3,fillColor:'#477f9a',fillOpacity:1}).addTo(map);
-function setTime(){var f=frames[index];if(!f)return;document.getElementById('time').textContent=new Date(f.time*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});document.getElementById('frame').value=index;if(radar)map.removeLayer(radar);radar=L.tileLayer(f.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png',{opacity:.78,maxNativeZoom:7,maxZoom:7});if(layer==='rain')radar.addTo(map);}
+function setTime(){var f=frames[index];if(!f)return;document.getElementById('time').textContent=new Date(f.time*1000).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+(f.forecast?' · nowcast':'');document.getElementById('frame').value=index;if(radar)map.removeLayer(radar);radar=L.tileLayer(f.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png',{opacity:.78,maxNativeZoom:7,maxZoom:7});if(layer==='rain')radar.addTo(map);}
 function stop(){playing=false;if(timer)clearInterval(timer);timer=null;document.getElementById('play').textContent='Play';}
 function step(delta){if(!frames.length)return;index=(index+delta+frames.length)%frames.length;setTime();}
 document.getElementById('prev').onclick=function(){stop();step(-1)};
