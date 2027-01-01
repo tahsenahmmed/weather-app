@@ -228,12 +228,9 @@ private fun WeatherHome(
     )
 
     Box(
-        modifier = modifier.fillMaxSize().background(
-            Brush.verticalGradient(
-                listOf(colors.background, colors.surfaceVariant.copy(alpha = 0.62f), colors.background)
-            )
-        )
+        modifier = modifier.fillMaxSize().background(colors.background)
     ) {
+        WeatherBackdrop(weatherCode = current?.weatherCode ?: 3)
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(horizontal = 22.dp).padding(top = 22.dp, bottom = 24.dp),
@@ -698,6 +695,45 @@ private fun weatherIcon(code: Int) = when (code) {
 }
 
 @Composable
+private fun WeatherBackdrop(weatherCode: Int) {
+    val colors = MaterialTheme.colorScheme
+    val tint = when (weatherCode) {
+        0, 1 -> Color(0xFFFFC66D)
+        2, 3, 45, 48 -> Color(0xFF8FB7C7)
+        51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82 -> Color(0xFF73A9D8)
+        71, 73, 75, 77, 85, 86 -> Color(0xFFB8D9E8)
+        95, 96, 99 -> Color(0xFF9D91D0)
+        else -> colors.primary
+    }
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = 150.dp, y = (-190).dp)
+                .size(430.dp)
+                .background(
+                    Brush.radialGradient(
+                        listOf(tint.copy(alpha = 0.075f), Color.Transparent)
+                    ),
+                    CircleShape
+                )
+        )
+        Box(
+            Modifier
+                .align(Alignment.BottomStart)
+                .offset(x = (-210).dp, y = 210.dp)
+                .size(390.dp)
+                .background(
+                    Brush.radialGradient(
+                        listOf(colors.tertiary.copy(alpha = 0.035f), Color.Transparent)
+                    ),
+                    CircleShape
+                )
+        )
+    }
+}
+
+@Composable
 private fun HeroAtmosphere(
     weatherCode: Int,
     isDay: Int
@@ -721,11 +757,11 @@ private fun HeroAtmosphere(
             Modifier
                 .align(Alignment.TopStart)
                 .offset(x = (-76).dp, y = (-88).dp)
-                .size(250.dp)
+                .size(210.dp)
                 .scale(atmosphereScale)
                 .background(
                     Brush.radialGradient(
-                        listOf(weatherTint.copy(alpha = if (isDay == 1) 0.34f else 0.22f), Color.Transparent)
+                        listOf(weatherTint.copy(alpha = if (isDay == 1) 0.18f else 0.12f), Color.Transparent)
                     ),
                     CircleShape
                 )
@@ -733,11 +769,11 @@ private fun HeroAtmosphere(
         Box(
             Modifier
                 .align(Alignment.BottomEnd)
-                .offset(x = 82.dp, y = 94.dp)
-                .size(270.dp)
+                .offset(x = 66.dp, y = 78.dp)
+                .size(220.dp)
                 .background(
                     Brush.radialGradient(
-                        listOf(colors.tertiary.copy(alpha = 0.20f), Color.Transparent)
+                        listOf(colors.tertiary.copy(alpha = 0.08f), Color.Transparent)
                     ),
                     CircleShape
                 )
