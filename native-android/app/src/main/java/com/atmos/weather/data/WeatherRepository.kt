@@ -12,9 +12,6 @@ data class CurrentWeather(
     val humidity: Int,
     val windKph: Int,
     val precipitation: Double,
-    val uvIndex: Double,
-    val sunrise: String,
-    val sunset: String,
     val code: Int,
     val isDay: Boolean,
     val hourly: List<HourlyWeather>
@@ -25,9 +22,8 @@ class WeatherRepository {
     suspend fun loadDhaka(): CurrentWeather = withContext(Dispatchers.IO) {
         val endpoint = "https://api.open-meteo.com/v1/forecast" +
             "?latitude=23.8103&longitude=90.4125" +
-            "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,uv_index" +
-            "&hourly=temperature_2m,precipitation_probability,weather_code" +
-            "&daily=sunrise,sunset&forecast_days=1&timezone=auto"
+            "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m" +
+            "&hourly=temperature_2m,precipitation_probability,weather_code&forecast_days=1&timezone=auto"
         val connection = URL(endpoint).openConnection() as HttpURLConnection
         try {
             connection.connectTimeout = 12_000
@@ -36,7 +32,6 @@ class WeatherRepository {
             val root = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
             val current = root.getJSONObject("current")
             val hourly = root.getJSONObject("hourly")
-            val daily = root.getJSONObject("daily")
             val times = hourly.getJSONArray("time")
             val temps = hourly.getJSONArray("temperature_2m")
             val rain = hourly.getJSONArray("precipitation_probability")
@@ -52,9 +47,6 @@ class WeatherRepository {
                 current.getInt("relative_humidity_2m"),
                 current.getDouble("wind_speed_10m").toInt(),
                 current.getDouble("precipitation"),
-                current.optDouble("uv_index", 0.0),
-                daily.getJSONArray("sunrise").getString(0).substringAfter("T"),
-                daily.getJSONArray("sunset").getString(0).substringAfter("T"),
                 current.getInt("weather_code"),
                 current.getInt("is_day") == 1,
                 hours

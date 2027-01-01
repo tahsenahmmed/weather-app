@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.atmos.weather.data.CurrentWeather
 import com.atmos.weather.data.WeatherRepository
+import com.atmos.weather.data.daylightDuration
+import com.atmos.weather.data.uvCategory
 import com.atmos.weather.data.weatherDescription
 import com.atmos.weather.data.weatherGlyph
 import com.atmos.weather.ui.theme.atmosColorScheme
@@ -129,7 +131,7 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
         }
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MetricCard("UV INDEX", String.format("%.1f", weather.uvIndex), Modifier.weight(1f), palette)
+            MetricCard("UV INDEX · ${uvCategory(weather.uvIndex)}", String.format("%.1f", weather.uvIndex), Modifier.weight(1f), palette)
             MetricCard("SUNRISE", weather.sunrise, Modifier.weight(1f), palette)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -140,15 +142,6 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
         Text("Weather data · Open-Meteo", color = palette.muted.copy(alpha = 0.75f), fontSize = 11.sp)
         Spacer(Modifier.height(12.dp))
     }
-}
-
-private fun daylightDuration(sunrise: String, sunset: String): String {
-    fun minutes(value: String): Int {
-        val parts = value.split(":")
-        return parts[0].toIntOrNull()?.times(60)?.plus(parts.getOrNull(1)?.toIntOrNull() ?: 0) ?: 0
-    }
-    val duration = (minutes(sunset) - minutes(sunrise)).coerceAtLeast(0)
-    return "${duration / 60}h ${duration % 60}m"
 }
 
 @Composable
