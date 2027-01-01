@@ -124,13 +124,31 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
         }
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MetricCard("WIND", "${weather.windKph}", Modifier.weight(1f), palette, "km/h")
+            MetricCard("WIND", "${weather.windKph} km/h", Modifier.weight(1f), palette)
             MetricCard("PRECIPITATION", "${weather.precipitation} mm", Modifier.weight(1f), palette)
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            MetricCard("UV INDEX", String.format("%.1f", weather.uvIndex), Modifier.weight(1f), palette)
+            MetricCard("SUNRISE", weather.sunrise, Modifier.weight(1f), palette)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            MetricCard("SUNSET", weather.sunset, Modifier.weight(1f), palette)
+            MetricCard("DAYLIGHT", daylightDuration(weather.sunrise, weather.sunset), Modifier.weight(1f), palette)
         }
         Spacer(Modifier.height(26.dp))
         Text("Weather data · Open-Meteo", color = palette.muted.copy(alpha = 0.75f), fontSize = 11.sp)
         Spacer(Modifier.height(12.dp))
     }
+}
+
+private fun daylightDuration(sunrise: String, sunset: String): String {
+    fun minutes(value: String): Int {
+        val parts = value.split(":")
+        return parts[0].toIntOrNull()?.times(60)?.plus(parts.getOrNull(1)?.toIntOrNull() ?: 0) ?: 0
+    }
+    val duration = (minutes(sunset) - minutes(sunrise)).coerceAtLeast(0)
+    return "${duration / 60}h ${duration % 60}m"
 }
 
 @Composable
@@ -139,12 +157,11 @@ private fun SectionLabel(label: String, muted: Color) {
 }
 
 @Composable
-private fun MetricCard(label: String, value: String, modifier: Modifier, palette: com.atmos.weather.ui.theme.AtmosPalette, unit: String = "") {
+private fun MetricCard(label: String, value: String, modifier: Modifier, palette: com.atmos.weather.ui.theme.AtmosPalette) {
     Column(modifier.clip(RoundedCornerShape(26.dp)).background(palette.surface.copy(alpha = 0.78f)).padding(16.dp)) {
         Text(label, color = palette.muted, fontSize = 9.sp, letterSpacing = 1.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(10.dp))
         Text(value, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        if (unit.isNotEmpty()) Text(unit, color = palette.muted, fontSize = 10.sp)
     }
 }
 
