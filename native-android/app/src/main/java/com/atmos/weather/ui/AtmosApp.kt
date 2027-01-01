@@ -45,9 +45,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
+import androidx.navigation3.ui.entry
+import androidx.navigation3.ui.entryProvider
+import kotlinx.serialization.Serializable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -62,13 +67,19 @@ import com.atmos.weather.data.WeatherResponse
 import com.atmos.weather.data.weatherDescription
 import kotlin.math.roundToInt
 
-private enum class AtmosTab(val label: String) {
-    Weather("Weather"), Radar("Radar"), SunMoon("Sun & Moon")
-}
+@Serializable
+private data object WeatherRoute : NavKey
+
+@Serializable
+private data object RadarRoute : NavKey
+
+@Serializable
+private data object SunMoonRoute : NavKey
 
 @Composable
 fun AtmosApp() {
-    var selectedTab by remember { mutableIntStateOf(0) }
+    val backStack = rememberNavBackStack(WeatherRoute)
+    val currentRoute = backStack.lastOrNull()
     val colors = MaterialTheme.colorScheme
     val weatherViewModel: WeatherViewModel = viewModel()
     val weatherState by weatherViewModel.uiState.collectAsStateWithLifecycle()
@@ -78,17 +89,19 @@ fun AtmosApp() {
         containerColor = colors.background,
         bottomBar = {
             NavigationBar(containerColor = colors.surface, tonalElevation = 0.dp) {
-                AtmosTab.entries.forEachIndexed { index, tab ->
-                    val icon = when (tab) {
-                        AtmosTab.Weather -> Icons.Rounded.Cloud
-                        AtmosTab.Radar -> Icons.Rounded.WaterDrop
-                        AtmosTab.SunMoon -> Icons.Rounded.WbSunny
-                    }
+                val tabs = listOf(
+                    Triple(WeatherRoute, "Weather", Icons.Rounded.Cloud),
+                    Triple(RadarRoute, "Radar", Icons.Rounded.WaterDrop),
+                    Triple(SunMoonRoute, "Sun & Moon", Icons.Rounded.WbSunny)
+                )
+                tabs.forEach { (route, label, icon) ->
                     NavigationBarItem(
-                        selected = selectedTab == index,
-                        onClick = { selectedTab = index },
+                        selected = currentRoute == route,
+                        onClick = {
+                            if (currentRoute != route) backStack.add(route)
+                        },
                         icon = { Icon(icon, contentDescription = null) },
-                        label = { Text(tab.label) },
+                        label = { Text(label) },
                         colors = NavigationBarItemDefaults.colors(
                             indicatorColor = colors.secondary.copy(alpha = 0.22f),
                             selectedIconColor = colors.primary,
@@ -101,15 +114,31 @@ fun AtmosApp() {
             }
         }
     ) { padding ->
-        when (selectedTab) {
-            0 -> WeatherHome(
-                modifier = Modifier.padding(padding),
-                state = weatherState,
-                onRefresh = weatherViewModel::refresh
-            )
-            1 -> PlaceholderScreen("Weather radar", "The native MapLibre radar experience is part of the next migration milestone.")
-            else -> PlaceholderScreen("Sun & Moon", "Solar timing and lunar information are part of the astronomy migration.")
-        }
+        NavDisplay(
+            backStack = backStack,
+            onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+            entryProvider = entryProvider {
+                entry<WeatherRoute> {
+                    WeatherHome(
+                        modifier = Modifier.padding(padding),
+                        state = weatherState,
+                        onRefresh = weatherViewModel::refresh
+                    )
+                }
+                entry<RadarRoute> {
+                    PlaceholderScreen(
+                        "Weather radar",
+                        "The native radar experience is planned after a live data source and its usage terms are verified."
+                    )
+                }
+                entry<SunMoonRoute> {
+                    PlaceholderScreen(
+                        "Sun & Moon",
+                        "Solar timing and lunar information are part of the astronomy migration."
+                    )
+                }
+            }
+        )
     }
 }
 
