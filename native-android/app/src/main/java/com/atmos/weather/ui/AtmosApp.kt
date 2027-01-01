@@ -94,15 +94,21 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
                             Text(city.displayName, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                         }
                     }
-                    IconButton(onClick = { showCitySearch = true }) {
-                        Icon(Icons.Outlined.Search, "Search city", tint = Color.White)
+                    Surface(shape = RoundedCornerShape(50), color = palette.surface.copy(alpha = 0.82f)) {
+                        IconButton(onClick = { showCitySearch = true }) {
+                            Icon(Icons.Outlined.Search, "Search city", tint = palette.accent)
+                        }
                     }
-                    IconButton(onClick = onCheckApkUpdate, enabled = !checkingApkUpdate) {
-                        if (checkingApkUpdate) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                        else Icon(Icons.Outlined.SystemUpdateAlt, contentDescription = "Check APK updates", tint = Color.White)
+                    Surface(shape = RoundedCornerShape(50), color = palette.surface.copy(alpha = 0.82f)) {
+                        IconButton(onClick = onCheckApkUpdate, enabled = !checkingApkUpdate) {
+                            if (checkingApkUpdate) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                            else Icon(Icons.Outlined.SystemUpdateAlt, contentDescription = "Check APK updates", tint = palette.accent)
+                        }
                     }
-                    IconButton(onClick = { refreshKey++ }, enabled = !loading) {
-                        Icon(Icons.Outlined.Refresh, "Refresh weather", tint = Color.White)
+                    Surface(shape = RoundedCornerShape(50), color = palette.surface.copy(alpha = 0.82f)) {
+                        IconButton(onClick = { refreshKey++ }, enabled = !loading) {
+                            Icon(Icons.Outlined.Refresh, "Refresh weather", tint = palette.accent)
+                        }
                     }
                 }
                 Spacer(Modifier.height(24.dp))
@@ -336,23 +342,23 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
         Spacer(Modifier.height(24.dp))
         SectionLabel("WEATHER DETAILS", palette.muted)
         Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MetricCard("FEELS LIKE", "${weather.feelsLike}°", Modifier.weight(1f), palette)
-            MetricCard("HUMIDITY", "${weather.humidity}%", Modifier.weight(1f), palette)
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MetricCard("WIND", "${weather.windKph} km/h", Modifier.weight(1f), palette)
-            MetricCard("PRECIPITATION", "${weather.precipitation} mm", Modifier.weight(1f), palette)
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MetricCard("UV INDEX · ${uvCategory(weather.uvIndex)}", String.format("%.1f", weather.uvIndex), Modifier.weight(1f), palette)
-            MetricCard("SUNRISE", weather.sunrise, Modifier.weight(1f), palette)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MetricCard("SUNSET", weather.sunset, Modifier.weight(1f), palette)
-            MetricCard("DAYLIGHT", daylightDuration(weather.sunrise, weather.sunset), Modifier.weight(1f), palette)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                MetricCard("FEELS LIKE", "${weather.feelsLike}°", Modifier.weight(1f), palette)
+                MetricCard("HUMIDITY", "${weather.humidity}%", Modifier.weight(1f), palette)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                MetricCard("WIND", "${weather.windKph} km/h", Modifier.weight(1f), palette)
+                MetricCard("PRECIPITATION", "${weather.precipitation} mm", Modifier.weight(1f), palette)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                MetricCard("UV INDEX · ${uvCategory(weather.uvIndex)}", String.format("%.1f", weather.uvIndex), Modifier.weight(1f), palette)
+                MetricCard("SUNRISE", weather.sunrise, Modifier.weight(1f), palette)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                MetricCard("SUNSET", weather.sunset, Modifier.weight(1f), palette)
+                MetricCard("DAYLIGHT", daylightDuration(weather.sunrise, weather.sunset), Modifier.weight(1f), palette)
+            }
         }
         Spacer(Modifier.height(26.dp))
         Text("Weather data · Open-Meteo", color = palette.muted.copy(alpha = 0.75f), fontSize = 11.sp)
@@ -367,10 +373,10 @@ private fun SectionLabel(label: String, muted: Color) {
 
 @Composable
 private fun MetricCard(label: String, value: String, modifier: Modifier, palette: com.atmos.weather.ui.theme.AtmosPalette) {
-    Column(modifier.clip(RoundedCornerShape(26.dp)).background(palette.surface.copy(alpha = 0.78f)).padding(horizontal = 16.dp, vertical = 15.dp)) {
-        Text(label, color = palette.muted, fontSize = 10.sp, letterSpacing = 0.7.sp, fontWeight = FontWeight.SemiBold)
+    Column(modifier.clip(RoundedCornerShape(22.dp)).background(palette.surface.copy(alpha = 0.82f)).padding(horizontal = 15.dp, vertical = 16.dp)) {
+        Text(label, color = palette.muted, fontSize = 10.sp, letterSpacing = 0.55.sp, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(10.dp))
-        Text(value, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(value, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
