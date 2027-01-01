@@ -34,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.BookmarkAdd
@@ -340,6 +341,16 @@ private fun WeatherHome(
                 MetricCard("WIND DIRECTION", current?.windDirection?.let { "${windDirectionLabel(it)} $it°" } ?: "—", Icons.Rounded.Air, Modifier.weight(1f))
             }
 
+            weather?.let { forecast ->
+                Spacer(Modifier.height(22.dp))
+                SectionLabel("SUNRISE & SUNSET")
+                Spacer(Modifier.height(12.dp))
+                SunCycleCard(
+                    sunrise = forecast.daily.sunrise.firstOrNull(),
+                    sunset = forecast.daily.sunset.firstOrNull()
+                )
+            }
+
             Spacer(Modifier.height(22.dp))
             SectionLabel("AIR QUALITY")
             Spacer(Modifier.height(12.dp))
@@ -636,6 +647,80 @@ private fun PlaceholderScreen(title: String, description: String) {
     }
 }
 
+
+@Composable
+private fun SunCycleCard(
+    sunrise: String?,
+    sunset: String?
+) {
+    val colors = MaterialTheme.colorScheme
+    val sunriseTime = formatSolarTime(sunrise)
+    val sunsetTime = formatSolarTime(sunset)
+    val daylight = runCatching {
+        val start = java.time.LocalTime.parse(sunrise?.substringAfter('T')?.take(5))
+        val end = java.time.LocalTime.parse(sunset?.substringAfter('T')?.take(5))
+        val minutes = java.time.Duration.between(start, end).toMinutes()
+        if (minutes >= 0) "${minutes / 60}h ${minutes % 60}m" else null
+    }.getOrNull()
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(
+            topStart = 28.dp,
+            topEnd = 28.dp,
+            bottomEnd = 28.dp,
+            bottomStart = 16.dp
+        ),
+        color = colors.surfaceVariant,
+        tonalElevation = 1.dp
+    ) {
+        Column(Modifier.padding(18.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.WbSunny, null, tint = colors.primary, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text("SUNRISE", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    }
+                    Spacer(Modifier.height(7.dp))
+                    Text(sunriseTime, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Medium)
+                }
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.NightsStay, null, tint = colors.tertiary, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(7.dp))
+                        Text("SUNSET", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    }
+                    Spacer(Modifier.height(7.dp))
+                    Text(sunsetTime, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Medium)
+                }
+            }
+            if (daylight != null) {
+                Spacer(Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("DAYLIGHT", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    Text(daylight, style = MaterialTheme.typography.titleMedium, color = colors.primary, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}
+
+private fun formatSolarTime(value: String?): String {
+    val time = value?.substringAfter('T')?.take(5) ?: return "—"
+    return runCatching {
+        java.time.LocalTime.parse(time).format(
+            java.time.format.DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.getDefault())
+        )
+    }.getOrDefault("—")
+}
 
 @Composable
 private fun AirQualityCard(
