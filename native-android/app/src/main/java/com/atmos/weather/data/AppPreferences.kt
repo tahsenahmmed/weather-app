@@ -2,7 +2,17 @@ package com.atmos.weather.data
 
 import android.content.Context
 
-enum class AtmosThemeMode { SYSTEM, LIGHT, DARK }\n\nenum class HapticStrength { OFF, NORMAL, STRONG }\n\nfun shouldPlayHapticFeedback(strength: HapticStrength): Boolean =\n    strength != HapticStrength.OFF
+enum class AtmosThemeMode { SYSTEM, LIGHT, DARK }
+
+enum class HapticStrength { OFF, NORMAL, STRONG }
+
+fun shouldPlayHapticFeedback(strength: HapticStrength): Boolean =
+    strength != HapticStrength.OFF
+
+enum class HapticStrength { OFF, NORMAL, STRONG }
+
+fun shouldPlayHapticFeedback(strength: HapticStrength): Boolean =
+    strength != HapticStrength.OFF
 
 fun AtmosThemeMode.isDark(systemDark: Boolean): Boolean = when (this) {
     AtmosThemeMode.SYSTEM -> systemDark
