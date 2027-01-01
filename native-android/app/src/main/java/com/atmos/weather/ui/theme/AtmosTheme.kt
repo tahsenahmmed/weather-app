@@ -59,7 +59,7 @@ fun paletteForWeather(code: Int, isDay: Boolean, darkTheme: Boolean = true): Atm
         } else {
             palette(0xFF18384B, 0xFF28566B, 0xFF32677C, 0xFFB6E7F8, 0xFFD0E0E8, 0xFF5BAAC5)
         }
-        in 61..67, in 80..82 -> if (night) {
+        in 61..67, 80..82 -> if (night) {
             palette(0xFF0A1928, 0xFF142D42, 0xFF1E3C52, 0xFF91CFF0, 0xFFAFC5D4, 0xFF347DA5)
         } else {
             palette(0xFF123247, 0xFF1E4B63, 0xFF285C73, 0xFFB4E4F6, 0xFFD0E0E8, 0xFF4E9DBD)
