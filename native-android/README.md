@@ -14,7 +14,8 @@ The native app is an early scaffold, not feature parity with Flutter.
 - City search uses Open-Meteo Geocoding; users can choose a city, save up to 12 locations, and remove saved entries.
 - Device-location selection requests runtime coarse/fine permission and retrieves a location from Android's enabled network/GPS providers. A reverse-geocoded place name and persistent follow-device mode are not implemented yet.
 - Weather refresh and city-search requests are canceled when superseded; city search is debounced to avoid unnecessary requests and stale results.
-- Room persistence, DataStore preferences, air quality, and the remaining Flutter feature inventory have not yet been migrated. The forecast and saved-location stores currently use private app preferences as interim persistence layers.
+- Current air quality now loads independently from the weather forecast through Open-Meteo Air Quality. The dashboard displays US and European AQI plus PM2.5, PM10, and ozone; pollutant/API failures are isolated from forecast loading. AQI classification and API parsing have unit tests.
+- Room persistence, DataStore preferences, and the remaining Flutter feature inventory have not yet been migrated. The forecast and saved-location stores currently use private app preferences as interim persistence layers.
 - Radar and Sun & Moon are placeholders; they are not working product screens.
 
 The intended architecture and migration acceptance gates are documented in [ROADMAP.md](../ROADMAP.md). Do not infer that a listed target technology or feature is already implemented.
@@ -27,7 +28,7 @@ Canonical workflow: [Atmos Kotlin Android CI](https://github.com/tahsenahmmed/we
 
 The workflow runs Android lint, unit tests, and debug/release APK builds, then uploads both APKs as the `atmos-kotlin-android-apks` artifact. Artifacts are temporary and expire according to GitHub Actions retention settings.
 
-Latest verified location-feature run: [Run #86](https://github.com/tahsenahmmed/weather-app/actions/runs/53097493979) passed Android lint, unit tests, debug APK build, release APK build, and APK artifact upload. The matching pull-request run [#87](https://github.com/tahsenahmmed/weather-app/actions/runs/53097498535) also passed.
+Latest verified location-feature run: [Run #90](https://github.com/tahsenahmmed/weather-app/actions/runs/53098402700) passed Android lint, unit tests, debug APK build, release APK build, and APK artifact upload. Air-quality changes are awaiting their own CI verification.
 
 Release signing must use GitHub Secrets. Never commit keystores, passwords, signing keys, or other credentials.
 
