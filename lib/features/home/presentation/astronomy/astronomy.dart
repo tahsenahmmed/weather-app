@@ -90,7 +90,10 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
             child: PageView(
               controller: _pageController,
           physics: const PageScrollPhysics(),
-          onPageChanged: (page) => setState(() => _page = page),
+          onPageChanged: (page) {
+            if (page != _page) AppHaptics.selection();
+            setState(() => _page = page);
+          },
           children: [
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -178,11 +181,14 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
                   padding: const EdgeInsets.symmetric(horizontal: 3),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(8),
-                    onTap: () => _pageController.animateToPage(
+                    onTap: () {
+                      AppHaptics.selection();
+                      _pageController.animateToPage(
                       page,
                       duration: const Duration(milliseconds: 260),
                       curve: Curves.easeOutCubic,
-                    ),
+                      );
+                    },
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 180),
                       width: _page == page ? 14 : 5,
