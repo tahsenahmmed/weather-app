@@ -106,7 +106,7 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            FloatingTabs(listOf("Today", "Sky", "Details", "More"), tab) {
+            FloatingTabs(listOf("Today", "Sky", "Details", "Radar", "More"), tab) {
                 tab = it
                 expandedDay = null
             }
@@ -158,7 +158,8 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme {
                             when {
                                 page == 1 -> Sky(weather)
                                 page == 2 -> Details(weather)
-                                page == 3 -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Space.edge), verticalArrangement = Arrangement.spacedBy(Space.m)) { MoreSettings(vm) }
+                                page == 3 -> Radar(vm.city)
+                                page == 4 -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Space.edge), verticalArrangement = Arrangement.spacedBy(Space.m)) { MoreSettings(vm) }
                                 openDay != null && openDay in weather.days.indices -> {
                                     val day = weather.days[openDay]
                                     Box(
