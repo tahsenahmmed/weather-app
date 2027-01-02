@@ -353,6 +353,7 @@ private fun SharedTransitionScope.Today(
                     Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    WeatherIcon(day.code, Modifier.size(36.dp))
                     Text(
                         if (index == 0) "Today" else dayName(day.date),
                         modifier = Modifier.weight(1f),
