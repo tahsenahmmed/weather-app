@@ -501,12 +501,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     children: [
                       NotificationListener<ScrollNotification>(
                         onNotification: (notification) {
-                          if (notification is ScrollEndNotification &&
-                              notification.depth == 0) {
-                            Future.microtask(() {
-                              if (mounted) _snapHero();
-                            });
-                          }
+                          // Keep the hero directly coupled to the user's scroll.
+                          // Automatic snapping interrupted gestures and caused
+                          // two competing animations.
                           return false;
                         },
                         child: Listener(
@@ -2639,10 +2636,10 @@ class _FloatingWeatherBar extends StatelessWidget {
       builder: (context, _) {
         final colors = Theme.of(context).colorScheme;
         final t = progress.value.clamp(0.0, 1.0).toDouble();
-        final settle = Curves.easeInOutSine.transform(t);
+        final settle = Curves.easeOutCubic.transform(t);
         // The pill appears only in the second half of the collapse.
-        final glass = Curves.easeInOutCubic.transform(
-          ((t - 0.35) / 0.65).clamp(0.0, 1.0).toDouble(),
+        final glass = Curves.easeOutCubic.transform(
+          ((t - 0.52) / 0.48).clamp(0.0, 1.0).toDouble(),
         );
 
         final ink = Color.lerp(
@@ -2681,8 +2678,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                     boxShadow: [
                       BoxShadow(
                         color: colors.primary.withValues(alpha: 0.10 * glass),
-                        blurRadius: 24 * glass,
-                        offset: Offset(0, 6 * glass),
+                        blurRadius: 18 * glass,
+                        offset: Offset(0, 4 * glass),
                       ),
                     ],
                   ),
@@ -2690,8 +2687,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                     borderRadius: radius,
                     child: BackdropFilter(
                       filter: ui.ImageFilter.blur(
-                        sigmaX: 13 * glass,
-                        sigmaY: 13 * glass,
+                        sigmaX: 9 * glass,
+                        sigmaY: 9 * glass,
                       ),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
@@ -2723,7 +2720,10 @@ class _FloatingWeatherBar extends StatelessWidget {
                                 child: Center(
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
-                                    child: _RollingTemperatureText(
+                                    child: Transform.scale(
+                                      scaleX: ui.lerpDouble(0.88, 1.0, settle)!,
+                                      scaleY: ui.lerpDouble(1.14, 1.0, settle)!,
+                                      child: _RollingTemperatureText(
                                       value: temperature,
                                       hapticValue: current.temperature,
                                       style: TextStyle(
@@ -2731,15 +2731,15 @@ class _FloatingWeatherBar extends StatelessWidget {
                                         fontFamily: GoogleFonts.nunito().fontFamily,
                                         fontWeight: FontWeight.lerp(
                                           FontWeight.w200,
-                                          FontWeight.w900,
+                                          FontWeight.w700,
                                           settle,
                                         )!,
                                         fontSize: ui.lerpDouble(
-                                          224,
+                                          194,
                                           compactSize,
                                           settle,
                                         )!,
-                                        height: 0.98,
+                                        height: 0.88,
                                         letterSpacing: ui.lerpDouble(
                                           -7.0,
                                           -0.6,
@@ -2748,6 +2748,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                         fontFeatures: const [
                                           FontFeature.tabularFigures(),
                                         ],
+                                      ),
                                       ),
                                     ),
                                   ),
