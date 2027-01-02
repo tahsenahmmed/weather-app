@@ -203,8 +203,8 @@ private fun radarPage(city: City): String = """
 <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<style>html,body,#m{height:100%;margin:0;background:#000}.leaflet-tile-pane,.leaflet-overlay-pane{filter:grayscale(1)}
-#p{position:fixed;z-index:999;top:12px;left:12px;right:12px;padding:12px;background:#111;color:#eee;border:1px solid #444;border-radius:14px;font:13px system-ui}
+<style>html,body,#m{height:100%;margin:0;background:#000}
+#p{position:fixed;z-index:999;top:12px;left:12px;right:12px;padding:12px;background:rgba(19,36,63,.76);backdrop-filter:blur(18px);color:#f4f8ff;border:1px solid rgba(255,255,255,.24);border-radius:20px;box-shadow:0 12px 32px rgba(0,0,0,.25);font:13px system-ui}
 #c{display:flex;gap:10px;align-items:center;margin-top:8px}button{border:0;border-radius:16px;padding:7px 14px}input{flex:1;min-width:0;accent-color:#fff}</style>
 </head><body><div id="m"></div><div id="p"><b>PRECIPITATION RADAR</b><span id="s" style="float:right;color:#aaa">Loading…</span>
 <div id="c"><button id="b" disabled>Pause</button><input id="r" type="range" min="0" max="0" value="0" disabled></div></div>
