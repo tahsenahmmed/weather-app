@@ -33,4 +33,9 @@ class FeaturesTest {
         assertNotNull(rainAlert(listOf(Hour("2027-01-02T10:00", 20, 80, 61))))
         assertNotNull(rainAlert(listOf(Hour("2027-01-02T10:00", 20, 5, 95))))
     }
+
+    @Test fun rainAlertOnlyInspectsTheNextTwelveForecastHours() {
+        val dry = List(12) { Hour("2027-01-02T${10 + it}:00", 20, 0, 0) }
+        assertNull(rainAlert(dry + Hour("2027-01-03T10:00", 20, 100, 95)))
+    }
 }
