@@ -106,7 +106,7 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            FloatingTabs(listOf("Today", "Sky", "Details"), tab) {
+            FloatingTabs(listOf("Today", "Sky", "Details", "More"), tab) {
                 tab = it
                 expandedDay = null
             }
@@ -140,7 +140,7 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme {
                     ) { Text("Search") }
                 }
 
-                val weather = vm.weather
+                val weather = vm.shownWeather
                 if (weather == null) {
                     LoadingState(loading = vm.loading, error = vm.error)
                 } else {
@@ -158,6 +158,7 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme {
                             when {
                                 page == 1 -> Sky(weather)
                                 page == 2 -> Details(weather)
+                                page == 3 -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Space.edge), verticalArrangement = Arrangement.spacedBy(Space.m)) { MoreSettings(vm) }
                                 openDay != null && openDay in weather.days.indices -> {
                                     val day = weather.days[openDay]
                                     Box(
@@ -272,7 +273,15 @@ private fun SharedTransitionScope.Today(
         if (weather.hours.isNotEmpty()) {
             item(key = "hour-curve") { HourCurve(weather.hours, Modifier.appear(0)) }
         }
-        item(key = "air-quality") { AirCard(weather, Modifier.appear(1)) }
+        rainAlert(weather.hours)?.let { alert ->
+            item(key = "weather-alert") {
+                MonoCard(modifier = Modifier.appear(1)) {
+                    Label("Heads up")
+                    Text(alert, fontWeight = FontWeight.Medium)
+                }
+            }
+        }
+        item(key = "air-quality") { AirCard(weather, Modifier.appear(2)) }
         item(key = "week-heading") {
             Label("This week")
         }
@@ -601,7 +610,7 @@ private fun MoonCard() {
 @Composable
 private fun Details(weather: Weather) {
     val metrics = listOf(
-        "Feels like" to "${weather.feels}°C",
+        "Feels like" to "${weather.feels}°",
         "Humidity" to "${weather.humidity}%",
         "Wind speed" to "${weather.wind} km/h",
         "Pressure" to "${weather.pressure} hPa"
