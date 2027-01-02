@@ -448,6 +448,7 @@ private fun HourCurve(hours: List<Hour>, modifier: Modifier = Modifier) {
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium
         )
+        WeatherIcon(selected.code, Modifier.size(68.dp))
         Text(
             "${selected.temp}°",
             fontSize = 34.sp,
@@ -493,6 +494,7 @@ private fun HourCurve(hours: List<Hour>, modifier: Modifier = Modifier) {
                             else MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium
                     )
+                    WeatherIcon(hour.code, Modifier.size(28.dp))
                     Text(
                         "${hour.temp}°",
                         fontSize = 17.sp,
