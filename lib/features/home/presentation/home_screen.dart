@@ -116,12 +116,14 @@ ThemeData _weatherReactiveTheme(
   final background = dark ? darkBackground : lightBackground;
   // Fully opaque Material surfaces: saturated enough to read as weather-led,
   // but lifted in light mode and deepened in dark mode for readable content.
+  // Keep weather identity in the surfaces, but let the atmospheric backdrop
+  // carry most of the colour. Cards and controls stay quiet and translucent.
   final card = dark
-      ? Color.lerp(palette.primary, Colors.black, 0.48)!
-      : Color.lerp(palette.primary, Colors.white, 0.72)!;
+      ? Color.lerp(palette.primary, const Color(0xFF17191E), 0.82)!
+      : Color.lerp(palette.primary, const Color(0xFFF7F7F5), 0.88)!;
   final soft = dark
-      ? Color.lerp(palette.secondary, Colors.black, 0.56)!
-      : Color.lerp(palette.secondary, Colors.white, 0.80)!;
+      ? Color.lerp(palette.secondary, const Color(0xFF17191E), 0.88)!
+      : Color.lerp(palette.secondary, const Color(0xFFF7F7F5), 0.93)!;
   final ink = dark ? const Color(0xFFF7F7FA) : const Color(0xFF17191C);
   final muted = dark ? const Color(0xFFD0D2D8) : const Color(0xFF41464D);
   final line = dark
@@ -1836,8 +1838,8 @@ class _SunMoonTab extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Material(
       color: selected
-          ? colors.secondaryContainer.withValues(alpha: 0.80)
-          : colors.surfaceContainerLow.withValues(alpha: 0.62),
+          ? colors.secondaryContainer.withValues(alpha: 0.58)
+          : colors.surfaceContainerLow.withValues(alpha: 0.34),
       borderRadius: BorderRadius.circular(30),
       child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(30),
         child: Padding(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
@@ -2675,12 +2677,21 @@ class _FloatingWeatherBar extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: radius,
+                      // The expanded hero has no panel behind it: the
+                      // weather scene and atmospheric backdrop remain visible.
+                      // A muted glass pill only resolves as the hero collapses.
                       color: Color.lerp(
-                        colors.surfaceContainerHigh,
-                        colors.secondaryContainer,
-                        0.22,
+                        Colors.transparent,
+                        Color.lerp(
+                          colors.surfaceContainerHigh,
+                          colors.secondaryContainer,
+                          0.18,
+                        )!,
+                        glass,
                       )!,
-                      border: Border.all(color: colors.outlineVariant),
+                      border: Border.all(
+                        color: colors.outlineVariant.withValues(alpha: glass * 0.72),
+                      ),
                     ),
                         child: Padding(
                           padding: EdgeInsets.symmetric(
@@ -4431,9 +4442,9 @@ class _ForecastHeroPanel extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHigh,
+        color: colors.surfaceContainerHigh.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(25),
-        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.42)),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.30)),
       ),
       child: child,
     );
@@ -4612,10 +4623,10 @@ class _WeatherCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     Widget card(BuildContext sourceContext) => Material(
-      color: colors.surfaceContainerHigh,
+      color: colors.surfaceContainerHigh.withValues(alpha: 0.78),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: colors.outlineVariant, width: 0.7),
+        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.62), width: 0.7),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
