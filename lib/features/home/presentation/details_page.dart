@@ -34,9 +34,7 @@ class DetailsButton extends StatelessWidget {
           child: BackdropFilter(
             filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
             child: Material(
-              color: colors.surface.withValues(
-                alpha: Theme.of(context).brightness == Brightness.dark ? 0.34 : 0.42,
-              ),
+              color: colors.surfaceContainerHigh,
               shape: StadiumBorder(
                 side: BorderSide(color: colors.onSurface.withValues(alpha: 0.12)),
               ),
@@ -200,7 +198,7 @@ class _DetailsPageState extends State<_DetailsPage> {
                   child: BackdropFilter(
                     filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10, tileMode: TileMode.clamp),
                     child: Material(
-                  color: colors.surface.withValues(alpha: 0.78),
+                  color: colors.surfaceContainerHigh,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(24),
                     side: BorderSide(

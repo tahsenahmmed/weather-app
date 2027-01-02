@@ -106,20 +106,25 @@ Color _weatherAccent(int code, bool isDay) {
 }
 
 _WeatherPalette _weatherPalette(int code, bool isDay, {bool dark = false}) {
-  final rawAccent = _weatherAccent(code, isDay);
-  final neutral = dark ? const Color(0xFF87919B) : const Color(0xFF89969A);
-  final accent = Color.lerp(rawAccent, neutral, 0.20)!;
-  final secondary = Color.lerp(accent,
-      (code >= 71 && code <= 77) || code == 85 || code == 86
-          ? const Color(0xFFB5C9D8) : const Color(0xFF89999A), 0.22)!;
-  final tertiary = Color.lerp(accent,
-      code >= 95 ? const Color(0xFFB39ACB) : const Color(0xFF7FA7C1), 0.24)!;
+  final raw = _weatherAccent(code, isDay);
+  final hsl = HSLColor.fromColor(raw);
+  final accent = hsl
+      .withSaturation((hsl.saturation + 0.10).clamp(0.0, 0.78).toDouble())
+      .withLightness(dark ? 0.64 : 0.43)
+      .toColor();
+  final secondary = Color.lerp(accent, const Color(0xFF69B4BE), 0.22)!;
+  final tertiary = Color.lerp(
+    accent,
+    code >= 95 ? const Color(0xFFB69AD5) : const Color(0xFF9AA7D0),
+    0.20,
+  )!;
+  final canvasBase = dark ? const Color(0xFF111923) : const Color(0xFFEEF2EF);
   return _WeatherPalette(
     primary: accent,
     secondary: secondary,
     tertiary: tertiary,
-    deep: Color.lerp(accent, dark ? const Color(0xFF1C252D) : const Color(0xFFE1E7E4), dark ? 0.66 : 0.70)!,
-    glow: Color.lerp(accent, const Color(0xFFE8ECEB), 0.42)!,
+    deep: Color.lerp(canvasBase, accent, dark ? 0.30 : 0.20)!,
+    glow: Color.lerp(accent, Colors.white, dark ? 0.30 : 0.18)!,
   );
 }
 
@@ -135,41 +140,26 @@ ThemeData _weatherReactiveTheme(
     current?.isDay ?? isDay,
     dark: dark,
   );
-  // A softly tinted app canvas replaces both pure AMOLED black and bright
-  // weather gradients. The card layer is deliberately more distinct.
-  const lightCanvas = Color(0xFFF0F2F1);
-  const darkCanvas = Color(0xFF11161B);
-  final background = Color.lerp(
-    dark ? darkCanvas : lightCanvas,
-    palette.deep,
-    // Make the current weather family perceptible in the canvas itself,
-    // while keeping the tint muted enough for text and cards to stay calm.
-    dark ? 0.20 : 0.11,
-  )!;
-  // Fully opaque card layers with visible separation from the tinted canvas.
-  final cardBase = dark ? const Color(0xFF202A32) : const Color(0xFFFAF9F5);
-  final cardLow = Color.lerp(cardBase, palette.primary, dark ? 0.17 : 0.13)!;
-  final card = Color.lerp(dark ? const Color(0xFF26323B) : const Color(0xFFF5F6F1), palette.primary, dark ? 0.20 : 0.15)!;
-  final cardHigh = Color.lerp(dark ? const Color(0xFF2C3943) : const Color(0xFFEEF1EC), palette.primary, dark ? 0.22 : 0.17)!;
-  final soft = Color.lerp(dark ? const Color(0xFF35434D) : const Color(0xFFE5EAE6), palette.secondary, dark ? 0.16 : 0.14)!;
+  final background = palette.deep;
+  final cardBase = dark ? const Color(0xFF202B35) : const Color(0xFFFAFBF7);
+  final cardLow = Color.alphaBlend(palette.primary.withValues(alpha: dark ? 0.10 : 0.07), cardBase);
+  final card = Color.alphaBlend(palette.secondary.withValues(alpha: dark ? 0.13 : 0.10), cardBase);
+  final cardHigh = Color.alphaBlend(palette.primary.withValues(alpha: dark ? 0.18 : 0.13), cardBase);
+  final soft = Color.alphaBlend(palette.tertiary.withValues(alpha: dark ? 0.20 : 0.15), cardBase);
   final ink = dark ? const Color(0xFFF7F7FA) : const Color(0xFF17191C);
-  final muted = dark ? const Color(0xFFD0D2D8) : const Color(0xFF41464D);
-  final line = dark
-      ? Colors.white.withValues(alpha: 0.18)
-      : Colors.black.withValues(alpha: 0.10);
-  final accent = dark ? palette.glow : palette.deep;
-  final onAccent = dark ? const Color(0xFF111318) : Colors.white;
+  final muted = dark ? const Color(0xFFD0D5DB) : const Color(0xFF414950);
+  final line = dark ? Colors.white.withValues(alpha: 0.15) : Colors.black.withValues(alpha: 0.09);
   final scheme = base.colorScheme.copyWith(
-    primary: accent,
-    onPrimary: onAccent,
-    primaryContainer: card,
+    primary: palette.primary,
+    onPrimary: const Color(0xFF17212A),
+    primaryContainer: cardHigh,
     onPrimaryContainer: ink,
     secondary: palette.secondary,
-    onSecondary: dark ? const Color(0xFF111318) : Colors.white,
+    onSecondary: const Color(0xFF17212A),
     secondaryContainer: soft,
     onSecondaryContainer: ink,
     tertiary: palette.tertiary,
-    onTertiary: dark ? const Color(0xFF111318) : Colors.white,
+    onTertiary: const Color(0xFF17212A),
     tertiaryContainer: card,
     onTertiaryContainer: ink,
     surface: background,
@@ -191,7 +181,7 @@ ThemeData _weatherReactiveTheme(
       variant: StyleVariant.material3Expressive,
       style: IconButton.styleFrom(foregroundColor: ink),
     ),
-    progressIndicatorTheme: ProgressIndicatorThemeData(color: accent),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: palette.primary),
   );
 }
 
@@ -216,7 +206,7 @@ class _WeatherBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     // Keep the weather tint atmospheric and low-contrast in both themes.
-    final glow = colors.brightness == Brightness.dark ? 0.17 : 0.13;
+    final glow = colors.brightness == Brightness.dark ? 0.25 : 0.19;
     return ColoredBox(
       color: colors.surface,
       child: Stack(
@@ -246,6 +236,21 @@ class _WeatherBackdrop extends StatelessWidget {
                   radius: 1.05,
                   colors: [
                     colors.tertiary.withValues(alpha: glow * 0.34),
+                    colors.surface.withValues(alpha: 0),
+                  ],
+                  stops: const [0, 1],
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(0.08, 0.12),
+                  radius: 0.92,
+                  colors: [
+                    colors.secondary.withValues(alpha: glow * 0.52),
                     colors.surface.withValues(alpha: 0),
                   ],
                   stops: const [0, 1],
@@ -577,12 +582,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       const SizedBox(height: 18),
                       _EntranceMotion(
                         delay: const Duration(milliseconds: 112),
-                        child: OutdoorWindowCard(hours: hourly),
+                        child: _WeatherCard(title: null, enablePopup: false, child: OutdoorWindowCard(hours: hourly)),
                       ),
                       const SizedBox(height: 18),
                       _EntranceMotion(
                         delay: const Duration(milliseconds: 118),
-                        child: ConditionsGrid(current: snapshot.current),
+                        child: _WeatherCard(title: null, enablePopup: false, child: ConditionsGrid(current: snapshot.current)),
                       ),
                       const SizedBox(height: 18),
                       if (wide) ...[
@@ -1108,9 +1113,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                   ? PopupMenuButton<WeatherLocation>(
                       tooltip: 'Switch city',
                       elevation: 16,
-                      color: Theme.of(context).brightness == Brightness.dark
-                          ? Colors.black.withValues(alpha: 0.82)
-                          : colors.surface.withValues(alpha: 0.82),
+                      color: colors.surfaceContainerHigh,
                       surfaceTintColor: Colors.transparent,
                       shadowColor: Colors.black.withValues(alpha: 0.22),
                       shape: RoundedRectangleBorder(
@@ -1794,11 +1797,15 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
             title: _page == 1 ? 'MOON PHASE' : 'SUN POSITION',
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Row(children: [
-                _SunMoonTab(label: 'Sun', icon: Icons.wb_sunny_rounded,
-                  selected: _page == 0, onTap: () => _selectPage(0)),
-                const SizedBox(width: 8),
-                _SunMoonTab(label: 'Moon', icon: Icons.nightlight_round,
-                  selected: _page == 1, onTap: () => _selectPage(1)),
+                SegmentedButton<int>(
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment(value: 0, label: Text('Sun'), icon: Icon(Icons.wb_sunny_rounded)),
+                    ButtonSegment(value: 1, label: Text('Moon'), icon: Icon(Icons.nightlight_round)),
+                  ],
+                  selected: {_page},
+                  onSelectionChanged: (value) => _selectPage(value.first),
+                ),
                 const Spacer(),
                 Text('TAP FOR DETAILS', style: TextStyle(
                   color: colors.onSurfaceVariant, fontSize: 8, letterSpacing: 0.8)),
@@ -1864,31 +1871,6 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
         ),
       ),
     );
-  }
-}
-
-class _SunMoonTab extends StatelessWidget {
-  const _SunMoonTab({required this.label, required this.icon, required this.selected, required this.onTap});
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Material(
-      color: selected
-          ? colors.secondaryContainer
-          : colors.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(30),
-      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(30),
-        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 14, color: selected ? colors.primary : colors.onSurfaceVariant),
-            const SizedBox(width: 5),
-            Text(label, style: TextStyle(color: selected ? colors.onSurface : colors.onSurfaceVariant,
-              fontSize: 11, fontWeight: selected ? FontWeight.w600 : FontWeight.w400)),
-          ]))));
   }
 }
 
@@ -2702,8 +2684,8 @@ class _FloatingWeatherBar extends StatelessWidget {
         )!;
         final top = ui.lerpDouble(statusTop + 82, statusTop + 8, settle)! +
             refreshPull.value;
-        final height = ui.lerpDouble(252, 52, settle)!;
-        final radius = BorderRadius.circular(ui.lerpDouble(8, 26, settle)!);
+        final height = ui.lerpDouble(260, 52, settle)!;
+        final radius = BorderRadius.circular(ui.lerpDouble(10, 26, settle)!);
 
         return Positioned(
           top: top,
@@ -2743,8 +2725,11 @@ class _FloatingWeatherBar extends StatelessWidget {
                           // A soft weather-tinted glass surface resolves only
                           // as the transparent hero becomes its compact bar.
                           color: Color.lerp(
-                            colors.surfaceContainerHigh,
-                            Color.alphaBlend(colors.secondaryContainer.withValues(alpha: 0.30), colors.surfaceContainerHigh),
+                            Colors.transparent,
+                            Color.alphaBlend(
+                              colors.primary.withValues(alpha: 0.10),
+                              colors.surfaceContainerHigh,
+                            ),
                             glass,
                           )!,
                         ),
@@ -2759,7 +2744,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                 left: ui.lerpDouble(0, 8, settle)!,
                                 right: ui.lerpDouble(0, 148, settle)!,
                                 top: 0,
-                                bottom: ui.lerpDouble(42, 0, settle)!,
+                                bottom: ui.lerpDouble(58, 0, settle)!,
 
                                 child: Center(
                                   child: FittedBox(
@@ -2803,8 +2788,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                               ),
                               Positioned(
                                 left: 0,
-                                right: 0,
-                                top: ui.lerpDouble(180, 10, settle)!,
+                                right: ui.lerpDouble(148, 0, settle)!,
+                                top: ui.lerpDouble(194, 10, settle)!,
                                 height: 32,
                                 child: Align(
                                   alignment: Alignment.lerp(
@@ -2814,8 +2799,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                                   )!,
                                   child: Padding(
                                     padding: EdgeInsets.only(
-                                      left: ui.lerpDouble(38, 80, settle)!,
-                                      right: ui.lerpDouble(38, 0, settle)!,
+                                      left: ui.lerpDouble(8, 0, settle)!,
+                                      right: ui.lerpDouble(8, 0, settle)!,
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -2845,9 +2830,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                           alignment: Alignment.center,
                                           decoration: BoxDecoration(
                                             shape: BoxShape.circle,
-                                            color: colors.surface.withValues(
-                                              alpha: 0.65 * glass,
-                                            ),
+                                            color: Color.lerp(Colors.transparent, colors.secondaryContainer, glass)!,
                                           ),
                                           child: PulsarWeatherIcon(
                                             weatherCode: current.weatherCode,
@@ -2928,7 +2911,7 @@ class _CurrentWeatherHero extends StatelessWidget {
                     ),
                   ),
                 ),
-              const SizedBox(height: 252),
+              const SizedBox(height: 260),
               const SizedBox(height: 12),
           ValueListenableBuilder<double>(
             valueListenable: collapseProgress,
@@ -4506,8 +4489,8 @@ class _ForecastHeroPanel extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(25),
+        color: colors.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(28),
       ),
       child: child,
     );
@@ -4669,53 +4652,65 @@ String _sentence(String value) {
 }
 
 class _WeatherCard extends StatelessWidget {
-  const _WeatherCard({
-    required this.title,
-    required this.child,
-    this.enablePopup = true,
-  });
+  const _WeatherCard({this.title, required this.child, this.enablePopup = true});
 
-  final String title;
+  final String? title;
   final Widget child;
   final bool enablePopup;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-
     Widget card(BuildContext sourceContext) => Material(
       color: colors.surfaceContainerHigh,
+      elevation: 1,
+      shadowColor: colors.primary.withValues(alpha: 0.14),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(28),
+        side: BorderSide(color: colors.primary.withValues(alpha: 0.15), width: 0.8),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: enablePopup
-            ? () {
-                AppHaptics.selection();
-                _showForecastPopup(sourceContext, child, heroTag: title);
-              }
-            : null,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                _sentence(title),
-                style: Theme.of(context)
-                    .textTheme
-                    .titleSmall
-                    ?.copyWith(color: colors.onSurfaceVariant),
-              ),
-              const SizedBox(height: 14),
-              child,
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color.alphaBlend(colors.primary.withValues(alpha: 0.10), colors.surfaceContainerHigh),
+              Color.alphaBlend(colors.secondary.withValues(alpha: 0.08), colors.surfaceContainerHigh),
             ],
+          ),
+        ),
+        child: InkWell(
+          onTap: enablePopup
+              ? () {
+                  AppHaptics.selection();
+                  _showForecastPopup(sourceContext, child, heroTag: title ?? 'weather-card');
+                }
+              : null,
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (title != null) ...[
+                  Text(
+                    _sentence(title!),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: colors.primary,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.1,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                child,
+              ],
+            ),
           ),
         ),
       ),
     );
-
     return enablePopup ? _OpenSource(builder: card) : card(context);
   }
 }

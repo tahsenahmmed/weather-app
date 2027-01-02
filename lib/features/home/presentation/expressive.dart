@@ -17,9 +17,13 @@ ThemeData applyExpressive(ThemeData base) {
     hoverColor: Colors.transparent,
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        backgroundColor: tones.surfaceContainerLow,
+        foregroundColor: tones.onSurfaceVariant,
         selectedBackgroundColor: tones.primaryContainer,
         selectedForegroundColor: tones.onPrimaryContainer,
+        side: BorderSide(color: tones.outlineVariant.withValues(alpha: 0.55)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
     ),
     listTileTheme: ListTileThemeData(shape: rounded(20)),
