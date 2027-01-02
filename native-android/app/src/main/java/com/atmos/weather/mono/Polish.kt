@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -143,6 +144,53 @@ private fun DetailMetric(title: String, value: String, note: String, modifier: M
 }
 
 @Composable
+private fun GaugeMetric(title: String, value: String, note: String, fraction: Float) {
+    val fill = remember { Animatable(0f) }
+    LaunchedEffect(fraction) { fill.animateTo(fraction.coerceIn(0f, 1f), tween(850, easing = FastOutSlowInEasing)) }
+    MonoCard(Modifier.weight(1f).heightIn(min = 128.dp)) {
+        Label(title)
+        Box(Modifier.fillMaxWidth().padding(vertical = Space.s), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.size(76.dp)) {
+                val stroke = Stroke(6.dp.toPx(), cap = StrokeCap.Round)
+                drawArc(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f), 135f, 270f, false, style = stroke)
+                drawArc(MaterialTheme.colorScheme.onSurface, 135f, 270f * fill.value, false, style = stroke)
+            }
+            Text(value, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Text(note, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun WindDirectionMetric(speed: Int, gust: Double?, direction: Double?) {
+    val angle by animateFloatAsState(
+        targetValue = (direction ?: 0.0).toFloat(),
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = 360f),
+        label = "wind-compass"
+    )
+    MonoCard(Modifier.weight(1f).heightIn(min = 128.dp)) {
+        Label("Wind")
+        Text("$speed km/h", fontSize = 25.sp, fontWeight = FontWeight.Light)
+        Text("Gusts ${gust?.let { "${it.roundToInt()} km/h" } ?: "—"}",
+            fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.size(58.dp)) {
+                val ink = MaterialTheme.colorScheme.onSurface
+                drawCircle(ink.copy(alpha = 0.16f), style = Stroke(1.5.dp.toPx()))
+                rotate(angle) {
+                    drawLine(ink, Offset(center.x, size.height - 8.dp.toPx()),
+                        Offset(center.x, 8.dp.toPx()), 2.5.dp.toPx(), StrokeCap.Round)
+                    drawCircle(ink, 4.dp.toPx(), Offset(center.x, 8.dp.toPx()))
+                }
+            }
+        }
+        Text(direction?.let {
+            "From " + listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")[((it + 22.5) / 45).toInt() % 8]
+        } ?: "Direction unavailable", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
 internal fun Conditions(city: City, useFahrenheit: Boolean, weather: Weather) {
     var retry by remember(city) { mutableIntStateOf(0) }
     val result by produceState<Result<CurrentExtras>?>(initialValue = null, city, retry) {
@@ -176,13 +224,13 @@ internal fun Conditions(city: City, useFahrenheit: Boolean, weather: Weather) {
             listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")[((it + 22.5) / 45).toInt() % 8]
         } ?: "—"
         Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-            DetailMetric("Wind", "${weather.wind} km/h", "From $direction", Modifier.weight(1f))
+            WindDirectionMetric(weather.wind, extras.gust, extras.direction)
             DetailMetric("Gusts", extras.gust?.let { "${it.roundToInt()} km/h" } ?: "—", "Peak wind", Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-            DetailMetric("UV index", extras.uv?.let { it.roundToInt().toString() } ?: "—",
-                extras.uv?.let { if (it >= 6) "High · protection advised" else if (it >= 3) "Moderate" else "Low" } ?: "Not reported", Modifier.weight(1f))
-            DetailMetric("Humidity", "${weather.humidity}%", "Dew point $dew", Modifier.weight(1f))
+            GaugeMetric("UV index", extras.uv?.let { it.roundToInt().toString() } ?: "—",
+                extras.uv?.let { if (it >= 6) "High · protection advised" else if (it >= 3) "Moderate" else "Low" } ?: "Not reported", ((extras.uv ?: 0.0) / 11.0).toFloat())
+            GaugeMetric("Humidity", "${weather.humidity}%", "Dew point $dew", weather.humidity / 100f)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
             DetailMetric("Visibility", extras.visibilityKm?.let { "%.1f km".format(it) } ?: "—", "Hourly observation", Modifier.weight(1f))
