@@ -212,7 +212,6 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme {
 }
 
 @Composable
-@Composable
 private fun SharedTransitionScope.daySharedModifier(
     index: Int,
     visibilityScope: androidx.compose.animation.AnimatedVisibilityScope
@@ -527,6 +526,9 @@ private fun SunCard(day: Day, currentTime: String?) {
         sun.animateTo(progressTarget, tween(900, easing = FastOutSlowInEasing))
     }
 
+    val sunTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
+    val sunActiveColor = MaterialTheme.colorScheme.onSurface
+
     MonoCard(modifier = Modifier.appear(0)) {
         Label("Sun path")
         Canvas(Modifier.fillMaxWidth().height(174.dp).padding(top = Space.l)) {
@@ -535,7 +537,7 @@ private fun SunCard(day: Day, currentTime: String?) {
             val arcSize = Size(radius * 2f, radius * 2f)
             val topLeft = Offset(center.x - radius, center.y - radius)
             drawArc(
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f),
+                color = sunTrackColor,
                 startAngle = 180f,
                 sweepAngle = 180f,
                 useCenter = false,
@@ -544,7 +546,7 @@ private fun SunCard(day: Day, currentTime: String?) {
                 style = Stroke(3.dp.toPx(), cap = StrokeCap.Round)
             )
             drawArc(
-                color = MaterialTheme.colorScheme.onSurface,
+                color = sunActiveColor,
                 startAngle = 180f,
                 sweepAngle = 180f * sun.value,
                 useCenter = false,
@@ -554,7 +556,7 @@ private fun SunCard(day: Day, currentTime: String?) {
             )
             val angle = PI.toFloat() * sun.value
             drawCircle(
-                MaterialTheme.colorScheme.onSurface,
+                sunActiveColor,
                 10.dp.toPx(),
                 Offset(center.x - radius * cos(angle), center.y - radius * sin(angle))
             )
