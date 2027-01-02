@@ -144,6 +144,7 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme {
                     LoadingState(loading = vm.loading, error = vm.error)
                 } else {
                     SharedTransitionLayout {
+                        val sharedScope = this
                         AnimatedContent(
                             targetState = tab to expandedDay,
                             transitionSpec = {
@@ -165,10 +166,7 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme {
                                         contentAlignment = Alignment.TopCenter
                                     ) {
                                         MonoCard(
-                                            modifier = Modifier.sharedBounds(
-                                                rememberSharedContentState("forecast-day-$openDay"),
-                                                transitionScope
-                                            ),
+                                            modifier = sharedScope.daySharedModifier(openDay, transitionScope),
                                             onClick = { expandedDay = null }
                                         ) {
                                             Label("Tap to close")
@@ -190,10 +188,10 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme {
                                         }
                                     }
                                 }
-                                else -> Today(
+                                else -> sharedScope.Today(
                                     weather = weather,
                                     listState = todayListState,
-                                    transitionScope = transitionScope,
+                                    visibilityScope = transitionScope,
                                     onDayClick = { expandedDay = it }
                                 )
                             }
@@ -213,10 +211,19 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme {
 }
 
 @Composable
-private fun Today(
+private fun SharedTransitionScope.daySharedModifier(
+    index: Int,
+    visibilityScope: androidx.compose.animation.AnimatedVisibilityScope
+): Modifier = Modifier.sharedBounds(
+    rememberSharedContentState("forecast-day-$index"),
+    visibilityScope
+)
+
+@Composable
+private fun SharedTransitionScope.Today(
     weather: Weather,
     listState: androidx.compose.foundation.lazy.LazyListState,
-    transitionScope: androidx.compose.animation.AnimatedVisibilityScope,
+    visibilityScope: androidx.compose.animation.AnimatedVisibilityScope,
     onDayClick: (Int) -> Unit
 ) {
     LazyColumn(
@@ -282,7 +289,7 @@ private fun Today(
                     .appear(index + 2)
                     .sharedBounds(
                         rememberSharedContentState("forecast-day-$index"),
-                        transitionScope
+                        visibilityScope
                     ),
                 onClick = { onDayClick(index) }
             ) {
