@@ -145,7 +145,9 @@ ThemeData _weatherReactiveTheme(
   final background = Color.lerp(
     dark ? darkCanvas : lightCanvas,
     palette.deep,
-    dark ? 0.10 : 0.055,
+    // Make the current weather family perceptible in the canvas itself,
+    // while keeping the tint muted enough for text and cards to stay calm.
+    dark ? 0.16 : 0.085,
   )!;
   final card = Color.lerp(
     dark ? const Color(0xFF222930) : const Color(0xFFFAFAF7),
@@ -2860,15 +2862,17 @@ class _FloatingWeatherBar extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              // Foreground weather layer crosses the large
-                              // temperature glyphs for a subtle depth effect.
-                              Positioned.fill(
+                              // Keep animated sun, moon, clouds and
+                              // precipitation in the reserved side rail.
+                              // The temperature remains completely unobstructed.
+                              Positioned(
+                                right: 2,
+                                top: ui.lerpDouble(62, 1, settle)!,
+                                width: ui.lerpDouble(132, 34, settle)!,
+                                height: ui.lerpDouble(124, 42, settle)!,
                                 child: Opacity(
-                                  opacity: (1 - settle) * 0.72,
-                                  child: Transform.translate(
-                                    offset: Offset(-screenWidth * 0.32, 0),
-                                    child: weatherScene,
-                                  ),
+                                  opacity: (1 - settle) * 0.88,
+                                  child: weatherScene,
                                 ),
                               ),
                             ],
