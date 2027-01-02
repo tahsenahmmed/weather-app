@@ -2675,12 +2675,17 @@ class _FloatingWeatherBar extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: radius,
+                      // Keep the expanded hero fully transparent. The
+                      // weather bar surface fades in only as it morphs into
+                      // its compact floating-pill state.
                       color: Color.lerp(
                         colors.surfaceContainerHigh,
                         colors.secondaryContainer,
                         0.22,
-                      )!,
-                      border: Border.all(color: colors.outlineVariant),
+                      )!.withValues(alpha: glass),
+                      border: Border.all(
+                        color: colors.outlineVariant.withValues(alpha: glass),
+                      ),
                     ),
                         child: Padding(
                           padding: EdgeInsets.symmetric(

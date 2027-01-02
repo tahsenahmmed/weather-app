@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Atmos Weather",
+    "slug": "atmos-weather-native",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Atmos Weather to use your location for local forecasts."
+        }
+      ],
+      "@maplibre/maplibre-react-native"
+    ],
+    "android": {
+      "package": "com.tahsen.weatherappnative",
+      "adaptiveIcon": {
+        "backgroundColor": "#000000"
+      }
+    }
+  }
+}
