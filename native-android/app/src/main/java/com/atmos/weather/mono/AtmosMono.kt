@@ -132,7 +132,7 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme {
                             fontWeight = FontWeight.Bold,
                             maxLines = 1
                         )
-                        Label(vm.error ?: if (vm.loading) "Updating weather" else "Local forecast")
+                        Label(vm.error ?: if (vm.loading) "Updating weather" else vm.freshness ?: "Local forecast")
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
                         OptionsButton(vm)
