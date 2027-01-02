@@ -201,8 +201,6 @@ class _WeatherBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     // Keep the weather tint atmospheric and low-contrast in both themes.
     const glow = 0.12;
     return ColoredBox(
