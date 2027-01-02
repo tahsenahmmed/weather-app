@@ -132,6 +132,8 @@ const styles = StyleSheet.create({
   cloudBack: { position: 'absolute', width: 40, height: 40, borderRadius: 22, top: 13, left: 27, backgroundColor: '#DCEAF2' },
   cloudFront: { position: 'absolute', width: 45, height: 45, borderRadius: 24, top: 8, left: 48, backgroundColor: CLOUD },
   cloudBase: { position: 'absolute', width: 83, height: 28, borderRadius: 17, top: 32, left: 12, backgroundColor: CLOUD },
+  fogLine: { position: 'absolute', width: 86, height: 3, borderRadius: 2, top: 76, left: 13, backgroundColor: '#DCEAF2' },
+  fogLineTwo: { position: 'absolute', width: 72, height: 3, borderRadius: 2, top: 86, left: 23, backgroundColor: '#DCEAF2' },
   precipitation: { position: 'absolute', top: 0, left: 0, width: 112, height: 112 },
   raindrop: { position: 'absolute', width: 3, height: 14, borderRadius: 3, transform: [{ rotate: '18deg' }] },
   snowflake: { position: 'absolute', width: 5, height: 5, borderRadius: 3 },
