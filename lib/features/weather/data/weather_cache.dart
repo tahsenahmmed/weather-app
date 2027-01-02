@@ -39,6 +39,7 @@ class WeatherCache {
       }
       return _snapshotFromJson(
         Map<String, dynamic>.from(decoded['snapshot'] as Map),
+        savedAt: savedAt,
       );
     } catch (_) {
       return null;
@@ -97,7 +98,10 @@ class WeatherCache {
         'timezone': snapshot.timezone,
       };
 
-  static WeatherSnapshot _snapshotFromJson(Map<String, dynamic> json) {
+  static WeatherSnapshot _snapshotFromJson(
+    Map<String, dynamic> json, {
+    required DateTime savedAt,
+  }) {
     final currentJson = Map<String, dynamic>.from(json['current'] as Map);
     final currentValues = _readValues(currentJson['values']);
     if (currentValues['temperature_2m'] == null ||

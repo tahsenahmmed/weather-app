@@ -4224,7 +4224,7 @@ class _DailyCard extends StatelessWidget {
               delay: Duration(milliseconds: 28 * i),
               child: _OpenSource(
                 builder: (tapContext) {
-                  final tag = 'forecast-day-' + items[i].date.millisecondsSinceEpoch.toString();
+                  final tag = 'forecast-day-${items[i].date.millisecondsSinceEpoch}';
                   final rain = items[i].value('precipitation_probability_max').round();
                   return Material(
                     color: Colors.transparent,
@@ -4248,7 +4248,7 @@ class _DailyCard extends StatelessWidget {
                                 SizedBox(width: 43, child: Text(i == 0 ? 'Today' : DateFormat('EEE').format(items[i].date), style: TextStyle(color: colors.onSurface))),
                                 PulsarWeatherIcon(weatherCode: items[i].weatherCode, isDay: i == 0 ? currentIsDay : true, size: 24, color: colors.onSurfaceVariant),
                                 const SizedBox(width: 5),
-                                SizedBox(width: 34, child: Text(rain >= 20 ? rain.toString() + '%' : '', textAlign: TextAlign.center, style: TextStyle(color: colors.secondary, fontSize: 10, fontWeight: FontWeight.w500))),
+                                SizedBox(width: 34, child: Text(rain >= 20 ? '$rain%' : '', textAlign: TextAlign.center, style: TextStyle(color: colors.secondary, fontSize: 10, fontWeight: FontWeight.w500))),
                                 SizedBox(width: 34, child: Text(formatTemperature(context, items[i].minTemperature, withUnit: false), textAlign: TextAlign.start, style: TextStyle(color: colors.onSurfaceVariant))),
                                 const SizedBox(width: 6),
                                 Expanded(

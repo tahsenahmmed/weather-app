@@ -58,7 +58,7 @@ flutter build web --release
 
 ## Icon credits
 
-Weather condition icons use the [Pulsar Color weather icon collection](https://icons8.com/icons/set/weather--style-pulsar-color) by [Icons8](https://icons8.com/). Icons are loaded from the collection's official image CDN. Review the [Icons8 license](https://icons8.com/vue-static/landings/pricing/icons8-license.pdf) before redistributing or publishing the app; attribution and usage terms depend on the account/license used.
+The current Flutter UI uses built-in Material weather icons; it does not currently load Icons8 artwork. Icons8 Liquid Glass Color weather illustrations remain a possible future enhancement, subject to checking the specific asset license and attribution requirements before integration.
 
 ## Data
 
