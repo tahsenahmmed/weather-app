@@ -139,7 +139,7 @@ internal fun MoreSettings(vm: MonoViewModel) {
         if (granted) {
             currentLocation(context) { location ->
                 if (location != null) vm.select(location)
-                else vm.setLocationMessage("Location unavailable. Check that location services are enabled.")
+                else vm.updateLocationMessage("Location unavailable. Check that location services are enabled.")
             }
         } else vm.setLocationMessage("Location permission denied. Search for a city instead.")
     }
