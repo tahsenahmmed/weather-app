@@ -24,6 +24,28 @@ ThemeData applyExpressive(ThemeData base) {
         selectedForegroundColor: tones.onPrimaryContainer,
       ),
     ),
+    navigationBarTheme: NavigationBarThemeData(
+      height: 76,
+      backgroundColor: tones.surfaceContainerLow.withValues(alpha: 0.94),
+      elevation: 0,
+      indicatorColor: tones.secondaryContainer,
+      indicatorShape: rounded(18),
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      labelTextStyle: WidgetStateProperty.resolveWith((states) {
+        final selected = states.contains(WidgetState.selected);
+        return base.textTheme.labelMedium?.copyWith(
+          fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+          letterSpacing: selected ? 0 : 0.1,
+        );
+      }),
+      iconTheme: WidgetStateProperty.resolveWith((states) {
+        final selected = states.contains(WidgetState.selected);
+        return IconThemeData(
+          size: selected ? 25 : 23,
+          color: selected ? tones.onSecondaryContainer : tones.onSurfaceVariant,
+        );
+      }),
+    ),
     listTileTheme: ListTileThemeData(shape: rounded(20)),
     menuTheme: MenuThemeData(
       style: MenuStyle(shape: WidgetStatePropertyAll(rounded(24))),
