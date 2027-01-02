@@ -3045,6 +3045,15 @@ class _WeatherSceneState extends State<_WeatherScene>
 }
 
 class _WeatherScenePainter extends CustomPainter {
+  static final List<(double, double)> _ambientParticleSeeds = (() {
+    final random = math.Random(11);
+    return List<(double, double)>.generate(
+      48,
+      (_) => (random.nextDouble(), random.nextDouble()),
+      growable: false,
+    );
+  })();
+
   static final List<Offset> _nightStarPositions = (() {
     final random = math.Random(7);
     return List<Offset>.generate(
@@ -3089,7 +3098,15 @@ class _WeatherScenePainter extends CustomPainter {
     final isPartlyCloudy = code == 2;
     final opacity = isDay ? 0.56 : 0.46;
     final paint = Paint()..style = PaintingStyle.fill;
-    final center = Offset(size.width * 0.80, size.height * 0.22);
+    // The scene lives in a compact side rail now. Scale its fixed-size
+    // illustration geometry to the available canvas instead of clipping it.
+    final sceneScale = (size.shortestSide / 180).clamp(0.62, 1.0).toDouble();
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.scale(sceneScale);
+    canvas.translate(-size.width / 2, -size.height / 2);
+
+    final center = Offset(size.width * 0.55, size.height * 0.22);
 
     // Add subtle full-scene movement behind the main weather illustration.
     _paintAmbient(canvas, size);
@@ -3135,6 +3152,7 @@ class _WeatherScenePainter extends CustomPainter {
           canvas.drawCircle(star, i % 5 == 0 ? 1.6 : 0.9, paint);
         }
       }
+      canvas.restore();
       return;
     }
 
@@ -3153,6 +3171,7 @@ class _WeatherScenePainter extends CustomPainter {
           paint,
         );
       }
+      canvas.restore();
       return;
     }
 
@@ -3164,7 +3183,7 @@ class _WeatherScenePainter extends CustomPainter {
     final drift = (math.sin(progress * math.pi * 2) *
         (18 + (windSpeed / 2.5).clamp(0.0, 24.0))).toDouble();
     final cloudCenter = Offset(
-      size.width * 0.79 + drift + windSideways * 8,
+      size.width * 0.55 + drift + windSideways * 8,
       size.height * 0.27,
     );
     final cloud = Path()
@@ -3364,6 +3383,7 @@ class _WeatherScenePainter extends CustomPainter {
         canvas.drawPath(bolt, paint);
       }
     }
+    canvas.restore();
   }
 
   bool _paintShaderRain(Canvas canvas, Size size) {
@@ -3439,7 +3459,6 @@ class _WeatherScenePainter extends CustomPainter {
     }
 
     if ((!rain && !snow) || fog || (rain && rainShader != null)) return;
-    final random = math.Random(11);
     final wind = -math.sin(windDirection * math.pi / 180) *
         (windSpeed / 60).clamp(0.0, 1.0);
     paint
@@ -3447,11 +3466,10 @@ class _WeatherScenePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..color = (isDay ? const Color(0xFF52779B) : Colors.white)
           .withValues(alpha: 0.38);
-    for (var i = 0; i < 48; i++) {
-      final x0 = random.nextDouble() * size.width;
-      final phase = (slow * (snow ? 1 : drizzle ? 4 : 5) +
-              random.nextDouble()) %
-          1.0;
+    for (var i = 0; i < _ambientParticleSeeds.length; i++) {
+      final seed = _ambientParticleSeeds[i];
+      final x0 = seed.$1 * size.width;
+      final phase = (slow * (snow ? 1 : drizzle ? 4 : 5) + seed.$2) % 1.0;
       final y = phase * (size.height + 48) - 24;
       final sway = snow ? math.sin(progress * math.pi * 4 + i) * 11 : 0.0;
       final x = x0 + sway + wind * phase * 76;
