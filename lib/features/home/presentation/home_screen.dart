@@ -114,15 +114,15 @@ _WeatherPalette _weatherPalette(int code, bool isDay, {bool dark = false}) {
   final neutral = dark
       ? const Color(0xFF87919B)
       : const Color(0xFF89969A);
-  final accent = Color.lerp(rawAccent, neutral, 0.43)!;
-  final secondary = Color.lerp(accent, const Color(0xFF89999A), 0.24)!;
-  final tertiary = Color.lerp(accent, const Color(0xFF858A98), 0.28)!;
+  final accent = Color.lerp(rawAccent, neutral, 0.30)!;
+  final secondary = Color.lerp(accent, const Color(0xFF89999A), 0.18)!;
+  final tertiary = Color.lerp(accent, const Color(0xFF858A98), 0.22)!;
   return _WeatherPalette(
     primary: accent,
     secondary: secondary,
     tertiary: tertiary,
-    deep: Color.lerp(accent, const Color(0xFF252D35), dark ? 0.54 : 0.30)!,
-    glow: Color.lerp(accent, const Color(0xFFE2E5E5), 0.48)!,
+    deep: Color.lerp(accent, const Color(0xFF252D35), dark ? 0.48 : 0.24)!,
+    glow: Color.lerp(accent, const Color(0xFFE2E5E5), 0.40)!,
   );
 }
 
@@ -147,17 +147,17 @@ ThemeData _weatherReactiveTheme(
     palette.deep,
     // Make the current weather family perceptible in the canvas itself,
     // while keeping the tint muted enough for text and cards to stay calm.
-    dark ? 0.16 : 0.085,
+    dark ? 0.20 : 0.11,
   )!;
   final card = Color.lerp(
     dark ? const Color(0xFF222930) : const Color(0xFFFAFAF7),
     palette.primary,
-    dark ? 0.13 : 0.075,
+    dark ? 0.16 : 0.09,
   )!;
   final soft = Color.lerp(
     dark ? const Color(0xFF2A3239) : const Color(0xFFE7EBE9),
     palette.secondary,
-    dark ? 0.11 : 0.065,
+    dark ? 0.13 : 0.08,
   )!;
   final ink = dark ? const Color(0xFFF7F7FA) : const Color(0xFF17191C);
   final muted = dark ? const Color(0xFFD0D2D8) : const Color(0xFF41464D);
@@ -223,7 +223,7 @@ class _WeatherBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     // Keep the weather tint atmospheric and low-contrast in both themes.
-    const glow = 0.12;
+    final glow = colors.brightness == Brightness.dark ? 0.17 : 0.13;
     return ColoredBox(
       color: colors.surface,
       child: Stack(
@@ -3045,6 +3045,15 @@ class _WeatherSceneState extends State<_WeatherScene>
 }
 
 class _WeatherScenePainter extends CustomPainter {
+  static final List<Offset> _nightStarPositions = (() {
+    final random = math.Random(7);
+    return List<Offset>.generate(
+      30,
+      (_) => Offset(random.nextDouble(), random.nextDouble() * 0.5),
+      growable: false,
+    );
+  })();
+
   const _WeatherScenePainter({
     required this.progress,
     required this.slow,
@@ -3112,11 +3121,11 @@ class _WeatherScenePainter extends CustomPainter {
         canvas.drawCircle(center + const Offset(11, -8), 21, paint);
 
         // Seeded positions remain fixed; only their subtle brightness twinkles.
-        final random = math.Random(7);
-        for (var i = 0; i < 30; i++) {
+        for (var i = 0; i < _nightStarPositions.length; i++) {
+          final normalized = _nightStarPositions[i];
           final star = Offset(
-            random.nextDouble() * size.width,
-            random.nextDouble() * size.height * 0.5,
+            normalized.dx * size.width,
+            normalized.dy * size.height,
           );
           final glow =
               0.5 + 0.5 * math.sin(progress * math.pi * 4 + i);
