@@ -22,6 +22,7 @@ import { useWeather } from '../state/WeatherProvider';
 import { selectionHaptic } from '../feedback/haptics';
 import { getWeatherPalette } from '../theme/weatherPalette';
 import { GlassBackdrop } from '../components/GlassBackdrop';
+import { LinearGradient } from 'expo-linear-gradient';
 import { formatTemperature, formatWind, formatPressure, formatPrecipitation, formatWindDirection, formatVisibility } from '../data/weatherUnits';
 import { spacing, radii, typeScale, fontWeight, layout } from '../theme/designTokens';
 
@@ -126,7 +127,13 @@ export function HomeScreen() {
     : null;
 
   return (
-    <View style={[styles.screen, { backgroundColor: palette.background }]}>
+    <LinearGradient
+      colors={[palette.background, translucentSurface(palette.accent, dark ? 0.11 : 0.075), palette.background]}
+      locations={[0, 0.48, 1]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={styles.screen}
+    >
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
       <Animated.ScrollView
         ref={scrollViewRef}
@@ -337,7 +344,8 @@ export function HomeScreen() {
           muted={palette.muted}
         />
 
-        <View style={[styles.outlookCard, { backgroundColor: palette.card, borderColor: palette.accent + '30' }]}>
+        <View style={[styles.outlookCard, { backgroundColor: translucentSurface(palette.card, 0.76), borderColor: translucentSurface(palette.accent, 0.32) }]}>
+          <LinearGradient pointerEvents="none" colors={[translucentSurface(palette.accent, 0.20), 'rgba(255,255,255,0.045)', translucentSurface(palette.secondary, 0.20)]} locations={[0, 0.52, 1]} style={StyleSheet.absoluteFill} />
           <View style={styles.outlookHeader}>
             <View style={styles.outlookHeadingGroup}>
               <Text style={[styles.outlookEyebrow, { color: palette.accent }]}>COMING UP</Text>
@@ -412,7 +420,8 @@ export function HomeScreen() {
           <Text style={[styles.sectionTitle, { color: palette.foreground }]}>7-day forecast</Text>
           <Text style={[styles.sectionHint, { color: palette.muted }]}>DAILY</Text>
         </View>
-        <View style={[styles.dailyCard, { backgroundColor: palette.card }]}>
+        <View style={[styles.dailyCard, { backgroundColor: translucentSurface(palette.card, 0.78), borderColor: translucentSurface(palette.accent, 0.28) }]}>
+          <LinearGradient pointerEvents="none" colors={[translucentSurface(palette.accent, 0.16), 'rgba(255,255,255,0.035)', translucentSurface(palette.secondary, 0.18)]} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
           {days.map((day, index) => {
             const rangeStart = ((day.minTemperature - forecastMin) / forecastSpan) * 100;
             const rangeWidth = Math.max(5, ((day.maxTemperature - day.minTemperature) / forecastSpan) * 100);
@@ -460,7 +469,8 @@ export function HomeScreen() {
           <Text style={[styles.sectionTitle, { color: palette.foreground }]}>Air quality</Text>
           <Text style={[styles.sectionHint, { color: palette.muted }]}>EUROPEAN AQI</Text>
         </View>
-        <View style={[styles.airQualityCard, { backgroundColor: palette.card }]}>
+        <View style={[styles.airQualityCard, { backgroundColor: translucentSurface(palette.card, 0.78), borderColor: translucentSurface(palette.accent, 0.28) }]}>
+          <LinearGradient pointerEvents="none" colors={[translucentSurface(palette.accent, 0.18), 'rgba(255,255,255,0.04)', translucentSurface(palette.secondary, 0.2)]} locations={[0, 0.5, 1]} style={StyleSheet.absoluteFill} />
           <View style={styles.airQualityTop}>
             <View style={styles.airQualityMain}>
               <Text style={[styles.airQualityLabel, { color: palette.muted }]}>OVERALL AIR QUALITY</Text>
@@ -617,7 +627,7 @@ export function HomeScreen() {
           </Pressable>
         </Animated.View>
       ) : null}
-    </View>
+    </LinearGradient>
   );
 }
 
@@ -719,7 +729,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { fontSize: 25, fontWeight: fontWeight.heavy, letterSpacing: -0.9 },
   sectionHint: { fontSize: 11, fontWeight: fontWeight.heavy, letterSpacing: 1.3 },
-  outlookCard: { borderRadius: 30, padding: 19, gap: 17, borderWidth: StyleSheet.hairlineWidth },
+  outlookCard: { borderRadius: 30, padding: 19, gap: 17, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   outlookHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   outlookHeadingGroup: { gap: 4 },
   outlookEyebrow: { fontSize: 9, fontWeight: fontWeight.heavy, letterSpacing: 1.8 },
@@ -751,7 +761,7 @@ const styles = StyleSheet.create({
   hourRainFill: { height: 4, borderRadius: 3 },
   hourRain: { fontSize: 10, fontWeight: fontWeight.heavy, fontVariant: ['tabular-nums'] },
   hourUv: { fontSize: 9, fontWeight: fontWeight.semibold, marginTop: 1 },
-  dailyCard: { borderRadius: 30, paddingHorizontal: 20, paddingVertical: 13, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
+  dailyCard: { borderRadius: 30, paddingHorizontal: 20, paddingVertical: 13, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)', overflow: 'hidden' },
   dailyItem: { paddingVertical: 16, gap: 11 },
   dailyMain: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   dailyIdentity: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9, minWidth: 0 },
@@ -771,7 +781,7 @@ const styles = StyleSheet.create({
   dailyMetaText: { fontSize: 9, fontWeight: fontWeight.semibold, letterSpacing: 0.4 },
   dailyRainTrack: { flex: 1, maxWidth: 92, height: 4, borderRadius: 2, overflow: 'hidden' },
   dailyRainFill: { height: 4, borderRadius: 2 },
-  airQualityCard: { borderRadius: 30, padding: 24, gap: 16, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
+  airQualityCard: { borderRadius: 30, padding: 24, gap: 16, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)', overflow: 'hidden' },
   airQualityTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   airQualityMain: { gap: 3 },
   airQualityLabel: { fontSize: 10, fontWeight: fontWeight.heavy, letterSpacing: 1.1 },
