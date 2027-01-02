@@ -29,6 +29,7 @@ import '../../radar/presentation/radar_screen.dart';
 import 'expressive.dart';
 import 'ios_expand.dart';
 import 'air_quality_card.dart';
+import 'atmos_visuals.dart';
 import 'details_page.dart';
 
 
@@ -580,6 +581,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       _EntranceMotion(
                         delay: const Duration(milliseconds: 105),
                         child: _RainTimelineCard(items: hourly),
+                      ),
+                      const SizedBox(height: 18),
+                      _EntranceMotion(
+                        delay: const Duration(milliseconds: 112),
+                        child: OutdoorWindowCard(hours: hourly),
+                      ),
+                      const SizedBox(height: 18),
+                      _EntranceMotion(
+                        delay: const Duration(milliseconds: 118),
+                        child: ConditionsGrid(current: snapshot.current),
                       ),
                       const SizedBox(height: 18),
                       if (wide) ...[
