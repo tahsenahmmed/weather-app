@@ -110,6 +110,26 @@ fun MonoCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, conte
 }
 
 @Composable
+internal fun WeatherGlow(code: Int, modifier: Modifier = Modifier) {
+    val palette = weatherPalette(code)
+    Box(
+        modifier
+            .size(320.dp)
+            .blur(54.dp)
+            .background(
+                Brush.radialGradient(
+                    colors = listOf(
+                        palette.accent.copy(alpha = 0.30f),
+                        palette.sky.copy(alpha = 0.20f),
+                        Color.Transparent
+                    )
+                ),
+                CircleShape
+            )
+    )
+}
+
+@Composable
 fun Label(text: String) {
     Text(text.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.35.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
