@@ -143,5 +143,5 @@ class MonoViewModel(app: Application) : AndroidViewModel(app) {
         store.fahrenheit = enabled
     }
 
-    fun setLocationMessage(message: String?) { locationMessage = message }
+    fun updateLocationMessage(message: String?) { locationMessage = message }
 }
