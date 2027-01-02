@@ -2658,7 +2658,7 @@ class _FloatingWeatherBar extends StatelessWidget {
         )!;
         final top = ui.lerpDouble(statusTop + 89, statusTop + 8, settle)! +
             refreshPull.value;
-        final height = ui.lerpDouble(250, 52, settle)!;
+        final height = ui.lerpDouble(280, 52, settle)!;
         final radius = BorderRadius.circular(ui.lerpDouble(8, 26, settle)!);
 
         return Positioned(
@@ -2681,9 +2681,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                     boxShadow: [
                       BoxShadow(
                         color: colors.primary.withValues(alpha: 0.10 * glass),
-                        blurRadius: 22 * glass,
-                        offset: Offset(0, 5 * glass),
-                        blurStyle: BlurStyle.outer,
+                        blurRadius: 24 * glass,
+                        offset: Offset(0, 6 * glass),
                       ),
                     ],
                   ),
@@ -2719,7 +2718,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                                 left: ui.lerpDouble(0, 8, settle)!,
                                 right: ui.lerpDouble(0, 148, settle)!,
                                 top: 0,
-                                bottom: ui.lerpDouble(36, 0, settle)!,
+                                bottom: ui.lerpDouble(42, 0, settle)!,
+
                                 child: Center(
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
@@ -2735,7 +2735,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                                           settle,
                                         )!,
                                         fontSize: ui.lerpDouble(
-                                          194,
+                                          224,
                                           compactSize,
                                           settle,
                                         )!,
@@ -2756,7 +2756,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                               Positioned(
                                 left: 0,
                                 right: 0,
-                                top: ui.lerpDouble(178, 10, settle)!,
+                                top: ui.lerpDouble(202, 10, settle)!,
                                 height: 32,
                                 child: Align(
                                   alignment: Alignment.lerp(
