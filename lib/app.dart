@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,7 +17,6 @@ class WeatherApp extends ConsumerWidget {
 
   ThemeData _buildTheme(Brightness brightness) {
     final dark = brightness == Brightness.dark;
-    final typography = Typography.material2021(platform: defaultTargetPlatform);
     final baseScheme = dark
         ? const ColorScheme.dark(
             primary: Color(0xFF9B9EAC),
@@ -33,7 +31,7 @@ class WeatherApp extends ConsumerWidget {
             onTertiary: Color(0xFF101010),
             tertiaryContainer: Color(0xFF191C1F),
             onTertiaryContainer: Color(0xFFE8E8E8),
-            surface: Color(0xFF000000),
+            surface: Color(0xFF101214),
             onSurface: Color(0xFFECEEF0),
             surfaceContainerLowest: Color(0xFF191C1F),
             surfaceContainerLow: Color(0xFF212529),
@@ -43,10 +41,10 @@ class WeatherApp extends ConsumerWidget {
             onSurfaceVariant: Color(0xFF9AA0A6),
             outline: Color(0xFF777777),
             outlineVariant: Color(0xFF2B3035),
-            error: Color(0xFFE0E0E0),
-            onError: Color(0xFF000000),
-            errorContainer: Color(0xFF292929),
-            onErrorContainer: Color(0xFFFFFFFF),
+            error: Color(0xFFFFB4AB),
+            onError: Color(0xFF690005),
+            errorContainer: Color(0xFF93000A),
+            onErrorContainer: Color(0xFFFFDAD6),
           )
         : const ColorScheme.light(
             primary: Color(0xFF64808C),
@@ -71,24 +69,22 @@ class WeatherApp extends ConsumerWidget {
             onSurfaceVariant: Color(0xFF686E75),
             outline: Color(0xFF888888),
             outlineVariant: Color(0xFFE3E6E9),
-            error: Color(0xFF333333),
+            error: Color(0xFFBA1A1A),
             onError: Color(0xFFFFFFFF),
-            errorContainer: Color(0xFFEAEAEA),
-            onErrorContainer: Color(0xFF111111),
+            errorContainer: Color(0xFFFFDAD6),
+            onErrorContainer: Color(0xFF410002),
           );
 
-    // Keep every Material surface fully opaque. Weather-reactive color is
-    // applied by the home screen theme; this is the neutral fallback palette.
+    // Overcast-inspired soft sage surfaces. Blur is restricted to forecast
+    // cards so the atmospheric background remains lightweight to render.
     final scheme = baseScheme;
 
     return applyExpressive(ThemeData(
       useMaterial3: true,
       brightness: brightness,
-      fontFamily: defaultTargetPlatform == TargetPlatform.android
-          ? 'sans-serif-rounded'
-          : null,
       colorScheme: scheme,
-      scaffoldBackgroundColor: dark ? const Color(0xFF000000) : const Color(0xFFF5F6F7),
+      scaffoldBackgroundColor: dark ? const Color(0xFF101214) : const Color(0xFFF5F6F7),
+      fontFamily: 'Manrope',
       visualDensity: VisualDensity.standard,
       splashFactory: NoSplash.splashFactory,
       appBarTheme: AppBarTheme(
@@ -134,7 +130,7 @@ class WeatherApp extends ConsumerWidget {
         style: FilledButton.styleFrom(
           minimumSize: const Size(52, 52),
           foregroundColor: scheme.onPrimary,
-          backgroundColor: scheme.primary,
+          backgroundColor: scheme.primary.withValues(alpha: 0.82),
           shape: const StadiumBorder(),
           textStyle: const TextStyle(fontWeight: FontWeight.w400),
         ),
@@ -175,7 +171,7 @@ class WeatherApp extends ConsumerWidget {
         dividerColor: Colors.transparent,
         indicatorSize: TabBarIndicatorSize.tab,
         indicator: BoxDecoration(
-          color: scheme.primary,
+          color: scheme.primary.withValues(alpha: dark ? 0.24 : 0.15),
           borderRadius: BorderRadius.circular(18),
         ),
         labelPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
@@ -185,7 +181,7 @@ class WeatherApp extends ConsumerWidget {
         ),
       ),
       dividerTheme: DividerThemeData(
-        color: scheme.outlineVariant,
+        color: scheme.outlineVariant.withValues(alpha: 0.55),
         thickness: 1,
         space: 1,
       ),
@@ -195,82 +191,84 @@ class WeatherApp extends ConsumerWidget {
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
-      textTheme: (dark ? typography.white : typography.black)
+      textTheme: (dark ? Typography.material2021().white : Typography.material2021().black)
           .apply(
             bodyColor: scheme.onSurface,
             displayColor: scheme.onSurface,
+            fontFamily: 'Manrope',
           )
           .copyWith(
             displayLarge: (dark
-                    ? typography.white.displayLarge
-                    : typography.black.displayLarge)
+                    ? Typography.material2021().white.displayLarge
+                    : Typography.material2021().black.displayLarge)
                 ?.copyWith(
               fontWeight: FontWeight.w300,
               letterSpacing: -1.5,
               height: 1.04,
             ),
             displayMedium: (dark
-                    ? typography.white.displayMedium
-                    : typography.black.displayMedium)
+                    ? Typography.material2021().white.displayMedium
+                    : Typography.material2021().black.displayMedium)
                 ?.copyWith(
               fontWeight: FontWeight.w400,
               letterSpacing: -1.0,
               height: 1.08,
             ),
             headlineLarge: (dark
-                    ? typography.white.headlineLarge
-                    : typography.black.headlineLarge)
+                    ? Typography.material2021().white.headlineLarge
+                    : Typography.material2021().black.headlineLarge)
                 ?.copyWith(
+              fontFamily: 'Manrope',
               fontWeight: FontWeight.w400,
               letterSpacing: -0.6,
             ),
             titleLarge: (dark
-                    ? typography.white.titleLarge
-                    : typography.black.titleLarge)
+                    ? Typography.material2021().white.titleLarge
+                    : Typography.material2021().black.titleLarge)
                 ?.copyWith(
               fontWeight: FontWeight.w400,
               letterSpacing: -0.35,
             ),
             titleMedium: (dark
-                    ? typography.white.titleMedium
-                    : typography.black.titleMedium)
+                    ? Typography.material2021().white.titleMedium
+                    : Typography.material2021().black.titleMedium)
                 ?.copyWith(fontWeight: FontWeight.w400),
             labelLarge: (dark
-                    ? typography.white.labelLarge
-                    : typography.black.labelLarge)
+                    ? Typography.material2021().white.labelLarge
+                    : Typography.material2021().black.labelLarge)
                 ?.copyWith(fontWeight: FontWeight.w400),
             bodyLarge: (dark
-                    ? typography.white.bodyLarge
-                    : typography.black.bodyLarge)
+                    ? Typography.material2021().white.bodyLarge
+                    : Typography.material2021().black.bodyLarge)
                 ?.copyWith(height: 1.42, fontWeight: FontWeight.w400),
             bodyMedium: (dark
-                    ? typography.white.bodyMedium
-                    : typography.black.bodyMedium)
+                    ? Typography.material2021().white.bodyMedium
+                    : Typography.material2021().black.bodyMedium)
                 ?.copyWith(height: 1.38, fontWeight: FontWeight.w400),
             bodySmall: (dark
-                    ? typography.white.bodySmall
-                    : typography.black.bodySmall)
+                    ? Typography.material2021().white.bodySmall
+                    : Typography.material2021().black.bodySmall)
                 ?.copyWith(fontWeight: FontWeight.w400),
             titleSmall: (dark
-                    ? typography.white.titleSmall
-                    : typography.black.titleSmall)
+                    ? Typography.material2021().white.titleSmall
+                    : Typography.material2021().black.titleSmall)
                 ?.copyWith(fontWeight: FontWeight.w400),
             labelMedium: (dark
-                    ? typography.white.labelMedium
-                    : typography.black.labelMedium)
+                    ? Typography.material2021().white.labelMedium
+                    : Typography.material2021().black.labelMedium)
                 ?.copyWith(fontWeight: FontWeight.w400),
             labelSmall: (dark
-                    ? typography.white.labelSmall
-                    : typography.black.labelSmall)
+                    ? Typography.material2021().white.labelSmall
+                    : Typography.material2021().black.labelSmall)
                 ?.copyWith(fontWeight: FontWeight.w400),
-          )
+          ),
     ));
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
-    final unitSystem = ref.watch(weatherUnitSystemProvider);
+    final temperatureUnit = ref.watch(temperatureUnitProvider);
     return MaterialApp(
       title: 'Atmos Weather',
       debugShowCheckedModeBanner: false,
@@ -279,8 +277,8 @@ class WeatherApp extends ConsumerWidget {
       darkTheme: _buildTheme(Brightness.dark),
       builder: (context, child) => ScrollConfiguration(
         behavior: _ElasticScrollBehavior(),
-        child: WeatherUnitSystemScope(
-          system: unitSystem,
+        child: TemperatureUnitScope(
+          unit: temperatureUnit,
           child: child ?? const SizedBox.shrink(),
         ),
       ),
