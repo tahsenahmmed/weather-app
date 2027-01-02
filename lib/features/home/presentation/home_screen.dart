@@ -1555,7 +1555,10 @@ class _ForecastTapFeedbackState extends State<_ForecastTapFeedback> {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           borderRadius: widget.borderRadius,
-          onTap: widget.onTap,
+          onTap: () {
+            AppHaptics.selection();
+            widget.onTap();
+          },
           onTapDown: (_) => _setPressed(true),
           onTapUp: (_) => _setPressed(false),
           onTapCancel: () => _setPressed(false),
