@@ -59,6 +59,7 @@ class MonoViewModel(app: Application) : AndroidViewModel(app) {
         loading = true
         error = null
         val cached = store.loadWeather(requestedCity)
+            ?.takeIf { System.currentTimeMillis() - it.savedAt in 0..(6 * 60 * 60 * 1000L) }
         if (weather == null && cached != null) weather = cached.weather
         weatherJob = viewModelScope.launch {
             try {
