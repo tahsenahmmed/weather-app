@@ -750,7 +750,7 @@ class _RadarScreenState extends State<RadarScreen> {
                               EdgeInsets.symmetric(horizontal: 9, vertical: 6),
                           child: Text(
                             '© OpenStreetMap',
-                            style: TextStyle(fontSize: 10),
+                            style: TextStyle(fontSize: 11),
                           ),
                         ),
                       ),
