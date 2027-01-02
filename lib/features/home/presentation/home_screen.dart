@@ -89,11 +89,40 @@ class _WeatherBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final palette = _baseWeatherPalette(weatherCode, isDay);
+    final surface = scheme.surface;
     return ColoredBox(
-      color: Theme.of(context).colorScheme.surface,
+      color: surface,
       child: Stack(
         fit: StackFit.expand,
         children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color.alphaBlend(
+                      palette.primary.withValues(alpha: dark ? 0.20 : 0.16),
+                      surface,
+                    ),
+                    Color.alphaBlend(
+                      palette.secondary.withValues(alpha: dark ? 0.13 : 0.11),
+                      surface,
+                    ),
+                    Color.alphaBlend(
+                      palette.tertiary.withValues(alpha: dark ? 0.09 : 0.07),
+                      surface,
+                    ),
+                  ],
+                  stops: const [0.0, 0.56, 1.0],
+                ),
+              ),
+            ),
+          ),
           Positioned.fill(
             child: IgnorePointer(
               child: RepaintBoundary(
