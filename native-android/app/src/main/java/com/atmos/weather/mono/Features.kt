@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -226,8 +227,8 @@ internal fun currentLocation(context: Context, result: (City?) -> Unit) {
             if (loc != null) result(City("Current location", loc.latitude, loc.longitude))
             else manager.requestSingleUpdate(provider, object : LocationListener { override fun onLocationChanged(location: Location) { result(City("Current location", location.latitude, location.longitude)) }
                 override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
-                override fun onProviderEnabled(provider: String?) {}
-                override fun onProviderDisabled(provider: String?) {}
+                override fun onProviderEnabled(provider: String) {}
+                override fun onProviderDisabled(provider: String) {}
             }, Looper.getMainLooper())
         }.onFailure { result(null) }
     }
