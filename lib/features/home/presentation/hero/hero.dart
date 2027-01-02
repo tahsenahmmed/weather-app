@@ -1017,6 +1017,41 @@ class _WeatherScenePainter extends CustomPainter {
       }
     }
 
+    // Lightweight atmospheric layers share the existing scene ticker.
+    // Clear days get a slow solar halo; fog gets broad drifting mist bands.
+    if (!rain && !snow && !fog && (code == 0 || code == 1) && isDay) {
+      final pulse = 0.5 + 0.5 * math.sin(slow * math.pi * 2);
+      final center = Offset(size.width * 0.78, size.height * 0.18);
+      final haloPaint = Paint()
+        ..color = const Color(0xFFFFD58A).withValues(alpha: 0.045 + pulse * 0.025)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 30);
+      canvas.drawCircle(center, 76 + pulse * 9, haloPaint);
+      final corePaint = Paint()
+        ..color = const Color(0xFFFFE4AD).withValues(alpha: 0.035 + pulse * 0.018)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 15);
+      canvas.drawCircle(center, 34 + pulse * 5, corePaint);
+    }
+
+    if (fog) {
+      for (var band = 0; band < 3; band++) {
+        final phase = (slow * (0.22 + band * 0.035) + band * 0.31) % 1.0;
+        final x = phase * (size.width + 220) - 110;
+        final y = size.height * (0.30 + band * 0.13);
+        final mist = Paint()
+          ..color = (isDay ? Colors.white : const Color(0xFFB9CBE2))
+              .withValues(alpha: 0.035 + band * 0.008)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20);
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: Offset(x, y),
+            width: size.width * 0.58,
+            height: 24 + band * 8,
+          ),
+          mist,
+        );
+      }
+    }
+
     if ((!rain && !snow) || fog || (rain && rainShader != null)) return;
     final random = math.Random(11);
     final wind = -math.sin(windDirection * math.pi / 180) *
