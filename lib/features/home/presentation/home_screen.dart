@@ -90,40 +90,36 @@ class _WeatherPalette {
 }
 
 Color _weatherAccent(int code, bool isDay) {
-  // A distinct, restrained hue identifies each weather family throughout
-  // the canvas, cards, controls, and compact hero.
-  if (code == 0 || code == 1) {
-    return isDay ? const Color(0xFFE7A84F) : const Color(0xFF7886C8);
-  }
-  if (code == 2) return const Color(0xFF78A99F);
-  if (code == 3) return const Color(0xFF71879A);
-  if (code == 45 || code == 48) return const Color(0xFF9AA9B1);
-  if (code >= 56 && code <= 67) return const Color(0xFF6596C2);
-  if (code >= 51 && code <= 55) return const Color(0xFF6FADB5);
-  if (code >= 71 && code <= 77 || code == 85 || code == 86) {
-    return const Color(0xFF83B9CF);
-  }
-  if (code >= 80 && code <= 82) return const Color(0xFF648FB8);
-  if (code >= 95) return const Color(0xFF927DB8);
-  return const Color(0xFF78A99F);
+  // Muted, distinct WMO condition families: warm sun, cool rain, icy snow and violet storms.
+  if (code == 0 || code == 1) return isDay ? const Color(0xFFD99A43) : const Color(0xFF818BC2);
+  if (code == 2) return isDay ? const Color(0xFF78A99C) : const Color(0xFF789BAE);
+  if (code == 3) return const Color(0xFF778B9D);
+  if (code == 45 || code == 48) return const Color(0xFF98A7A9);
+  if (code == 56 || code == 57) return const Color(0xFF83B8C8);
+  if (code == 66 || code == 67) return const Color(0xFF72A9C8);
+  if (code >= 51 && code <= 55) return const Color(0xFF70AFAF);
+  if (code >= 61 && code <= 65) return const Color(0xFF648FB8);
+  if ((code >= 71 && code <= 77) || code == 85 || code == 86) return isDay ? const Color(0xFF8DBBCB) : const Color(0xFF879FC5);
+  if (code >= 80 && code <= 82) return const Color(0xFF5E88B4);
+  if (code >= 95 && code <= 99) return const Color(0xFF927DB8);
+  return const Color(0xFF81949B);
 }
 
 _WeatherPalette _weatherPalette(int code, bool isDay, {bool dark = false}) {
-  // Weather identity should be atmospheric, not neon. Desaturate the source
-  // condition colour before it reaches backgrounds, cards, tabs, and accents.
   final rawAccent = _weatherAccent(code, isDay);
-  final neutral = dark
-      ? const Color(0xFF87919B)
-      : const Color(0xFF89969A);
-  final accent = Color.lerp(rawAccent, neutral, 0.30)!;
-  final secondary = Color.lerp(accent, const Color(0xFF89999A), 0.18)!;
-  final tertiary = Color.lerp(accent, const Color(0xFF858A98), 0.22)!;
+  final neutral = dark ? const Color(0xFF87919B) : const Color(0xFF89969A);
+  final accent = Color.lerp(rawAccent, neutral, 0.20)!;
+  final secondary = Color.lerp(accent,
+      (code >= 71 && code <= 77) || code == 85 || code == 86
+          ? const Color(0xFFB5C9D8) : const Color(0xFF89999A), 0.22)!;
+  final tertiary = Color.lerp(accent,
+      code >= 95 ? const Color(0xFFB39ACB) : const Color(0xFF7FA7C1), 0.24)!;
   return _WeatherPalette(
     primary: accent,
     secondary: secondary,
     tertiary: tertiary,
-    deep: Color.lerp(accent, const Color(0xFF252D35), dark ? 0.48 : 0.24)!,
-    glow: Color.lerp(accent, const Color(0xFFE2E5E5), 0.40)!,
+    deep: Color.lerp(accent, dark ? const Color(0xFF1C252D) : const Color(0xFFE1E7E4), dark ? 0.66 : 0.70)!,
+    glow: Color.lerp(accent, const Color(0xFFE8ECEB), 0.42)!,
   );
 }
 
@@ -150,16 +146,12 @@ ThemeData _weatherReactiveTheme(
     // while keeping the tint muted enough for text and cards to stay calm.
     dark ? 0.20 : 0.11,
   )!;
-  final card = Color.lerp(
-    dark ? const Color(0xFF222930) : const Color(0xFFFAFAF7),
-    palette.primary,
-    dark ? 0.16 : 0.09,
-  )!;
-  final soft = Color.lerp(
-    dark ? const Color(0xFF2A3239) : const Color(0xFFE7EBE9),
-    palette.secondary,
-    dark ? 0.13 : 0.08,
-  )!;
+  // Fully opaque card layers with visible separation from the tinted canvas.
+  final cardBase = dark ? const Color(0xFF202A32) : const Color(0xFFFAF9F5);
+  final cardLow = Color.lerp(cardBase, palette.primary, dark ? 0.17 : 0.13)!;
+  final card = Color.lerp(dark ? const Color(0xFF26323B) : const Color(0xFFF5F6F1), palette.primary, dark ? 0.20 : 0.15)!;
+  final cardHigh = Color.lerp(dark ? const Color(0xFF2C3943) : const Color(0xFFEEF1EC), palette.primary, dark ? 0.22 : 0.17)!;
+  final soft = Color.lerp(dark ? const Color(0xFF35434D) : const Color(0xFFE5EAE6), palette.secondary, dark ? 0.16 : 0.14)!;
   final ink = dark ? const Color(0xFFF7F7FA) : const Color(0xFF17191C);
   final muted = dark ? const Color(0xFFD0D2D8) : const Color(0xFF41464D);
   final line = dark
@@ -183,10 +175,10 @@ ThemeData _weatherReactiveTheme(
     surface: background,
     onSurface: ink,
     onSurfaceVariant: muted,
-    surfaceContainerLowest: card,
-    surfaceContainerLow: soft,
+    surfaceContainerLowest: cardLow,
+    surfaceContainerLow: cardLow,
     surfaceContainer: card,
-    surfaceContainerHigh: card,
+    surfaceContainerHigh: cardHigh,
     surfaceContainerHighest: soft,
     outlineVariant: line,
   );
@@ -798,7 +790,7 @@ BoxDecoration _headerGlassDecoration(
   final colors = Theme.of(context).colorScheme;
   final dark = Theme.of(context).brightness == Brightness.dark;
   return BoxDecoration(
-    color: colors.primaryContainer.withValues(alpha: 0.68),
+    color: colors.primaryContainer,
     shape: circular ? BoxShape.circle : BoxShape.rectangle,
     borderRadius: circular ? null : BorderRadius.circular(24),
     border: Border.all(
@@ -1646,7 +1638,7 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
                         icon: const Icon(Icons.close_rounded),
                       ),
                 filled: true,
-                fillColor: colors.surfaceContainerHighest.withValues(alpha: 0.68),
+                fillColor: colors.surfaceContainerHighest,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
               ),
               onChanged: (value) {
@@ -1886,8 +1878,8 @@ class _SunMoonTab extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Material(
       color: selected
-          ? colors.secondaryContainer.withValues(alpha: 0.48)
-          : colors.surfaceContainerLow.withValues(alpha: 0.28),
+          ? colors.secondaryContainer
+          : colors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(30),
       child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(30),
         child: Padding(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
@@ -2751,11 +2743,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                           // A soft weather-tinted glass surface resolves only
                           // as the transparent hero becomes its compact bar.
                           color: Color.lerp(
-                            Colors.transparent,
-                            Color.alphaBlend(
-                              colors.secondaryContainer.withValues(alpha: 0.34),
-                              colors.surfaceContainerHigh.withValues(alpha: 0.94),
-                            ),
+                            colors.surfaceContainerHigh,
+                            Color.alphaBlend(colors.secondaryContainer.withValues(alpha: 0.30), colors.surfaceContainerHigh),
                             glass,
                           )!,
                         ),
@@ -3103,13 +3092,15 @@ class _WeatherScenePainter extends CustomPainter {
     final code = weatherCode;
     if (code < 0 || code > 99) return;
     final isSnow = (code >= 71 && code <= 77) || code == 85 || code == 86;
-    final isDrizzle = code >= 51 && code <= 57;
-    final isRain = (code >= 61 && code <= 67) || (code >= 80 && code <= 82);
+    final isFreezing = code == 56 || code == 57 || code == 66 || code == 67;
+    final isDrizzle = (code >= 51 && code <= 55) || isFreezing;
+    final isRain = (code >= 61 && code <= 65) || (code >= 80 && code <= 82);
     final isStorm = code >= 95 && code <= 99;
     final isFog = code == 45 || code == 48;
     final isClear = code == 0 || code == 1;
     final isPartlyCloudy = code == 2;
     final opacity = isDay ? 0.56 : 0.46;
+    final scenePalette = _weatherPalette(code, isDay, dark: isDark);
     final paint = Paint()..style = PaintingStyle.fill;
     // The scene lives in a compact side rail now. Scale its fixed-size
     // illustration geometry to the available canvas instead of clipping it.
@@ -3129,7 +3120,7 @@ class _WeatherScenePainter extends CustomPainter {
     // suns, moons, or clouds across the background.
     if (isClear) {
       if (isDay) {
-        paint.color = const Color(0xFFFFD98A).withValues(alpha: opacity);
+        paint.color = scenePalette.primary.withValues(alpha: opacity);
         canvas.drawCircle(
           center,
           39 + 3 * math.sin(progress * math.pi * 2),
@@ -3145,7 +3136,7 @@ class _WeatherScenePainter extends CustomPainter {
           canvas.drawCircle(Offset(x, y), i.isEven ? 1.35 : 0.9, paint);
         }
       } else {
-        paint.color = const Color(0xFFDCEBFF).withValues(alpha: opacity * 1.7);
+        paint.color = scenePalette.glow.withValues(alpha: opacity * 1.7);
         canvas.drawCircle(center, 23, paint);
         paint.color = const Color(0xFF34445F).withValues(alpha: opacity * 1.8);
         canvas.drawCircle(center + const Offset(11, -8), 21, paint);
@@ -3239,7 +3230,7 @@ class _WeatherScenePainter extends CustomPainter {
     if (isPartlyCloudy) {
       final skyBodyCenter = cloudCenter + const Offset(-30, -31);
       if (isDay) {
-        paint.color = const Color(0xFFFFD98A).withValues(alpha: opacity * 1.8);
+        paint.color = scenePalette.primary.withValues(alpha: opacity * 1.8);
         canvas.drawCircle(skyBodyCenter, 24, paint);
       } else {
         final crescent = Path()
@@ -3278,21 +3269,19 @@ class _WeatherScenePainter extends CustomPainter {
       canvas.save();
       canvas.translate(-size.width * 0.25, size.height * 0.075);
       canvas.scale(1.12, 0.86);
-      paint.color = (isDay ? const Color(0xFFDDE7F0) : const Color(0xFF8FA4BD))
-          .withValues(alpha: opacity * (code == 3 ? 0.58 : 0.34));
+      paint.color = scenePalette.secondary.withValues(alpha: opacity * (code == 3 ? 0.58 : 0.34));
       canvas.drawPath(cloud, paint);
       canvas.restore();
       canvas.save();
       canvas.translate(-size.width * 0.06, size.height * 0.16);
       canvas.scale(0.78, 0.70);
-      paint.color = (isDay ? const Color(0xFFC9D8E8) : const Color(0xFF7186A2))
-          .withValues(alpha: opacity * (code == 3 ? 0.48 : 0.25));
+      paint.color = scenePalette.tertiary.withValues(alpha: opacity * (code == 3 ? 0.48 : 0.25));
       canvas.drawPath(cloud, paint);
       canvas.restore();
     }
-    paint.color = isDark
-        ? (isDay ? const Color(0xFFF5F8FC) : const Color(0xFFB9CBE2)).withValues(alpha: isDay ? 0.90 : 0.78)
-        : const Color(0xFFB8C9D9).withValues(alpha: 0.58);
+    paint.color = Color.lerp(scenePalette.secondary,
+      isDark ? const Color(0xFFF1F4F5) : const Color(0xFFD9E1E5),
+      isDark ? 0.48 : 0.30)!.withValues(alpha: isDay ? 0.90 : 0.78);
     canvas.drawPath(cloud, paint);
     if (flash > 0) {
       canvas.drawCircle(
@@ -3305,9 +3294,9 @@ class _WeatherScenePainter extends CustomPainter {
     }
 
     if (isSnow || isRain || isDrizzle || isStorm) {
-      final count = shaderRain ? 0 : isSnow ? 28 : isDrizzle ? 24 : 30;
-      final nearSpeed = isSnow ? 3 : isDrizzle ? 18 : 30;
-      final farSpeed = isSnow ? 2 : isDrizzle ? 12 : 20;
+      final count = shaderRain ? 0 : isSnow ? 28 : isFreezing ? 20 : isDrizzle ? 24 : 30;
+      final nearSpeed = isSnow || isFreezing ? 3 : isDrizzle ? 18 : 30;
+      final farSpeed = isSnow || isFreezing ? 2 : isDrizzle ? 12 : 20;
       // Android computes the rain streak positions in Rust in one FFI batch.
       // Snow and unsupported platforms retain the original Dart implementation.
       final rustParticles = isSnow || shaderRain
@@ -3352,12 +3341,10 @@ class _WeatherScenePainter extends CustomPainter {
             final y = cloudCenter.dy + 27 + phase * 80;
             final length = near ? 13.0 : 7.0;
             final fade = math.sin(phase * math.pi);
-            if (isSnow) {
+            if (isSnow || isFreezing) {
               paint
                 ..style = PaintingStyle.fill
-                ..color = Colors.white.withValues(
-                  alpha: (near ? 0.38 : 0.22) * fade,
-                );
+                ..color = scenePalette.glow.withValues(alpha: (near ? 0.38 : 0.22) * fade);
               canvas.drawCircle(
                 Offset(x + windSideways * 4, y),
                 near ? 1.8 : 1.2,
@@ -3540,7 +3527,10 @@ class PulsarWeatherIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = color ?? Theme.of(context).colorScheme.onSurface;
+    final palette = _weatherPalette(weatherCode, isDay, dark: Theme.of(context).brightness == Brightness.dark);
+    final ink = color ?? palette.secondary;
+    final sunInk = color ?? palette.primary;
+    final wetInk = color ?? palette.tertiary;
     final code = weatherCode;
     final clear = code == 0 || code == 1;
     final partly = code == 2;
@@ -3551,8 +3541,7 @@ class PulsarWeatherIcon extends StatelessWidget {
     final wet = (code >= 51 && code <= 67) || (code >= 80 && code <= 82);
 
     if (clear) {
-      return Icon(isDay ? Icons.wb_sunny_rounded : Icons.nights_stay_rounded,
-          size: size, color: ink);
+      return Icon(isDay ? Icons.wb_sunny_rounded : Icons.nights_stay_rounded, size: size, color: sunInk);
     }
     if (fog) {
       return Icon(Icons.blur_on_rounded, size: size, color: ink);
@@ -3563,7 +3552,7 @@ class PulsarWeatherIcon extends StatelessWidget {
         child: Stack(clipBehavior: Clip.none, children: [
           Positioned(top: 0, right: 0,
             child: Icon(isDay ? Icons.wb_sunny_rounded : Icons.nightlight_round,
-                size: size * 0.66, color: ink)),
+                size: size * 0.66, color: sunInk)),
           Positioned(bottom: 0, left: 0,
             child: Icon(Icons.cloud_rounded, size: size * 0.76, color: ink)),
         ]),
@@ -3577,16 +3566,16 @@ class PulsarWeatherIcon extends StatelessWidget {
             child: Icon(Icons.cloud_rounded, size: size * 0.84, color: ink)),
           if (storm)
             Positioned(bottom: -size * 0.02, left: size * 0.28,
-              child: Icon(Icons.flash_on_rounded, size: size * 0.48, color: ink))
+              child: Icon(Icons.flash_on_rounded, size: size * 0.48, color: palette.tertiary))
           else if (snow)
             Positioned(bottom: 0, left: size * 0.28,
-              child: Icon(Icons.ac_unit_rounded, size: size * 0.46, color: ink))
+              child: Icon(Icons.ac_unit_rounded, size: size * 0.46, color: wetInk))
           else if (freezing)
             Positioned(bottom: 0, left: size * 0.28,
-              child: Icon(Icons.ac_unit_rounded, size: size * 0.43, color: ink))
+              child: Icon(Icons.ac_unit_rounded, size: size * 0.43, color: wetInk))
           else
             Positioned(bottom: 0, left: size * 0.32,
-              child: Icon(Icons.water_drop_rounded, size: size * 0.40, color: ink)),
+              child: Icon(Icons.water_drop_rounded, size: size * 0.40, color: wetInk)),
         ]),
       );
     }
@@ -4610,7 +4599,7 @@ class _ForecastMetricTile extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 12, 10, 11),
-      decoration: BoxDecoration(color: colors.surface, borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(color: colors.surfaceContainerLow, borderRadius: BorderRadius.circular(18)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.start, children: [
         Container(width: 29, height: 29, decoration: BoxDecoration(color: Color.alphaBlend(colors.primary.withValues(alpha: 0.16), colors.surfaceContainerHighest), borderRadius: BorderRadius.circular(10)),
           child: Icon(icon, size: 16, color: colors.primary),),
@@ -4695,7 +4684,7 @@ class _WeatherCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     Widget card(BuildContext sourceContext) => Material(
-      color: colors.surface,
+      color: colors.surfaceContainerHigh,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
       ),

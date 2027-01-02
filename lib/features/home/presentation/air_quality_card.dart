@@ -36,7 +36,7 @@ class _Tile extends StatelessWidget{
  const _Tile({required this.label,required this.value,required this.limits});final String label;final double? value;final List<double>? limits;
  @override Widget build(BuildContext context){
   final colors=Theme.of(context).colorScheme;final muted=TextStyle(color:colors.onSurfaceVariant,fontSize:10);final band=value==null||limits==null?null:_band(value!,limits!);final tint=band==null?colors.outlineVariant:_euColors[band];
-  return Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:Color.alphaBlend(tint.withValues(alpha:0.10),colors.surfaceContainerHigh),borderRadius:BorderRadius.circular(16)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+  return Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:Color.alphaBlend(tint.withValues(alpha:0.16),colors.surfaceContainerHigh),borderRadius:BorderRadius.circular(16)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
    Text(label,style:muted.copyWith(fontSize:11)),const SizedBox(height:4),
    FittedBox(fit:BoxFit.scaleDown,child:Row(crossAxisAlignment:CrossAxisAlignment.baseline,textBaseline:TextBaseline.alphabetic,children:[Text(value?.toStringAsFixed(1)??'—',style:TextStyle(color:colors.onSurface,fontSize:20)),Text(' µg/m³',style:muted)])),
    const SizedBox(height:8),Row(children:[for(var i=0;i<6;i++)Expanded(child:Container(height:3,margin:const EdgeInsets.only(right:2),color:band!=null&&i<=band?tint:colors.outlineVariant))]),
