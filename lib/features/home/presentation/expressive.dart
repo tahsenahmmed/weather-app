@@ -46,7 +46,107 @@ ThemeData applyExpressive(ThemeData base) {
         );
       }),
     ),
-    listTileTheme: ListTileThemeData(shape: rounded(20)),
+    chipTheme: ChipThemeData(
+      backgroundColor: tones.surfaceContainerHigh,
+      selectedColor: tones.secondaryContainer,
+      disabledColor: tones.surfaceContainerLow,
+      checkmarkColor: tones.onSecondaryContainer,
+      side: BorderSide(color: tones.outlineVariant.withValues(alpha: 0.55)),
+      shape: rounded(16),
+      labelStyle: base.textTheme.labelLarge?.copyWith(
+        color: tones.onSurfaceVariant,
+      ),
+      secondaryLabelStyle: base.textTheme.labelLarge?.copyWith(
+        color: tones.onSecondaryContainer,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: tones.surfaceContainerHigh,
+      surfaceTintColor: tones.primary.withValues(alpha: 0.04),
+      elevation: 2,
+      shape: rounded(28),
+      titleTextStyle: base.textTheme.headlineSmall?.copyWith(
+        color: tones.onSurface,
+        fontWeight: FontWeight.w600,
+      ),
+      contentTextStyle: base.textTheme.bodyMedium?.copyWith(
+        color: tones.onSurfaceVariant,
+      ),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: tones.surfaceContainerHigh,
+      surfaceTintColor: tones.primary.withValues(alpha: 0.04),
+      elevation: 3,
+      shape: rounded(20),
+      textStyle: base.textTheme.bodyLarge?.copyWith(color: tones.onSurface),
+    ),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: tones.primary,
+      inactiveTrackColor: tones.surfaceContainerHighest,
+      thumbColor: tones.primary,
+      overlayColor: tones.primary.withValues(alpha: 0.12),
+      trackHeight: 4,
+      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
+      overlayShape: const RoundSliderOverlayShape(overlayRadius: 20),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected)
+              ? tones.onPrimary
+              : tones.onSurfaceVariant),
+      trackColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected)
+              ? tones.primary
+              : tones.surfaceContainerHighest),
+      trackOutlineColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected)
+              ? tones.primary
+              : tones.outlineVariant),
+    ),
+    checkboxTheme: CheckboxThemeData(
+      shape: rounded(6),
+      fillColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected)
+              ? tones.primary
+              : Colors.transparent),
+      checkColor: WidgetStatePropertyAll(tones.onPrimary),
+      side: BorderSide(color: tones.outline, width: 1.5),
+    ),
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected)
+              ? tones.primary
+              : tones.onSurfaceVariant),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: tones.primaryContainer,
+      foregroundColor: tones.onPrimaryContainer,
+      elevation: 2,
+      focusElevation: 3,
+      hoverElevation: 3,
+      highlightElevation: 1,
+      shape: rounded(20),
+    ),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(
+        color: tones.inverseSurface,
+        borderRadius: rounded(10).borderRadius,
+      ),
+      textStyle: base.textTheme.bodySmall?.copyWith(
+        color: tones.onInverseSurface,
+      ),
+      waitDuration: const Duration(milliseconds: 450),
+    ),
+    listTileTheme: ListTileThemeData(
+      shape: rounded(20),
+      iconColor: tones.onSurfaceVariant,
+      textColor: tones.onSurface,
+      selectedColor: tones.onSecondaryContainer,
+      selectedTileColor: tones.secondaryContainer,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18),
+      minVerticalPadding: 10,
+    ),
     menuTheme: MenuThemeData(
       style: MenuStyle(shape: WidgetStatePropertyAll(rounded(24))),
     ),
