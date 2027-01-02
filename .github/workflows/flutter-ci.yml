@@ -2,7 +2,7 @@ name: Flutter CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, atmos/home-order-readability-motion]
   pull_request:
     branches: [main]
   workflow_dispatch:

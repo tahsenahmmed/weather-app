@@ -24,7 +24,7 @@ class AirQualityCard extends StatelessWidget{
    if(airQuality!=null)AqiTrend(airQuality:airQuality!),
    const SizedBox(height:18),LayoutBuilder(builder:(context,box)=>Wrap(spacing:8,runSpacing:8,children:[for(final p in _pollutants)SizedBox(width:(box.maxWidth-8)/2,child:_Tile(label:p.$1,value:airQuality?.values[p.$2]?.toDouble(),limits:p.$3))])),
    const SizedBox(height:14),Row(children:[Text('European AQI ',style:muted),Expanded(child:_Status(text:eb==null?'—':'${eu!.round()} · ${_euNames[eb]}',color:eb==null?colors.outlineVariant:_euColors[eb],size:11)),if(airQuality!=null)Text(DateFormat('h:mm a').format(airQuality!.time),style:muted)]),
-   const SizedBox(height:8),Text('Model estimates. Pollutant colours use European index bands.',style:muted.copyWith(fontSize:10)),
+   const SizedBox(height:8),Text('Model estimates. Pollutant colours use European index bands.',style:muted.copyWith(fontSize:11)),
   ])));
  }
 }
@@ -35,7 +35,7 @@ class _Status extends StatelessWidget{
 class _Tile extends StatelessWidget{
  const _Tile({required this.label,required this.value,required this.limits});final String label;final double? value;final List<double>? limits;
  @override Widget build(BuildContext context){
-  final colors=Theme.of(context).colorScheme;final muted=TextStyle(color:colors.onSurfaceVariant,fontSize:10);final band=value==null||limits==null?null:_band(value!,limits!);final tint=band==null?colors.outlineVariant:_euColors[band];
+  final colors=Theme.of(context).colorScheme;final muted=TextStyle(color:colors.onSurfaceVariant,fontSize:11);final band=value==null||limits==null?null:_band(value!,limits!);final tint=band==null?colors.outlineVariant:_euColors[band];
   return Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:Color.alphaBlend(tint.withValues(alpha:0.10),colors.surfaceContainerHigh),borderRadius:BorderRadius.circular(16)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
    Text(label,style:muted.copyWith(fontSize:11)),const SizedBox(height:4),
    FittedBox(fit:BoxFit.scaleDown,child:Row(crossAxisAlignment:CrossAxisAlignment.baseline,textBaseline:TextBaseline.alphabetic,children:[Text(value?.toStringAsFixed(1)??'—',style:TextStyle(color:colors.onSurface,fontSize:20)),Text(' µg/m³',style:muted)])),

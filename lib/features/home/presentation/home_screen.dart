@@ -16,7 +16,6 @@ import '../../../core/feedback/app_haptics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/animation/weather_animation_resources.dart';
 
@@ -32,6 +31,12 @@ import 'air_quality_card.dart';
 import 'details_page.dart';
 
 
+
+part 'hero/hero.dart';
+part 'hourly/hourly.dart';
+part 'daily/daily.dart';
+part 'astronomy/astronomy.dart';
+part 'theme/weather_theme.dart';
 
 Future<WeatherLocation> _resolveDeviceLocation() async {
   // Coordinates are the essential result. Address lookup is best-effort so
@@ -55,114 +60,6 @@ Future<WeatherLocation> _resolveDeviceLocation() async {
       longitude: position.longitude,
     );
   }
-}
-
-class _WeatherPalette {
-  const _WeatherPalette({
-    required this.primary,
-    required this.secondary,
-    required this.tertiary,
-    required this.deep,
-    required this.glow,
-  });
-
-  final Color primary;
-  final Color secondary;
-  final Color tertiary;
-  final Color deep;
-  final Color glow;
-}
-
-_WeatherPalette _baseWeatherPalette(int code, bool isDay) {
-  // A single quiet accent adapts to the sky; the rest of the UI stays neutral.
-  final Color accent;
-  if (code == 0 || code == 1) {
-    accent = isDay ? const Color(0xFFB08342) : const Color(0xFF7A7FA8);
-  } else if (code >= 95) {
-    accent = const Color(0xFF777099);
-  } else if (code >= 51) {
-    accent = const Color(0xFF527A9E);
-  } else {
-    accent = const Color(0xFF64808C);
-  }
-  return _WeatherPalette(
-    primary: accent,
-    secondary: accent,
-    tertiary: accent,
-    deep: Color.lerp(accent, Colors.black, 0.35)!,
-    glow: Color.lerp(accent, Colors.white, 0.35)!,
-  );
-}
-
-_WeatherPalette _weatherPalette(int code, bool isDay, {bool dark = false}) {
-  final base = _baseWeatherPalette(code, isDay);
-  if (!dark) return base;
-  return _WeatherPalette(
-    primary: base.glow,
-    secondary: base.glow,
-    tertiary: base.glow,
-    deep: base.deep,
-    glow: base.glow,
-  );
-}
-
-ThemeData _weatherReactiveTheme(
-  ThemeData base,
-  CurrentWeather? current, {
-  int? weatherCode,
-  bool isDay = true,
-}) {
-  if (current == null && weatherCode == null) return base;
-  final dark = base.brightness == Brightness.dark;
-  final palette = _weatherPalette(
-    current?.weatherCode ?? weatherCode!,
-    current?.isDay ?? isDay,
-    dark: dark,
-  );
-  const lightBackground = Color(0xFFF5F6F7);
-  const darkBackground = Color(0xFF101214);
-  final background = dark ? darkBackground : lightBackground;
-  final card = dark ? const Color(0xFF191C1F) : Colors.white;
-  final soft = dark ? const Color(0xFF212529) : const Color(0xFFEEF0F2);
-  final ink = dark ? const Color(0xFFECEEF0) : const Color(0xFF191C1F);
-  final muted = dark ? const Color(0xFF9AA0A6) : const Color(0xFF686E75);
-  final line = dark ? const Color(0xFF2B3035) : const Color(0xFFE3E6E9);
-  final accent = dark ? palette.primary : palette.deep;
-  final onAccent = dark ? background : Colors.white;
-  final scheme = base.colorScheme.copyWith(
-    primary: accent,
-    onPrimary: onAccent,
-    primaryContainer: card,
-    onPrimaryContainer: ink,
-    secondary: accent,
-    onSecondary: onAccent,
-    secondaryContainer: soft,
-    onSecondaryContainer: ink,
-    tertiary: accent,
-    onTertiary: onAccent,
-    tertiaryContainer: card,
-    onTertiaryContainer: ink,
-    surface: background,
-    onSurface: ink,
-    onSurfaceVariant: muted,
-    surfaceContainerLowest: card,
-    surfaceContainerLow: soft,
-    surfaceContainer: card,
-    surfaceContainerHigh: card,
-    surfaceContainerHighest: soft,
-    outlineVariant: line,
-  );
-  return base.copyWith(
-    colorScheme: scheme,
-    splashFactory: NoSplash.splashFactory,
-    highlightColor: Colors.transparent,
-    scaffoldBackgroundColor: background,
-    iconButtonTheme: IconButtonThemeData(
-      variant: StyleVariant.material3Expressive,
-      style: IconButton.styleFrom(foregroundColor: ink),
-    ),
-    progressIndicatorTheme: ProgressIndicatorThemeData(color: accent),
-  );
 }
 
 class _WeatherBackdrop extends StatelessWidget {
@@ -192,21 +89,51 @@ class _WeatherBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final palette = _baseWeatherPalette(weatherCode, isDay);
+    final surface = scheme.surface;
     return ColoredBox(
-      color: Theme.of(context).colorScheme.surface,
+      color: surface,
       child: Stack(
         fit: StackFit.expand,
         children: [
           Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color.alphaBlend(
+                      palette.primary.withValues(alpha: dark ? 0.20 : 0.16),
+                      surface,
+                    ),
+                    Color.alphaBlend(
+                      palette.secondary.withValues(alpha: dark ? 0.13 : 0.11),
+                      surface,
+                    ),
+                    Color.alphaBlend(
+                      palette.tertiary.withValues(alpha: dark ? 0.09 : 0.07),
+                      surface,
+                    ),
+                  ],
+                  stops: const [0.0, 0.56, 1.0],
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
             child: IgnorePointer(
               child: RepaintBoundary(
                 child: Opacity(
-                  opacity: 0.35,
+                  opacity: 0.52,
                   child: _WeatherScene(
                     weatherCode: weatherCode,
                     isDay: isDay,
                     windSpeed: windSpeed,
                     windDirection: windDirection,
+                    scrollProgress: scrollProgress,
                   ),
                 ),
               ),
@@ -362,6 +289,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  void _openCitySearch() {
+    AppHaptics.selection();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      useSafeArea: true,
+      builder: (_) => const _BlurredSheet(child: _CitySearchSheet()),
+    );
+  }
+
+  void _selectNavigationDestination(int index) {
+    if (index == 0) return;
+    AppHaptics.selection();
+    if (index == 1) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => Theme(
+            data: Theme.of(context),
+            child: RadarScreen(
+              location: ref.read(selectedLocationProvider),
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const _BlurredSheet(child: _SettingsSheet()),
+    );
+  }
+
   void _handleCitySwipe(DragEndDetails details) {
     final velocity = details.primaryVelocity ?? 0;
     if (velocity.abs() < 450) return;
@@ -502,99 +464,48 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           wide ? 28 : 20,
                           14,
                           wide ? 28 : 20,
-                          112,
+                          136,
                         ),
                         sliver: SliverList(
                           delegate: SliverChildListDelegate([
-                      _EntranceMotion(
-                        delay: const Duration(milliseconds: 110),
-                        child: _WeatherAlertStrip(
-                          items: hourly,
-                          current: snapshot.current,
-                        ),
+                      _WeatherAlertStrip(
+                        items: hourly,
+                        current: snapshot.current,
                       ),
                       const SizedBox(height: 14),
-                      _EntranceMotion(
-                        delay: const Duration(milliseconds: 108),
-                        child: AirQualityCard(
-                          airQuality: snapshot.airQuality,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      _EntranceMotion(
-                        delay: const Duration(milliseconds: 110),
-                        child: RadarEntryCard(
-                          location: ref.watch(selectedLocationProvider),
-                        ),
+                      _WeatherWarningLine(
+                        items: hourly,
+                        current: snapshot.current,
                       ),
                       const SizedBox(height: 18),
-                      _EntranceMotion(
-                        delay: const Duration(milliseconds: 110),
-                        child: _WeatherWarningLine(
-                          items: hourly,
-                          current: snapshot.current,
-                        ),
+                      _HourlyCard(items: hourly),
+                      const SizedBox(height: 18),
+                      _RainTimelineCard(items: hourly),
+                      const SizedBox(height: 18),
+                      _DailyCard(
+                        items: snapshot.daily,
+                        currentIsDay: snapshot.current.isDay,
                       ),
-                      if (wide) ...[
+                      if (snapshot.daily.isNotEmpty) ...[
                         const SizedBox(height: 18),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: _EntranceMotion(
-                                delay: const Duration(milliseconds: 115),
-                                child: _HourlyCard(items: hourly),
-                              ),
-                            ),
-                            const SizedBox(width: 18),
-                            Expanded(
-                              child: _EntranceMotion(
-                                delay: const Duration(milliseconds: 120),
-                                child: _DailyCard(items: snapshot.daily, currentIsDay: snapshot.current.isDay),
-                              ),
-                            ),
-                          ],
+                        AirQualityCard(airQuality: snapshot.airQuality),
+                        const SizedBox(height: 18),
+                        RadarEntryCard(
+                          location: ref.watch(selectedLocationProvider),
                         ),
                         const SizedBox(height: 18),
-                        _EntranceMotion(
-                          delay: const Duration(milliseconds: 120),
-                          child: _DayNightCycleCard(
-                            current: snapshot.current,
-                            day: snapshot.daily.isEmpty
-                                ? null
-                                : snapshot.daily.first,
-                          ),
+                        _DayNightCycleCard(
+                          current: snapshot.current,
+                          day: snapshot.daily.first,
                         ),
                       ] else ...[
                         const SizedBox(height: 18),
-                        _EntranceMotion(
-                          delay: const Duration(milliseconds: 115),
-                          child: _HourlyCard(items: hourly),
-                        ),
+                        AirQualityCard(airQuality: snapshot.airQuality),
                         const SizedBox(height: 18),
-                        _EntranceMotion(
-                          delay: const Duration(milliseconds: 120),
-                          child: _DailyCard(items: snapshot.daily, currentIsDay: snapshot.current.isDay),
+                        RadarEntryCard(
+                          location: ref.watch(selectedLocationProvider),
                         ),
-                        if (snapshot.daily.isNotEmpty) ...[
-                          const SizedBox(height: 18),
-                          _EntranceMotion(
-                            delay: const Duration(milliseconds: 120),
-                            child: _DayNightCycleCard(
-                              current: snapshot.current,
-                              day: snapshot.daily.first,
-                            ),
-                          ),
-
-                        ],
                       ],
-                      const SizedBox(height: 18),
-                      _EntranceMotion(
-                        delay: const Duration(milliseconds: 120),
-                        child: _RainTimelineCard(items: hourly),
-                      ),
-                      const SizedBox(height: 18),
-
                           ]),
                         ),
                       ),
@@ -615,9 +526,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         trigger: _trigger,
                       ),
                       Positioned(
+                        left: 12,
+                        right: 12,
+                        bottom: 10 + MediaQuery.paddingOf(context).bottom,
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 720),
+                            child: _FloatingNavigationDock(
+                              onSearch: _openCitySearch,
+                              onDestinationSelected: _selectNavigationDestination,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
                         left: 0,
                         right: 0,
-                        bottom: 16,
+                        bottom: 104,
                         child: Center(
                           child: DetailsButton(
                             current: snapshot.current,
@@ -637,6 +562,142 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ),
       ),
+      ),
+    );
+  }
+}
+
+class _FloatingNavigationDock extends StatelessWidget {
+  const _FloatingNavigationDock({
+    required this.onSearch,
+    required this.onDestinationSelected,
+  });
+
+  final VoidCallback onSearch;
+  final ValueChanged<int> onDestinationSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final dockTint = Color.lerp(colors.primary, colors.tertiary, 0.38)!;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(30),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                colors.surfaceContainerHigh.withValues(alpha: dark ? 0.82 : 0.86),
+                colors.surfaceContainerLow.withValues(alpha: dark ? 0.76 : 0.80),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(
+              color: Color.lerp(colors.outlineVariant, dockTint, 0.42)!
+                  .withValues(alpha: 0.58),
+              width: 0.9,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: dockTint.withValues(alpha: dark ? 0.14 : 0.12),
+                blurRadius: 28,
+                offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: dark ? 0.18 : 0.08),
+                blurRadius: 18,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+            child: Row(
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        colors.primaryContainer.withValues(alpha: 0.96),
+                        colors.tertiaryContainer.withValues(alpha: 0.88),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: colors.primary.withValues(alpha: 0.24),
+                    ),
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(22),
+                    child: InkWell(
+                      onTap: onSearch,
+                      borderRadius: BorderRadius.circular(22),
+                      child: SizedBox(
+                        height: 64,
+                        width: 104,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.search_rounded, size: 20, color: colors.onPrimaryContainer),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                'Search',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                  color: colors.onPrimaryContainer,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: NavigationBar(
+                    height: 72,
+                    elevation: 0,
+                    backgroundColor: Colors.transparent,
+                    surfaceTintColor: Colors.transparent,
+                    indicatorColor: colors.secondaryContainer.withValues(alpha: 0.96),
+                    labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                    selectedIndex: 0,
+                    onDestinationSelected: onDestinationSelected,
+                    destinations: const [
+                      NavigationDestination(
+                        icon: Icon(Icons.cloud_outlined),
+                        selectedIcon: Icon(Icons.cloud_rounded),
+                        label: 'Weather',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.radar_outlined),
+                        selectedIcon: Icon(Icons.radar_rounded),
+                        label: 'Radar',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.tune_rounded),
+                        selectedIcon: Icon(Icons.tune_rounded),
+                        label: 'Settings',
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -753,137 +814,11 @@ BoxDecoration _headerGlassDecoration(
   );
 }
 
-class _HeaderGlassSurface extends StatelessWidget {
-  const _HeaderGlassSurface({
-    required this.child,
-    required this.weatherTint,
-  });
-
-  final Widget child;
-  final Color weatherTint;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: _headerGlassDecoration(
-        context,
-        weatherTint: weatherTint,
-        circular: true,
-      ),
-      child: child,
-    );
-  }
-}
-
-class _HeaderGlassPill extends StatelessWidget {
-  const _HeaderGlassPill({
-    required this.child,
-    required this.weatherTint,
-  });
-
-  final Widget child;
-  final Color weatherTint;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: _headerGlassDecoration(
-        context,
-        weatherTint: weatherTint,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-        child: child,
-      ),
-    );
-  }
-}
-
-class _LocationNameLabel extends StatelessWidget {
-  const _LocationNameLabel({
-    required this.name,
-    required this.style,
-  });
-
-  final String name;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 320),
-      reverseDuration: const Duration(milliseconds: 240),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
-      layoutBuilder: (currentChild, previousChildren) => Stack(
-        alignment: Alignment.center,
-        children: [
-          ...previousChildren,
-          if (currentChild != null) currentChild,
-        ],
-      ),
-      transitionBuilder: (child, animation) {
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-          reverseCurve: Curves.easeInCubic,
-        );
-        return FadeTransition(
-          opacity: curved,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.18),
-              end: Offset.zero,
-            ).animate(curved),
-            child: child,
-          ),
-        );
-      },
-      child: Text(
-        name,
-        key: ValueKey(name),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        textAlign: TextAlign.center,
-        style: style,
-      ),
-    );
-  }
-}
-
-class _LocationHeader extends ConsumerStatefulWidget {
-  const _LocationHeader({required this.location, required this.current});
-
-  final WeatherLocation location;
-  final CurrentWeather current;
-
-  @override
-  ConsumerState<_LocationHeader> createState() => _LocationHeaderState();
-}
-
 class _LocationHeaderState extends ConsumerState<_LocationHeader>
     with SingleTickerProviderStateMixin {
-  final GlobalKey _searchButtonKey = GlobalKey();
   late final AnimationController _menuEntrance;
-  bool _searchPopupOpen = false;
   bool _menuOpen = false;
   bool _isLocating = false;
-
-  Alignment _searchOriginAlignment() {
-    final renderObject =
-        _searchButtonKey.currentContext?.findRenderObject();
-    if (renderObject is! RenderBox || !renderObject.hasSize) {
-      return Alignment.topRight;
-    }
-    final center = renderObject.localToGlobal(
-      renderObject.size.center(Offset.zero),
-    );
-    final size = MediaQuery.sizeOf(context);
-    return Alignment(
-      (center.dx / size.width * 2 - 1).clamp(-1.0, 1.0).toDouble(),
-      (center.dy / size.height * 2 - 1).clamp(-1.0, 1.0).toDouble(),
-    );
-  }
 
   @override
   void initState() {
@@ -1123,7 +1058,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                               Flexible(
                                 child: _LocationNameLabel(
                                   name: location.name,
-                                  style: GoogleFonts.getFont('Manrope',
+                                  style: TextStyle(fontFamily: 'Manrope',
                                     color: locationInk,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w400,
@@ -1167,7 +1102,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
                             Flexible(
                               child: _LocationNameLabel(
                                 name: location.name,
-                                style: GoogleFonts.getFont('Manrope',
+                                style: TextStyle(fontFamily: 'Manrope',
                                   color: locationInk,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w400,
@@ -1188,99 +1123,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
             ),
           ),
           const SizedBox(width: 8),
-          _HeaderGlassSurface(
-            weatherTint: isDark ? weatherPalette.deep : weatherPalette.primary,
-            child: IconButton(
-              key: _searchButtonKey,
-              tooltip: 'Search city',
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-              style: IconButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                foregroundColor: colors.onSurface,
-                fixedSize: const Size(48, 48),
-                padding: EdgeInsets.zero,
-                tapTargetSize: MaterialTapTargetSize.padded,
-              ),
-              onPressed: () {
-                if (_searchPopupOpen) {
-                  Navigator.of(context).maybePop();
-                  return;
-                }
-                setState(() => _searchPopupOpen = true);
-                final origin = _searchOriginAlignment();
-                showGeneralDialog<void>(
-                context: context,
-                barrierDismissible: true,
-                barrierLabel: 'Close city search',
-                barrierColor: Colors.black.withValues(alpha: 0.32),
-                transitionDuration: MediaQuery.of(context).disableAnimations
-                    ? Duration.zero
-                    : const Duration(milliseconds: 340),
-                pageBuilder: (dialogContext, animation, secondaryAnimation) {
-                  final keyboardInset = MediaQuery.viewInsetsOf(dialogContext).bottom;
-                  // AnimatedPadding already reserves the keyboard area.
-                  // Subtracting it here as well collapses the sheet twice
-                  // when the keyboard opens, leaving a large empty surface.
-                  final availableHeight =
-                      MediaQuery.sizeOf(dialogContext).height - 24;
-                  return SafeArea(
-                    child: AnimatedPadding(
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
-                      padding: EdgeInsets.only(bottom: keyboardInset),
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: 620,
-                            maxHeight: availableHeight.clamp(180.0, 900.0),
-                          ),
-                          child: const _BlurredSheet(child: _CitySearchSheet()),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-                transitionBuilder: (context, animation, secondaryAnimation, child) {
-                  if (MediaQuery.of(context).disableAnimations) return child;
-                  final curved = CurvedAnimation(
-                    parent: animation,
-                    curve: const Cubic(0.16, 1.0, 0.3, 1.0),
-                    reverseCurve: const Cubic(0.4, 0.0, 1.0, 1.0),
-                  );
-                  return FadeTransition(
-                    opacity: curved,
-                    child: ScaleTransition(
-                      // The full-screen route scales out from the actual
-                      // search control, making the sheet feel connected to it.
-                      alignment: origin,
-                      scale: Tween<double>(begin: 0.94, end: 1).animate(curved),
-                      child: child,
-                    ),
-                  );
-                },
-              ).whenComplete(() {
-                if (mounted) setState(() => _searchPopupOpen = false);
-              });
-              },
-              icon: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 230),
-                reverseDuration: const Duration(milliseconds: 190),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (child, animation) => RotationTransition(
-                  turns: Tween<double>(begin: -0.10, end: 0).animate(animation),
-                  child: ScaleTransition(scale: animation, child: child),
-                ),
-                child: Icon(
-                  _searchPopupOpen ? Icons.close_rounded : Icons.search_rounded,
-                  key: ValueKey<bool>(_searchPopupOpen),
-                  size: 22,
-                ),
-              ),
-            ),
-          ),
+
 
         ],
       ),
@@ -1328,131 +1171,6 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
   }
 }
 
-
-class _MenuEntrance extends StatelessWidget {
-  const _MenuEntrance({
-    required this.child,
-    required this.animation,
-    required this.start,
-  });
-
-  final Widget child;
-  final Animation<double> animation;
-  final double start;
-
-  @override
-  Widget build(BuildContext context) =>
-      FadeTransition(opacity: animation, child: child);
-}
-
-class _SettingsGlassPanel extends StatelessWidget {
-  const _SettingsGlassPanel({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 7, sigmaY: 7, tileMode: TileMode.clamp),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: colors.surface.withValues(alpha: 0.38),
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(
-              color: colors.onSurface.withValues(alpha: 0.12),
-              width: 0.8,
-            ),
-          ),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
-
-class _SettingsSheet extends ConsumerWidget {
-  const _SettingsSheet();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = Theme.of(context).colorScheme;
-    final themeMode = ref.watch(themeModeProvider);
-    final unit = ref.watch(temperatureUnitProvider);
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(22, 24, 22, 30),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text('Settings', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w400))),
-              ],
-            ),
-            const SizedBox(height: 22),
-            _SettingsGlassPanel(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('APPEARANCE', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.1)),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: SegmentedButton<ThemeMode>(
-                      showSelectedIcon: false,
-                      segments: const [
-                        ButtonSegment(value: ThemeMode.system, label: Text('System'), icon: Icon(Icons.brightness_auto_rounded)),
-                        ButtonSegment(value: ThemeMode.light, label: Text('Light'), icon: Icon(Icons.light_mode_outlined)),
-                        ButtonSegment(value: ThemeMode.dark, label: Text('Dark'), icon: Icon(Icons.dark_mode_outlined)),
-                      ],
-                      selected: {themeMode},
-                      onSelectionChanged: (value) => ref.read(themeModeProvider.notifier).setMode(value.first),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            _SettingsGlassPanel(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('TEMPERATURE UNIT', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.1)),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: SegmentedButton<TemperatureUnit>(
-                      showSelectedIcon: false,
-                      segments: const [
-                        ButtonSegment(value: TemperatureUnit.celsius, label: Text('Celsius  °C')),
-                        ButtonSegment(value: TemperatureUnit.fahrenheit, label: Text('Fahrenheit  °F')),
-                      ],
-                      selected: {unit},
-                      onSelectionChanged: (value) => ref.read(temperatureUnitProvider.notifier).setUnit(value.first),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CitySearchSheet extends ConsumerStatefulWidget {
-  const _CitySearchSheet();
-
-  @override
-  ConsumerState<_CitySearchSheet> createState() => _CitySearchSheetState();
-}
 
 class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
   final _controller = TextEditingController();
@@ -1632,313 +1350,6 @@ class _CitySearchSheetState extends ConsumerState<_CitySearchSheet> {
 
 
 
-class _DayNightCycleCard extends StatefulWidget {
-  const _DayNightCycleCard({required this.current, required this.day});
-
-  final CurrentWeather current;
-  final DayForecast? day;
-
-  @override
-  State<_DayNightCycleCard> createState() => _DayNightCycleCardState();
-}
-
-class _DayNightCycleCardState extends State<_DayNightCycleCard> {
-  late final PageController _pageController;
-  int _page = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _pageController = PageController();
-  }
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final time = widget.current.time;
-    final referenceNewMoon = DateTime.utc(2000, 1, 6, 18, 14);
-    const synodicMonthDays = 29.530588853;
-    final age = ((time.toUtc().difference(referenceNewMoon).inMilliseconds /
-                    Duration.millisecondsPerDay) %
-                synodicMonthDays +
-            synodicMonthDays) %
-        synodicMonthDays;
-    final cycle = age / synodicMonthDays;
-    final illumination = (1 - math.cos(2 * math.pi * cycle)) / 2;
-    final waxing = age < synodicMonthDays / 2;
-    final phase = age < 1.85
-        ? 'New moon'
-        : age < 5.54
-            ? 'Waxing crescent'
-            : age < 9.23
-                ? 'First quarter'
-                : age < 12.92
-                    ? 'Waxing gibbous'
-                    : age < 16.61
-                        ? 'Full moon'
-                        : age < 20.30
-                            ? 'Waning gibbous'
-                            : age < 23.99
-                                ? 'Last quarter'
-                                : age < 27.68
-                                    ? 'Waning crescent'
-                                    : 'New moon';
-    final sunrise = widget.day?.sunrise == null ? null : DateTime.tryParse(widget.day!.sunrise!);
-    final sunset = widget.day?.sunset == null ? null : DateTime.tryParse(widget.day!.sunset!);
-    final valid = sunrise != null && sunset != null && sunset.isAfter(sunrise);
-    final progress = valid
-        ? (time.difference(sunrise).inSeconds / sunset.difference(sunrise).inSeconds)
-            .clamp(0.0, 1.0).toDouble()
-        : 0.5;
-    final uv = widget.current.values['uv_index'];
-    final uvLabel = uv == null
-        ? 'Unavailable'
-        : uv < 3
-            ? 'Low'
-            : uv < 6
-                ? 'Moderate'
-                : uv < 8
-                    ? 'High'
-                    : uv < 11
-                        ? 'Very high'
-                        : 'Extreme';
-
-    return _WeatherCard(
-      enablePopup: false,
-      title: _page == 1 ? 'MOON PHASE' : 'SUN POSITION',
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            // Reserve enough vertical room for the sun arc and its labels;
-            // the old 116px viewport clipped the marker near the top/bottom.
-            height: 140,
-            child: PageView(
-              controller: _pageController,
-          physics: const PageScrollPhysics(),
-          onPageChanged: (page) => setState(() => _page = page),
-          children: [
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox(
-                  height: 96,
-                  width: double.infinity,
-                  child: CustomPaint(
-                    painter: _SunArcPainter(
-                      progress: progress,
-                      trackColor: colors.outlineVariant.withValues(alpha: 0.72),
-                      sunColor: const Color(0xFFCBA062),
-                      glowColor: const Color(0xFFCBA062).withValues(alpha: 0.12),
-                    ),
-                  ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(sunrise == null ? 'Sunrise —' : DateFormat('h:mm a').format(sunrise),
-                        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10),
-                    ),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(uv?.toStringAsFixed(1) ?? '—',
-                            style: TextStyle(color: colors.onSurface, fontSize: 13, fontWeight: FontWeight.w400),
-                        ),
-                        Text('UV $uvLabel',
-                            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w400),
-                        ),
-                      ],
-                    ),
-                    Text(sunset == null ? 'Sunset —' : DateFormat('h:mm a').format(sunset),
-                        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox(
-                  width: 82,
-                  height: 82,
-                  child: CustomPaint(
-                    painter: _MoonPhasePainter(
-                      illumination: illumination,
-                      waxing: waxing,
-                      shadowColor: colors.surfaceContainerHighest,
-                      lightColor: const Color(0xFFF4E9C9),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 18),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                         phase,
-                         style: TextStyle(color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w400),
-                       ),
-                      const SizedBox(height: 5),
-                      Text('${(illumination * 100).round()}% illuminated',
-                          style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
-                       ),
-                    ],
-                  ),
-                ),
-                Icon(Icons.chevron_left_rounded, color: colors.onSurfaceVariant, size: 22),
-              ],
-            ),
-          ],
-            ),
-          ),
-          const SizedBox(height: 5),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var page = 0; page < 2; page++)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: () => _pageController.animateToPage(
-                      page,
-                      duration: const Duration(milliseconds: 260),
-                      curve: Curves.easeOutCubic,
-                    ),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      width: _page == page ? 14 : 5,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: _page == page
-                            ? colors.primary
-                            : colors.onSurfaceVariant.withValues(alpha: 0.42),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SunArcPainter extends CustomPainter {
-  const _SunArcPainter({
-    required this.progress,
-    required this.trackColor,
-    required this.sunColor,
-    required this.glowColor,
-  });
-
-  final double progress;
-  final Color trackColor;
-  final Color sunColor;
-  final Color glowColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Keep the complete sun marker (including its halo and rays) inside the
-    // painter bounds. The previous control point placed the arc apex above
-    // the canvas, so the sun was clipped around midday.
-    final left = Offset(22, size.height - 24);
-    final right = Offset(size.width - 22, size.height - 24);
-    final control = Offset(size.width / 2, -10);
-    final path = Path()
-      ..moveTo(left.dx, left.dy)
-      ..quadraticBezierTo(control.dx, control.dy, right.dx, right.dy);
-    final trackPaint = Paint()
-      ..color = trackColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    canvas.drawPath(path, trackPaint);
-    final t = progress.clamp(0.0, 1.0);
-    final traveled = Path();
-    // Sample the same quadratic curve so the elapsed arc stays perfectly
-    // aligned with the sun marker instead of approximating it with a line.
-    for (var i = 0; i <= 48; i++) {
-      final p = i / 48 * t;
-      final x = math.pow(1 - p, 2) * left.dx +
-          2 * (1 - p) * p * control.dx + math.pow(p, 2) * right.dx;
-      final y = math.pow(1 - p, 2) * left.dy +
-          2 * (1 - p) * p * control.dy + math.pow(p, 2) * right.dy;
-      if (i == 0) {
-        traveled.moveTo(x.toDouble(), y.toDouble());
-      } else {
-        traveled.lineTo(x.toDouble(), y.toDouble());
-      }
-    }
-    canvas.drawPath(
-      traveled,
-      Paint()
-        ..color = sunColor.withValues(alpha: 0.62)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round,
-    );
-    final x = math.pow(1 - t, 2) * left.dx +
-        2 * (1 - t) * t * control.dx + math.pow(t, 2) * right.dx;
-    final y = math.pow(1 - t, 2) * left.dy +
-        2 * (1 - t) * t * control.dy + math.pow(t, 2) * right.dy;
-    final center = Offset(x.toDouble(), y.toDouble());
-    // Soft halo, crisp corona, and eight short rays give the sun a
-    // consistent silhouette at every point along the arc.
-    canvas.drawCircle(center, 19, Paint()..color = glowColor);
-    canvas.drawCircle(
-      center,
-      12,
-      Paint()
-        ..color = sunColor.withValues(alpha: 0.20)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2,
-    );
-    final rayPaint = Paint()
-      ..color = sunColor.withValues(alpha: 0.88)
-      ..strokeWidth = 1.8
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 8; i++) {
-      final angle = i * math.pi / 4;
-      final inner = Offset(
-        center.dx + math.cos(angle) * 10,
-        center.dy + math.sin(angle) * 10,
-      );
-      final outer = Offset(
-        center.dx + math.cos(angle) * 13,
-        center.dy + math.sin(angle) * 13,
-      );
-      canvas.drawLine(inner, outer, rayPaint);
-    }
-    canvas.drawCircle(center, 7.5, Paint()..color = sunColor);
-    canvas.drawCircle(
-      Offset(center.dx - 2.2, center.dy - 2.2),
-      2,
-      Paint()..color = Colors.white.withValues(alpha: 0.42),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _SunArcPainter oldDelegate) =>
-      oldDelegate.progress != progress ||
-      oldDelegate.trackColor != trackColor ||
-      oldDelegate.sunColor != sunColor ||
-      oldDelegate.glowColor != glowColor;
-}
-
-
 class _WeatherWarningLine extends StatelessWidget {
   const _WeatherWarningLine({required this.items, required this.current});
 
@@ -1989,7 +1400,7 @@ class _WeatherWarningLine extends StatelessWidget {
                   ),
                   TextSpan(
                     text: detail,
-                    style: GoogleFonts.getFont('Manrope',color: colors.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w400),
+                    style: TextStyle(fontFamily: 'Manrope',color: colors.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w400),
                   ),
                 ],
               ),
@@ -2198,7 +1609,7 @@ class _WeatherAlertStrip extends StatelessWidget {
                 'PRECIP · 1H',
                 style: TextStyle(
                   color: colors.onSurfaceVariant,
-                  fontSize: 8,
+                  fontSize: 11,
                   fontWeight: FontWeight.w400,
                   letterSpacing: 0.55,
                 ),
@@ -2209,938 +1620,6 @@ class _WeatherAlertStrip extends StatelessWidget {
       ),
     );
   }
-}
-
-class _MoonPhasePainter extends CustomPainter {
-  const _MoonPhasePainter({
-    required this.illumination,
-    required this.waxing,
-    required this.shadowColor,
-    required this.lightColor,
-  });
-
-  final double illumination;
-  final bool waxing;
-  final Color shadowColor;
-  final Color lightColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final radius = math.min(size.width, size.height) / 2 - 5;
-    final center = Offset(size.width / 2, size.height / 2);
-    final disc = Path()..addOval(Rect.fromCircle(center: center, radius: radius));
-    canvas.drawCircle(
-      center,
-      radius + 5,
-      Paint()
-        ..color = lightColor.withValues(alpha: 0.10)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
-    );
-    // A dark lunar disc underneath the illuminated portion keeps the phase
-    // readable against both light and dark weather-card surfaces.
-    canvas.drawPath(disc, Paint()..color = shadowColor);
-    if (illumination > 0.005) {
-      canvas.save();
-      if (!waxing) {
-        // Mirror the drawing so the left side is lit.
-        canvas.translate(center.dx * 2, 0);
-        canvas.scale(-1, 1);
-      }
-      final circle = Rect.fromCircle(center: center, radius: radius);
-      final terminator = Rect.fromCenter(
-        center: center,
-        width: math.max(0.01, 2 * radius * (1 - 2 * illumination).abs()),
-        height: 2 * radius,
-      );
-      final lit = Path()
-        ..arcTo(circle, -math.pi / 2, math.pi, false)
-        ..arcTo(
-          terminator,
-          math.pi / 2,
-          illumination < 0.5 ? -math.pi : math.pi,
-          false,
-        )
-        ..close();
-      canvas.drawPath(lit, Paint()..color = lightColor);
-      canvas.restore();
-    }
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..color = lightColor.withValues(alpha: 0.52)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.15,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _MoonPhasePainter oldDelegate) =>
-      oldDelegate.illumination != illumination ||
-      oldDelegate.waxing != waxing ||
-      oldDelegate.shadowColor != shadowColor ||
-      oldDelegate.lightColor != lightColor;
-}
-
-class _RollingTemperatureText extends StatelessWidget {
-  const _RollingTemperatureText({required this.value, required this.style});
-
-  final String value;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
-      switchInCurve: Curves.easeOut,
-      switchOutCurve: Curves.easeIn,
-      transitionBuilder: (child, animation) =>
-          FadeTransition(opacity: animation, child: child),
-      child: Text(value, key: ValueKey(value), maxLines: 1, style: style),
-    );
-  }
-}
-
-class _FloatingWeatherBar extends StatelessWidget {
-  const _FloatingWeatherBar({
-    required this.current,
-    required this.progress,
-    required this.refreshPull,
-    required this.onTap,
-  });
-
-  final CurrentWeather current;
-  final ValueListenable<double> progress;
-  final ValueListenable<double> refreshPull;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final temperature = formatTemperature(
-      context,
-      current.temperature,
-      withUnit: false,
-    ).replaceAll('°', '').trim();
-    final digits = RegExp(r'\d').allMatches(temperature).length;
-    final negative =
-        temperature.startsWith('-') || temperature.startsWith('−');
-    final compactSize = (digits <= 1 ? 34.0 : digits == 2 ? 31.0 : 27.0) -
-        (negative ? 2.0 : 0.0);
-    final screenWidth = math.min(MediaQuery.sizeOf(context).width, 1050.0);
-    final statusTop = MediaQuery.paddingOf(context).top;
-
-    return AnimatedBuilder(
-      animation: Listenable.merge([progress, refreshPull]),
-      builder: (context, _) {
-        final colors = Theme.of(context).colorScheme;
-        final dark = Theme.of(context).brightness == Brightness.dark;
-        final t = progress.value.clamp(0.0, 1.0).toDouble();
-        final settle = Curves.easeInOutSine.transform(t);
-        // The pill appears only in the second half of the collapse.
-        final glass = Curves.easeInOutCubic.transform(
-          ((t - 0.35) / 0.65).clamp(0.0, 1.0).toDouble(),
-        );
-
-        final ink = Color.lerp(
-          Color.lerp(colors.onSurface, colors.primary, 0.35),
-          colors.onPrimaryContainer,
-          glass,
-        )!;
-
-        final width = ui.lerpDouble(
-          screenWidth - 40,
-          math.min(screenWidth - 88, 250),
-          settle,
-        )!;
-        final top = ui.lerpDouble(statusTop + 89, statusTop + 8, settle)! +
-            refreshPull.value;
-        final height = ui.lerpDouble(210, 52, settle)!;
-        final radius = BorderRadius.circular(ui.lerpDouble(8, 26, settle)!);
-
-        return Positioned(
-          top: top,
-          left: (screenWidth - width) / 2,
-          width: width,
-          height: height,
-          child: IgnorePointer(
-            ignoring: t < 0.98,
-            child: Semantics(
-              button: t >= 0.98,
-              hint: 'Scroll to top',
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onTap,
-                // Paint the shadow outside the clip so it remains visible.
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: radius,
-                    boxShadow: [
-                      BoxShadow(
-                        color: colors.primary.withValues(
-                          alpha: (dark ? 0.0 : 0.0) * glass,
-                        ),
-                        blurRadius: 20 * glass,
-                        offset: Offset(0, 6 * glass),
-                        blurStyle: BlurStyle.outer,
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: radius,
-                    child: BackdropFilter(
-                      enabled: glass > 0,
-                      filter: ui.ImageFilter.blur(
-                        sigmaX: 12 * glass,
-                        sigmaY: 12 * glass,
-                        tileMode: TileMode.clamp,
-                      ),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: radius,
-                          gradient: LinearGradient(
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                            colors: [
-                              colors.primaryContainer
-                                  .withValues(alpha: 0.30 * glass),
-                              Color.lerp(
-                                colors.primaryContainer,
-                                colors.tertiaryContainer,
-                                0.6,
-                              )!
-                                  .withValues(alpha: 0.12 * glass),
-                            ],
-                          ),
-                          border: Border.all(
-                            color: colors.primary
-                                .withValues(alpha: 0.22 * glass),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: ui.lerpDouble(2, 9, settle)!,
-                          ),
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Positioned(
-                                left: ui.lerpDouble(0, 8, settle)!,
-                                right: ui.lerpDouble(0, 148, settle)!,
-                                top: 0,
-                                bottom: ui.lerpDouble(36, 0, settle)!,
-                                child: Center(
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: _RollingTemperatureText(
-                                      value: temperature,
-                                      style: GoogleFonts.getFont(
-                                        'Manrope', fontWeight: FontWeight.w300,
-                                        color: ink,
-                                        fontSize: ui.lerpDouble(
-                                          174,
-                                          compactSize,
-                                          settle,
-                                        )!,
-                                        height: 0.98,
-                                        letterSpacing: ui.lerpDouble(
-                                          -5.5,
-                                          -0.6,
-                                          settle,
-                                        )!,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ).copyWith(
-                                        fontVariations: [
-                                          FontVariation(
-                                            'wght',
-                                            ui.lerpDouble(300, 600, settle)!,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Positioned(
-                                left: 0,
-                                right: 0,
-                                top: ui.lerpDouble(178, 10, settle)!,
-                                height: 32,
-                                child: Align(
-                                  alignment: Alignment.lerp(
-                                    Alignment.center,
-                                    Alignment.centerRight,
-                                    settle,
-                                  )!,
-                                  child: Padding(
-                                    padding: EdgeInsets.only(
-                                      left: ui.lerpDouble(38, 80, settle)!,
-                                      right: ui.lerpDouble(38, 0, settle)!,
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Flexible(
-                                          child: Text(
-                                            weatherDescription(
-                                              current.weatherCode,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              color: ink,
-                                              fontSize: ui.lerpDouble(
-                                                17,
-                                                12,
-                                                settle,
-                                              )!,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Container(
-                                          width: 32,
-                                          height: 32,
-                                          alignment: Alignment.center,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: colors.surface.withValues(
-                                              alpha: 0.65 * glass,
-                                            ),
-                                          ),
-                                          child: PulsarWeatherIcon(
-                                            weatherCode: current.weatherCode,
-                                            isDay: current.isDay,
-                                            size: ui.lerpDouble(
-                                              26,
-                                              22,
-                                              settle,
-                                            )!,
-                                            color: ink,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _CurrentWeatherHero extends StatelessWidget {
-  const _CurrentWeatherHero({required this.current, required this.location, required this.collapseProgress});
-
-  final CurrentWeather current;
-  final WeatherLocation location;
-  final ValueListenable<double> collapseProgress;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 2, 20, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          _LocationHeader(location: location, current: current),
-          const SizedBox(height: 240),
-          const SizedBox(height: 1),
-          const SizedBox(height: 12),
-          ValueListenableBuilder<double>(
-            valueListenable: collapseProgress,
-            builder: (context, progress, _) {
-              final fade = Curves.easeOutCubic.transform(
-                (progress / 0.34).clamp(0.0, 1.0),
-              );
-              return Opacity(
-                opacity: 1 - fade,
-                child: Transform.translate(
-                  offset: Offset(0, -4 * fade),
-                  child: Text(
-                    'Feels like ${formatTemperature(context, current.apparentTemperature)}',
-                    style: TextStyle(
-                      color: colors.onSurface.withValues(alpha: 0.90),
-                      fontSize: 16,
-                      fontWeight: FontWeight.w400,
-                      letterSpacing: -0.25,
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _WeatherScene extends StatefulWidget {
-  const _WeatherScene({
-    required this.weatherCode,
-    required this.isDay,
-    required this.windSpeed,
-    required this.windDirection,
-  });
-
-  final int weatherCode;
-  final bool isDay;
-  final double windSpeed;
-  final double windDirection;
-
-  @override
-  State<_WeatherScene> createState() => _WeatherSceneState();
-}
-
-class _WeatherSceneState extends State<_WeatherScene>
-    with SingleTickerProviderStateMixin {
-  late final RainParticleBridge _rainBridge = RainParticleBridge();
-  ui.FragmentShader? _rainShader;
-
-  @override
-  void initState() {
-    super.initState();
-    final preloadedProgram = preloadedWeatherShaderProgram;
-    if (preloadedProgram != null) {
-      _rainShader = preloadedProgram.fragmentShader();
-    } else {
-      preloadWeatherShader().then((program) {
-        if (!mounted || program == null) return;
-        setState(() => _rainShader = program.fragmentShader());
-      });
-    }
-  }
-
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 40),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final still = MediaQuery.of(context).disableAnimations;
-    final covered = !(ModalRoute.of(context)?.isCurrent ?? true);
-    if (still || covered) {
-      _controller.stop();
-      if (still) _controller.value = 0.35;
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    _rainShader?.dispose();
-    _rainBridge.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) => CustomPaint(
-          painter: _WeatherScenePainter(
-            progress: (_controller.value * 5) % 1.0,
-            slow: _controller.value,
-            rainBridge: _rainBridge,
-            rainShader: _rainShader,
-            weatherCode: widget.weatherCode,
-            isDay: widget.isDay,
-            windSpeed: widget.windSpeed,
-            windDirection: widget.windDirection,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _WeatherScenePainter extends CustomPainter {
-  const _WeatherScenePainter({
-    required this.progress,
-    required this.slow,
-    this.rainBridge,
-    this.rainShader,
-    required this.weatherCode,
-    required this.isDay,
-    required this.windSpeed,
-    required this.windDirection,
-  });
-
-  final double progress;
-  final double slow;
-  final RainParticleBridge? rainBridge;
-  final ui.FragmentShader? rainShader;
-  final int weatherCode;
-  final bool isDay;
-  final double windSpeed;
-  final double windDirection;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final code = weatherCode;
-    if (code < 0 || code > 99) return;
-    final isSnow = (code >= 71 && code <= 77) || code == 85 || code == 86;
-    final isDrizzle = code >= 51 && code <= 57;
-    final isRain = (code >= 61 && code <= 67) || (code >= 80 && code <= 82);
-    final isStorm = code >= 95 && code <= 99;
-    final isFog = code == 45 || code == 48;
-    final isClear = code == 0 || code == 1;
-    final isPartlyCloudy = code == 2;
-    final opacity = isDay ? 0.40 : 0.32;
-    final paint = Paint()..style = PaintingStyle.fill;
-    final center = Offset(size.width * 0.80, size.height * 0.22);
-
-    // Add subtle full-scene movement behind the main weather illustration.
-    _paintAmbient(canvas, size);
-    final shaderRain = _paintShaderRain(canvas, size);
-
-    // One coherent weather illustration: never tile or scatter duplicate
-    // suns, moons, or clouds across the background.
-    if (isClear) {
-      if (isDay) {
-        paint.color = const Color(0xFFFFD98A).withValues(alpha: opacity);
-        canvas.drawCircle(
-          center,
-          39 + 3 * math.sin(progress * math.pi * 2),
-          paint,
-        );
-        // Sparse, slow-moving sand motes add life to clear desert skies
-        // without introducing a costly particle system.
-        paint.color = const Color(0xFFFFE4B5).withValues(alpha: 0.20);
-        for (var i = 0; i < 7; i++) {
-          final x = i * size.width * 0.15 +
-              math.sin(progress * math.pi * 2 + i) * size.width * 0.03;
-          final y = size.height * (0.70 + (i % 3) * 0.045);
-          canvas.drawCircle(Offset(x, y), i.isEven ? 1.35 : 0.9, paint);
-        }
-      } else {
-        paint.color = const Color(0xFFDCEBFF).withValues(alpha: opacity * 1.7);
-        canvas.drawCircle(center, 23, paint);
-        paint.color = const Color(0xFF34445F).withValues(alpha: opacity * 1.8);
-        canvas.drawCircle(center + const Offset(11, -8), 21, paint);
-
-        // Seeded positions remain fixed; only their subtle brightness twinkles.
-        final random = math.Random(7);
-        for (var i = 0; i < 30; i++) {
-          final star = Offset(
-            random.nextDouble() * size.width,
-            random.nextDouble() * size.height * 0.5,
-          );
-          final glow =
-              0.5 + 0.5 * math.sin(progress * math.pi * 4 + i);
-          paint
-            ..style = PaintingStyle.fill
-            ..color = Colors.white.withValues(alpha: 0.2 + 0.5 * glow);
-          canvas.drawCircle(star, i % 5 == 0 ? 1.6 : 0.9, paint);
-        }
-      }
-      return;
-    }
-
-    if (isFog) {
-      paint
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round
-        ..color = Colors.white.withValues(alpha: opacity);
-      final drift = math.sin(progress * math.pi * 2) * 7;
-      for (var i = 0; i < 3; i++) {
-        final y = size.height * (0.25 + i * 0.13);
-        canvas.drawLine(
-          Offset(size.width * 0.59 + drift, y),
-          Offset(size.width * 0.96 + drift, y),
-          paint,
-        );
-      }
-      return;
-    }
-
-    final windFactor = (windSpeed / 60).clamp(0.0, 1.0).toDouble();
-    // Meteorological direction is where wind comes from, so negate its
-    // horizontal component to move the cloud and precipitation downwind.
-    final windSideways =
-        (-math.sin(windDirection * math.pi / 180) * windFactor).toDouble();
-    final drift = (math.sin(progress * math.pi * 2) *
-        (12 + (windSpeed / 3).clamp(0.0, 18.0))).toDouble();
-    final cloudCenter = Offset(
-      size.width * 0.79 + drift + windSideways * 8,
-      size.height * 0.27,
-    );
-    final cloud = Path()
-      ..moveTo(cloudCenter.dx - 48, cloudCenter.dy + 16)
-      ..cubicTo(
-        cloudCenter.dx - 65,
-        cloudCenter.dy + 16,
-        cloudCenter.dx - 66,
-        cloudCenter.dy - 8,
-        cloudCenter.dx - 49,
-        cloudCenter.dy - 13,
-      )
-      ..cubicTo(
-        cloudCenter.dx - 47,
-        cloudCenter.dy - 34,
-        cloudCenter.dx - 19,
-        cloudCenter.dy - 43,
-        cloudCenter.dx - 5,
-        cloudCenter.dy - 25,
-      )
-      ..cubicTo(
-        cloudCenter.dx + 14,
-        cloudCenter.dy - 48,
-        cloudCenter.dx + 48,
-        cloudCenter.dy - 35,
-        cloudCenter.dx + 48,
-        cloudCenter.dy - 9,
-      )
-      ..cubicTo(
-        cloudCenter.dx + 73,
-        cloudCenter.dy - 5,
-        cloudCenter.dx + 69,
-        cloudCenter.dy + 19,
-        cloudCenter.dx + 47,
-        cloudCenter.dy + 19,
-      )
-      ..lineTo(cloudCenter.dx - 48, cloudCenter.dy + 19)
-      ..close();
-
-    if (isPartlyCloudy) {
-      final skyBodyCenter = cloudCenter + const Offset(-30, -31);
-      if (isDay) {
-        paint.color = const Color(0xFFFFD98A).withValues(alpha: opacity * 1.8);
-        canvas.drawCircle(skyBodyCenter, 24, paint);
-      } else {
-        final crescent = Path()
-          ..moveTo(skyBodyCenter.dx + 15, skyBodyCenter.dy - 20)
-          ..quadraticBezierTo(
-            skyBodyCenter.dx - 13,
-            skyBodyCenter.dy - 20,
-            skyBodyCenter.dx - 15,
-            skyBodyCenter.dy + 3,
-          )
-          ..quadraticBezierTo(
-            skyBodyCenter.dx - 11,
-            skyBodyCenter.dy + 25,
-            skyBodyCenter.dx + 15,
-            skyBodyCenter.dy + 20,
-          )
-          ..quadraticBezierTo(
-            skyBodyCenter.dx + 1,
-            skyBodyCenter.dy + 5,
-            skyBodyCenter.dx + 15,
-            skyBodyCenter.dy - 20,
-          )
-          ..close();
-        paint.color = const Color(0xFFDCEBFF).withValues(alpha: opacity * 1.7);
-        canvas.drawPath(crescent, paint);
-      }
-    }
-
-    double pulse(double at) =>
-        (1 - (progress - at).abs() / 0.012).clamp(0.0, 1.0).toDouble();
-    final flash = (isStorm
-        ? math.max(pulse(0.50), pulse(0.54) * 0.6)
-        : 0.0).toDouble();
-
-    if (code == 3 || isRain || isDrizzle || isStorm) {
-      canvas.save();
-      canvas.translate(-size.width * 0.25, size.height * 0.075);
-      canvas.scale(1.12, 0.86);
-      paint.color = (isDay ? const Color(0xFFDDE7F0) : const Color(0xFF8FA4BD))
-          .withValues(alpha: opacity * (code == 3 ? 0.58 : 0.34));
-      canvas.drawPath(cloud, paint);
-      canvas.restore();
-      canvas.save();
-      canvas.translate(-size.width * 0.06, size.height * 0.16);
-      canvas.scale(0.78, 0.70);
-      paint.color = (isDay ? const Color(0xFFC9D8E8) : const Color(0xFF7186A2))
-          .withValues(alpha: opacity * (code == 3 ? 0.48 : 0.25));
-      canvas.drawPath(cloud, paint);
-      canvas.restore();
-    }
-    paint.color = (isDay ? const Color(0xFFF5F8FC) : const Color(0xFFB9CBE2))
-        .withValues(alpha: isDay ? 0.76 : 0.62);
-    canvas.drawPath(cloud, paint);
-    if (flash > 0) {
-      canvas.drawCircle(
-        cloudCenter + const Offset(2, 8),
-        43,
-        Paint()
-          ..color = const Color(0xFFFFE6A6).withValues(alpha: flash * 0.15)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
-      );
-    }
-
-    if (isSnow || isRain || isDrizzle || isStorm) {
-      final count = shaderRain ? 0 : isSnow ? 28 : isDrizzle ? 24 : 30;
-      final nearSpeed = isSnow ? 3 : isDrizzle ? 18 : 30;
-      final farSpeed = isSnow ? 2 : isDrizzle ? 12 : 20;
-      // Android computes the rain streak positions in Rust in one FFI batch.
-      // Snow and unsupported platforms retain the original Dart implementation.
-      final rustParticles = isSnow || shaderRain
-          ? null
-          : rainBridge?.compute(
-              progress: progress,
-              centerX: cloudCenter.dx,
-              centerY: cloudCenter.dy,
-              windSideways: windSideways,
-              opacity: opacity,
-              nearSpeed: nearSpeed.toDouble(),
-              farSpeed: farSpeed.toDouble(),
-              stormMultiplier: isStorm ? 1.15 : 1.0,
-              particleCount: count,
-            );
-      if (rustParticles != null) {
-        final particlesPerLayer = rustParticles.length ~/ 10;
-        for (var i = 0; i < rustParticles.length ~/ 5; i++) {
-          final offset = i * 5;
-          paint
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = i < particlesPerLayer ? 1.15 : 1.8
-            ..strokeCap = StrokeCap.round
-            ..color = Colors.white.withValues(alpha: rustParticles[offset + 3]);
-          canvas.drawLine(
-            Offset(rustParticles[offset], rustParticles[offset + 1]),
-            Offset(
-              rustParticles[offset] + rustParticles[offset + 4],
-              rustParticles[offset + 1] + rustParticles[offset + 2],
-            ),
-            paint,
-          );
-        }
-      } else {
-        // Original renderer remains the Web / fallback implementation.
-        for (var layer = 1; layer >= 0; layer--) {
-          final near = layer == 0;
-          for (var i = 0; i < count; i++) {
-            final x = cloudCenter.dx - 42 + (i % 6) * 17;
-            final fall = near ? nearSpeed : farSpeed;
-            final phase = (progress * fall + i * 0.37) % 1.0;
-            final y = cloudCenter.dy + 27 + phase * 80;
-            final length = near ? 13.0 : 7.0;
-            final fade = math.sin(phase * math.pi);
-            if (isSnow) {
-              paint
-                ..style = PaintingStyle.fill
-                ..color = Colors.white.withValues(
-                  alpha: (near ? 0.38 : 0.22) * fade,
-                );
-              canvas.drawCircle(
-                Offset(x + windSideways * 4, y),
-                near ? 1.8 : 1.2,
-                paint,
-              );
-            } else {
-              paint
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = near ? 1.8 : 1.15
-                ..strokeCap = StrokeCap.round
-                ..color = Colors.white.withValues(
-                  alpha: (near ? opacity * 2.05 : opacity * 1.25) *
-                      (isStorm ? 1.15 : 1.0) * fade,
-                );
-              final slant = windSideways * 10;
-              canvas.drawLine(
-                Offset(x, y),
-                Offset(x + slant, y + length),
-                paint,
-              );
-            }
-          }
-        }
-      }
-
-      if (flash > 0) {
-        final bolt = Path()
-          ..moveTo(cloudCenter.dx + 9, cloudCenter.dy + 16)
-          ..lineTo(cloudCenter.dx - 1, cloudCenter.dy + 37)
-          ..lineTo(cloudCenter.dx + 8, cloudCenter.dy + 37)
-          ..lineTo(cloudCenter.dx - 2, cloudCenter.dy + 55);
-        paint
-          ..color = const Color(0xFFFFE6A6).withValues(alpha: flash * 0.85)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5;
-        canvas.drawPath(bolt, paint);
-      }
-    }
-  }
-
-  bool _paintShaderRain(Canvas canvas, Size size) {
-    final code = weatherCode;
-    final drizzle = code >= 51 && code <= 57;
-    final wet = drizzle ||
-        (code >= 61 && code <= 67) ||
-        (code >= 80 && code <= 82) ||
-        (code >= 95 && code <= 99);
-    final shader = rainShader;
-    if (shader == null || !wet) return false;
-
-    final heavy = code == 65 || code == 67 || code == 82 || code >= 95;
-    final wind = -math.sin(windDirection * math.pi / 180) *
-        (windSpeed / 60).clamp(0.0, 1.0);
-    final color = isDay
-        ? const Color(0xFF3F6C99)
-        : const Color(0xFFCFE2FF);
-    final values = <double>[
-      size.width,
-      size.height,
-      progress,
-      wind * 0.35,
-      drizzle ? 0.35 : heavy ? 0.9 : 0.6,
-      color.r,
-      color.g,
-      color.b,
-      drizzle ? 0.45 : 0.65,
-    ];
-    for (var i = 0; i < values.length; i++) {
-      shader.setFloat(i, values[i]);
-    }
-    canvas.drawRect(Offset.zero & size, Paint()..shader = shader);
-    return true;
-  }
-
-  void _paintAmbient(Canvas canvas, Size size) {
-    final code = weatherCode;
-    final snow = (code >= 71 && code <= 77) || code == 85 || code == 86;
-    final drizzle = code >= 51 && code <= 57;
-    final rain = drizzle ||
-        (code >= 61 && code <= 67) ||
-        (code >= 80 && code <= 82) ||
-        (code >= 95 && code <= 99);
-    final fog = code == 45 || code == 48;
-    final cloudy = code >= 2 && !fog;
-
-    final paint = Paint()..style = PaintingStyle.fill;
-    if (cloudy) {
-      paint.color = Colors.white.withValues(alpha: isDay ? 0.075 : 0.045);
-      for (var i = 0; i < 3; i++) {
-        final phase = (slow * (i == 1 ? 2 : 1) + i * 0.37) % 1.0;
-        final cloudCenter = Offset(
-          -105 + phase * (size.width + 210),
-          size.height * (0.12 + i * 0.105),
-        );
-        final cloud = Path()
-          ..addOval(Rect.fromCenter(
-            center: cloudCenter,
-            width: 138,
-            height: 31,
-          ),)
-          ..addOval(Rect.fromCircle(
-            center: cloudCenter + const Offset(-24, -9),
-            radius: 23,
-          ),)
-          ..addOval(Rect.fromCircle(
-            center: cloudCenter + const Offset(17, -12),
-            radius: 27,
-          ),);
-        canvas.drawPath(cloud, paint);
-      }
-    }
-
-    if ((!rain && !snow) || fog || (rain && rainShader != null)) return;
-    final random = math.Random(11);
-    final wind = -math.sin(windDirection * math.pi / 180) *
-        (windSpeed / 60).clamp(0.0, 1.0);
-    paint
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..color = (isDay ? const Color(0xFF52779B) : Colors.white)
-          .withValues(alpha: 0.28);
-    for (var i = 0; i < 48; i++) {
-      final x0 = random.nextDouble() * size.width;
-      final phase = (slow * (snow ? 1 : drizzle ? 4 : 5) +
-              random.nextDouble()) %
-          1.0;
-      final y = phase * (size.height + 48) - 24;
-      final sway = snow ? math.sin(progress * math.pi * 4 + i) * 11 : 0.0;
-      final x = x0 + sway + wind * phase * 76;
-      if (snow) {
-        paint
-          ..style = PaintingStyle.fill
-          ..color = Colors.white.withValues(alpha: 0.38);
-        canvas.drawCircle(
-          Offset(x, y),
-          1.1 + (i % 3) * 0.45,
-          paint,
-        );
-      } else {
-        final length = drizzle ? 7.0 : 13.0;
-        paint
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = drizzle ? 1.0 : 1.35
-          ..color = (isDay ? const Color(0xFF52779B) : Colors.white)
-              .withValues(alpha: drizzle ? 0.22 : 0.30);
-        canvas.drawLine(
-          Offset(x, y),
-          Offset(x + wind * length * 0.7, y + length),
-          paint,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _WeatherScenePainter oldDelegate) =>
-      oldDelegate.progress != progress ||
-      oldDelegate.weatherCode != weatherCode ||
-      oldDelegate.isDay != isDay ||
-      oldDelegate.windSpeed != windSpeed ||
-      oldDelegate.windDirection != windDirection ||
-      oldDelegate.rainShader != rainShader;
-}
-
-
-
-class PulsarWeatherIcon extends StatelessWidget {
-  const PulsarWeatherIcon({
-    super.key,
-    required this.weatherCode,
-    this.isDay = true,
-    this.size = 28,
-    this.color,
-  });
-
-  final int weatherCode;
-  final bool isDay;
-  final double size;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) => Icon(
-        _fallbackWeatherIcon(weatherCode, isDay: isDay),
-        size: size,
-        color: color ?? Theme.of(context).colorScheme.onSurface,
-      );
-}
-
-IconData _fallbackWeatherIcon(int code, {required bool isDay}) {
-  if (code <= 1) return isDay ? Icons.wb_sunny_outlined : Icons.nightlight_round;
-  if (code == 2) return Icons.cloud_queue_rounded;
-  if (code == 3) return Icons.cloud_outlined;
-  if (code == 45 || code == 48) return Icons.blur_on_rounded;
-  if (code >= 95) return Icons.thunderstorm_outlined;
-  if ((code >= 71 && code <= 77) || code == 85 || code == 86) return Icons.ac_unit_rounded;
-  if (code >= 51 && code <= 67 || (code >= 80 && code <= 82)) return Icons.water_drop_outlined;
-  return Icons.cloud_outlined;
 }
 
 class _ForecastTapFeedback extends StatefulWidget {
@@ -3180,7 +1659,10 @@ class _ForecastTapFeedbackState extends State<_ForecastTapFeedback> {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           borderRadius: widget.borderRadius,
-          onTap: widget.onTap,
+          onTap: () {
+            AppHaptics.selection();
+            widget.onTap();
+          },
           onTapDown: (_) => _setPressed(true),
           onTapUp: (_) => _setPressed(false),
           onTapCancel: () => _setPressed(false),
@@ -3218,7 +1700,7 @@ Future<void> _showForecastPopup(
   final navigator = Navigator.of(context, rootNavigator: true);
   final baseTheme = Theme.of(context);
   final text = baseTheme.textTheme
-      .apply(fontFamily: GoogleFonts.getFont('Manrope').fontFamily);
+      .apply(fontFamily: 'Manrope');
   TextStyle? bold(TextStyle? style) =>
       style?.copyWith(fontWeight: FontWeight.w400);
   TextStyle? semi(TextStyle? style) =>
@@ -3316,972 +1798,6 @@ Future<void> _showForecastPopup(
   );
 
   await source.open(page);
-}
-
-class _HourlyWeatherIcon extends StatelessWidget {
-  const _HourlyWeatherIcon({
-    required this.weatherCode,
-    required this.isDay,
-    required this.size,
-    required this.color,
-  });
-
-  final int weatherCode;
-  final bool isDay;
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    // Every condition gets the same square viewport so different icon
-    // compositions cannot shift the visual center of an hourly column.
-    final Widget visual;
-    if (!isDay && (weatherCode == 0 || weatherCode == 1)) {
-      visual = Icon(Icons.nights_stay_rounded, size: size, color: color);
-    } else if (!isDay && weatherCode == 2) {
-      visual = SizedBox.square(
-        dimension: size,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Positioned(
-              top: 0,
-              right: 0,
-              child: Icon(
-                Icons.nightlight_round,
-                size: size * 0.66,
-                color: color,
-              ),
-            ),
-            Positioned(
-              bottom: 0,
-              left: 0,
-              child: Icon(
-                Icons.cloud_rounded,
-                size: size * 0.66,
-                color: color,
-              ),
-            ),
-          ],
-        ),
-      );
-    } else {
-      visual = PulsarWeatherIcon(
-        weatherCode: weatherCode,
-        isDay: isDay,
-        size: size,
-        color: color,
-      );
-    }
-
-    return SizedBox.square(
-      dimension: size,
-      child: Center(child: visual),
-    );
-  }
-}
-class _HourlyCard extends StatelessWidget {
-  const _HourlyCard({required this.items});
-
-  final List<HourForecast> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final forecasts = items.take(24).toList();
-
-    if (forecasts.isEmpty) {
-      return _WeatherCard(
-      enablePopup: false,
-        title: 'HOURLY FORECAST',
-        child: Text(
-          'Hourly forecast is unavailable.',
-          style: TextStyle(color: colors.onSurfaceVariant),
-        ),
-      );
-    }
-
-    final temperatures = forecasts.map((item) => item.temperature).toList();
-    final minTemp = temperatures.reduce(math.min);
-    final maxTemp = temperatures.reduce(math.max);
-    final range = math.max(1.0, maxTemp - minTemp);
-
-    return _WeatherCard(
-      enablePopup: false,
-      title: 'HOURLY FORECAST',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                'NEXT 24 HOURS',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w400,
-                  letterSpacing: 0.75,
-                ),
-              ),
-              const Spacer(),
-              Icon(
-                Icons.swipe_rounded,
-                size: 14,
-                color: colors.onSurfaceVariant.withValues(alpha: 0.65),
-              ),
-              const SizedBox(width: 5),
-              Text(
-                'Swipe',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colors.onSurfaceVariant.withValues(alpha: 0.8),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 9),
-          SizedBox(
-            height: 174,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                const cellWidth = 72.0;
-                final contentWidth = math.max(
-                  constraints.maxWidth,
-                  cellWidth * forecasts.length,
-                );
-                return ShaderMask(
-                  blendMode: BlendMode.dstIn,
-                  shaderCallback: (bounds) => const LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black,
-                      Colors.black,
-                      Colors.transparent,
-                    ],
-                    stops: [0.0, 0.055, 0.945, 1.0],
-                  ).createShader(bounds),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(
-                      decelerationRate: ScrollDecelerationRate.fast,
-                    ),
-                    child: SizedBox(
-                      width: contentWidth,
-                      height: 174,
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: CustomPaint(
-                              painter: _HourlyTemperatureCurvePainter(
-                                values: temperatures,
-                                minValue: minTemp,
-                                range: range,
-                                color: colors.primary,
-                                markerColor: colors.onSurface,
-                              ),
-                            ),
-                          ),
-                          for (var index = 0; index < forecasts.length; index++)
-                            _buildHourlyTimelineItem(
-                              context,
-                              forecasts[index],
-                              index,
-                              cellWidth,
-                              minTemp,
-                              range,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            'Tap an hour for the detailed forecast',
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: colors.onSurfaceVariant.withValues(alpha: 0.78),
-              fontSize: 10,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHourlyTimelineItem(
-    BuildContext context,
-    HourForecast item,
-    int index,
-    double cellWidth,
-    double minTemp,
-    double range,
-  ) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final isCurrent = index == 0;
-    final normalized = ((item.temperature - minTemp) / range).clamp(0.0, 1.0);
-    final curveY = 132.0 - normalized * 36.0;
-    final label = isCurrent ? 'Now' : DateFormat('ha').format(item.time);
-    final probability = item.precipitationProbability;
-
-    return Positioned(
-      left: index * cellWidth,
-      top: 0,
-      width: cellWidth,
-      height: 174,
-      child: _EntranceMotion(
-        delay: Duration(milliseconds: 18 * index),
-        child: _OpenSource(
-          builder: (tapContext) => Material(
-          color: Colors.transparent,
-          child: _ForecastTapFeedback(
-            borderRadius: BorderRadius.circular(15),
-            onTap: () => _showForecastPopup(
-              tapContext,
-              _HourlyDetailsSheet(item: item, label: label),
-              heroTag: 'forecast-hour-${item.time.millisecondsSinceEpoch}',
-            ),
-            child: Hero(
-              tag: 'forecast-hour-${item.time.millisecondsSinceEpoch}',
-              createRectTween: (begin, end) => MaterialRectArcTween(
-                begin: begin,
-                end: end,
-              ),
-              child: Stack(
-            children: [
-              if (isCurrent)
-                Positioned.fill(
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 6),
-                    decoration: BoxDecoration(
-                      color: colors.primaryContainer.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(36),
-                    ),
-                  ),
-                ),
-              Positioned(
-                top: 2,
-                left: 0,
-                right: 0,
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: isCurrent ? colors.primary : colors.onSurfaceVariant,
-                    fontSize: 10,
-                    fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w600,
-                    letterSpacing: -0.1,
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 24,
-                left: 0,
-                right: 0,
-                child: SizedBox(
-                  height: 34,
-                  child: Center(
-                    child: _HourlyWeatherIcon(
-                      weatherCode: item.weatherCode,
-                      isDay: item.isDay,
-                      size: 28,
-                      color: isCurrent ? colors.primary : colors.onSurface,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: curveY - 27,
-                left: 0,
-                right: 0,
-                child: Text(
-                  formatTemperature(
-                    context,
-                    item.temperature,
-                    withUnit: false,
-                  ),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: isCurrent ? colors.primary : colors.onSurface,
-                    fontSize: 15,
-                    height: 1,
-                    fontWeight: FontWeight.w400,
-                    letterSpacing: -0.65,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-              if (probability >= 20)
-                Positioned(
-                  bottom: 3,
-                  left: 0,
-                  right: 0,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.water_drop_rounded,
-                        size: 10,
-                        color: colors.secondary,
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        '$probability%',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colors.secondary,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w400,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-              ),
-            ),
-          ),
-        ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HourlyTemperatureCurvePainter extends CustomPainter {
-  const _HourlyTemperatureCurvePainter({
-    required this.values,
-    required this.minValue,
-    required this.range,
-    required this.color,
-    required this.markerColor,
-  });
-
-  final List<double> values;
-  final double minValue;
-  final double range;
-  final Color color;
-  final Color markerColor;
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (values.isEmpty) return;    const cellWidth = 72.0;
-    final points = <Offset>[
-      for (var i = 0; i < values.length; i++)
-        Offset(
-          i * cellWidth + cellWidth / 2,
-          132 - ((values[i] - minValue) / range).clamp(0.0, 1.0) * 36,
-        ),
-    ];
-
-    final path = Path()..moveTo(points.first.dx, points.first.dy);
-    for (var i = 0; i < points.length - 1; i++) {
-      final current = points[i];
-      final next = points[i + 1];
-      final midpoint = (current.dx + next.dx) / 2;
-      path.cubicTo(midpoint, current.dy, midpoint, next.dy, next.dx, next.dy);
-    }
-
-    final glowPaint = Paint()
-      ..color = color.withValues(alpha: 0.0)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 8
-      ..strokeCap = StrokeCap.round
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
-    final linePaint = Paint()
-      ..color = color.withValues(alpha: 0.82)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawPath(path, glowPaint);
-    canvas.drawPath(path, linePaint);
-
-    for (var i = 0; i < points.length; i++) {
-      final point = points[i];
-      if (i == 0) {
-        canvas.drawCircle(
-          point,
-          5.2,
-          Paint()..color = color.withValues(alpha: 0.18),
-        );
-      }
-      canvas.drawCircle(
-        point,
-        i == 0 ? 3.4 : 2.4,
-        Paint()..color = color,
-      );
-      canvas.drawCircle(
-        point,
-        i == 0 ? 1.6 : 1.1,
-        Paint()..color = markerColor.withValues(alpha: 0.92),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _HourlyTemperatureCurvePainter oldDelegate) =>
-      oldDelegate.values != values ||
-      oldDelegate.minValue != minValue ||
-      oldDelegate.range != range ||
-      oldDelegate.color != color ||
-      oldDelegate.markerColor != markerColor;
-}
-
-class _HourlyDetailsSheet extends StatelessWidget {
-  const _HourlyDetailsSheet({required this.item, required this.label});
-  final HourForecast item;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final metrics = <(String, String, IconData)>[
-      ('Feels like', formatTemperature(context, item.value('apparent_temperature')), Icons.thermostat_rounded),
-      ('Humidity', '${item.value('relative_humidity_2m').round()}%', Icons.water_drop_rounded),
-      ('Rain chance', '${item.precipitationProbability}%', Icons.umbrella_rounded),
-      ('Wind', '${item.value('wind_speed_10m').round()} km/h', Icons.air_rounded),
-      ('Wind gusts', '${item.value('wind_gusts_10m').round()} km/h', Icons.wind_power_rounded),
-      ('UV index', item.value('uv_index').toStringAsFixed(1), Icons.wb_sunny_rounded),
-    ];
-    final isNow = label == 'Now';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _EntranceMotion(
-          delay: Duration.zero,
-          child: _ForecastDetailHeading(
-            eyebrow: isNow ? 'CURRENT CONDITIONS' : DateFormat('EEEE').format(item.time).toUpperCase(),
-            title: isNow ? 'Right now' : DateFormat('h:mm a').format(item.time),
-            subtitle: weatherDescription(item.weatherCode),
-          ),
-        ),
-        const SizedBox(height: 20),
-        _EntranceMotion(
-          delay: const Duration(milliseconds: 55),
-          child: _ForecastHeroPanel(
-          child: Row(
-            children: [
-              PulsarWeatherIcon(
-                weatherCode: item.weatherCode,
-                isDay: item.isDay,
-                size: 66,
-                color: colors.onSurface,
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        formatTemperature(context, item.temperature, withUnit: false),
-                        style: GoogleFonts.getFont('Manrope',
-                          color: colors.onSurface,
-                          fontSize: 54,
-                          height: 1,
-                          fontWeight: FontWeight.w400,
-                          letterSpacing: -2.2,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      'FEELS LIKE ${formatTemperature(context, item.value('apparent_temperature'))}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.getFont('Manrope',
-                        color: colors.onSurfaceVariant,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w400,
-                        letterSpacing: 0.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        ),
-        const SizedBox(height: 22),
-        const _ForecastSectionLabel(label: 'WEATHER DETAILS'),
-        const SizedBox(height: 11),
-        _EntranceMotion(
-          delay: const Duration(milliseconds: 115),
-          child: _ForecastMetricGrid(metrics: metrics),
-        ),
-      ],
-    );
-  }
-}
-
-class _DailyCard extends StatelessWidget {
-  const _DailyCard({required this.items, required this.currentIsDay});
-
-  final List<DayForecast> items;
-  final bool currentIsDay;
-
-  @override
-  Widget build(BuildContext context) {
-    if (items.isEmpty) return const SizedBox.shrink();
-    final lows = items.map((item) => item.minTemperature);
-    final highs = items.map((item) => item.maxTemperature);
-    final weekMin = lows.reduce(math.min);
-    final weekMax = highs.reduce(math.max);
-    final weekRange = math.max(1.0, weekMax - weekMin);
-    return _WeatherCard(
-      enablePopup: false,
-      title: '7-DAY FORECAST',
-      child: Column(
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0)
-              Divider(
-                color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.42),
-                height: 16,
-              ),
-            _EntranceMotion(
-              delay: Duration(milliseconds: 28 * i),
-              child: _OpenSource(
-                builder: (tapContext) => Material(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-                child: _ForecastTapFeedback(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => _showForecastPopup(
-                    tapContext,
-                    _DailyDetailsSheet(
-                      item: items[i],
-                      isToday: i == 0,
-                      isDay: i == 0 ? currentIsDay : true,
-                    ),
-                    heroTag: 'forecast-day-${items[i].date.millisecondsSinceEpoch}',
-                  ),
-                  child: Hero(
-                    tag: 'forecast-day-${items[i].date.millisecondsSinceEpoch}',
-                    createRectTween: (begin, end) => MaterialRectArcTween(
-                      begin: begin,
-                      end: end,
-                    ),
-                    child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 52),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              i == 0 ? 'Today' : DateFormat('EEE').format(items[i].date),
-                              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                            ),
-                          ),
-                          PulsarWeatherIcon(
-                            weatherCode: items[i].weatherCode,
-                            isDay: i == 0 ? currentIsDay : true,
-                            size: 24,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 10),
-                          SizedBox(
-                            width: 46,
-                            height: 5,
-                            child: LayoutBuilder(
-                              builder: (context, constraints) {
-                                final start = ((items[i].minTemperature - weekMin) / weekRange) * constraints.maxWidth;
-                                final end = ((items[i].maxTemperature - weekMin) / weekRange) * constraints.maxWidth;
-                                return Stack(
-                                  children: [
-                                    Positioned.fill(
-                                      child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.48),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                      ),
-                                    ),
-                                    Positioned(
-                                      left: start,
-                                      width: math.max(4.0, end - start),
-                                      top: 0,
-                                      bottom: 0,
-                                      child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            colors: [
-                                              Theme.of(context).colorScheme.secondary,
-                                              Theme.of(context).colorScheme.primary,
-                                            ],
-                                          ),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          SizedBox(
-                            width: 38,
-                            child: Text(
-                              formatTemperature(context, items[i].minTemperature, withUnit: false),
-                              textAlign: TextAlign.start,
-                              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          SizedBox(
-                            width: 38,
-                            child: Text(
-                              formatTemperature(context, items[i].maxTemperature, withUnit: false),
-                              textAlign: TextAlign.end,
-                              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            size: 18,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  ),
-                ),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _DailyDetailsSheet extends StatelessWidget {
-  const _DailyDetailsSheet({required this.item, required this.isToday, required this.isDay});
-
-  final DayForecast item;
-  final bool isToday;
-  final bool isDay;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    DateTime? parse(String? value) => value == null ? null : DateTime.tryParse(value);
-    final sunrise = parse(item.sunrise);
-    final sunset = parse(item.sunset);
-    final metrics = <(String, String, IconData)>[
-      ('Rain chance', '${item.value('precipitation_probability_max').round()}%', Icons.umbrella_rounded),
-      ('Rain amount', '${item.value('precipitation_sum').toStringAsFixed(1)} mm', Icons.water_drop_rounded),
-      ('Max wind', '${item.value('wind_speed_10m_max').round()} km/h', Icons.air_rounded),
-      ('UV index', item.value('uv_index_max').toStringAsFixed(1), Icons.wb_sunny_rounded),
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _EntranceMotion(
-          delay: Duration.zero,
-          child: _ForecastDetailHeading(
-            eyebrow: isToday ? 'DAILY OUTLOOK · TODAY' : 'DAILY OUTLOOK',
-            title: isToday ? 'Today' : DateFormat('EEEE, MMMM d').format(item.date),
-            subtitle: weatherDescription(item.weatherCode),
-          ),
-        ),
-        const SizedBox(height: 20),
-        _EntranceMotion(
-          delay: const Duration(milliseconds: 55),
-          child: _ForecastHeroPanel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  PulsarWeatherIcon(
-                    weatherCode: item.weatherCode,
-                    isDay: isDay,
-                    size: 62,
-                    color: colors.onSurface,
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerRight,
-                          child: Text(
-                            formatTemperature(context, item.maxTemperature, withUnit: false),
-                            style: GoogleFonts.getFont('Manrope',
-                              color: colors.onSurface,
-                              fontSize: 52,
-                              height: 1,
-                              fontWeight: FontWeight.w400,
-                              letterSpacing: -2,
-                              fontFeatures: const [FontFeature.tabularFigures()],
-                            ),
-                          ),
-                        ),
-                        Text(
-                          'DAYTIME HIGH',
-                          style: GoogleFonts.getFont('Manrope',
-                            color: colors.onSurfaceVariant,
-                            fontSize: 9,
-                            fontWeight: FontWeight.w400,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              Divider(color: colors.outlineVariant.withValues(alpha: 0.55), height: 1),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: _ForecastTemperatureRange(
-                      label: 'LOW',
-                      value: formatTemperature(context, item.minTemperature),
-                      alignment: CrossAxisAlignment.start,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _ForecastTemperatureRange(
-                      label: 'HIGH',
-                      value: formatTemperature(context, item.maxTemperature),
-                      alignment: CrossAxisAlignment.end,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        ),
-        if (sunrise != null || sunset != null) ...[
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              if (sunrise != null)
-                Expanded(
-                  child: _SunTimeTile(
-                    label: 'Sunrise',
-                    time: sunrise,
-                    icon: Icons.wb_twilight_rounded,
-                  ),
-                ),
-              if (sunrise != null && sunset != null) const SizedBox(width: 10),
-              if (sunset != null)
-                Expanded(
-                  child: _SunTimeTile(
-                    label: 'Sunset',
-                    time: sunset,
-                    icon: Icons.nights_stay_outlined,
-                  ),
-                ),
-            ],
-          ),
-        ],
-        const SizedBox(height: 22),
-        const _ForecastSectionLabel(label: 'DAY AT A GLANCE'),
-        const SizedBox(height: 11),
-        _ForecastMetricGrid(metrics: metrics),
-      ],
-    );
-  }
-}
-
-class _ForecastDetailHeading extends StatelessWidget {
-  const _ForecastDetailHeading({required this.eyebrow, required this.title, required this.subtitle});
-  final String eyebrow;
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(eyebrow, style: GoogleFonts.getFont('Manrope',color: colors.primary, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.4)),
-        const SizedBox(height: 5),
-        Text(title, style: GoogleFonts.getFont('Manrope',color: colors.onSurface, fontSize: 29, height: 1.08, fontWeight: FontWeight.w400, letterSpacing: -0.9)),
-        const SizedBox(height: 5),
-        Text(subtitle, style: GoogleFonts.getFont('Manrope',color: colors.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w400)),
-      ],
-    );
-  }
-}
-
-class _ForecastHeroPanel extends StatelessWidget {
-  const _ForecastHeroPanel({required this.child});
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(25),
-        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.42)),
-      ),
-      child: child,
-    );
-  }
-}
-
-class _ForecastSectionLabel extends StatelessWidget {
-  const _ForecastSectionLabel({required this.label});
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      label,
-      style: GoogleFonts.getFont('Manrope',
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-        fontSize: 10,
-        fontWeight: FontWeight.w400,
-        letterSpacing: 1.35,
-      ),
-    );
-  }
-}
-
-class _ForecastTemperatureRange extends StatelessWidget {
-  const _ForecastTemperatureRange({required this.label, required this.value, required this.alignment});
-  final String label;
-  final String value;
-  final CrossAxisAlignment alignment;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: alignment,
-      children: [
-        Text(label, style: GoogleFonts.getFont('Manrope',color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w400, letterSpacing: 1)),
-        const SizedBox(height: 3),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: alignment == CrossAxisAlignment.end ? Alignment.centerRight : Alignment.centerLeft,
-          child: Text(value, style: GoogleFonts.getFont('Manrope',color: colors.onSurface, fontSize: 21, fontWeight: FontWeight.w400, fontFeatures: const [FontFeature.tabularFigures()])),
-        ),
-      ],
-    );
-  }
-}
-
-class _ForecastMetricGrid extends StatelessWidget {
-  const _ForecastMetricGrid({required this.metrics});
-  final List<(String, String, IconData)> metrics;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 440 ? 3 : 2;
-        return GridView.builder(
-          shrinkWrap: true,
-          padding: EdgeInsets.zero,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-            mainAxisExtent:
-                66 + MediaQuery.textScalerOf(context).scale(40),
-          ),
-          itemCount: metrics.length,
-          itemBuilder: (_, index) => _ForecastMetricTile(
-            label: metrics[index].$1,
-            value: metrics[index].$2,
-            icon: metrics[index].$3,
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _ForecastMetricTile extends StatelessWidget {
-  const _ForecastMetricTile({required this.label, required this.value, required this.icon});
-  final String label;
-  final String value;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 12, 10, 11),
-      decoration: BoxDecoration(color: colors.surfaceContainerHigh, borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.28)),),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.start, children: [
-        Container(width: 29, height: 29, decoration: BoxDecoration(color: Color.alphaBlend(colors.primary.withValues(alpha: 0.16), colors.surfaceContainerHighest), borderRadius: BorderRadius.circular(10)),
-          child: Icon(icon, size: 16, color: colors.primary),),
-        const SizedBox(height: 7),
-        Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.getFont('Manrope',color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w400, letterSpacing: -0.4, fontFeatures: const [FontFeature.tabularFigures()]),),
-        const SizedBox(height: 2),
-        Text(label.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.getFont('Manrope',color: colors.onSurfaceVariant, fontSize: 8, fontWeight: FontWeight.w400, letterSpacing: 0.55),),
-      ],),
-    );
-  }
-}
-
-class _SunTimeTile extends StatelessWidget {
-  const _SunTimeTile({required this.label, required this.time, required this.icon});
-
-  final String label;
-  final DateTime time;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, color: Theme.of(context).colorScheme.tertiary, size: 20),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11),
-              ),
-              Text(DateFormat('h:mm a').format(time), maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w400),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 class _BlurredSheet extends StatelessWidget {
