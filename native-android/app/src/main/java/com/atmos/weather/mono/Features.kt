@@ -141,7 +141,7 @@ internal fun MoreSettings(vm: MonoViewModel) {
                 if (location != null) vm.select(location)
                 else vm.updateLocationMessage("Location unavailable. Check that location services are enabled.")
             }
-        } else vm.setLocationMessage("Location permission denied. Search for a city instead.")
+        } else vm.updateLocationMessage("Location permission denied. Search for a city instead.")
     }
     Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
         MonoCard(onClick = { locationPermission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION) }) {
