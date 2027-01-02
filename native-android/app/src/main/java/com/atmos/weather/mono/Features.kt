@@ -171,6 +171,11 @@ internal fun MoreSettings(vm: MonoViewModel) {
                 }
             }
         }
+        Text(
+            "Weather illustrations by Icons8 · Liquid Glass Color",
+            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 11.sp
+        )
     }
 }
 
