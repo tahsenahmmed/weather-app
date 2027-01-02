@@ -134,17 +134,24 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme {
                         )
                         Label(vm.error ?: if (vm.loading) "Updating weather" else "Local forecast")
                     }
-                    FilledTonalButton(
-                        onClick = { pickerOpen = true },
-                        modifier = Modifier.height(48.dp)
-                    ) { Text("Search") }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
+                        OptionsButton(vm)
+                        FilledTonalButton(
+                            onClick = { pickerOpen = true },
+                            modifier = Modifier.height(48.dp)
+                        ) { Text("Search") }
+                    }
                 }
 
                 val weather = vm.shownWeather
-                if (weather == null) {
-                    LoadingState(loading = vm.loading, error = vm.error)
-                } else {
-                    SharedTransitionLayout {
+                when {
+                    tab == 3 -> Radar(vm.city)
+                    tab == 4 -> Column(
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Space.edge),
+                        verticalArrangement = Arrangement.spacedBy(Space.m)
+                    ) { MoreSettings(vm) }
+                    weather == null -> LoadingScreen(loading = vm.loading, retry = vm::refresh)
+                    else -> SharedTransitionLayout {
                         val sharedScope = this
                         AnimatedContent(
                             targetState = tab to expandedDay,
@@ -157,9 +164,7 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme {
                             val transitionScope = this
                             when {
                                 page == 1 -> Sky(weather)
-                                page == 2 -> Details(weather)
-                                page == 3 -> Radar(vm.city)
-                                page == 4 -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Space.edge), verticalArrangement = Arrangement.spacedBy(Space.m)) { MoreSettings(vm) }
+                                page == 2 -> Conditions(vm.city, vm.fahrenheit, weather)
                                 openDay != null && openDay in weather.days.indices -> {
                                     val day = weather.days[openDay]
                                     Box(
@@ -240,24 +245,15 @@ private fun SharedTransitionScope.Today(
         verticalArrangement = Arrangement.spacedBy(Space.m)
     ) {
         item(key = "hero") {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = Space.l)
-            ) {
-                val temperature by androidx.compose.animation.core.animateIntAsState(
-                    targetValue = weather.temp,
-                    animationSpec = tween(650, easing = FastOutSlowInEasing),
-                    label = "current temperature"
-                )
-                Text(
-                    text = "$temperature°",
-                    fontSize = 124.sp,
-                    lineHeight = 128.sp,
-                    fontWeight = FontWeight.ExtraLight,
-                    letterSpacing = (-5).sp,
-                    maxLines = 1
-                )
+            Box(Modifier.fillMaxWidth()) {
+                WeatherParticles(weather.code, Modifier.matchParentSize())
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = Space.l)
+                ) {
+                RollingNumber(weather.temp)
+
                 Text(
                     condition(weather.code),
                     fontSize = 23.sp,
@@ -268,6 +264,7 @@ private fun SharedTransitionScope.Today(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 14.sp
                 )
+                }
             }
         }
 
