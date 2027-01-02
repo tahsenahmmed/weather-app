@@ -89,13 +89,21 @@ Color _weatherAccent(int code, bool isDay) {
 }
 
 _WeatherPalette _weatherPalette(int code, bool isDay, {bool dark = false}) {
-  final accent = _weatherAccent(code, isDay);
+  // Weather identity should be atmospheric, not neon. Desaturate the source
+  // condition colour before it reaches backgrounds, cards, tabs, and accents.
+  final rawAccent = _weatherAccent(code, isDay);
+  final neutral = dark
+      ? const Color(0xFF87919B)
+      : const Color(0xFF89969A);
+  final accent = Color.lerp(rawAccent, neutral, 0.66)!;
+  final secondary = Color.lerp(accent, const Color(0xFF89999A), 0.24)!;
+  final tertiary = Color.lerp(accent, const Color(0xFF858A98), 0.28)!;
   return _WeatherPalette(
     primary: accent,
-    secondary: Color.lerp(accent, const Color(0xFF26A69A), 0.24)!,
-    tertiary: Color.lerp(accent, const Color(0xFF7E57C2), 0.18)!,
-    deep: Color.lerp(accent, Colors.black, dark ? 0.38 : 0.18)!,
-    glow: Color.lerp(accent, Colors.white, 0.22)!,
+    secondary: secondary,
+    tertiary: tertiary,
+    deep: Color.lerp(accent, const Color(0xFF252D35), dark ? 0.54 : 0.30)!,
+    glow: Color.lerp(accent, const Color(0xFFE2E5E5), 0.48)!,
   );
 }
 
@@ -111,19 +119,25 @@ ThemeData _weatherReactiveTheme(
     current?.isDay ?? isDay,
     dark: dark,
   );
-  const lightBackground = Color(0xFFF5F6F7);
-  const darkBackground = Color(0xFF000000);
-  final background = dark ? darkBackground : lightBackground;
-  // Fully opaque Material surfaces: saturated enough to read as weather-led,
-  // but lifted in light mode and deepened in dark mode for readable content.
-  // Keep weather identity in the surfaces, but let the atmospheric backdrop
-  // carry most of the colour. Cards and controls stay quiet and translucent.
-  final card = dark
-      ? Color.lerp(palette.primary, const Color(0xFF17191E), 0.82)!
-      : Color.lerp(palette.primary, const Color(0xFFF7F7F5), 0.88)!;
-  final soft = dark
-      ? Color.lerp(palette.secondary, const Color(0xFF17191E), 0.88)!
-      : Color.lerp(palette.secondary, const Color(0xFFF7F7F5), 0.93)!;
+  // A softly tinted app canvas replaces both pure AMOLED black and bright
+  // weather gradients. The card layer is deliberately more distinct.
+  const lightCanvas = Color(0xFFF0F2F1);
+  const darkCanvas = Color(0xFF11161B);
+  final background = Color.lerp(
+    dark ? darkCanvas : lightCanvas,
+    palette.deep,
+    dark ? 0.10 : 0.055,
+  )!;
+  final card = Color.lerp(
+    dark ? const Color(0xFF222930) : const Color(0xFFFAFAF7),
+    palette.primary,
+    dark ? 0.13 : 0.075,
+  )!;
+  final soft = Color.lerp(
+    dark ? const Color(0xFF2A3239) : const Color(0xFFE7EBE9),
+    palette.secondary,
+    dark ? 0.11 : 0.065,
+  )!;
   final ink = dark ? const Color(0xFFF7F7FA) : const Color(0xFF17191C);
   final muted = dark ? const Color(0xFFD0D2D8) : const Color(0xFF41464D);
   final line = dark
@@ -188,11 +202,9 @@ class _WeatherBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    if (dark) {
-      // No gradient or translucent overlay over the AMOLED-black canvas.
-      return ColoredBox(color: Colors.black, child: child);
-    }
-    const glow = 0.30;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    // Keep the weather tint atmospheric and low-contrast in both themes.
+    const glow = 0.12;
     return ColoredBox(
       color: colors.surface,
       child: Stack(
@@ -206,7 +218,7 @@ class _WeatherBackdrop extends StatelessWidget {
                   radius: 1.28,
                   colors: [
                     colors.primary.withValues(alpha: glow),
-                    colors.primary.withValues(alpha: glow * 0.34),
+                    colors.primary.withValues(alpha: glow * 0.30),
                     colors.surface.withValues(alpha: 0),
                   ],
                   stops: const [0, 0.48, 1],
@@ -221,7 +233,7 @@ class _WeatherBackdrop extends StatelessWidget {
                   center: const Alignment(0.92, 0.82),
                   radius: 1.05,
                   colors: [
-                    colors.tertiary.withValues(alpha: glow * 0.48),
+                    colors.tertiary.withValues(alpha: glow * 0.34),
                     colors.surface.withValues(alpha: 0),
                   ],
                   stops: const [0, 1],
@@ -626,7 +638,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         weatherScene: IgnorePointer(
                           child: RepaintBoundary(
                             child: Opacity(
-                              opacity: isDark ? 0.76 : 0.92,
+                              // Keep the animated scene atmospheric so it
+                              // doesn't compete with the transparent hero text.
+                              opacity: isDark ? 0.48 : 0.58,
                               child: _WeatherScene(
                                 weatherCode: snapshot.current.weatherCode,
                                 isDay: snapshot.current.isDay,
@@ -1838,8 +1852,8 @@ class _SunMoonTab extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Material(
       color: selected
-          ? colors.secondaryContainer.withValues(alpha: 0.58)
-          : colors.surfaceContainerLow.withValues(alpha: 0.34),
+          ? colors.secondaryContainer.withValues(alpha: 0.48)
+          : colors.surfaceContainerLow.withValues(alpha: 0.28),
       borderRadius: BorderRadius.circular(30),
       child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(30),
         child: Padding(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
@@ -2806,7 +2820,7 @@ class _FloatingWeatherBar extends StatelessWidget {
                               // temperature glyphs for a subtle depth effect.
                               Positioned.fill(
                                 child: Opacity(
-                                  opacity: 1 - settle,
+                                  opacity: (1 - settle) * 0.72,
                                   child: Transform.translate(
                                     offset: Offset(-screenWidth * 0.32, 0),
                                     child: weatherScene,
