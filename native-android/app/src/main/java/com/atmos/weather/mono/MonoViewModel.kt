@@ -42,6 +42,8 @@ class MonoViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var searchError by mutableStateOf<String?>(null)
         private set
+    var locationMessage by mutableStateOf<String?>(null)
+        private set
 
     private var weatherJob: Job? = null
     private var searchJob: Job? = null
@@ -135,4 +137,6 @@ class MonoViewModel(app: Application) : AndroidViewModel(app) {
         fahrenheit = enabled
         store.fahrenheit = enabled
     }
+
+    fun setLocationMessage(message: String?) { locationMessage = message }
 }
