@@ -1693,7 +1693,7 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(sunrise == null ? 'Sunrise —' : DateFormat('h:mm a').format(sunrise),
-                        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10),
+                        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
                     ),
                     Column(
                       mainAxisSize: MainAxisSize.min,
@@ -1707,7 +1707,7 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
                       ],
                     ),
                     Text(sunset == null ? 'Sunset —' : DateFormat('h:mm a').format(sunset),
-                        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10),
+                        style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11),
                     ),
                   ],
                 ),
