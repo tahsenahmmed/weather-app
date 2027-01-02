@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../../core/feedback/app_haptics.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
@@ -81,14 +82,17 @@ class RadarEntryCard extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
       child: InkWell(
-        onTap: () => Navigator.of(context).push(
+        onTap: () {
+          AppHaptics.lightImpact();
+          Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => Theme(
               data: Theme.of(context),
               child: RadarScreen(location: location),
             ),
           ),
-        ),
+          );
+        },
         child: Padding(
           padding: const EdgeInsets.all(18),
           child: Row(
