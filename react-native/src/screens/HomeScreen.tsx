@@ -70,6 +70,11 @@ export function HomeScreen() {
   const barScaleY = collapse.interpolate({ inputRange: [0, 1], outputRange: [1, 56 / 210] });
   const barOffsetY = collapse.interpolate({ inputRange: [0, 1], outputRange: [0, -159] });
   const barSurfaceOpacity = collapse.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 0, 1] });
+  // Typography is cross-faded between thin glass lettering and a bold compact face.
+  // Opacity is native-driver compatible and keeps the morph continuous on Android.
+  const thinTemperatureOpacity = collapse.interpolate({ inputRange: [0, 0.42, 0.78], outputRange: [1, 1, 0], extrapolate: 'clamp' });
+  const boldTemperatureOpacity = collapse.interpolate({ inputRange: [0.28, 0.62, 0.82], outputRange: [0, 1, 1], extrapolate: 'clamp' });
+  const heroTemperatureOpacity = collapse.interpolate({ inputRange: [0, 0.18, 0.5], outputRange: [0.58, 0.42, 0], extrapolate: 'clamp' });
   const expandedContentOpacity = collapse.interpolate({ inputRange: [0, 0.58, 0.82], outputRange: [1, 1, 0], extrapolate: 'clamp' });
   const compactBarOpacity = collapse.interpolate({ inputRange: [0.58, 0.82, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' });
   const compactBarScale = collapse.interpolate({ inputRange: [0.58, 0.82, 1], outputRange: [0.96, 1, 1], extrapolate: 'clamp' });
@@ -194,9 +199,9 @@ export function HomeScreen() {
             </View>
             <WeatherScene weatherCode={weatherCode} isDay={isDay} accent={palette.accent} muted={palette.muted} />
           </View>
-          <Text style={[styles.temperature, { color: palette.foreground }]}>
+          <Animated.Text style={[styles.temperature, { color: translucentSurface(palette.foreground, 0.72), opacity: heroTemperatureOpacity }]}>
             {current ? formatTemp(current.temperature) : '--°'}
-          </Text>
+          </Animated.Text>
           <Text style={[styles.feelsLike, { color: palette.muted }]}>
             {current ? `Feels like ${formatTemp(current.feelsLike)}` : 'Connecting to Open-Meteo…'}
           </Text>
@@ -576,9 +581,12 @@ export function HomeScreen() {
             />
             <Animated.View style={{ flex: 1, opacity: expandedContentOpacity }}>
             <View style={styles.morphBarTemperatureWrap}>
-              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.morphBarTemperature, { color: palette.foreground }]}>
+              <Animated.Text numberOfLines={1} adjustsFontSizeToFit style={[styles.morphBarTemperature, { color: translucentSurface(palette.foreground, 0.62), opacity: thinTemperatureOpacity }]}>
                 {formatTemp(current.temperature)}
-              </Text>
+              </Animated.Text>
+              <Animated.Text numberOfLines={1} adjustsFontSizeToFit style={[styles.morphBarTemperature, styles.morphBarTemperatureBold, { color: palette.foreground, opacity: boldTemperatureOpacity }]}>
+                {formatTemp(current.temperature)}
+              </Animated.Text>
             </View>
             <View style={styles.morphBarCondition}>
               <Text numberOfLines={1} style={[styles.morphBarConditionText, { color: palette.foreground }]}>{condition}</Text>
@@ -634,7 +642,7 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  morphBar: { position: 'absolute', top: (StatusBar.currentHeight ?? 24) + 88, left: 20, height: 210, alignSelf: 'center', justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 8, overflow: 'hidden', borderWidth: 0, borderColor: 'transparent', backgroundColor: 'transparent', elevation: 0 },
+  morphBar: { position: 'absolute', top: (StatusBar.currentHeight ?? 24) + 88, left: 20, height: 230, alignSelf: 'center', justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 8, overflow: 'hidden', borderWidth: 0, borderColor: 'transparent', backgroundColor: 'transparent', elevation: 0 },
   compactWeatherBar: { position: 'absolute', alignSelf: 'center', height: 56, borderRadius: 28, overflow: 'hidden', borderWidth: 0, borderColor: 'transparent', backgroundColor: 'transparent', elevation: 0, shadowColor: 'transparent', shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 0, height: 0 } },
   compactWeatherBarContent: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 13, gap: 10 },
   compactAccentRail: { width: 3, height: 25, borderRadius: 2 },
@@ -646,7 +654,8 @@ const styles = StyleSheet.create({
   morphBarPressable: { flex: 1, justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 8, overflow: 'hidden', borderWidth: 0, borderColor: 'transparent', backgroundColor: 'transparent', elevation: 0 },
   morphBarSurface: { ...StyleSheet.absoluteFill, borderRadius: 28, borderWidth: 0, borderColor: 'transparent', elevation: 0, shadowColor: 'transparent', shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 0, height: 0 } },
   morphBarTemperatureWrap: { flex: 1, justifyContent: 'center', paddingLeft: 8 },
-  morphBarTemperature: { fontSize: 112, lineHeight: 122, fontWeight: '300', letterSpacing: -5 },
+  morphBarTemperature: { fontSize: 126, lineHeight: 136, fontWeight: '200', letterSpacing: -7 },
+  morphBarTemperatureBold: { position: 'absolute', left: 8, right: 0, fontWeight: '800' },
   morphBarCondition: { height: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, paddingHorizontal: 4 },
   morphBarConditionText: { maxWidth: '78%', fontSize: 44, lineHeight: 50, fontWeight: '500' },
   morphBarIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
@@ -686,7 +695,7 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 10, fontWeight: fontWeight.heavy, letterSpacing: 2.4 },
   location: { fontSize: 38, lineHeight: 44, fontWeight: fontWeight.heavy, letterSpacing: -1.9 },
   condition: { fontSize: 16, fontWeight: fontWeight.semibold, letterSpacing: 0.1 },
-  hero: { position: 'relative', borderRadius: 38, paddingHorizontal: 23, paddingVertical: 25, minHeight: 382, overflow: 'hidden' },
+  hero: { position: 'relative', borderRadius: 38, paddingHorizontal: 23, paddingVertical: 30, minHeight: 438, overflow: 'hidden' },
   heroOrbit: { position: 'absolute', width: 286, height: 286, borderRadius: 143, borderWidth: 1, top: -28, right: -100, opacity: 0.8 },
   heroOrbitInner: { position: 'absolute', width: 218, height: 218, borderRadius: 109, borderWidth: 1, top: 6, right: -66, opacity: 0.75 },
   heroAura: { position: 'absolute', width: 250, height: 250, borderRadius: 125, top: 8, right: -82 },
@@ -699,7 +708,7 @@ const styles = StyleSheet.create({
   heroLabel: { fontSize: 10, fontWeight: '900', letterSpacing: 2.4 },
   heroCondition: { fontSize: 21, fontWeight: fontWeight.heavy, letterSpacing: -0.6 },
   heroSymbol: { fontSize: 108, lineHeight: 120, marginRight: 0, color: '#FFFFFF', textShadowColor: 'rgba(0,0,0,0.12)', textShadowRadius: 18, textShadowOffset: { width: 0, height: 5 } },
-  temperature: { fontSize: 126, lineHeight: 132, fontWeight: '200', letterSpacing: -7, marginTop: -2 },
+  temperature: { fontSize: 140, lineHeight: 150, fontWeight: '200', letterSpacing: -8, marginTop: 8 },
   feelsLike: { fontSize: 15, fontWeight: fontWeight.semibold, marginTop: 1 },
   todayRange: { marginTop: 18, gap: 8 },
   todayRangeLabels: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
