@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 
 class MonoViewModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("atmos_mono", Context.MODE_PRIVATE)
+    private val store = Store(app)
 
     var city by mutableStateOf(
         City(
@@ -26,6 +27,11 @@ class MonoViewModel(app: Application) : AndroidViewModel(app) {
 
     var weather by mutableStateOf<Weather?>(null)
         private set
+    var savedCities by mutableStateOf(store.savedCities())
+        private set
+    var fahrenheit by mutableStateOf(store.fahrenheit)
+        private set
+    val shownWeather: Weather? get() = weather?.let { if (fahrenheit) it.toFahrenheit() else it }
     var loading by mutableStateOf(false)
         private set
     var error by mutableStateOf<String?>(null)
@@ -50,13 +56,22 @@ class MonoViewModel(app: Application) : AndroidViewModel(app) {
         val request = ++weatherRequest
         loading = true
         error = null
+        val cached = store.loadWeather(requestedCity)
+        if (weather == null && cached != null) weather = cached.weather
         weatherJob = viewModelScope.launch {
             try {
-                weather = Api.weather(requestedCity)
+                val fresh = Api.weather(requestedCity)
+                if (request == weatherRequest && requestedCity == city) {
+                    weather = fresh
+                    store.saveWeather(requestedCity, fresh)
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                error = "Couldn't update weather. Pull down to retry."
+                if (request == weatherRequest && requestedCity == city) {
+                    error = cached?.let { "Offline · saved ${clock(it.savedAt)}" }
+                        ?: "Couldn't update weather. Pull down to retry."
+                }
             } finally {
                 if (request == weatherRequest && requestedCity == city) loading = false
             }
@@ -109,5 +124,15 @@ class MonoViewModel(app: Application) : AndroidViewModel(app) {
             .apply()
         weather = null
         refresh()
+    }
+
+    fun toggleSavedCity() {
+        savedCities = if (city in savedCities) savedCities - city else (savedCities + city).takeLast(12)
+        store.saveCities(savedCities)
+    }
+
+    fun useFahrenheit(enabled: Boolean) {
+        fahrenheit = enabled
+        store.fahrenheit = enabled
     }
 }
