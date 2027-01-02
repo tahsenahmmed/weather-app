@@ -9,11 +9,11 @@ class _DailyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    final lows = items.map((item) => item.minTemperature);
-    final highs = items.map((item) => item.maxTemperature);
-    final weekMin = lows.reduce(math.min);
-    final weekMax = highs.reduce(math.max);
+    final weekMin = items.map((item) => item.minTemperature).reduce(math.min);
+    final weekMax = items.map((item) => item.maxTemperature).reduce(math.max);
     final weekRange = math.max(1.0, weekMax - weekMin);
+    final colors = Theme.of(context).colorScheme;
+
     return _WeatherCard(
       enablePopup: false,
       title: '7-DAY FORECAST',
@@ -22,13 +22,11 @@ class _DailyCard extends StatelessWidget {
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0)
               Divider(
-                color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.42),
+                color: colors.outlineVariant.withValues(alpha: 0.42),
                 height: 16,
               ),
-            _EntranceMotion(
-              delay: Duration(milliseconds: 28 * i),
-              child: _OpenSource(
-                builder: (tapContext) => Material(
+            _OpenSource(
+              builder: (tapContext) => Material(
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(12),
                 child: _ForecastTapFeedback(
@@ -49,93 +47,126 @@ class _DailyCard extends StatelessWidget {
                       end: end,
                     ),
                     child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 52),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              i == 0 ? 'Today' : DateFormat('EEE').format(items[i].date),
-                              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+                      constraints: const BoxConstraints(minHeight: 56),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 43,
+                              child: Text(
+                                i == 0 ? 'Today' : DateFormat('EEE').format(items[i].date),
+                                maxLines: 1,
+                                style: TextStyle(
+                                  color: colors.onSurface,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
                             ),
-                          ),
-                          PulsarWeatherIcon(
-                            weatherCode: items[i].weatherCode,
-                            isDay: i == 0 ? currentIsDay : true,
-                            size: 24,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 10),
-                          SizedBox(
-                            width: 46,
-                            height: 5,
-                            child: LayoutBuilder(
-                              builder: (context, constraints) {
-                                final start = ((items[i].minTemperature - weekMin) / weekRange) * constraints.maxWidth;
-                                final end = ((items[i].maxTemperature - weekMin) / weekRange) * constraints.maxWidth;
-                                return Stack(
-                                  children: [
-                                    Positioned.fill(
-                                      child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.48),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                      ),
-                                    ),
-                                    Positioned(
-                                      left: start,
-                                      width: math.max(4.0, end - start),
-                                      top: 0,
-                                      bottom: 0,
-                                      child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            colors: [
-                                              Theme.of(context).colorScheme.secondary,
-                                              Theme.of(context).colorScheme.primary,
-                                            ],
+                            const SizedBox(width: 5),
+                            PulsarWeatherIcon(
+                              weatherCode: items[i].weatherCode,
+                              isDay: i == 0 ? currentIsDay : true,
+                              size: 23,
+                              color: colors.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 5),
+                            SizedBox(
+                              width: 35,
+                              child: Text(
+                                '${items[i].value('precipitation_probability_max').round()}%',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: colors.secondary,
+                                  fontSize: 11,
+                                  fontFeatures: const [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            SizedBox(
+                              width: 30,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  formatTemperature(context, items[i].minTemperature, withUnit: false),
+                                  style: TextStyle(
+                                    color: colors.onSurfaceVariant,
+                                    fontSize: 12,
+                                    fontFeatures: const [FontFeature.tabularFigures()],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 7),
+                            Expanded(
+                              child: SizedBox(
+                                height: 7,
+                                child: LayoutBuilder(
+                                  builder: (context, constraints) {
+                                    final start = ((items[i].minTemperature - weekMin) / weekRange) * constraints.maxWidth;
+                                    final finish = ((items[i].maxTemperature - weekMin) / weekRange) * constraints.maxWidth;
+                                    final left = start.clamp(0.0, constraints.maxWidth);
+                                    final right = finish.clamp(left, constraints.maxWidth);
+                                    return Stack(
+                                      children: [
+                                        Positioned.fill(
+                                          child: DecoratedBox(
+                                            decoration: BoxDecoration(
+                                              color: colors.outlineVariant.withValues(alpha: 0.48),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
                                           ),
-                                          borderRadius: BorderRadius.circular(8),
                                         ),
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
+                                        Positioned(
+                                          left: left,
+                                          width: math.max(4.0, right - left),
+                                          top: 0,
+                                          bottom: 0,
+                                          child: DecoratedBox(
+                                            decoration: BoxDecoration(
+                                              gradient: LinearGradient(
+                                                colors: [colors.secondary, colors.primary],
+                                              ),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                ),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          SizedBox(
-                            width: 38,
-                            child: Text(
-                              formatTemperature(context, items[i].minTemperature, withUnit: false),
-                              textAlign: TextAlign.start,
-                              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                            const SizedBox(width: 7),
+                            SizedBox(
+                              width: 30,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerRight,
+                                child: Text(
+                                  formatTemperature(context, items[i].maxTemperature, withUnit: false),
+                                  style: TextStyle(
+                                    color: colors.onSurface,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    fontFeatures: const [FontFeature.tabularFigures()],
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          SizedBox(
-                            width: 38,
-                            child: Text(
-                              formatTemperature(context, items[i].maxTemperature, withUnit: false),
-                              textAlign: TextAlign.end,
-                              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              color: colors.onSurfaceVariant,
+                              size: 17,
                             ),
-                          ),
-                          const SizedBox(width: 4),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            size: 18,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                  ),
-                ),
                 ),
               ),
             ),
