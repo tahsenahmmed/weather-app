@@ -91,7 +91,7 @@ private fun dayName(date: String): String =
         .getOrDefault(date)
 
 @Composable
-fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme {
+fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme(weatherCode = vm.shownWeather?.code ?: 0) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var expandedDay by rememberSaveable { mutableStateOf<Int?>(null) }
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
@@ -106,7 +106,7 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme {
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         bottomBar = {
             FloatingTabs(listOf("Today", "Sky", "Details", "Radar", "More"), tab) {
                 tab = it
@@ -117,7 +117,11 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme {
         PullToRefreshBox(
             isRefreshing = vm.loading,
             onRefresh = vm::refresh,
-            modifier = Modifier.padding(insets).fillMaxSize()
+            modifier = Modifier.padding(insets).fillMaxSize().background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    listOf(weatherPalette(vm.shownWeather?.code ?: 0).sky, MaterialTheme.colorScheme.background)
+                )
+            )
         ) {
             Column(Modifier.fillMaxSize()) {
                 Row(
@@ -268,6 +272,7 @@ private fun SharedTransitionScope.Today(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
+                        WeatherIcon(weather.code, Modifier.size(104.dp))
                         Label("CURRENT CONDITIONS")
                         Spacer(Modifier.height(Space.s))
                         RollingNumber(weather.temp)
