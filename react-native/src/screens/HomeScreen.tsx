@@ -22,6 +22,7 @@ import { useWeather } from '../state/WeatherProvider';
 import { selectionHaptic } from '../feedback/haptics';
 import { getWeatherPalette } from '../theme/weatherPalette';
 import { GlassBackdrop } from '../components/GlassBackdrop';
+import { WeatherScene } from '../components/WeatherScene';
 import { LinearGradient } from 'expo-linear-gradient';
 import { formatTemperature, formatWind, formatPressure, formatPrecipitation, formatWindDirection, formatVisibility } from '../data/weatherUnits';
 import { spacing, radii, typeScale, fontWeight, layout } from '../theme/designTokens';
@@ -191,7 +192,7 @@ export function HomeScreen() {
               </View>
               <Text style={[styles.heroCondition, { color: palette.foreground }]}>{condition}</Text>
             </View>
-            <Animated.Text style={[styles.heroSymbol, { color: palette.accent, opacity: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [0.88, 1] }), transform: [{ scale: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1.03] }) }, { rotate: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: ['-3deg', '3deg'] }) }] }]}>{weatherSymbol(weatherCode, isDay)}</Animated.Text>
+            <WeatherScene weatherCode={weatherCode} isDay={isDay} accent={palette.accent} muted={palette.muted} />
           </View>
           <Text style={[styles.temperature, { color: palette.foreground }]}>
             {current ? formatTemp(current.temperature) : '--°'}
