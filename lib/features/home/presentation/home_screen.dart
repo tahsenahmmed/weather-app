@@ -74,18 +74,22 @@ class _WeatherPalette {
 }
 
 Color _weatherAccent(int code, bool isDay) {
+  // A distinct, restrained hue identifies each weather family throughout
+  // the canvas, cards, controls, and compact hero.
   if (code == 0 || code == 1) {
-    return isDay ? const Color(0xFFFFA726) : const Color(0xFF7986CB);
+    return isDay ? const Color(0xFFE7A84F) : const Color(0xFF7886C8);
   }
-  if (code == 2) return const Color(0xFF26A69A);
-  if (code == 3) return const Color(0xFF607D8B);
-  if (code == 45 || code == 48) return const Color(0xFF78909C);
-  if (code >= 71 && code <= 86) return const Color(0xFF29B6D1);
-  if (code >= 51 && code <= 67 || code >= 80 && code <= 82) {
-    return const Color(0xFF2196F3);
+  if (code == 2) return const Color(0xFF78A99F);
+  if (code == 3) return const Color(0xFF71879A);
+  if (code == 45 || code == 48) return const Color(0xFF9AA9B1);
+  if (code >= 51 && code <= 57) return const Color(0xFF6FADB5);
+  if (code >= 56 && code <= 67) return const Color(0xFF6596C2);
+  if (code >= 71 && code <= 77 || code == 85 || code == 86) {
+    return const Color(0xFF83B9CF);
   }
-  if (code >= 95) return const Color(0xFF7E57C2);
-  return const Color(0xFF26A69A);
+  if (code >= 80 && code <= 82) return const Color(0xFF648FB8);
+  if (code >= 95) return const Color(0xFF927DB8);
+  return const Color(0xFF78A99F);
 }
 
 _WeatherPalette _weatherPalette(int code, bool isDay, {bool dark = false}) {
@@ -95,7 +99,7 @@ _WeatherPalette _weatherPalette(int code, bool isDay, {bool dark = false}) {
   final neutral = dark
       ? const Color(0xFF87919B)
       : const Color(0xFF89969A);
-  final accent = Color.lerp(rawAccent, neutral, 0.66)!;
+  final accent = Color.lerp(rawAccent, neutral, 0.43)!;
   final secondary = Color.lerp(accent, const Color(0xFF89999A), 0.24)!;
   final tertiary = Color.lerp(accent, const Color(0xFF858A98), 0.28)!;
   return _WeatherPalette(
@@ -2686,25 +2690,34 @@ class _FloatingWeatherBar extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: radius,
-                      // The expanded hero has no panel behind it: the
-                      // weather scene and atmospheric backdrop remain visible.
-                      // A muted glass pill only resolves as the hero collapses.
-                      color: Color.lerp(
-                        Colors.transparent,
-                        Color.lerp(
-                          colors.surfaceContainerHigh,
-                          colors.secondaryContainer,
-                          0.18,
-                        )!,
-                        glass,
-                      )!,
-                      border: Border.all(
-                        color: colors.outlineVariant.withValues(alpha: glass * 0.72),
+                  child: ClipRRect(
+                    borderRadius: radius,
+                    child: BackdropFilter(
+                      filter: ui.ImageFilter.blur(
+                        sigmaX: 13 * glass,
+                        sigmaY: 13 * glass,
                       ),
-                    ),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: radius,
+                          // A soft weather-tinted glass surface resolves only
+                          // as the transparent hero becomes its compact bar.
+                          color: Color.lerp(
+                            Colors.transparent,
+                            Color.alphaBlend(
+                              colors.secondaryContainer.withValues(alpha: 0.34),
+                              colors.surfaceContainerHigh.withValues(alpha: 0.94),
+                            ),
+                            glass,
+                          )!,
+                          boxShadow: [
+                            BoxShadow(
+                              color: colors.primary.withValues(alpha: 0.10 * glass),
+                              blurRadius: 22 * glass,
+                              offset: Offset(0, 5 * glass),
+                            ),
+                          ],
+                        ),
                         child: Padding(
                           padding: EdgeInsets.symmetric(
                             horizontal: ui.lerpDouble(2, 9, settle)!,
@@ -2829,6 +2842,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                           ),
                         ),
                       ),
+                    ),
+                  ),
                 ),
               ),
             ),
