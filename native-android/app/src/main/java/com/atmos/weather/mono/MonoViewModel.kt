@@ -44,6 +44,8 @@ class MonoViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var locationMessage by mutableStateOf<String?>(null)
         private set
+    var freshness by mutableStateOf<String?>(null)
+        private set
 
     private var weatherJob: Job? = null
     private var searchJob: Job? = null
@@ -61,12 +63,14 @@ class MonoViewModel(app: Application) : AndroidViewModel(app) {
         val cached = store.loadWeather(requestedCity)
             ?.takeIf { System.currentTimeMillis() - it.savedAt in 0..(6 * 60 * 60 * 1000L) }
         if (weather == null && cached != null) weather = cached.weather
+        if (cached != null) freshness = "Saved · ${clock(cached.savedAt)}"
         weatherJob = viewModelScope.launch {
             try {
                 val fresh = Api.weather(requestedCity)
                 if (request == weatherRequest && requestedCity == city) {
                     weather = fresh
                     store.saveWeather(requestedCity, fresh)
+                    freshness = "Updated · ${clock(System.currentTimeMillis())}"
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
