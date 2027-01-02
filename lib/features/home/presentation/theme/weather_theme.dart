@@ -72,27 +72,45 @@ ThemeData _weatherReactiveTheme(
   final line = dark ? const Color(0xFF2B3035) : const Color(0xFFE3E6E9);
   final accent = dark ? palette.primary : palette.deep;
   final onAccent = dark ? background : Colors.white;
+  final primaryContainer = Color.alphaBlend(
+    accent.withValues(alpha: dark ? 0.22 : 0.12),
+    card,
+  );
+  final secondaryContainer = Color.alphaBlend(
+    accent.withValues(alpha: dark ? 0.16 : 0.09),
+    soft,
+  );
+  final tertiaryContainer = Color.alphaBlend(
+    palette.tertiary.withValues(alpha: dark ? 0.13 : 0.07),
+    card,
+  );
   final scheme = base.colorScheme.copyWith(
     primary: accent,
     onPrimary: onAccent,
-    primaryContainer: card,
+    primaryContainer: primaryContainer,
     onPrimaryContainer: ink,
-    secondary: accent,
+    secondary: palette.secondary,
     onSecondary: onAccent,
-    secondaryContainer: soft,
+    secondaryContainer: secondaryContainer,
     onSecondaryContainer: ink,
-    tertiary: accent,
+    tertiary: palette.tertiary,
     onTertiary: onAccent,
-    tertiaryContainer: card,
+    tertiaryContainer: tertiaryContainer,
     onTertiaryContainer: ink,
     surface: background,
     onSurface: ink,
     onSurfaceVariant: muted,
-    surfaceContainerLowest: card,
+    surfaceTint: accent,
+    surfaceContainerLowest: background,
     surfaceContainerLow: soft,
     surfaceContainer: card,
-    surfaceContainerHigh: card,
-    surfaceContainerHighest: soft,
+    surfaceContainerHigh: dark
+        ? const Color(0xFF20252A)
+        : const Color(0xFFFFFFFF),
+    surfaceContainerHighest: dark
+        ? const Color(0xFF292F35)
+        : const Color(0xFFE7EBEF),
+    outline: dark ? const Color(0xFF68717A) : const Color(0xFF858D95),
     outlineVariant: line,
   );
   return base.copyWith(
