@@ -39,12 +39,15 @@ class MonoViewModel(app: Application) : AndroidViewModel(app) {
 
     private var weatherJob: Job? = null
     private var searchJob: Job? = null
+    private var weatherRequest = 0L
+    private var searchRequest = 0L
 
     init { refresh() }
 
     fun refresh() {
         weatherJob?.cancel()
         val requestedCity = city
+        val request = ++weatherRequest
         loading = true
         error = null
         weatherJob = viewModelScope.launch {
@@ -55,13 +58,14 @@ class MonoViewModel(app: Application) : AndroidViewModel(app) {
             } catch (_: Exception) {
                 error = "Couldn't update weather. Pull down to retry."
             } finally {
-                if (requestedCity == city) loading = false
+                if (request == weatherRequest && requestedCity == city) loading = false
             }
         }
     }
 
     fun search(query: String) {
         searchJob?.cancel()
+        val request = ++searchRequest
         searchResults = emptyList()
         searchError = null
         if (query.trim().length < 2) {
@@ -72,20 +76,24 @@ class MonoViewModel(app: Application) : AndroidViewModel(app) {
         searchJob = viewModelScope.launch {
             try {
                 delay(280)
-                searchResults = Api.search(query)
-                if (searchResults.isEmpty()) searchError = "No matching places found."
+                val found = Api.search(query)
+                if (request == searchRequest) {
+                    searchResults = found
+                    if (found.isEmpty()) searchError = "No matching places found."
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                searchError = "Search is unavailable. Try again."
+                if (request == searchRequest) searchError = "Search is unavailable. Try again."
             } finally {
-                searching = false
+                if (request == searchRequest) searching = false
             }
         }
     }
 
     fun clearSearch() {
         searchJob?.cancel()
+        searchRequest++
         searching = false
         searchResults = emptyList()
         searchError = null
