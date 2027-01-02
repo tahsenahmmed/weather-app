@@ -198,7 +198,7 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
                 ) { state ->
                     when {
                         state.second && state.first != null -> WeatherContent(state.first!!, palette, scrollProgress)
-                        state.first != null -> WeatherContent(state.first!!, palette)
+                        state.first != null -> WeatherContent(state.first!!, palette, scrollProgress)
                         else -> ErrorWeather(state.third ?: "Weather is unavailable.", palette) { refreshKey++ }
                     }
                 }
