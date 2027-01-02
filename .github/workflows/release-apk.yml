@@ -1,0 +1,60 @@
+name: Atmos Signed APK Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+      - name: Prepare signing key
+        env:
+          ATMOS_KEYSTORE_BASE64: ${{ secrets.ATMOS_KEYSTORE_BASE64 }}
+          ATMOS_KEYSTORE_PASSWORD: ${{ secrets.ATMOS_KEYSTORE_PASSWORD }}
+          ATMOS_KEY_ALIAS: ${{ secrets.ATMOS_KEY_ALIAS }}
+          ATMOS_KEY_PASSWORD: ${{ secrets.ATMOS_KEY_PASSWORD }}
+        run: |
+          test -n "$ATMOS_KEYSTORE_BASE64" || { echo "Missing ATMOS_KEYSTORE_BASE64 repository secret"; exit 1; }
+          test -n "$ATMOS_KEYSTORE_PASSWORD" || { echo "Missing ATMOS_KEYSTORE_PASSWORD repository secret"; exit 1; }
+          test -n "$ATMOS_KEY_ALIAS" || { echo "Missing ATMOS_KEY_ALIAS repository secret"; exit 1; }
+          test -n "$ATMOS_KEY_PASSWORD" || { echo "Missing ATMOS_KEY_PASSWORD repository secret"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/atmos-signing"
+          printf '%s' "$ATMOS_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/atmos-signing/release.jks"
+          test -s "$RUNNER_TEMP/atmos-signing/release.jks"
+      - name: Build signed release APK
+        env:
+          ATMOS_KEYSTORE_PATH: ${{ runner.temp }}/atmos-signing/release.jks
+          ATMOS_KEYSTORE_PASSWORD: ${{ secrets.ATMOS_KEYSTORE_PASSWORD }}
+          ATMOS_KEY_ALIAS: ${{ secrets.ATMOS_KEY_ALIAS }}
+          ATMOS_KEY_PASSWORD: ${{ secrets.ATMOS_KEY_PASSWORD }}
+          ATMOS_VERSION_NAME: ${{ github.ref_name }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION_CODE=$(echo "$VERSION" | awk -F. '{print $1*10000+$2*100+$3}')
+          ATMOS_VERSION_NAME="$VERSION" ATMOS_VERSION_CODE="$VERSION_CODE" gradle -p native-android --no-daemon :app:assembleRelease
+          cp native-android/app/build/outputs/apk/release/app-release.apk atmos-${VERSION}.apk
+          sha256sum atmos-${VERSION}.apk > atmos-${VERSION}.apk.sha256
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" "atmos-${VERSION}.apk" "atmos-${VERSION}.apk.sha256" --title "Atmos $VERSION" --generate-notes
