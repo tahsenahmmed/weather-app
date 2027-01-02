@@ -2765,27 +2765,30 @@ class _FloatingWeatherBar extends StatelessWidget {
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
                                     child: Transform.scale(
-                                      scaleX: ui.lerpDouble(0.88, 1.0, settle)!,
-                                      scaleY: ui.lerpDouble(1.14, 1.0, settle)!,
+                                      scaleX: ui.lerpDouble(0.76, 1.0, settle)!,
+                                      scaleY: ui.lerpDouble(1.22, 1.0, settle)!,
                                       child: _RollingTemperatureText(
                                       value: temperature,
                                       hapticValue: current.temperature,
                                       style: TextStyle(
                                         color: ink.withValues(alpha: ui.lerpDouble(0.34, 1.0, settle)!),
-                                        fontFamily: GoogleFonts.nunito().fontFamily,
+                                        fontFamily: GoogleFonts.manrope().fontFamily,
+                                        // Begin as a genuinely hairline, tall
+                                        // display face; weight and proportions
+                                        // converge continuously into the compact rail.
                                         fontWeight: FontWeight.lerp(
-                                          FontWeight.w200,
+                                          FontWeight.w100,
                                           FontWeight.w700,
-                                          settle,
+                                          Curves.easeInOutCubic.transform(settle),
                                         )!,
                                         fontSize: ui.lerpDouble(
-                                          194,
+                                          202,
                                           compactSize,
                                           settle,
                                         )!,
-                                        height: 0.88,
+                                        height: 0.82,
                                         letterSpacing: ui.lerpDouble(
-                                          -7.0,
+                                          -8.5,
                                           -0.6,
                                           settle,
                                         )!,
@@ -4489,9 +4492,8 @@ class _ForecastHeroPanel extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHigh.withValues(alpha: 0.72),
+        color: colors.surface,
         borderRadius: BorderRadius.circular(25),
-        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.30)),
       ),
       child: child,
     );
@@ -4583,8 +4585,7 @@ class _ForecastMetricTile extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 12, 10, 11),
-      decoration: BoxDecoration(color: colors.surfaceContainerHigh, borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.28)),),
+      decoration: BoxDecoration(color: colors.surface, borderRadius: BorderRadius.circular(18)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.start, children: [
         Container(width: 29, height: 29, decoration: BoxDecoration(color: Color.alphaBlend(colors.primary.withValues(alpha: 0.16), colors.surfaceContainerHighest), borderRadius: BorderRadius.circular(10)),
           child: Icon(icon, size: 16, color: colors.primary),),
@@ -4640,9 +4641,8 @@ class _BlurredSheet extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHigh,
+        color: colors.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(38)),
-        border: Border(top: BorderSide(color: colors.outlineVariant)),
       ),
       child: child,
     );
@@ -4670,10 +4670,9 @@ class _WeatherCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     Widget card(BuildContext sourceContext) => Material(
-      color: colors.surfaceContainerHigh.withValues(alpha: 0.78),
+      color: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.62), width: 0.7),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
