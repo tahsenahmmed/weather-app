@@ -245,25 +245,66 @@ private fun SharedTransitionScope.Today(
         verticalArrangement = Arrangement.spacedBy(Space.m)
     ) {
         item(key = "hero") {
-            Box(Modifier.fillMaxWidth()) {
-                WeatherParticles(weather.code, Modifier.matchParentSize())
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = Space.l)
+            val today = weather.days.firstOrNull()
+            MonoCard(
+                modifier = Modifier.fillMaxWidth().padding(top = Space.xs)
+            ) {
+                Box(
+                    Modifier.fillMaxWidth().height(286.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                RollingNumber(weather.temp)
-
-                Text(
-                    condition(weather.code),
-                    fontSize = 23.sp,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    "Feels like ${weather.feels}°",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 14.sp
-                )
+                    Canvas(Modifier.matchParentSize()) {
+                        val center = Offset(size.width / 2f, size.height * 0.43f)
+                        val ink = MaterialTheme.colorScheme.onSurface
+                        drawCircle(ink.copy(alpha = 0.035f), size.minDimension * 0.43f, center)
+                        drawCircle(ink.copy(alpha = 0.045f), size.minDimension * 0.31f, center)
+                        drawCircle(ink.copy(alpha = 0.055f), size.minDimension * 0.19f, center)
+                    }
+                    WeatherParticles(weather.code, Modifier.matchParentSize())
+                    Column(
+                        Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Label("CURRENT CONDITIONS")
+                        Spacer(Modifier.height(Space.s))
+                        RollingNumber(weather.temp)
+                        Text(
+                            condition(weather.code),
+                            fontSize = 21.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(Modifier.height(Space.xs))
+                        Text(
+                            "Feels like ${weather.feels}°",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 14.sp
+                        )
+                        if (today != null) {
+                            Spacer(Modifier.height(Space.l))
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(Space.xl),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    "H  ${today.max}°",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                                Box(
+                                    Modifier.width(1.dp).height(14.dp)
+                                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f))
+                                )
+                                Text(
+                                    "L  ${today.min}°",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
