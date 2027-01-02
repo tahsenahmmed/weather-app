@@ -99,9 +99,14 @@ class WeatherCache {
 
   static WeatherSnapshot _snapshotFromJson(Map<String, dynamic> json) {
     final currentJson = Map<String, dynamic>.from(json['current'] as Map);
+    final currentValues = _readValues(currentJson['values']);
+    if (currentValues['temperature_2m'] == null ||
+        currentValues['apparent_temperature'] == null) {
+      throw const FormatException('Cached current temperatures are incomplete.');
+    }
     final current = CurrentWeather(
       time: DateTime.parse(currentJson['time'] as String),
-      values: _readValues(currentJson['values']),
+      values: currentValues,
       weatherCode: (currentJson['weatherCode'] as num).toInt(),
       isDay: currentJson['isDay'] as bool,
     );

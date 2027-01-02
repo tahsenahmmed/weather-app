@@ -20,8 +20,8 @@ class CurrentWeather {
   double value(String key) => values[key] ?? 0;
 
   factory CurrentWeather.fromJson(Map<String, dynamic> json) {
-    if (json['temperature_2m'] is! num) {
-      throw const FormatException('Current temperature is missing or invalid.');
+    if (json['temperature_2m'] is! num || json['apparent_temperature'] is! num) {
+      throw const FormatException('Current or feels-like temperature is missing or invalid.');
     }
     if (json['weather_code'] is! num || json['is_day'] is! num) {
       throw const FormatException('Current weather condition is incomplete.');

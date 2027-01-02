@@ -21,7 +21,10 @@ void main() {
         'snapshot': {
           'current': {
             'time': '2026-12-31T12:00',
-            'values': <String, double>{},
+            'values': <String, double>{
+              'temperature_2m': 25,
+              'apparent_temperature': 26,
+            },
             'weatherCode': 0,
             'isDay': true,
           },
