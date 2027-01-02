@@ -93,7 +93,7 @@ internal fun WeatherParticles(code: Int, modifier: Modifier = Modifier) {
     val motion = rememberInfiniteTransition(label = "weather-particles")
     val phase by motion.animateFloat(0f, 1f,
         infiniteRepeatable(tween(if (snow) 4200 else 1250, easing = LinearEasing)), label = "particle-phase")
-    val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.20f)
+    val ink = MaterialTheme.colorScheme.secondary.copy(alpha = 0.42f)
     Canvas(modifier) {
         repeat(30) { index ->
             val x = size.width * ((index * 0.618f) % 1f)
