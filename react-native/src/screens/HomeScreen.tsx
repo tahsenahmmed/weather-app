@@ -67,8 +67,8 @@ export function HomeScreen() {
   const screenWidth = Dimensions.get('window').width;
   const collapse = scrollY.interpolate({ inputRange: [0, 280], outputRange: [0, 1], extrapolate: 'clamp' });
   const barScaleX = collapse.interpolate({ inputRange: [0, 1], outputRange: [1, Math.min(270, screenWidth - 72) / Math.max(1, screenWidth - 40)] });
-  const barScaleY = collapse.interpolate({ inputRange: [0, 1], outputRange: [1, 56 / 210] });
-  const barOffsetY = collapse.interpolate({ inputRange: [0, 1], outputRange: [0, -159] });
+  const barScaleY = collapse.interpolate({ inputRange: [0, 1], outputRange: [1, 56 / 230] });
+  const barOffsetY = collapse.interpolate({ inputRange: [0, 1], outputRange: [0, -167] });
   const barSurfaceOpacity = collapse.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 0, 1] });
   // Typography is cross-faded between thin glass lettering and a bold compact face.
   // Opacity is native-driver compatible and keeps the morph continuous on Android.
