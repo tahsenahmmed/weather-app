@@ -72,7 +72,7 @@ class OutdoorWindowCard extends StatelessWidget {
         ? 'Not enough data for a daytime estimate'
         : estimate.score < 40
             ? 'No particularly comfortable hour ahead'
-            : 'Best around ' + DateFormat('h a').format(next[best].time);
+            : 'Best around ${DateFormat('h a').format(next[best!].time)}';
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return Column(
@@ -86,12 +86,12 @@ class OutdoorWindowCard extends StatelessWidget {
         Text(
           estimate == null
               ? 'More hourly weather details are needed.'
-              : estimate.score.round().toString() + ' / 100 estimated comfort',
+              : '${estimate.score.round()} / 100 estimated comfort',
           style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
         ),
         const SizedBox(height: 16),
         Semantics(
-          label: heading + '. Estimated comfort over the next ' + next.length.toString() + ' hours.',
+          label: '$heading. Estimated comfort over the next ${next.length} hours.',
           child: TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: 1),
             duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 850),
@@ -169,12 +169,12 @@ class ConditionsGrid extends StatelessWidget {
     final dew = v['dew_point_2m'];
     const compass = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
     final tiles = <Widget>[
-      _ConditionGauge('Humidity', humidity == null ? '—' : humidity.round().toString() + '%',
+      _ConditionGauge('Humidity', humidity == null ? '—' : '${humidity.round()}%',
           humidity == null ? null : humidity / 100, Icons.water_drop_outlined),
       _ConditionGauge('UV index', uv == null ? '—' : uv.toStringAsFixed(1),
           uv == null ? null : uv / 11, Icons.wb_sunny_outlined),
       _ConditionGauge(
-          direction == null ? 'Wind' : 'Wind · ' + compass[((direction.round() + 22) ~/ 45) % 8],
+          direction == null ? 'Wind' : 'Wind · ${compass[((direction.round() + 22) ~/ 45) % 8]}',
           wind == null ? '—' : formatWindSpeed(context, wind),
           wind == null ? null : wind / 60, Icons.air_rounded,
           direction: direction),
@@ -193,7 +193,7 @@ class ConditionsGrid extends StatelessWidget {
         const SizedBox(height: 14),
         LayoutBuilder(builder: (context, constraints) {
           final columns = constraints.maxWidth >= 620 ? 3 : 2;
-          final gap = 14.0;
+          const gap = 14.0;
           final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
           return Wrap(
             spacing: gap,
@@ -244,7 +244,7 @@ class _ConditionGauge extends StatelessWidget {
         SizedBox.square(
           dimension: 43,
           child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: fraction?.clamp(0.0, 1.0) ?? 0),
+            tween: Tween(begin: 0, end: fraction?.clamp(0.0, 1.0).toDouble() ?? 0.0),
             duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 720),
             curve: Curves.easeOutCubic,
             builder: (context, progress, _) => CustomPaint(
