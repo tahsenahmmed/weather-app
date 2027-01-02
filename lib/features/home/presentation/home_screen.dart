@@ -256,7 +256,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void _handleScroll() {
     if (!_scrollController.hasClients) return;
     final offset = _scrollController.offset;
-    _heroCollapse.value = (offset / 280).clamp(0.0, 1.0).toDouble();
+    _heroCollapse.value = (offset / 320).clamp(0.0, 1.0).toDouble();
 
     // Read the same overscroll value that positions the scrollable content.
     // No independent accumulation, release controller, or artificial clamp.
@@ -2641,7 +2641,7 @@ class _FloatingWeatherBar extends StatelessWidget {
         )!;
         final top = ui.lerpDouble(statusTop + 89, statusTop + 8, settle)! +
             refreshPull.value;
-        final height = ui.lerpDouble(210, 52, settle)!;
+        final height = ui.lerpDouble(250, 52, settle)!;
         final radius = BorderRadius.circular(ui.lerpDouble(8, 26, settle)!);
 
         return Positioned(
@@ -2701,21 +2701,21 @@ class _FloatingWeatherBar extends StatelessWidget {
                                       value: temperature,
                                       hapticValue: current.temperature,
                                       style: TextStyle(
-                                        color: ink.withValues(alpha: 0.84),
+                                        color: ink.withValues(alpha: ui.lerpDouble(0.34, 1.0, settle)!),
                                         fontFamily: GoogleFonts.nunito().fontFamily,
                                         fontWeight: FontWeight.lerp(
-                                          FontWeight.w300,
+                                          FontWeight.w200,
                                           FontWeight.w900,
                                           settle,
                                         )!,
                                         fontSize: ui.lerpDouble(
-                                          174,
+                                          194,
                                           compactSize,
                                           settle,
                                         )!,
                                         height: 0.98,
                                         letterSpacing: ui.lerpDouble(
-                                          -5.5,
+                                          -7.0,
                                           -0.6,
                                           settle,
                                         )!,
@@ -2836,7 +2836,7 @@ class _CurrentWeatherHero extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               _LocationHeader(location: location, current: current),
-              const SizedBox(height: 240),
+              const SizedBox(height: 280),
               const SizedBox(height: 1),
           const SizedBox(height: 12),
           ValueListenableBuilder<double>(
