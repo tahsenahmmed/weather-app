@@ -3,6 +3,8 @@ package com.atmos.weather.ui
 import com.atmos.weather.R
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
@@ -73,6 +75,8 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
     var refreshKey by remember { mutableIntStateOf(0) }
     var showCitySearch by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val homeScrollState = rememberScrollState()
+    val scrollProgress = (homeScrollState.value / 300f).coerceIn(0f, 1f)
 
     LaunchedEffect(Unit) {
         try {
@@ -124,7 +128,7 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
                     modifier = Modifier.matchParentSize()
                 )
             Column(
-                Modifier.widthIn(max = 600.dp).fillMaxWidth().verticalScroll(rememberScrollState())
+                Modifier.widthIn(max = 600.dp).fillMaxWidth().verticalScroll(homeScrollState)
                     .padding(horizontal = 22.dp, vertical = 10.dp)
             ) {
                 if (loading && weather == null) {
@@ -193,13 +197,35 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
                     label = "weather-state"
                 ) { state ->
                     when {
-                        state.second && state.first != null -> WeatherContent(state.first!!, palette)
+                        state.second && state.first != null -> WeatherContent(state.first!!, palette, scrollProgress)
                         state.first != null -> WeatherContent(state.first!!, palette)
                         else -> ErrorWeather(state.third ?: "Weather is unavailable.", palette) { refreshKey++ }
                     }
                 }
                 }
             }
+                AnimatedVisibility(
+                    visible = scrollProgress > 0.58f && weather != null,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp)
+                ) {
+                    Row(
+                        Modifier.clip(RoundedCornerShape(28.dp))
+                            .background(Color(0xE6101010))
+                            .clickable { scope.launch { homeScrollState.animateScrollTo(0) } }
+                            .padding(horizontal = 18.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        weather?.let { current ->
+                            WeatherIcon(current.code, Color.White, Modifier.size(20.dp), current.isDay)
+                            Text("${current.temperature}°", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                            Text(weatherDescription(current.code), color = Color(0xFFBDBDBD), fontSize = 12.sp)
+                        }
+                        Icon(Icons.Outlined.LocationOn, contentDescription = "Back to current weather", tint = Color(0xFFBDBDBD), modifier = Modifier.size(16.dp))
+                    }
+                }
             }
         }
         if (apkUpdateMessage != null) {
@@ -321,17 +347,19 @@ private fun CitySearchDialog(
 }
 
 @Composable
-private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.ui.theme.AtmosPalette) {
+private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.ui.theme.AtmosPalette, scrollProgress: Float) {
     val weekLow = weather.daily.minOfOrNull { it.low } ?: 0
     val weekHigh = weather.daily.maxOfOrNull { it.high } ?: 1
     val weekSpan = (weekHigh - weekLow).coerceAtLeast(1).toFloat()
     var selectedHourTime by remember { mutableStateOf<String?>(null) }
+    var selectedDayIndex by remember { mutableIntStateOf(-1) }
+    val heroProgress by animateFloatAsState(scrollProgress, label = "hero-collapse-progress")
     Column(Modifier.fillMaxWidth()) {
         // Expressive temperature hero: the temperature remains the primary visual anchor.
         val configuration = LocalConfiguration.current
         val heroHeight = (configuration.screenHeightDp.dp * 0.48f).coerceIn(390.dp, 520.dp)
         Box(
-            Modifier.fillMaxWidth().heightIn(min = heroHeight)
+            Modifier.fillMaxWidth().heightIn(min = heroHeight - 72.dp * heroProgress)
                 .animateContentSize().padding(horizontal = 4.dp, vertical = 22.dp)
         ) {
             Column(
@@ -339,14 +367,14 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 AnimatedContent(targetState = weather.code, label = "hero-weather-icon") { code ->
-                    WeatherIcon(code, palette.foreground, Modifier.size(76.dp), weather.isDay)
+                    WeatherIcon(code, palette.foreground, Modifier.size(76.dp - 14.dp * heroProgress), weather.isDay)
                 }
                 Spacer(Modifier.height(12.dp))
                 AnimatedContent(targetState = weather.temperature, label = "hero-temperature") { temperature ->
                     Text(
                         "$temperature°",
-                        fontSize = 104.sp,
-                        lineHeight = 108.sp,
+                        fontSize = (104f - 18f * heroProgress).sp,
+                        lineHeight = (108f - 18f * heroProgress).sp,
                         fontWeight = FontWeight.Light,
                         color = palette.foreground,
                         letterSpacing = (-7).sp,
@@ -427,6 +455,21 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                 }
             }
         }
+        Canvas(Modifier.fillMaxWidth().height(34.dp).padding(horizontal = 6.dp)) {
+            val values = weather.hourly.take(12).map { it.temperature.toFloat() }
+            if (values.size > 1) {
+                val low = (values.minOrNull() ?: 0f) - 1f
+                val span = ((values.maxOrNull() ?: 1f) - low).coerceAtLeast(1f)
+                val points = values.mapIndexed { index, value ->
+                    androidx.compose.ui.geometry.Offset(
+                        x = size.width * index / (values.size - 1),
+                        y = size.height - ((value - low) / span) * (size.height * 0.72f) - size.height * 0.14f
+                    )
+                }
+                for (index in 0 until points.lastIndex) drawLine(Color(0xFF777777), points[index], points[index + 1], strokeWidth = 1.6.dp.toPx())
+                points.forEach { drawCircle(Color(0xFFBDBDBD), radius = 2.dp.toPx(), center = it) }
+            }
+        }
         Spacer(Modifier.height(24.dp))
         SectionLabel("7 DAYS", palette.muted)
         Spacer(Modifier.height(12.dp))
@@ -440,7 +483,8 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                             bottomEnd = if (index == 0) 30.dp else 22.dp,
                             bottomStart = if (index == 0) 30.dp else 22.dp
                         )
-                    ).padding(horizontal = 2.dp, vertical = 15.dp),
+                    ).clickable { selectedDayIndex = if (selectedDayIndex == index) -1 else index }
+                        .padding(horizontal = 2.dp, vertical = 15.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.width(62.dp)) {
@@ -467,6 +511,13 @@ private fun WeatherContent(weather: CurrentWeather, palette: com.atmos.weather.u
                     }
                     Spacer(Modifier.width(10.dp))
                     Text("${day.high}°", color = palette.foreground, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                }
+                if (selectedDayIndex == index) {
+                    Column(Modifier.fillMaxWidth().padding(start = 62.dp, top = 0.dp, bottom = 12.dp).animateContentSize()) {
+                        Text(weatherDescription(day.code), color = palette.foreground, fontSize = 13.sp)
+                        Spacer(Modifier.height(5.dp))
+                        Text("High ${day.high}°  ·  Low ${day.low}°  ·  ${day.rainChance}% chance of rain", color = palette.muted, fontSize = 12.sp)
+                    }
                 }
             }
         }
