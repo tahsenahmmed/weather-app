@@ -21,6 +21,7 @@ import { buildWeatherNotices } from '../data/weatherNotices';
 import { useWeather } from '../state/WeatherProvider';
 import { selectionHaptic } from '../feedback/haptics';
 import { getWeatherPalette } from '../theme/weatherPalette';
+import { GlassBackdrop } from '../components/GlassBackdrop';
 import { formatTemperature, formatWind, formatPressure, formatPrecipitation, formatWindDirection, formatVisibility } from '../data/weatherUnits';
 import { spacing, radii, typeScale, fontWeight, layout } from '../theme/designTokens';
 
@@ -169,7 +170,8 @@ export function HomeScreen() {
           <Text style={[styles.condition, { color: palette.muted }]}>{condition}</Text>
         </View>
 
-        <View style={styles.hero}>
+        <View style={[styles.hero, { backgroundColor: translucentSurface(palette.card, 0.42), borderColor: translucentSurface(palette.accent, 0.34), borderWidth: StyleSheet.hairlineWidth }]}>
+          <GlassBackdrop accent={palette.accent} intensity={46} />
           <View pointerEvents="none" style={[styles.heroOrbit, { borderColor: palette.accent + '20' }]} />
           <View pointerEvents="none" style={[styles.heroOrbitInner, { borderColor: palette.accent + '28' }]} />
           <Animated.View pointerEvents="none" style={[styles.heroAura, { backgroundColor: palette.accent, opacity: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [0.055, 0.15] }), transform: [{ scale: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [0.88, 1.12] }) }, { translateX: ambientPulse.interpolate({ inputRange: [0, 1], outputRange: [18, -10] }) }] }]} />
@@ -222,7 +224,8 @@ export function HomeScreen() {
           </View>
         </View>
 
-        <View style={[styles.daylightCard, { backgroundColor: palette.card, borderColor: palette.accent + '24' }]}>
+        <View style={[styles.daylightCard, { backgroundColor: translucentSurface(palette.card, 0.38), borderColor: translucentSurface(palette.accent, 0.34) }]}>
+          <GlassBackdrop accent={palette.accent} intensity={34} />
           <View style={styles.daylightCardHeader}>
             <View style={styles.daylightCardHeading}>
               <Text style={[styles.daylightEyebrow, { color: palette.accent }]}>DAYLIGHT</Text>
@@ -637,7 +640,7 @@ const styles = StyleSheet.create({
   morphBarConditionText: { maxWidth: '78%', fontSize: 44, lineHeight: 50, fontWeight: '500' },
   morphBarIcon: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   morphBarIconText: { fontSize: 26, fontWeight: '700' },
-  daylightCard: { borderRadius: 29, borderWidth: StyleSheet.hairlineWidth, padding: 19, gap: 17 },
+  daylightCard: { borderRadius: 29, borderWidth: StyleSheet.hairlineWidth, padding: 19, gap: 17, overflow: 'hidden' },
   daylightCardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   daylightCardHeading: { gap: 4 },
   daylightEyebrow: { fontSize: 9, fontWeight: fontWeight.heavy, letterSpacing: 1.8 },
