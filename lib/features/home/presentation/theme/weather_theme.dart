@@ -17,23 +17,41 @@ class _WeatherPalette {
 }
 
 _WeatherPalette _baseWeatherPalette(int code, bool isDay) {
-  // A single quiet accent adapts to the sky; the rest of the UI stays neutral.
-  final Color accent;
-  if (code == 0 || code == 1) {
-    accent = isDay ? const Color(0xFFB08342) : const Color(0xFF7A7FA8);
+  // Distinct, weather-led hues restore the atmosphere without tinting every card.
+  late final Color primary;
+  late final Color secondary;
+  late final Color tertiary;
+  if (code <= 1) {
+    primary = isDay ? const Color(0xFFF2AD45) : const Color(0xFF91A9EE);
+    secondary = isDay ? const Color(0xFF58A9E8) : const Color(0xFF6688C8);
+    tertiary = isDay ? const Color(0xFFEF895D) : const Color(0xFFC1A2EF);
+  } else if (code == 2 || code == 3) {
+    primary = isDay ? const Color(0xFF83AFC9) : const Color(0xFF829BC1);
+    secondary = isDay ? const Color(0xFF6E9FC0) : const Color(0xFF647FAE);
+    tertiary = isDay ? const Color(0xFFD3A77B) : const Color(0xFFB19BCF);
+  } else if (code == 45 || code == 48) {
+    primary = isDay ? const Color(0xFF91AFBD) : const Color(0xFF8094AD);
+    secondary = isDay ? const Color(0xFF739DAE) : const Color(0xFF627B98);
+    tertiary = isDay ? const Color(0xFFC7B99D) : const Color(0xFFA5ADC2);
   } else if (code >= 95) {
-    accent = const Color(0xFF777099);
+    primary = isDay ? const Color(0xFF907BCB) : const Color(0xFFA092DF);
+    secondary = isDay ? const Color(0xFF647FC0) : const Color(0xFF7189C5);
+    tertiary = isDay ? const Color(0xFFC58DAA) : const Color(0xFFBD9BD5);
   } else if (code >= 51) {
-    accent = const Color(0xFF527A9E);
+    primary = isDay ? const Color(0xFF579BCB) : const Color(0xFF79A8D5);
+    secondary = isDay ? const Color(0xFF70B3D0) : const Color(0xFF6389BC);
+    tertiary = isDay ? const Color(0xFF829CD0) : const Color(0xFF9B9BCF);
   } else {
-    accent = const Color(0xFF64808C);
+    primary = isDay ? const Color(0xFF83A9B6) : const Color(0xFF8097B4);
+    secondary = isDay ? const Color(0xFF6E9BA9) : const Color(0xFF667F9F);
+    tertiary = isDay ? const Color(0xFFC2A982) : const Color(0xFFAAA0C2);
   }
   return _WeatherPalette(
-    primary: accent,
-    secondary: accent,
-    tertiary: accent,
-    deep: Color.lerp(accent, Colors.black, 0.35)!,
-    glow: Color.lerp(accent, Colors.white, 0.35)!,
+    primary: primary,
+    secondary: secondary,
+    tertiary: tertiary,
+    deep: Color.lerp(primary, const Color(0xFF17212B), 0.28)!,
+    glow: Color.lerp(primary, Colors.white, 0.22)!,
   );
 }
 
@@ -42,8 +60,8 @@ _WeatherPalette _weatherPalette(int code, bool isDay, {bool dark = false}) {
   if (!dark) return base;
   return _WeatherPalette(
     primary: base.glow,
-    secondary: base.glow,
-    tertiary: base.glow,
+    secondary: Color.lerp(base.secondary, Colors.white, 0.18)!,
+    tertiary: Color.lerp(base.tertiary, Colors.white, 0.20)!,
     deep: base.deep,
     glow: base.glow,
   );
@@ -70,8 +88,8 @@ ThemeData _weatherReactiveTheme(
   final ink = dark ? const Color(0xFFECEEF0) : const Color(0xFF191C1F);
   final muted = dark ? const Color(0xFF9AA0A6) : const Color(0xFF686E75);
   final line = dark ? const Color(0xFF2B3035) : const Color(0xFFE3E6E9);
-  final accent = dark ? palette.primary : palette.deep;
-  final onAccent = dark ? background : Colors.white;
+  final accent = palette.primary;
+  final onAccent = dark ? background : const Color(0xFF17212B);
   final primaryContainer = Color.alphaBlend(
     accent.withValues(alpha: dark ? 0.22 : 0.12),
     card,
