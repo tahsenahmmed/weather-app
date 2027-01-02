@@ -134,8 +134,8 @@ private suspend fun loadCurrentExtras(city: City): CurrentExtras = withContext(D
 }
 
 @Composable
-private fun DetailMetric(title: String, value: String, note: String) {
-    MonoCard(Modifier.weight(1f).heightIn(min = 128.dp)) {
+private fun DetailMetric(title: String, value: String, note: String, modifier: Modifier = Modifier) {
+    MonoCard(modifier.heightIn(min = 128.dp)) {
         Label(title); Spacer(Modifier.height(Space.l))
         Text(value, fontSize = 26.sp, fontWeight = FontWeight.Light)
         Text(note, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -162,12 +162,12 @@ internal fun Conditions(city: City, useFahrenheit: Boolean, weather: Weather) {
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-                DetailMetric("Feels like", "${weather.feels}°", "Apparent temperature")
-                DetailMetric("Humidity", "${weather.humidity}%", "Relative humidity")
+                DetailMetric("Feels like", "${weather.feels}°", "Apparent temperature", Modifier.weight(1f))
+                DetailMetric("Humidity", "${weather.humidity}%", "Relative humidity", Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-                DetailMetric("Wind", "${weather.wind} km/h", "Current wind speed")
-                DetailMetric("Pressure", "${weather.pressure} hPa", "Mean sea-level pressure")
+                DetailMetric("Wind", "${weather.wind} km/h", "Current wind speed", Modifier.weight(1f))
+                DetailMetric("Pressure", "${weather.pressure} hPa", "Mean sea-level pressure", Modifier.weight(1f))
             }
             return@Column
         }
@@ -176,17 +176,17 @@ internal fun Conditions(city: City, useFahrenheit: Boolean, weather: Weather) {
             listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")[((it + 22.5) / 45).toInt() % 8]
         } ?: "—"
         Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-            DetailMetric("Wind", "${weather.wind} km/h", "From $direction")
-            DetailMetric("Gusts", extras.gust?.let { "${it.roundToInt()} km/h" } ?: "—", "Peak wind")
+            DetailMetric("Wind", "${weather.wind} km/h", "From $direction", Modifier.weight(1f))
+            DetailMetric("Gusts", extras.gust?.let { "${it.roundToInt()} km/h" } ?: "—", "Peak wind", Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
             DetailMetric("UV index", extras.uv?.let { it.roundToInt().toString() } ?: "—",
-                extras.uv?.let { if (it >= 6) "High · protection advised" else if (it >= 3) "Moderate" else "Low" } ?: "Not reported")
-            DetailMetric("Humidity", "${weather.humidity}%", "Dew point $dew")
+                extras.uv?.let { if (it >= 6) "High · protection advised" else if (it >= 3) "Moderate" else "Low" } ?: "Not reported", Modifier.weight(1f))
+            DetailMetric("Humidity", "${weather.humidity}%", "Dew point $dew", Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-            DetailMetric("Visibility", extras.visibilityKm?.let { "%.1f km".format(it) } ?: "—", "Hourly observation")
-            DetailMetric("Pressure", "${weather.pressure} hPa", "Mean sea-level pressure")
+            DetailMetric("Visibility", extras.visibilityKm?.let { "%.1f km".format(it) } ?: "—", "Hourly observation", Modifier.weight(1f))
+            DetailMetric("Pressure", "${weather.pressure} hPa", "Mean sea-level pressure", Modifier.weight(1f))
         }
         DetailMetric("Precipitation now", extras.precipitation?.let { "%.1f mm".format(it) } ?: "—", "Current precipitation")
     }
