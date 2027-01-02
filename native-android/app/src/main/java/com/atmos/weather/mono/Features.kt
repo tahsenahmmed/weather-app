@@ -1,6 +1,8 @@
 package com.atmos.weather.mono
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -11,6 +13,7 @@ import android.annotation.SuppressLint
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -174,6 +177,9 @@ internal fun MoreSettings(vm: MonoViewModel) {
         }
         Text(
             "Weather illustrations by Icons8 · Liquid Glass Color",
+            modifier = Modifier.clickable {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://icons8.com/icons/set/weather--style-liquid-glass-color")))
+            },
             color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 11.sp
         )
