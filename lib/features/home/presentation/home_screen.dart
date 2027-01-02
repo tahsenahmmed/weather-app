@@ -109,8 +109,8 @@ _WeatherPalette _weatherPalette(int code, bool isDay, {bool dark = false}) {
   final raw = _weatherAccent(code, isDay);
   final hsl = HSLColor.fromColor(raw);
   final accent = hsl
-      .withSaturation((hsl.saturation + 0.10).clamp(0.0, 0.78).toDouble())
-      .withLightness(dark ? 0.64 : 0.43)
+      .withSaturation((hsl.saturation + 0.20).clamp(0.0, 0.90).toDouble())
+      .withLightness(dark ? 0.60 : 0.49)
       .toColor();
   final secondary = Color.lerp(accent, const Color(0xFF69B4BE), 0.22)!;
   final tertiary = Color.lerp(
@@ -123,7 +123,7 @@ _WeatherPalette _weatherPalette(int code, bool isDay, {bool dark = false}) {
     primary: accent,
     secondary: secondary,
     tertiary: tertiary,
-    deep: Color.lerp(canvasBase, accent, dark ? 0.30 : 0.20)!,
+    deep: Color.lerp(canvasBase, accent, dark ? 0.43 : 0.32)!,
     glow: Color.lerp(accent, Colors.white, dark ? 0.30 : 0.18)!,
   );
 }
@@ -206,7 +206,7 @@ class _WeatherBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     // Keep the weather tint atmospheric and low-contrast in both themes.
-    final glow = colors.brightness == Brightness.dark ? 0.25 : 0.19;
+    final glow = colors.brightness == Brightness.dark ? 0.36 : 0.29;
     return ColoredBox(
       color: colors.surface,
       child: Stack(
@@ -287,7 +287,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void _handleScroll() {
     if (!_scrollController.hasClients) return;
     final offset = _scrollController.offset;
-    _heroCollapse.value = (offset / 320).clamp(0.0, 1.0).toDouble();
+    _heroCollapse.value = (offset / 380).clamp(0.0, 1.0).toDouble();
 
     // Read the same overscroll value that positions the scrollable content.
     // No independent accumulation, release controller, or artificial clamp.
@@ -2665,10 +2665,10 @@ class _FloatingWeatherBar extends StatelessWidget {
       builder: (context, _) {
         final colors = Theme.of(context).colorScheme;
         final t = progress.value.clamp(0.0, 1.0).toDouble();
-        final settle = Curves.easeOutCubic.transform(t);
+        final settle = Curves.easeInOutCubic.transform(t);
         // The pill appears only in the second half of the collapse.
         final glass = Curves.easeOutCubic.transform(
-          ((t - 0.52) / 0.48).clamp(0.0, 1.0).toDouble(),
+          ((t - 0.34) / 0.66).clamp(0.0, 1.0).toDouble(),
         );
 
         final ink = Color.lerp(
@@ -2727,8 +2727,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                           color: Color.lerp(
                             Colors.transparent,
                             Color.alphaBlend(
-                              colors.primary.withValues(alpha: 0.10),
-                              colors.surfaceContainerHigh,
+                              colors.primary.withValues(alpha: 0.18),
+                              colors.surface.withValues(alpha: 0.70),
                             ),
                             glass,
                           )!,
@@ -2756,26 +2756,38 @@ class _FloatingWeatherBar extends StatelessWidget {
                                       value: temperature,
                                       hapticValue: current.temperature,
                                       style: TextStyle(
-                                        color: ink.withValues(alpha: ui.lerpDouble(0.34, 1.0, settle)!),
+                                        color: ink,
                                         fontFamily: GoogleFonts.manrope().fontFamily,
-                                        // Begin as a genuinely hairline, tall
-                                        // display face; weight and proportions
-                                        // converge continuously into the compact rail.
+                                        // Stay hairline while the display first
+                                        // contracts; only then gain weight as it
+                                        // settles into the compact weather rail.
                                         fontWeight: FontWeight.lerp(
                                           FontWeight.w100,
-                                          FontWeight.w700,
-                                          Curves.easeInOutCubic.transform(settle),
+                                          FontWeight.w600,
+                                          Curves.easeInOutCubic.transform(
+                                            ((t - 0.34) / 0.66).clamp(0.0, 1.0),
+                                          ),
                                         )!,
                                         fontSize: ui.lerpDouble(
                                           190,
-                                          compactSize,
-                                          settle,
+                                          ui.lerpDouble(
+                                            82,
+                                            compactSize,
+                                            Curves.easeInOutCubic.transform(
+                                              ((t - 0.34) / 0.66).clamp(0.0, 1.0),
+                                            ),
+                                          )!,
+                                          Curves.easeOutCubic.transform(
+                                            (t / 0.34).clamp(0.0, 1.0),
+                                          ),
                                         )!,
                                         height: 0.82,
                                         letterSpacing: ui.lerpDouble(
                                           -8.5,
                                           -0.6,
-                                          settle,
+                                          Curves.easeOutCubic.transform(
+                                            (t / 0.34).clamp(0.0, 1.0),
+                                          ),
                                         )!,
                                         fontFeatures: const [
                                           FontFeature.tabularFigures(),
@@ -2798,49 +2810,28 @@ class _FloatingWeatherBar extends StatelessWidget {
                                     settle,
                                   )!,
                                   child: Padding(
-                                    padding: EdgeInsets.only(
-                                      left: ui.lerpDouble(8, 0, settle)!,
-                                      right: ui.lerpDouble(8, 0, settle)!,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: ui.lerpDouble(8, 0, settle)!,
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
+                                        PulsarWeatherIcon(
+                                          weatherCode: current.weatherCode,
+                                          isDay: current.isDay,
+                                          size: ui.lerpDouble(26, 22, settle)!,
+                                        ),
+                                        const SizedBox(width: 8),
                                         Flexible(
                                           child: Text(
-                                            weatherDescription(
-                                              current.weatherCode,
-                                            ),
+                                            weatherDescription(current.weatherCode),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
                                               color: ink,
-                                              fontSize: ui.lerpDouble(
-                                                17,
-                                                12,
-                                                settle,
-                                              )!,
+                                              fontSize: ui.lerpDouble(17, 12, settle)!,
                                               fontWeight: FontWeight.w400,
                                             ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Container(
-                                          width: 32,
-                                          height: 32,
-                                          alignment: Alignment.center,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: Color.lerp(Colors.transparent, colors.secondaryContainer, glass)!,
-                                          ),
-                                          child: PulsarWeatherIcon(
-                                            weatherCode: current.weatherCode,
-                                            isDay: current.isDay,
-                                            size: ui.lerpDouble(
-                                              26,
-                                              22,
-                                              settle,
-                                            )!,
-                                            color: ink,
                                           ),
                                         ),
                                       ],
@@ -3510,10 +3501,14 @@ class PulsarWeatherIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = _weatherPalette(weatherCode, isDay, dark: Theme.of(context).brightness == Brightness.dark);
-    final ink = color ?? palette.secondary;
-    final sunInk = color ?? palette.primary;
-    final wetInk = color ?? palette.tertiary;
+    final palette = _weatherPalette(
+      weatherCode,
+      isDay,
+      dark: Theme.of(context).brightness == Brightness.dark,
+    );
+    final cloud = color ?? palette.secondary;
+    final sun = color ?? palette.primary;
+    final rain = color ?? palette.tertiary;
     final code = weatherCode;
     final clear = code == 0 || code == 1;
     final partly = code == 2;
@@ -3524,20 +3519,52 @@ class PulsarWeatherIcon extends StatelessWidget {
     final wet = (code >= 51 && code <= 67) || (code >= 80 && code <= 82);
 
     if (clear) {
-      return Icon(isDay ? Icons.wb_sunny_rounded : Icons.nights_stay_rounded, size: size, color: sunInk);
+      return Icon(
+        isDay ? Icons.wb_sunny_rounded : Icons.nights_stay_rounded,
+        size: size,
+        color: sun,
+      );
     }
     if (fog) {
-      return Icon(Icons.blur_on_rounded, size: size, color: ink);
+      return SizedBox.square(
+        dimension: size,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Icon(Icons.dehaze_rounded, size: size * 0.92, color: cloud),
+            Positioned(
+              bottom: size * 0.08,
+              child: Container(
+                width: size * 0.82,
+                height: 2,
+                decoration: BoxDecoration(
+                  color: rain.withValues(alpha: 0.85),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
     }
     if (partly) {
       return SizedBox.square(
         dimension: size,
         child: Stack(clipBehavior: Clip.none, children: [
-          Positioned(top: 0, right: 0,
-            child: Icon(isDay ? Icons.wb_sunny_rounded : Icons.nightlight_round,
-                size: size * 0.66, color: sunInk)),
-          Positioned(bottom: 0, left: 0,
-            child: Icon(Icons.cloud_rounded, size: size * 0.76, color: ink)),
+          Positioned(
+            top: 0,
+            right: size * 0.02,
+            child: Icon(
+              isDay ? Icons.wb_sunny_rounded : Icons.nightlight_round,
+              size: size * 0.66,
+              color: sun,
+            ),
+          ),
+          Positioned(
+            bottom: 0,
+            left: 0,
+            child: Icon(Icons.cloud_rounded, size: size * 0.80, color: cloud),
+          ),
         ]),
       );
     }
@@ -3545,33 +3572,60 @@ class PulsarWeatherIcon extends StatelessWidget {
       return SizedBox.square(
         dimension: size,
         child: Stack(clipBehavior: Clip.none, children: [
-          Positioned(top: 0, left: size * 0.08,
-            child: Icon(Icons.cloud_rounded, size: size * 0.84, color: ink)),
+          Positioned(
+            top: 0,
+            left: size * 0.07,
+            child: Icon(Icons.cloud_rounded, size: size * 0.86, color: cloud),
+          ),
           if (storm)
-            Positioned(bottom: -size * 0.02, left: size * 0.28,
-              child: Icon(Icons.flash_on_rounded, size: size * 0.48, color: palette.tertiary))
-          else if (snow)
-            Positioned(bottom: 0, left: size * 0.28,
-              child: Icon(Icons.ac_unit_rounded, size: size * 0.46, color: wetInk))
-          else if (freezing)
-            Positioned(bottom: 0, left: size * 0.28,
-              child: Icon(Icons.ac_unit_rounded, size: size * 0.43, color: wetInk))
+            Positioned(
+              bottom: -size * 0.03,
+              left: size * 0.31,
+              child: Icon(Icons.bolt_rounded, size: size * 0.50, color: sun),
+            )
+          else if (snow || freezing)
+            Positioned(
+              bottom: 0,
+              left: size * 0.30,
+              child: Icon(Icons.ac_unit_rounded, size: size * 0.46, color: rain),
+            )
           else
-            Positioned(bottom: 0, left: size * 0.32,
-              child: Icon(Icons.water_drop_rounded, size: size * 0.40, color: wetInk)),
+            Positioned(
+              bottom: -size * 0.02,
+              left: size * 0.27,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.water_drop_rounded, size: size * 0.28, color: rain),
+                  SizedBox(width: size * 0.04),
+                  Icon(Icons.water_drop_rounded, size: size * 0.34, color: rain),
+                  SizedBox(width: size * 0.04),
+                  Icon(Icons.water_drop_rounded, size: size * 0.28, color: rain),
+                ],
+              ),
+            ),
         ]),
       );
     }
-    // Overcast: layered cloud mass, matching the broad cloud cover in the scene.
+    // Three overlapping cloud layers give overcast weather a fuller silhouette.
     return SizedBox.square(
       dimension: size,
       child: Stack(alignment: Alignment.center, children: [
-        Positioned(left: 0, bottom: size * 0.10,
-          child: Icon(Icons.cloud_rounded, size: size * 0.68, color: ink.withValues(alpha: 0.72))),
-        Positioned(right: 0, bottom: size * 0.10,
-          child: Icon(Icons.cloud_rounded, size: size * 0.72, color: ink)),
-        Positioned(top: size * 0.04, left: size * 0.20,
-          child: Icon(Icons.cloud_rounded, size: size * 0.68, color: ink)),
+        Positioned(
+          left: 0,
+          bottom: size * 0.08,
+          child: Icon(Icons.cloud_rounded, size: size * 0.70, color: cloud.withValues(alpha: 0.72)),
+        ),
+        Positioned(
+          right: 0,
+          bottom: size * 0.08,
+          child: Icon(Icons.cloud_rounded, size: size * 0.72, color: cloud),
+        ),
+        Positioned(
+          top: size * 0.02,
+          left: size * 0.18,
+          child: Icon(Icons.cloud_rounded, size: size * 0.70, color: cloud.withValues(alpha: 0.88)),
+        ),
       ]),
     );
   }
