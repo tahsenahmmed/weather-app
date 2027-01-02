@@ -221,13 +221,7 @@ internal fun Conditions(city: City, useFahrenheit: Boolean, weather: Weather) {
             return@Column
         }
         val dew = extras.dewPoint?.let { "${if (useFahrenheit) fahrenheit(it.roundToInt()) else it.roundToInt()}°" } ?: "—"
-        val direction = extras.direction?.let {
-            listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")[((it + 22.5) / 45).toInt() % 8]
-        } ?: "—"
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-            WindDirectionMetric(weather.wind, extras.gust, extras.direction, Modifier.weight(1f))
-            DetailMetric("Gusts", extras.gust?.let { "${it.roundToInt()} km/h" } ?: "—", "Peak wind", Modifier.weight(1f))
-        }
+        WindDirectionMetric(weather.wind, extras.gust, extras.direction)
         Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
             GaugeMetric("UV index", extras.uv?.let { it.roundToInt().toString() } ?: "—",
                 extras.uv?.let { if (it >= 6) "High · protection advised" else if (it >= 3) "Moderate" else "Low" } ?: "Not reported", ((extras.uv ?: 0.0) / 11.0).toFloat(), Modifier.weight(1f))
