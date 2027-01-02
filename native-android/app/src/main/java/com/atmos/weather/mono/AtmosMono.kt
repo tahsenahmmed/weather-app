@@ -246,6 +246,7 @@ private fun SharedTransitionScope.Today(
     ) {
         item(key = "hero") {
             val today = weather.days.firstOrNull()
+            val heroInk = MaterialTheme.colorScheme.onSurface
             MonoCard(
                 modifier = Modifier.fillMaxWidth().padding(top = Space.xs)
             ) {
@@ -255,10 +256,9 @@ private fun SharedTransitionScope.Today(
                 ) {
                     Canvas(Modifier.matchParentSize()) {
                         val center = Offset(size.width / 2f, size.height * 0.43f)
-                        val ink = MaterialTheme.colorScheme.onSurface
-                        drawCircle(ink.copy(alpha = 0.035f), size.minDimension * 0.43f, center)
-                        drawCircle(ink.copy(alpha = 0.045f), size.minDimension * 0.31f, center)
-                        drawCircle(ink.copy(alpha = 0.055f), size.minDimension * 0.19f, center)
+                        drawCircle(heroInk.copy(alpha = 0.035f), size.minDimension * 0.43f, center)
+                        drawCircle(heroInk.copy(alpha = 0.045f), size.minDimension * 0.31f, center)
+                        drawCircle(heroInk.copy(alpha = 0.055f), size.minDimension * 0.19f, center)
                     }
                     WeatherParticles(weather.code, Modifier.matchParentSize())
                     Column(
