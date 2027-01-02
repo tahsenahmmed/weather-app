@@ -260,6 +260,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  void _openCitySearch() {
+    AppHaptics.selection();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      useSafeArea: true,
+      builder: (_) => const _BlurredSheet(child: _CitySearchSheet()),
+    );
+  }
+
   void _selectNavigationDestination(int index) {
     if (index == 0) return;
     AppHaptics.selection();
@@ -345,27 +356,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       child: Scaffold(
       backgroundColor: reactiveTheme.colorScheme.surface,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: 0,
-        onDestinationSelected: _selectNavigationDestination,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.cloud_outlined),
-            selectedIcon: Icon(Icons.cloud_rounded),
-            label: 'Weather',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.radar_outlined),
-            selectedIcon: Icon(Icons.radar_rounded),
-            label: 'Radar',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.tune_rounded),
-            selectedIcon: Icon(Icons.tune_rounded),
-            label: 'Settings',
-          ),
-        ],
-      ),
       body: _WeatherBackdrop(
         weatherCode: weather.valueOrNull?.current.weatherCode ?? -1,
         isDay: weather.valueOrNull?.current.isDay ?? true,
@@ -445,7 +435,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           wide ? 28 : 20,
                           14,
                           wide ? 28 : 20,
-                          112,
+                          136,
                         ),
                         sliver: SliverList(
                           delegate: SliverChildListDelegate([
@@ -507,9 +497,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         trigger: _trigger,
                       ),
                       Positioned(
+                        left: 12,
+                        right: 12,
+                        bottom: 10 + MediaQuery.paddingOf(context).bottom,
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 720),
+                            child: _FloatingNavigationDock(
+                              onSearch: _openCitySearch,
+                              onDestinationSelected: _selectNavigationDestination,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
                         left: 0,
                         right: 0,
-                        bottom: 92,
+                        bottom: 104,
                         child: Center(
                           child: DetailsButton(
                             current: snapshot.current,
@@ -529,6 +533,112 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       ),
       ),
+      ),
+    );
+  }
+}
+
+class _FloatingNavigationDock extends StatelessWidget {
+  const _FloatingNavigationDock({
+    required this.onSearch,
+    required this.onDestinationSelected,
+  });
+
+  final VoidCallback onSearch;
+  final ValueChanged<int> onDestinationSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(30),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surfaceContainer.withValues(alpha: dark ? 0.78 : 0.82),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: 0.38),
+              width: 0.8,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: dark ? 0.20 : 0.10),
+                blurRadius: 24,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            child: Row(
+              children: [
+                Material(
+                  color: colors.primaryContainer.withValues(alpha: 0.82),
+                  borderRadius: BorderRadius.circular(22),
+                  child: InkWell(
+                    onTap: onSearch,
+                    borderRadius: BorderRadius.circular(22),
+                    child: SizedBox(
+                      height: 62,
+                      width: 108,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.search_rounded, size: 20, color: colors.onPrimaryContainer),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              'Search',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                color: colors.onPrimaryContainer,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: NavigationBar(
+                    height: 68,
+                    elevation: 0,
+                    backgroundColor: Colors.transparent,
+                    surfaceTintColor: Colors.transparent,
+                    indicatorColor: colors.secondaryContainer.withValues(alpha: 0.82),
+                    labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                    selectedIndex: 0,
+                    onDestinationSelected: onDestinationSelected,
+                    destinations: const [
+                      NavigationDestination(
+                        icon: Icon(Icons.cloud_outlined),
+                        selectedIcon: Icon(Icons.cloud_rounded),
+                        label: 'Weather',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.radar_outlined),
+                        selectedIcon: Icon(Icons.radar_rounded),
+                        label: 'Radar',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.tune_rounded),
+                        selectedIcon: Icon(Icons.tune_rounded),
+                        label: 'Settings',
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -647,27 +757,9 @@ BoxDecoration _headerGlassDecoration(
 
 class _LocationHeaderState extends ConsumerState<_LocationHeader>
     with SingleTickerProviderStateMixin {
-  final GlobalKey _searchButtonKey = GlobalKey();
   late final AnimationController _menuEntrance;
-  bool _searchPopupOpen = false;
   bool _menuOpen = false;
   bool _isLocating = false;
-
-  Alignment _searchOriginAlignment() {
-    final renderObject =
-        _searchButtonKey.currentContext?.findRenderObject();
-    if (renderObject is! RenderBox || !renderObject.hasSize) {
-      return Alignment.topRight;
-    }
-    final center = renderObject.localToGlobal(
-      renderObject.size.center(Offset.zero),
-    );
-    final size = MediaQuery.sizeOf(context);
-    return Alignment(
-      (center.dx / size.width * 2 - 1).clamp(-1.0, 1.0).toDouble(),
-      (center.dy / size.height * 2 - 1).clamp(-1.0, 1.0).toDouble(),
-    );
-  }
 
   @override
   void initState() {
@@ -972,99 +1064,7 @@ class _LocationHeaderState extends ConsumerState<_LocationHeader>
             ),
           ),
           const SizedBox(width: 8),
-          _HeaderGlassSurface(
-            weatherTint: isDark ? weatherPalette.deep : weatherPalette.primary,
-            child: IconButton(
-              key: _searchButtonKey,
-              tooltip: 'Search city',
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-              style: IconButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                foregroundColor: colors.onSurface,
-                fixedSize: const Size(48, 48),
-                padding: EdgeInsets.zero,
-                tapTargetSize: MaterialTapTargetSize.padded,
-              ),
-              onPressed: () {
-                if (_searchPopupOpen) {
-                  Navigator.of(context).maybePop();
-                  return;
-                }
-                setState(() => _searchPopupOpen = true);
-                final origin = _searchOriginAlignment();
-                showGeneralDialog<void>(
-                context: context,
-                barrierDismissible: true,
-                barrierLabel: 'Close city search',
-                barrierColor: Colors.black.withValues(alpha: 0.32),
-                transitionDuration: MediaQuery.of(context).disableAnimations
-                    ? Duration.zero
-                    : const Duration(milliseconds: 340),
-                pageBuilder: (dialogContext, animation, secondaryAnimation) {
-                  final keyboardInset = MediaQuery.viewInsetsOf(dialogContext).bottom;
-                  // AnimatedPadding already reserves the keyboard area.
-                  // Subtracting it here as well collapses the sheet twice
-                  // when the keyboard opens, leaving a large empty surface.
-                  final availableHeight =
-                      MediaQuery.sizeOf(dialogContext).height - 24;
-                  return SafeArea(
-                    child: AnimatedPadding(
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
-                      padding: EdgeInsets.only(bottom: keyboardInset),
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: 620,
-                            maxHeight: availableHeight.clamp(180.0, 900.0),
-                          ),
-                          child: const _BlurredSheet(child: _CitySearchSheet()),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-                transitionBuilder: (context, animation, secondaryAnimation, child) {
-                  if (MediaQuery.of(context).disableAnimations) return child;
-                  final curved = CurvedAnimation(
-                    parent: animation,
-                    curve: const Cubic(0.16, 1.0, 0.3, 1.0),
-                    reverseCurve: const Cubic(0.4, 0.0, 1.0, 1.0),
-                  );
-                  return FadeTransition(
-                    opacity: curved,
-                    child: ScaleTransition(
-                      // The full-screen route scales out from the actual
-                      // search control, making the sheet feel connected to it.
-                      alignment: origin,
-                      scale: Tween<double>(begin: 0.94, end: 1).animate(curved),
-                      child: child,
-                    ),
-                  );
-                },
-              ).whenComplete(() {
-                if (mounted) setState(() => _searchPopupOpen = false);
-              });
-              },
-              icon: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 230),
-                reverseDuration: const Duration(milliseconds: 190),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (child, animation) => RotationTransition(
-                  turns: Tween<double>(begin: -0.10, end: 0).animate(animation),
-                  child: ScaleTransition(scale: animation, child: child),
-                ),
-                child: Icon(
-                  _searchPopupOpen ? Icons.close_rounded : Icons.search_rounded,
-                  key: ValueKey<bool>(_searchPopupOpen),
-                  size: 22,
-                ),
-              ),
-            ),
-          ),
+
 
         ],
       ),
