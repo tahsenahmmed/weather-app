@@ -866,7 +866,7 @@ class _LocationNameLabel extends StatelessWidget {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 320),
       reverseDuration: const Duration(milliseconds: 240),
-      switchInCurve: Curves.easeOutCubic,
+      switchInCurve: Curves.easeInOutCubic,
       switchOutCurve: Curves.easeInCubic,
       layoutBuilder: (currentChild, previousChildren) => Stack(
         alignment: Alignment.center,
@@ -2604,7 +2604,7 @@ class _RollingTemperatureTextState extends State<_RollingTemperatureText> {
   Widget build(BuildContext context) {
     final still = MediaQuery.of(context).disableAnimations;
     return AnimatedSwitcher(
-      duration: still ? Duration.zero : const Duration(milliseconds: 320),
+      duration: still ? Duration.zero : const Duration(milliseconds: 380),
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeInCubic,
       transitionBuilder: (child, animation) {
@@ -2716,8 +2716,8 @@ class _FloatingWeatherBar extends StatelessWidget {
                     borderRadius: radius,
                     child: BackdropFilter(
                       filter: ui.ImageFilter.blur(
-                        sigmaX: 9 * glass,
-                        sigmaY: 9 * glass,
+                        sigmaX: 16 * glass,
+                        sigmaY: 16 * glass,
                       ),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
@@ -3660,8 +3660,8 @@ class _ForecastTapFeedbackState extends State<_ForecastTapFeedback> {
       scale: _pressed && !reduceMotion ? 0.965 : 1,
       duration: reduceMotion
           ? Duration.zero
-          : Duration(milliseconds: _pressed ? 105 : 440),
-      curve: _pressed ? Curves.easeOutCubic : Curves.elasticOut,
+          : Duration(milliseconds: _pressed ? 105 : 260),
+      curve: Curves.easeOutCubic,
       child: Material(
         color: Colors.transparent,
         borderRadius: widget.borderRadius,
