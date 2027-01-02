@@ -373,19 +373,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.dispose();
   }
 
-  void _snapHero() {
-    if (!_scrollController.hasClients) return;
-    if (MediaQuery.of(context).disableAnimations) return;
-    final offset = _scrollController.offset;
-    final end = math.min(340.0, _scrollController.position.maxScrollExtent);
-    if (offset <= 0 || offset >= end) return;
-    _scrollController.animateTo(
-      offset < end / 2 ? 0 : end,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
-    );
-  }
-
   void _scrollToTop() {
     AppHaptics.selection();
     if (!_scrollController.hasClients) return;
