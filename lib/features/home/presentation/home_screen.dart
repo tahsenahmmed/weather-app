@@ -98,7 +98,7 @@ class _WeatherBackdrop extends StatelessWidget {
             child: IgnorePointer(
               child: RepaintBoundary(
                 child: Opacity(
-                  opacity: 0.35,
+                  opacity: 0.52,
                   child: _WeatherScene(
                     weatherCode: weatherCode,
                     isDay: isDay,
@@ -551,68 +551,98 @@ class _FloatingNavigationDock extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final dockTint = Color.lerp(colors.primary, colors.tertiary, 0.38)!;
     return ClipRRect(
       borderRadius: BorderRadius.circular(30),
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: colors.surfaceContainer.withValues(alpha: dark ? 0.78 : 0.82),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                colors.surfaceContainerHigh.withValues(alpha: dark ? 0.82 : 0.86),
+                colors.surfaceContainerLow.withValues(alpha: dark ? 0.76 : 0.80),
+              ],
+            ),
             borderRadius: BorderRadius.circular(30),
             border: Border.all(
-              color: colors.outlineVariant.withValues(alpha: 0.38),
-              width: 0.8,
+              color: Color.lerp(colors.outlineVariant, dockTint, 0.42)!
+                  .withValues(alpha: 0.58),
+              width: 0.9,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: dark ? 0.20 : 0.10),
-                blurRadius: 24,
+                color: dockTint.withValues(alpha: dark ? 0.14 : 0.12),
+                blurRadius: 28,
                 offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: dark ? 0.18 : 0.08),
+                blurRadius: 18,
+                offset: const Offset(0, 5),
               ),
             ],
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
             child: Row(
               children: [
-                Material(
-                  color: colors.primaryContainer.withValues(alpha: 0.82),
-                  borderRadius: BorderRadius.circular(22),
-                  child: InkWell(
-                    onTap: onSearch,
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        colors.primaryContainer.withValues(alpha: 0.96),
+                        colors.tertiaryContainer.withValues(alpha: 0.88),
+                      ],
+                    ),
                     borderRadius: BorderRadius.circular(22),
-                    child: SizedBox(
-                      height: 62,
-                      width: 108,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.search_rounded, size: 20, color: colors.onPrimaryContainer),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              'Search',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                color: colors.onPrimaryContainer,
-                                fontWeight: FontWeight.w600,
+                    border: Border.all(
+                      color: colors.primary.withValues(alpha: 0.24),
+                    ),
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(22),
+                    child: InkWell(
+                      onTap: onSearch,
+                      borderRadius: BorderRadius.circular(22),
+                      child: SizedBox(
+                        height: 64,
+                        width: 104,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.search_rounded, size: 20, color: colors.onPrimaryContainer),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                'Search',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                  color: colors.onPrimaryContainer,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: 5),
                 Expanded(
                   child: NavigationBar(
-                    height: 68,
+                    height: 72,
                     elevation: 0,
                     backgroundColor: Colors.transparent,
                     surfaceTintColor: Colors.transparent,
-                    indicatorColor: colors.secondaryContainer.withValues(alpha: 0.82),
+                    indicatorColor: colors.secondaryContainer.withValues(alpha: 0.96),
                     labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
                     selectedIndex: 0,
                     onDestinationSelected: onDestinationSelected,
