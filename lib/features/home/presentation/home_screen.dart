@@ -260,6 +260,30 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  void _selectNavigationDestination(int index) {
+    if (index == 0) return;
+    AppHaptics.selection();
+    if (index == 1) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => Theme(
+            data: Theme.of(context),
+            child: RadarScreen(
+              location: ref.read(selectedLocationProvider),
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const _BlurredSheet(child: _SettingsSheet()),
+    );
+  }
+
   void _handleCitySwipe(DragEndDetails details) {
     final velocity = details.primaryVelocity ?? 0;
     if (velocity.abs() < 450) return;
@@ -321,6 +345,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       child: Scaffold(
       backgroundColor: reactiveTheme.colorScheme.surface,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: 0,
+        onDestinationSelected: _selectNavigationDestination,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.cloud_outlined),
+            selectedIcon: Icon(Icons.cloud_rounded),
+            label: 'Weather',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.radar_outlined),
+            selectedIcon: Icon(Icons.radar_rounded),
+            label: 'Radar',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.tune_rounded),
+            selectedIcon: Icon(Icons.tune_rounded),
+            label: 'Settings',
+          ),
+        ],
+      ),
       body: _WeatherBackdrop(
         weatherCode: weather.valueOrNull?.current.weatherCode ?? -1,
         isDay: weather.valueOrNull?.current.isDay ?? true,
@@ -464,7 +509,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       Positioned(
                         left: 0,
                         right: 0,
-                        bottom: 16,
+                        bottom: 92,
                         child: Center(
                           child: DetailsButton(
                             current: snapshot.current,
