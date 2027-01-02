@@ -18,6 +18,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -343,20 +344,42 @@ private fun SharedTransitionScope.Today(
                 onClick = { onDayClick(index) }
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         if (index == 0) "Today" else dayName(day.date),
-                        modifier = Modifier.width(54.dp),
+                        modifier = Modifier.weight(1f),
                         fontWeight = FontWeight.SemiBold
                     )
-                    Text("${day.min}°", modifier = Modifier.width(38.dp))
+                    Text(
+                        condition(day.code),
+                        modifier = Modifier.padding(end = Space.m),
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        "${day.max}°",
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 16.sp
+                    )
+                }
+                Row(
+                    Modifier.fillMaxWidth().padding(top = Space.m),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Space.m)
+                ) {
+                    Text(
+                        "${day.min}°",
+                        modifier = Modifier.width(30.dp),
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     val ink = MaterialTheme.colorScheme.onSurface
-                    Canvas(Modifier.weight(1f).height(8.dp)) {
+                    Canvas(Modifier.weight(1f).height(7.dp)) {
                         val y = size.height / 2f
                         drawLine(
-                            color = ink.copy(alpha = 0.14f),
+                            color = ink.copy(alpha = 0.13f),
                             start = Offset(0f, y),
                             end = Offset(size.width, y),
                             strokeWidth = size.height,
@@ -365,25 +388,20 @@ private fun SharedTransitionScope.Today(
                         val start = size.width * (day.min - low).toFloat() / span
                         val end = size.width * (day.max - low).toFloat() / span
                         drawLine(
-                            color = ink,
+                            color = ink.copy(alpha = 0.92f),
                             start = Offset(start, y),
-                            end = Offset(end.coerceAtLeast(start + 2f), y),
+                            end = Offset(end.coerceAtLeast(start + 3f), y),
                             strokeWidth = size.height,
                             cap = StrokeCap.Round
                         )
                     }
                     Text(
-                        "${day.max}°",
-                        modifier = Modifier.padding(start = Space.m),
-                        fontWeight = FontWeight.SemiBold
+                        "${day.rain}% rain",
+                        modifier = Modifier.widthIn(min = 56.dp),
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Spacer(Modifier.height(Space.s))
-                Text(
-                    "${condition(day.code)} · ${day.rain}% rain",
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
 
@@ -409,17 +427,78 @@ private fun HourCurve(hours: List<Hour>, modifier: Modifier = Modifier) {
     val surface = MaterialTheme.colorScheme.surfaceContainer
 
     MonoCard(modifier = modifier) {
-        Label(if (safeIndex == 0) "24-hour outlook · Now" else selected.time.takeLast(5))
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Label("Hourly forecast")
+            Label("24 HOURS")
+        }
         Text(
-            "${selected.temp}° · ${condition(selected.code)}",
-            fontSize = 21.sp,
-            fontWeight = FontWeight.SemiBold
+            if (safeIndex == 0) "Now" else selected.time.takeLast(5),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium
         )
         Text(
-            "${selected.rain}% chance of rain",
+            "${selected.temp}°",
+            fontSize = 34.sp,
+            fontWeight = FontWeight.Light
+        )
+        Text(
+            "${condition(selected.code)} · ${selected.rain}% chance of rain",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 13.sp
         )
+
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(top = Space.l, bottom = Space.xs)
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(Space.xs)
+        ) {
+            hours.forEachIndexed { index, hour ->
+                val chosen = index == safeIndex
+                Column(
+                    Modifier
+                        .width(62.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(
+                            if (chosen) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                            else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f)
+                        )
+                        .clickable {
+                            if (index != selectedIndex) {
+                                selectedIndex = index
+                                haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                            }
+                        }
+                        .padding(vertical = Space.m, horizontal = Space.xs),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Space.xs)
+                ) {
+                    Text(
+                        if (index == 0) "Now" else hour.time.takeLast(5),
+                        fontSize = 10.sp,
+                        color = if (chosen) MaterialTheme.colorScheme.onSurface
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium
+                    )
+                    Text(
+                        "${hour.temp}°",
+                        fontSize = 17.sp,
+                        fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium
+                    )
+                    Text(
+                        "${hour.rain}%",
+                        fontSize = 10.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
 
         Canvas(
             Modifier
