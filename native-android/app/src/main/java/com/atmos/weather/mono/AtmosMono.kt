@@ -105,6 +105,8 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme(weatherCode = vm.show
         }
     }
 
+    val activeWeatherCode = vm.shownWeather?.code ?: 0
+
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         bottomBar = {
@@ -119,11 +121,14 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme(weatherCode = vm.show
             onRefresh = vm::refresh,
             modifier = Modifier.padding(insets).fillMaxSize().background(
                 androidx.compose.ui.graphics.Brush.verticalGradient(
-                    listOf(weatherPalette(vm.shownWeather?.code ?: 0).sky, MaterialTheme.colorScheme.background)
+                    listOf(weatherPalette(activeWeatherCode).sky, MaterialTheme.colorScheme.background)
                 )
             )
         ) {
-            Column(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize()) {
+                WeatherGlow(activeWeatherCode, Modifier.align(Alignment.TopEnd).offset(x = 112.dp, y = 28.dp))
+                WeatherGlow(activeWeatherCode, Modifier.align(Alignment.BottomStart).offset(x = (-150).dp, y = (-100).dp).graphicsLayer { alpha = 0.62f })
+                Column(Modifier.fillMaxSize()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -211,6 +216,7 @@ fun AtmosMono(vm: MonoViewModel = viewModel()) = MonoTheme(weatherCode = vm.show
                             }
                         }
                     }
+                }
                 }
             }
         }
