@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'core/animation/weather_animation_resources.dart';
 
@@ -73,34 +72,10 @@ Future<void> main() async {
       ? await _detectStartupLocation()
       : null;
   final initialLocation = detectedLocation ?? savedLocation;
-  // Preload the full display/body family before the first frame to prevent
-  // fallback-font flashes when weather data and animated surfaces appear.
-  for (final weight in const [
-    FontWeight.w300,
-    FontWeight.w400,
-    FontWeight.w500,
-    FontWeight.w600,
-    FontWeight.w700,
-    FontWeight.w800,
-  ]) {
-    GoogleFonts.getFont('Plus Jakarta Sans', fontWeight: weight);
-  }
-  // Keep Nunito available for existing hand-tuned hero labels during migration.
-  for (final weight in const [
-    FontWeight.w300,
-    FontWeight.w400,
-    FontWeight.w500,
-    FontWeight.w600,
-    FontWeight.w700,
-    FontWeight.w800,
-    FontWeight.w900,
-  ]) {
-    GoogleFonts.getFont('Nunito', fontWeight: weight);
-  }
-  await Future.wait([
-    GoogleFonts.pendingFonts(),
-    preloadWeatherShader(),
-  ]);
+
+  // Display typography is bundled locally (Manrope), so startup never depends
+  // on runtime Google Fonts downloads. Preload only the weather shader here.
+  await preloadWeatherShader();
   runApp(
     ProviderScope(
       overrides: [
