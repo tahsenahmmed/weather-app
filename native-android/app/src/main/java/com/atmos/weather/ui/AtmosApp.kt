@@ -206,12 +206,12 @@ fun AtmosApp(updateDownloaded: Boolean = false, onCompleteUpdate: () -> Unit = {
                 }
             }
                 val barMorph by animateFloatAsState(
-                    targetValue = if (scrollProgress > 0.08f && weather != null) 1f else 0f,
+                    targetValue = if (weather != null) ((scrollProgress - 0.58f) / 0.42f).coerceIn(0f, 1f) else 0f,
                     animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.82f, stiffness = 260f),
                     label = "hero-temperature-to-floating-bar"
                 )
                 AnimatedVisibility(
-                    visible = barMorph > 0.01f,
+                    visible = scrollProgress > 0.58f && weather != null,
                     enter = fadeIn(animationSpec = androidx.compose.animation.core.tween(180)) +
                         androidx.compose.animation.slideInVertically(
                             animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.82f, stiffness = 280f),
