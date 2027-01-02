@@ -1,6 +1,15 @@
 package com.atmos.weather.mono
 
 import android.content.Context
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.os.Build
+import android.os.Looper
+import android.annotation.SuppressLint
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -121,32 +130,100 @@ fun rainAlert(hours: List<Hour>): String? {
 
 @Composable
 internal fun MoreSettings(vm: MonoViewModel) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val locationPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            currentLocation(context) { location ->
+                if (location != null) vm.select(location)
+                else vm.setLocationMessage("Location unavailable. Check that location services are enabled.")
+            }
+        } else vm.setLocationMessage("Location permission denied. Search for a city instead.")
+    }
     Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
+        MonoCard(onClick = { locationPermission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION) }) {
+            Text("Use my location", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            Text(vm.locationMessage ?: "Find weather for your current area",
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         MonoCard {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Temperature unit")
-                    Text(if (vm.fahrenheit) "Fahrenheit" else "Celsius",
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (vm.fahrenheit) "Fahrenheit" else "Celsius", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = vm.fahrenheit, onCheckedChange = vm::useFahrenheit)
             }
         }
         MonoCard(onClick = vm::toggleSavedCity) {
             Text(if (vm.city in vm.savedCities) "Remove current city from saved" else "Save current city")
-            Text("Up to 12 saved cities",
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Up to 12 saved cities", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (vm.savedCities.isNotEmpty()) {
             Label("Saved cities")
             vm.savedCities.forEach { saved ->
                 MonoCard(onClick = { vm.select(saved) }) {
                     Text(saved.name)
-                    Text("%.3f, %.3f".format(saved.lat, saved.lon),
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("%.3f, %.3f".format(saved.lat, saved.lon), color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
+    }
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+internal fun Radar(city: City) {
+    AndroidView(
+        modifier = Modifier.fillMaxSize(),
+        factory = { context -> WebView(context).apply {
+            tag = city
+            settings.javaScriptEnabled = true
+            settings.allowFileAccess = false
+            settings.allowContentAccess = false
+            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            webViewClient = WebViewClient()
+            loadDataWithBaseURL("https://github.com/tahsenahmmed/weather-app", radarPage(city), "text/html", "utf-8", null)
+        } },
+        update = { view -> if (view.tag != city) { view.tag = city; view.loadDataWithBaseURL("https://github.com/tahsenahmmed/weather-app", radarPage(city), "text/html", "utf-8", null) } },
+        onRelease = { view -> view.stopLoading(); view.loadUrl("about:blank"); view.destroy() }
+    )
+}
+
+private fun radarPage(city: City): String = """
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>html,body,#m{height:100%;margin:0;background:#000}.leaflet-tile-pane,.leaflet-overlay-pane{filter:grayscale(1)}
+#p{position:fixed;z-index:999;top:12px;left:12px;right:12px;padding:12px;background:#111;color:#eee;border:1px solid #444;border-radius:14px;font:13px system-ui}
+#c{display:flex;gap:10px;align-items:center;margin-top:8px}button{border:0;border-radius:16px;padding:7px 14px}input{flex:1;min-width:0;accent-color:#fff}</style>
+</head><body><div id="m"></div><div id="p"><b>PRECIPITATION RADAR</b><span id="s" style="float:right;color:#aaa">Loading…</span>
+<div id="c"><button id="b" disabled>Pause</button><input id="r" type="range" min="0" max="0" value="0" disabled></div></div>
+<script>const map=L.map('m').setView([${city.lat},${city.lon}],6);L.control.zoom({position:'bottomright'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'© OpenStreetMap contributors'}).addTo(map);
+const s=document.getElementById('s'),r=document.getElementById('r'),b=document.getElementById('b');let frames=[],layers=[],i=0,t=null,playing=true;
+function show(n){i=(n+frames.length)%frames.length;layers.forEach((x,j)=>x.setOpacity(j===i?.72:0));r.value=i;s.textContent=new Date(frames[i].time*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+function stop(){if(t!==null)clearInterval(t);t=null;playing=false;b.textContent='Play'}function play(){stop();playing=true;b.textContent='Pause';t=setInterval(()=>show(i+1),850)}
+b.onclick=()=>playing?stop():play();r.oninput=()=>{stop();show(Number(r.value))};
+fetch('https://api.rainviewer.com/public/weather-maps.json').then(x=>x.json()).then(d=>{frames=[...(d.radar?.past||[]),...(d.radar?.nowcast||[])];if(!frames.length)throw 0;
+layers=frames.map(f=>L.tileLayer(d.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png',{opacity:0,maxNativeZoom:7,attribution:'Radar © RainViewer'}).addTo(map));
+r.max=frames.length-1;r.disabled=false;b.disabled=false;show(0);play()}).catch(()=>{s.textContent='Radar unavailable'});</script></body></html>
+""".trimIndent()
+
+internal fun currentLocation(context: Context, result: (City?) -> Unit) {
+    if (context.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) { result(null); return }
+    val manager = context.getSystemService(LocationManager::class.java)
+    val provider = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER).firstOrNull { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
+    if (provider == null) { result(null); return }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        manager.getCurrentLocation(provider, null, context.mainExecutor) { loc -> result(loc?.let { City("Current location", it.latitude, it.longitude) }) }
+    } else {
+        @Suppress("DEPRECATION")
+        runCatching {
+            val loc = manager.getLastKnownLocation(provider)
+            if (loc != null) result(City("Current location", loc.latitude, loc.longitude))
+            else manager.requestSingleUpdate(provider, object : LocationListener { override fun onLocationChanged(location: Location) { result(City("Current location", location.latitude, location.longitude)) } }, Looper.getMainLooper())
+        }.onFailure { result(null) }
     }
 }
