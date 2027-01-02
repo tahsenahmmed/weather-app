@@ -5,6 +5,7 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
+import android.os.Bundle
 import android.os.Looper
 import android.annotation.SuppressLint
 import android.webkit.WebView
@@ -203,7 +204,7 @@ private fun radarPage(city: City): String = """
 <script>const map=L.map('m').setView([${city.lat},${city.lon}],6);L.control.zoom({position:'bottomright'}).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'© OpenStreetMap contributors'}).addTo(map);
 const s=document.getElementById('s'),r=document.getElementById('r'),b=document.getElementById('b');let frames=[],layers=[],i=0,t=null,playing=true;
-function show(n){i=(n+frames.length)%frames.length;layers.forEach((x,j)=>x.setOpacity(j===i?.72:0));r.value=i;s.textContent=new Date(frames[i].time*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+function show(n){i=(n+frames.length)%frames.length;layers.forEach((x,j)=>x.setOpacity(j===i ? 0.72 : 0));r.value=i;s.textContent=new Date(frames[i].time*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
 function stop(){if(t!==null)clearInterval(t);t=null;playing=false;b.textContent='Play'}function play(){stop();playing=true;b.textContent='Pause';t=setInterval(()=>show(i+1),850)}
 b.onclick=()=>playing?stop():play();r.oninput=()=>{stop();show(Number(r.value))};
 fetch('https://api.rainviewer.com/public/weather-maps.json').then(x=>x.json()).then(d=>{frames=[...(d.radar?.past||[]),...(d.radar?.nowcast||[])];if(!frames.length)throw 0;
@@ -223,7 +224,11 @@ internal fun currentLocation(context: Context, result: (City?) -> Unit) {
         runCatching {
             val loc = manager.getLastKnownLocation(provider)
             if (loc != null) result(City("Current location", loc.latitude, loc.longitude))
-            else manager.requestSingleUpdate(provider, object : LocationListener { override fun onLocationChanged(location: Location) { result(City("Current location", location.latitude, location.longitude)) } }, Looper.getMainLooper())
+            else manager.requestSingleUpdate(provider, object : LocationListener { override fun onLocationChanged(location: Location) { result(City("Current location", location.latitude, location.longitude)) }
+                override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+                override fun onProviderEnabled(provider: String?) {}
+                override fun onProviderDisabled(provider: String?) {}
+            }, Looper.getMainLooper())
         }.onFailure { result(null) }
     }
 }
