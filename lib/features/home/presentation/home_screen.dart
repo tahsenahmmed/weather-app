@@ -82,8 +82,8 @@ Color _weatherAccent(int code, bool isDay) {
   if (code == 2) return const Color(0xFF78A99F);
   if (code == 3) return const Color(0xFF71879A);
   if (code == 45 || code == 48) return const Color(0xFF9AA9B1);
-  if (code >= 51 && code <= 57) return const Color(0xFF6FADB5);
   if (code >= 56 && code <= 67) return const Color(0xFF6596C2);
+  if (code >= 51 && code <= 55) return const Color(0xFF6FADB5);
   if (code >= 71 && code <= 77 || code == 85 || code == 86) {
     return const Color(0xFF83B9CF);
   }
@@ -2638,7 +2638,6 @@ class _FloatingWeatherBar extends StatelessWidget {
       animation: Listenable.merge([progress, refreshPull]),
       builder: (context, _) {
         final colors = Theme.of(context).colorScheme;
-        final dark = Theme.of(context).brightness == Brightness.dark;
         final t = progress.value.clamp(0.0, 1.0).toDouble();
         final settle = Curves.easeInOutSine.transform(t);
         // The pill appears only in the second half of the collapse.
@@ -2681,11 +2680,9 @@ class _FloatingWeatherBar extends StatelessWidget {
                     borderRadius: radius,
                     boxShadow: [
                       BoxShadow(
-                        color: colors.primary.withValues(
-                          alpha: (dark ? 0.0 : 0.0) * glass,
-                        ),
-                        blurRadius: 20 * glass,
-                        offset: Offset(0, 6 * glass),
+                        color: colors.primary.withValues(alpha: 0.10 * glass),
+                        blurRadius: 22 * glass,
+                        offset: Offset(0, 5 * glass),
                         blurStyle: BlurStyle.outer,
                       ),
                     ],
@@ -2710,13 +2707,6 @@ class _FloatingWeatherBar extends StatelessWidget {
                             ),
                             glass,
                           )!,
-                          boxShadow: [
-                            BoxShadow(
-                              color: colors.primary.withValues(alpha: 0.10 * glass),
-                              blurRadius: 22 * glass,
-                              offset: Offset(0, 5 * glass),
-                            ),
-                          ],
                         ),
                         child: Padding(
                           padding: EdgeInsets.symmetric(
