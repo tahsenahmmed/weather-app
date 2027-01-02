@@ -80,7 +80,7 @@ class _DailyCard extends StatelessWidget {
                                 style: TextStyle(
                                   color: colors.secondary,
                                   fontSize: 11,
-                                  fontFeatures: const [FontFeature.tabularFigures()],
+                                  fontFeatures: const [ui.FontFeature.tabularFigures()],
                                 ),
                               ),
                             ),
@@ -95,7 +95,7 @@ class _DailyCard extends StatelessWidget {
                                   style: TextStyle(
                                     color: colors.onSurfaceVariant,
                                     fontSize: 12,
-                                    fontFeatures: const [FontFeature.tabularFigures()],
+                                    fontFeatures: const [ui.FontFeature.tabularFigures()],
                                   ),
                                 ),
                               ),
@@ -108,8 +108,11 @@ class _DailyCard extends StatelessWidget {
                                   builder: (context, constraints) {
                                     final start = ((items[i].minTemperature - weekMin) / weekRange) * constraints.maxWidth;
                                     final finish = ((items[i].maxTemperature - weekMin) / weekRange) * constraints.maxWidth;
-                                    final left = start.clamp(0.0, constraints.maxWidth);
-                                    final right = finish.clamp(left, constraints.maxWidth);
+                                    final left = start.clamp(0.0, constraints.maxWidth).toDouble();
+                                    final right = finish.clamp(left, constraints.maxWidth).toDouble();
+                                    final barWidth = math.max(4.0, right - left)
+                                        .clamp(0.0, constraints.maxWidth - left)
+                                        .toDouble();
                                     return Stack(
                                       children: [
                                         Positioned.fill(
@@ -122,7 +125,7 @@ class _DailyCard extends StatelessWidget {
                                         ),
                                         Positioned(
                                           left: left,
-                                          width: math.max(4.0, right - left),
+                                          width: barWidth,
                                           top: 0,
                                           bottom: 0,
                                           child: DecoratedBox(
@@ -152,7 +155,7 @@ class _DailyCard extends StatelessWidget {
                                     color: colors.onSurface,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
-                                    fontFeatures: const [FontFeature.tabularFigures()],
+                                    fontFeatures: const [ui.FontFeature.tabularFigures()],
                                   ),
                                 ),
                               ),
@@ -239,7 +242,7 @@ class _DailyDetailsSheet extends StatelessWidget {
                               height: 1,
                               fontWeight: FontWeight.w400,
                               letterSpacing: -2,
-                              fontFeatures: const [FontFeature.tabularFigures()],
+                              fontFeatures: const [ui.FontFeature.tabularFigures()],
                             ),
                           ),
                         ),
@@ -393,7 +396,7 @@ class _ForecastTemperatureRange extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: alignment == CrossAxisAlignment.end ? Alignment.centerRight : Alignment.centerLeft,
-          child: Text(value, style: TextStyle(fontFamily: 'Manrope',color: colors.onSurface, fontSize: 21, fontWeight: FontWeight.w400, fontFeatures: const [FontFeature.tabularFigures()])),
+          child: Text(value, style: TextStyle(fontFamily: 'Manrope',color: colors.onSurface, fontSize: 21, fontWeight: FontWeight.w400, fontFeatures: const [ui.FontFeature.tabularFigures()])),
         ),
       ],
     );
@@ -450,7 +453,7 @@ class _ForecastMetricTile extends StatelessWidget {
           child: Icon(icon, size: 16, color: colors.primary),),
         const SizedBox(height: 7),
         Text(value, maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: TextStyle(fontFamily: 'Manrope',color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w400, letterSpacing: -0.4, fontFeatures: const [FontFeature.tabularFigures()]),),
+          style: TextStyle(fontFamily: 'Manrope',color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w400, letterSpacing: -0.4, fontFeatures: const [ui.FontFeature.tabularFigures()]),),
         const SizedBox(height: 2),
         Text(label.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis,
           style: TextStyle(fontFamily: 'Manrope',color: colors.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w400, letterSpacing: 0.55),),
