@@ -39,7 +39,11 @@ void main() {
     expect(await readAfter(const Duration(hours: 1)), isTrue);
   });
 
-  test('ignores a cached forecast older than six hours', () async {
-    expect(await readAfter(const Duration(hours: 7)), isFalse);
+  test('keeps a stale cached forecast available for offline recovery', () async {
+    expect(await readAfter(const Duration(hours: 7)), isTrue);
+  });
+
+  test('rejects a cached forecast older than 24 hours', () async {
+    expect(await readAfter(const Duration(hours: 25)), isFalse);
   });
 }

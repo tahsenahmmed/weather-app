@@ -20,6 +20,12 @@ class CurrentWeather {
   double value(String key) => values[key] ?? 0;
 
   factory CurrentWeather.fromJson(Map<String, dynamic> json) {
+    if (json['temperature_2m'] is! num) {
+      throw const FormatException('Current temperature is missing or invalid.');
+    }
+    if (json['weather_code'] is! num || json['is_day'] is! num) {
+      throw const FormatException('Current weather condition is incomplete.');
+    }
     final values = <String, double?>{};
     for (final entry in json.entries) {
       if (entry.value is num) {
@@ -123,6 +129,7 @@ class WeatherSnapshot {
     required this.daily,
     required this.airQuality,
     required this.timezone,
+    this.cachedAt,
   });
 
   final CurrentWeather current;
@@ -130,6 +137,9 @@ class WeatherSnapshot {
   final List<DayForecast> daily;
   final AirQuality? airQuality;
   final String timezone;
+
+  /// Present when this snapshot was restored from the local cache.
+  final DateTime? cachedAt;
 }
 
 String weatherDescription(int code) {

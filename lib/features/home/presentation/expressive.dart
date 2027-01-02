@@ -13,7 +13,7 @@ ThemeData applyExpressive(ThemeData base) {
     typography: Typography.material2025(platform: base.platform),
     splashFactory: NoSplash.splashFactory,
     splashColor: Colors.transparent,
-    highlightColor: Colors.transparent,
+    highlightColor: tones.onSurface.withValues(alpha: 0.055),
     hoverColor: Colors.transparent,
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(

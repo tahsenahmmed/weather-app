@@ -14,8 +14,8 @@ class WeatherCache {
 
   static const _prefix = 'weather_snapshot_v1_';
 
-  /// Ignore cached forecasts older than six hours.
-  static const maxAge = Duration(hours: 6);
+  /// Retain stale forecasts for offline recovery; the UI labels their age.
+  static const maxAge = Duration(hours: 24);
 
   static String _key(WeatherLocation location) {
     final latitude = location.latitude.toStringAsFixed(3);
@@ -157,6 +157,7 @@ class WeatherCache {
       daily: daily,
       airQuality: airQuality,
       timezone: json['timezone'] as String? ?? 'Local time',
+      cachedAt: savedAt,
     );
   }
 

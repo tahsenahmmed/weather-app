@@ -33,7 +33,9 @@ import 'details_page.dart';
 
 
 
-Future<WeatherLocation> _resolveDeviceLocation() async {
+Future<WeatherLocation> _resolveDeviceLocation({
+  WeatherLocation? previous,
+}) async {
   // Coordinates are the essential result. Address lookup is best-effort so
   // a geocoding outage cannot prevent weather from loading for this position.
   final position = await Geolocator.getCurrentPosition(
@@ -42,6 +44,19 @@ Future<WeatherLocation> _resolveDeviceLocation() async {
       timeLimit: Duration(seconds: 20),
     ),
   );
+
+  // Ignore ordinary GPS drift. It should not trigger reverse geocoding or
+  // replace a stable city label unless the device has moved meaningfully.
+  if (previous != null) {
+    final movedMeters = Geolocator.distanceBetween(
+      previous.latitude,
+      previous.longitude,
+      position.latitude,
+      position.longitude,
+    );
+    if (movedMeters < 1000) return previous;
+  }
+
   try {
     return await GeocodingService().reverseGeocode(
       latitude: position.latitude,
@@ -291,6 +306,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     setState(() => _refreshing = true);
     _keepStale = true;
     var gpsUpdateFailed = false;
+    var locationChanged = false;
     try {
       // GPS mode is live: resolve the device again before requesting weather.
       // A location failure must not prevent refreshing the last known position.
@@ -300,10 +316,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             final permission = await Geolocator.checkPermission();
             if (permission == LocationPermission.whileInUse ||
                 permission == LocationPermission.always) {
-              final latestLocation = await _resolveDeviceLocation();
+              final previousLocation = ref.read(selectedLocationProvider);
+              final latestLocation = await _resolveDeviceLocation(
+                previous: previousLocation,
+              );
               if (mounted) {
-                ref.read(selectedLocationProvider.notifier).state =
-                    latestLocation;
+                final movedMeters = Geolocator.distanceBetween(
+                  previousLocation.latitude,
+                  previousLocation.longitude,
+                  latestLocation.latitude,
+                  latestLocation.longitude,
+                );
+                if (movedMeters >= 1000) {
+                  // The location change automatically rebuilds weatherProvider.
+                  // Await it below instead of launching a duplicate refresh.
+                  ref.read(selectedLocationProvider.notifier).state =
+                      latestLocation;
+                  locationChanged = true;
+                }
                 _keepStale = true;
               }
             } else {
@@ -317,7 +347,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         }
       }
 
-      await ref.read(weatherProvider.notifier).refresh();
+      if (locationChanged) {
+        await ref.read(weatherProvider.future);
+      } else {
+        await ref.read(weatherProvider.notifier).refresh();
+      }
       _keepStale = false;
       gpsUpdateFailed ? AppHaptics.error() : AppHaptics.success();
       if (gpsUpdateFailed && mounted) {
@@ -511,6 +545,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: _CurrentWeatherHero(
                           current: snapshot.current,
                           location: ref.watch(selectedLocationProvider),
+                          cachedAt: snapshot.cachedAt,
                           collapseProgress: _heroCollapse,
                         ),
                       ),
@@ -1972,7 +2007,17 @@ class _AnimatedSunArcState extends State<_AnimatedSunArc> with SingleTickerProvi
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 4200))..repeat();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 4200));
+  }
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _controller.stop();
+      _controller.value = 0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
   @override
   void dispose() { _controller.dispose(); super.dispose(); }
@@ -2003,7 +2048,17 @@ class _AnimatedMoonDiscState extends State<_AnimatedMoonDisc> with SingleTickerP
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 5200))..repeat();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 5200));
+  }
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _controller.stop();
+      _controller.value = 0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
   @override
   void dispose() { _controller.dispose(); super.dispose(); }
@@ -2837,10 +2892,12 @@ class _CurrentWeatherHero extends StatelessWidget {
     required this.current,
     required this.location,
     required this.collapseProgress,
+    this.cachedAt,
   });
 
   final CurrentWeather current;
   final WeatherLocation location;
+  final DateTime? cachedAt;
   final ValueListenable<double> collapseProgress;
 
   @override
@@ -2852,6 +2909,18 @@ class _CurrentWeatherHero extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               _LocationHeader(location: location, current: current),
+              if (cachedAt != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    'Saved at ${DateFormat('MMM d · h:mm a').format(cachedAt!.toLocal())}',
+                    style: TextStyle(
+                      color: colors.onSurfaceVariant.withValues(alpha: 0.82),
+                      fontSize: 11,
+                      letterSpacing: 0.1,
+                    ),
+                  ),
+                ),
               const SizedBox(height: 280),
               const SizedBox(height: 1),
           const SizedBox(height: 12),
@@ -4138,11 +4207,11 @@ class _DailyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
-    final lows = items.map((item) => item.minTemperature);
-    final highs = items.map((item) => item.maxTemperature);
-    final weekMin = lows.reduce(math.min);
-    final weekMax = highs.reduce(math.max);
+    final weekMin = items.map((item) => item.minTemperature).reduce(math.min);
+    final weekMax = items.map((item) => item.maxTemperature).reduce(math.max);
     final weekRange = math.max(1.0, weekMax - weekMin);
+    final colors = Theme.of(context).colorScheme;
+
     return _WeatherCard(
       enablePopup: false,
       title: '7-DAY FORECAST',
@@ -4150,122 +4219,64 @@ class _DailyCard extends StatelessWidget {
         children: [
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0)
-              Divider(
-                color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.42),
-                height: 16,
-              ),
+              Divider(color: colors.outlineVariant.withValues(alpha: 0.42), height: 16),
             _EntranceMotion(
               delay: Duration(milliseconds: 28 * i),
               child: _OpenSource(
-                builder: (tapContext) => Material(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-                child: _ForecastTapFeedback(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => _showForecastPopup(
-                    tapContext,
-                    _DailyDetailsSheet(
-                      item: items[i],
-                      isToday: i == 0,
-                      isDay: i == 0 ? currentIsDay : true,
-                    ),
-                    heroTag: 'forecast-day-${items[i].date.millisecondsSinceEpoch}',
-                  ),
-                  child: Hero(
-                    tag: 'forecast-day-${items[i].date.millisecondsSinceEpoch}',
-                    createRectTween: (begin, end) => MaterialRectArcTween(
-                      begin: begin,
-                      end: end,
-                    ),
-                    child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 52),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              i == 0 ? 'Today' : DateFormat('EEE').format(items[i].date),
-                              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                            ),
-                          ),
-                          PulsarWeatherIcon(
-                            weatherCode: items[i].weatherCode,
-                            isDay: i == 0 ? currentIsDay : true,
-                            size: 24,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 10),
-                          SizedBox(
-                            width: 46,
-                            height: 5,
-                            child: LayoutBuilder(
-                              builder: (context, constraints) {
-                                final start = ((items[i].minTemperature - weekMin) / weekRange) * constraints.maxWidth;
-                                final end = ((items[i].maxTemperature - weekMin) / weekRange) * constraints.maxWidth;
-                                return Stack(
-                                  children: [
-                                    Positioned.fill(
-                                      child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.48),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                      ),
+                builder: (tapContext) {
+                  final tag = 'forecast-day-' + items[i].date.millisecondsSinceEpoch.toString();
+                  final rain = items[i].value('precipitation_probability_max').round();
+                  return Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                    child: _ForecastTapFeedback(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => _showForecastPopup(
+                        tapContext,
+                        _DailyDetailsSheet(item: items[i], isToday: i == 0, isDay: i == 0 ? currentIsDay : true),
+                        heroTag: tag,
+                      ),
+                      child: Hero(
+                        tag: tag,
+                        createRectTween: (begin, end) => MaterialRectArcTween(begin: begin, end: end),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 52),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Row(
+                              children: [
+                                SizedBox(width: 43, child: Text(i == 0 ? 'Today' : DateFormat('EEE').format(items[i].date), style: TextStyle(color: colors.onSurface))),
+                                PulsarWeatherIcon(weatherCode: items[i].weatherCode, isDay: i == 0 ? currentIsDay : true, size: 24, color: colors.onSurfaceVariant),
+                                const SizedBox(width: 5),
+                                SizedBox(width: 34, child: Text(rain >= 20 ? rain.toString() + '%' : '', textAlign: TextAlign.center, style: TextStyle(color: colors.secondary, fontSize: 10, fontWeight: FontWeight.w500))),
+                                SizedBox(width: 34, child: Text(formatTemperature(context, items[i].minTemperature, withUnit: false), textAlign: TextAlign.start, style: TextStyle(color: colors.onSurfaceVariant))),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: SizedBox(
+                                    height: 7,
+                                    child: LayoutBuilder(
+                                      builder: (context, constraints) {
+                                        final start = ((items[i].minTemperature - weekMin) / weekRange) * constraints.maxWidth;
+                                        final end = ((items[i].maxTemperature - weekMin) / weekRange) * constraints.maxWidth;
+                                        return Stack(children: [
+                                          Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(color: colors.outlineVariant.withValues(alpha: 0.48), borderRadius: BorderRadius.circular(8)))),
+                                          Positioned(left: start, width: math.max(4.0, end - start), top: 0, bottom: 0, child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [colors.secondary, colors.primary]), borderRadius: BorderRadius.circular(8)))),
+                                        ]);
+                                      },
                                     ),
-                                    Positioned(
-                                      left: start,
-                                      width: math.max(4.0, end - start),
-                                      top: 0,
-                                      bottom: 0,
-                                      child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            colors: [
-                                              Theme.of(context).colorScheme.secondary,
-                                              Theme.of(context).colorScheme.primary,
-                                            ],
-                                          ),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                SizedBox(width: 34, child: Text(formatTemperature(context, items[i].maxTemperature, withUnit: false), textAlign: TextAlign.end, style: TextStyle(color: colors.onSurface))),
+                                Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant, size: 18),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 10),
-                          SizedBox(
-                            width: 38,
-                            child: Text(
-                              formatTemperature(context, items[i].minTemperature, withUnit: false),
-                              textAlign: TextAlign.start,
-                              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          SizedBox(
-                            width: 38,
-                            child: Text(
-                              formatTemperature(context, items[i].maxTemperature, withUnit: false),
-                              textAlign: TextAlign.end,
-                              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            size: 18,
-                          ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                  ),
-                ),
-                ),
+                  );
+                },
               ),
             ),
           ],

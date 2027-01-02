@@ -14,6 +14,19 @@ CurrentWeather _current(DateTime time, {double temperature = 26}) {
 }
 
 void main() {
+  group('current weather parsing', () {
+    test('rejects a missing current temperature instead of inventing zero', () {
+      expect(
+        () => CurrentWeather.fromJson({
+          'time': '2027-01-02T12:00',
+          'weather_code': 1,
+          'is_day': 1,
+        }),
+        throwsFormatException,
+      );
+    });
+  });
+
   group('hourly forecast time alignment', () {
     test('starts with observed current conditions, then future forecast hours', () {
       final hourly = <String, dynamic>{
