@@ -207,6 +207,7 @@ class _WeatherBackdrop extends StatelessWidget {
                     isDay: isDay,
                     windSpeed: windSpeed,
                     windDirection: windDirection,
+                    scrollProgress: scrollProgress,
                   ),
                 ),
               ),
@@ -506,95 +507,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                         sliver: SliverList(
                           delegate: SliverChildListDelegate([
-                      _EntranceMotion(
-                        delay: const Duration(milliseconds: 110),
-                        child: _WeatherAlertStrip(
-                          items: hourly,
-                          current: snapshot.current,
-                        ),
+                      _WeatherAlertStrip(
+                        items: hourly,
+                        current: snapshot.current,
                       ),
                       const SizedBox(height: 14),
-                      _EntranceMotion(
-                        delay: const Duration(milliseconds: 108),
-                        child: AirQualityCard(
-                          airQuality: snapshot.airQuality,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      _EntranceMotion(
-                        delay: const Duration(milliseconds: 110),
-                        child: RadarEntryCard(
-                          location: ref.watch(selectedLocationProvider),
-                        ),
+                      _WeatherWarningLine(
+                        items: hourly,
+                        current: snapshot.current,
                       ),
                       const SizedBox(height: 18),
-                      _EntranceMotion(
-                        delay: const Duration(milliseconds: 110),
-                        child: _WeatherWarningLine(
-                          items: hourly,
-                          current: snapshot.current,
-                        ),
+                      _HourlyCard(items: hourly),
+                      const SizedBox(height: 18),
+                      _RainTimelineCard(items: hourly),
+                      const SizedBox(height: 18),
+                      _DailyCard(
+                        items: snapshot.daily,
+                        currentIsDay: snapshot.current.isDay,
                       ),
-                      if (wide) ...[
+                      if (snapshot.daily.isNotEmpty) ...[
                         const SizedBox(height: 18),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: _EntranceMotion(
-                                delay: const Duration(milliseconds: 115),
-                                child: _HourlyCard(items: hourly),
-                              ),
-                            ),
-                            const SizedBox(width: 18),
-                            Expanded(
-                              child: _EntranceMotion(
-                                delay: const Duration(milliseconds: 120),
-                                child: _DailyCard(items: snapshot.daily, currentIsDay: snapshot.current.isDay),
-                              ),
-                            ),
-                          ],
+                        AirQualityCard(airQuality: snapshot.airQuality),
+                        const SizedBox(height: 18),
+                        RadarEntryCard(
+                          location: ref.watch(selectedLocationProvider),
                         ),
                         const SizedBox(height: 18),
-                        _EntranceMotion(
-                          delay: const Duration(milliseconds: 120),
-                          child: _DayNightCycleCard(
-                            current: snapshot.current,
-                            day: snapshot.daily.isEmpty
-                                ? null
-                                : snapshot.daily.first,
-                          ),
+                        _DayNightCycleCard(
+                          current: snapshot.current,
+                          day: snapshot.daily.first,
                         ),
                       ] else ...[
                         const SizedBox(height: 18),
-                        _EntranceMotion(
-                          delay: const Duration(milliseconds: 115),
-                          child: _HourlyCard(items: hourly),
-                        ),
+                        AirQualityCard(airQuality: snapshot.airQuality),
                         const SizedBox(height: 18),
-                        _EntranceMotion(
-                          delay: const Duration(milliseconds: 120),
-                          child: _DailyCard(items: snapshot.daily, currentIsDay: snapshot.current.isDay),
+                        RadarEntryCard(
+                          location: ref.watch(selectedLocationProvider),
                         ),
-                        if (snapshot.daily.isNotEmpty) ...[
-                          const SizedBox(height: 18),
-                          _EntranceMotion(
-                            delay: const Duration(milliseconds: 120),
-                            child: _DayNightCycleCard(
-                              current: snapshot.current,
-                              day: snapshot.daily.first,
-                            ),
-                          ),
-
-                        ],
                       ],
-                      const SizedBox(height: 18),
-                      _EntranceMotion(
-                        delay: const Duration(milliseconds: 120),
-                        child: _RainTimelineCard(items: hourly),
-                      ),
-                      const SizedBox(height: 18),
-
                           ]),
                         ),
                       ),
@@ -1400,7 +1350,7 @@ class _SettingsSheet extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('APPEARANCE', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.1)),
+                  Text('APPEARANCE', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w400, letterSpacing: 1.1)),
                   const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
@@ -1423,7 +1373,7 @@ class _SettingsSheet extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('TEMPERATURE UNIT', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.1)),
+                  Text('TEMPERATURE UNIT', style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w400, letterSpacing: 1.1)),
                   const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
@@ -1752,7 +1702,7 @@ class _DayNightCycleCardState extends State<_DayNightCycleCard> {
                             style: TextStyle(color: colors.onSurface, fontSize: 13, fontWeight: FontWeight.w400),
                         ),
                         Text('UV $uvLabel',
-                            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w400),
+                            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w400),
                         ),
                       ],
                     ),
@@ -2198,7 +2148,7 @@ class _WeatherAlertStrip extends StatelessWidget {
                 'PRECIP · 1H',
                 style: TextStyle(
                   color: colors.onSurfaceVariant,
-                  fontSize: 8,
+                  fontSize: 11,
                   fontWeight: FontWeight.w400,
                   letterSpacing: 0.55,
                 ),
@@ -2596,12 +2546,14 @@ class _WeatherScene extends StatefulWidget {
     required this.isDay,
     required this.windSpeed,
     required this.windDirection,
+    required this.scrollProgress,
   });
 
   final int weatherCode;
   final bool isDay;
   final double windSpeed;
   final double windDirection;
+  final ValueListenable<double> scrollProgress;
 
   @override
   State<_WeatherScene> createState() => _WeatherSceneState();
@@ -2615,6 +2567,7 @@ class _WeatherSceneState extends State<_WeatherScene>
   @override
   void initState() {
     super.initState();
+    widget.scrollProgress.addListener(_syncAnimation);
     final preloadedProgram = preloadedWeatherShaderProgram;
     if (preloadedProgram != null) {
       _rainShader = preloadedProgram.fragmentShader();
@@ -2634,9 +2587,15 @@ class _WeatherSceneState extends State<_WeatherScene>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _syncAnimation();
+  }
+
+  void _syncAnimation() {
+    if (!mounted) return;
     final still = MediaQuery.of(context).disableAnimations;
     final covered = !(ModalRoute.of(context)?.isCurrent ?? true);
-    if (still || covered) {
+    final scrolledAway = widget.scrollProgress.value >= 0.98;
+    if (still || covered || scrolledAway) {
       _controller.stop();
       if (still) _controller.value = 0.35;
     } else if (!_controller.isAnimating) {
@@ -2646,6 +2605,7 @@ class _WeatherSceneState extends State<_WeatherScene>
 
   @override
   void dispose() {
+    widget.scrollProgress.removeListener(_syncAnimation);
     _controller.dispose();
     _rainShader?.dispose();
     _rainBridge.dispose();
@@ -3419,7 +3379,7 @@ class _HourlyCard extends StatelessWidget {
                 'NEXT 24 HOURS',
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colors.onSurfaceVariant,
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w400,
                   letterSpacing: 0.75,
                 ),
@@ -3435,7 +3395,7 @@ class _HourlyCard extends StatelessWidget {
                 'Swipe',
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colors.onSurfaceVariant.withValues(alpha: 0.8),
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w400,
                 ),
               ),
@@ -3507,7 +3467,7 @@ class _HourlyCard extends StatelessWidget {
             'Tap an hour for the detailed forecast',
             style: theme.textTheme.labelSmall?.copyWith(
               color: colors.onSurfaceVariant.withValues(alpha: 0.78),
-              fontSize: 10,
+              fontSize: 11,
             ),
           ),
         ],
@@ -3575,7 +3535,7 @@ class _HourlyCard extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: isCurrent ? colors.primary : colors.onSurfaceVariant,
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: isCurrent ? FontWeight.w800 : FontWeight.w600,
                     letterSpacing: -0.1,
                   ),
@@ -3636,7 +3596,7 @@ class _HourlyCard extends StatelessWidget {
                         '$probability%',
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: colors.secondary,
-                          fontSize: 9,
+                          fontSize: 11,
                           fontWeight: FontWeight.w400,
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
@@ -3801,7 +3761,7 @@ class _HourlyDetailsSheet extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.getFont('Manrope',
                         color: colors.onSurfaceVariant,
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: FontWeight.w400,
                         letterSpacing: 0.35,
                       ),
@@ -4041,7 +4001,7 @@ class _DailyDetailsSheet extends StatelessWidget {
                           'DAYTIME HIGH',
                           style: GoogleFonts.getFont('Manrope',
                             color: colors.onSurfaceVariant,
-                            fontSize: 9,
+                            fontSize: 11,
                             fontWeight: FontWeight.w400,
                             letterSpacing: 0.8,
                           ),
@@ -4122,7 +4082,7 @@ class _ForecastDetailHeading extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(eyebrow, style: GoogleFonts.getFont('Manrope',color: colors.primary, fontSize: 10, fontWeight: FontWeight.w400, letterSpacing: 1.4)),
+        Text(eyebrow, style: GoogleFonts.getFont('Manrope',color: colors.primary, fontSize: 11, fontWeight: FontWeight.w400, letterSpacing: 1.4)),
         const SizedBox(height: 5),
         Text(title, style: GoogleFonts.getFont('Manrope',color: colors.onSurface, fontSize: 29, height: 1.08, fontWeight: FontWeight.w400, letterSpacing: -0.9)),
         const SizedBox(height: 5),
@@ -4162,7 +4122,7 @@ class _ForecastSectionLabel extends StatelessWidget {
       label,
       style: GoogleFonts.getFont('Manrope',
         color: Theme.of(context).colorScheme.onSurfaceVariant,
-        fontSize: 10,
+        fontSize: 11,
         fontWeight: FontWeight.w400,
         letterSpacing: 1.35,
       ),
@@ -4182,7 +4142,7 @@ class _ForecastTemperatureRange extends StatelessWidget {
     return Column(
       crossAxisAlignment: alignment,
       children: [
-        Text(label, style: GoogleFonts.getFont('Manrope',color: colors.onSurfaceVariant, fontSize: 9, fontWeight: FontWeight.w400, letterSpacing: 1)),
+        Text(label, style: GoogleFonts.getFont('Manrope',color: colors.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w400, letterSpacing: 1)),
         const SizedBox(height: 3),
         FittedBox(
           fit: BoxFit.scaleDown,
@@ -4247,7 +4207,7 @@ class _ForecastMetricTile extends StatelessWidget {
           style: GoogleFonts.getFont('Manrope',color: colors.onSurface, fontSize: 17, fontWeight: FontWeight.w400, letterSpacing: -0.4, fontFeatures: const [FontFeature.tabularFigures()]),),
         const SizedBox(height: 2),
         Text(label.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis,
-          style: GoogleFonts.getFont('Manrope',color: colors.onSurfaceVariant, fontSize: 8, fontWeight: FontWeight.w400, letterSpacing: 0.55),),
+          style: GoogleFonts.getFont('Manrope',color: colors.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w400, letterSpacing: 0.55),),
       ],),
     );
   }
